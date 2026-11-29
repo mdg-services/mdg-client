@@ -221,7 +221,7 @@ export function GhostTile({ slot }: { slot: TileSlotSpec }) {
   return (
     <li
       data-ghost-tile={slot.id}
-      className={cn('flex min-h-[112px] flex-col gap-1.5 bg-surface px-3.5 py-3 text-text-muted shadow-[inset_-1px_-1px_0_var(--color-border)]', slot.wide && 'col-span-full')}
+      className={cn('flex min-h-[112px] flex-col gap-1.5 bg-surface px-3.5 py-3 text-text-muted', TILE_RULE, slot.wide && 'col-span-full')}
     >
       <span className="flex items-center gap-2" aria-hidden>
         <Icon width={18} strokeWidth={1.75} />
