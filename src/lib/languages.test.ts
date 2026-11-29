@@ -261,6 +261,18 @@ describe('the screen catalogs', () => {
     }
   });
 
+  it('wraps interpolated values in bidi isolates for right-to-left Urdu only', () => {
+    const before = catalogOf('ur') ?? {};
+    registerCatalog('ur', { 'logins.savedLine': 'محفوظ {when}' });
+    try {
+      expect(translate('ur', 'logins.savedLine', { when: '15E' })).toBe('محفوظ \u206815E\u2069');
+      // Left-to-right languages read the value as is.
+      expect(translate('hi', 'logins.savedLine', { when: '15E' })).toBe(messages['logins.savedLine'].hi.replace('{when}', '15E'));
+    } finally {
+      registerCatalog('ur', before);
+    }
+  });
+
   it('exports useT for components', () => {
     expect(typeof useT).toBe('function');
   });

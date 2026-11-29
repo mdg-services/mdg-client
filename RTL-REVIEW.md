@@ -65,6 +65,9 @@ What to look at in a screenshot of the Urdu app (`<html dir="rtl">`). Each sweep
 - Guide video sheet and the setup walkthrough sheet: the title has its gap on the left, the close button is on the right of the video sheet, and the setup sheet's close button lines up with the sheet padding on the left.
 - Voice transcript: the transcript text lines up by its own first letter (a Hindi or English note is left-aligned); the "more" link has its small pull-back on the right.
 
+## Fixed 30 Nov (after chunk 3)
+- `interpolate()` now wraps filled-in values in Unicode isolates for right-to-left languages; `tt_ack.tsx` uses `ms-auto`. Both still need a look in an Urdu screenshot.
+
 ## chunk 4 (leftovers)
 - Page-change progress bar (NavigationProgress, `.nav-progress` in index.css): the 2px bar starts at the RIGHT end of the screen and runs to the left; Hindi and English are unchanged (starts at the left, runs right). It is the same sums with every sign turned over.
 - Picture viewer (MediaViewer) and the pictures page behind it: the strip of pictures is laid out from the start edge, so the NEXT (newer) picture waits on the LEFT; swipe RIGHT turns to it, and while dragging, the finger and the strip move together on the glass. ArrowLeft goes forward and ArrowRight back (left to right: the opposite). A pull past the first picture still gives a little and asks for older ones. The swipe maths in `imageZoom.ts` and `ZoomableImage` is on the glass (right = positive) in every language; only `MediaViewer` turns it into reading terms with `dirSign()`.

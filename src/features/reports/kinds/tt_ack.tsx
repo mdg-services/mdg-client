@@ -280,7 +280,7 @@ function Stamp({ summary, lang }: { summary: TtAckSummary; lang: Lang }): ReactE
       data-stamp={isShort ? 'short' : 'received'}
       role="img"
       aria-label={isShort && summary.totalShortL > 0 ? `${sentence}: ${litres(summary.totalShortL)}` : sentence}
-      className="ml-auto flex w-fit max-w-full -rotate-6 items-center gap-2 rounded-lg border-[3px] px-3 py-2"
+      className="ms-auto flex w-fit max-w-full -rotate-6 items-center gap-2 rounded-lg border-[3px] px-3 py-2"
       style={{ borderColor: color, color, backgroundColor: 'rgba(255,255,255,0.9)' }}
     >
       <Icon aria-hidden="true" className="h-6 w-6 shrink-0" strokeWidth={3} />

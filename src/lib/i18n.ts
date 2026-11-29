@@ -6,6 +6,7 @@ import {
   DEALER_LANGUAGES,
   baseLangOf,
   isBaseLang,
+  isRtl,
   overlayWord,
   registerWords,
   type WordsTable,
@@ -3331,11 +3332,14 @@ export type TVars = Record<string, string | number>;
 /** The translate function returned by `useT()`. */
 export type TFunction = (key: MessageKey, vars?: TVars) => string;
 
-function interpolate(template: string, vars?: TVars): string {
+function interpolate(template: string, vars?: TVars, isolate = false): string {
   if (!vars) return template;
   return template.replace(/\{(\w+)\}/g, (match, name: string) => {
     const value = vars[name];
-    return value === undefined ? match : String(value);
+    if (value === undefined) return match;
+    // In a right-to-left sentence (Urdu) a value such as an outlet code "15E", an amount or a date is wrapped in
+    // Unicode isolates (FSI ... PDI) so it keeps its own order and cannot shuffle the words around it.
+    return isolate ? `\u2068${String(value)}\u2069` : String(value);
   });
 }
 
@@ -3435,7 +3439,7 @@ function textFor(lang: Lang, key: MessageKey): string {
 
 /** Translate a catalog key for an explicit language (use outside React). */
 export function translate(lang: Lang, key: MessageKey, vars?: TVars): string {
-  return interpolate(textFor(lang, key), vars);
+  return interpolate(textFor(lang, key), vars, isRtl(lang));
 }
 
 /**
