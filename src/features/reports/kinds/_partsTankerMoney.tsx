@@ -79,6 +79,8 @@ export function NumberPlate({ text, lang, emptyWords, size = 'lg', label }: Numb
       <span aria-hidden="true" className="absolute right-2 top-1/2 h-2 w-2 -translate-y-1/2 rounded-full" style={{ backgroundColor: PLATE_INK, opacity: 0.55 }} />
       <span
         aria-hidden="true"
+        // A truck number reads left to right in every language.
+        dir="ltr"
         className={cn(
           'select-all break-all text-center font-mono font-semibold leading-tight tracking-wider',
           big ? 'text-[clamp(1.75rem,9vw,2.5rem)]' : 'text-display',
@@ -154,7 +156,7 @@ export function IndianOilSays({ lang, children }: { lang: Lang; children: ReactN
         <Quote aria-hidden="true" className="h-4 w-4" />
         {say(title, lang)}
       </figcaption>
-      <blockquote className="mt-1 break-words text-body leading-snug text-text">{children}</blockquote>
+      <blockquote dir="auto" className="mt-1 break-words text-body leading-snug text-text">{children}</blockquote>
     </figure>
   );
 }

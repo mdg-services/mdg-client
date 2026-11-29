@@ -5,7 +5,10 @@ import { Button } from '@/components/ui';
 import { useLang, useT } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
 
-import { TERMS_EN, TERMS_HI, TERMS_NEW_PUMP_EN, TERMS_NEW_PUMP_HI } from './terms';
+import { TERMS_EN, TERMS_HI, TERMS_NEW_PUMP_EN, TERMS_NEW_PUMP_HI, TERMS_OR } from './terms';
+
+/** "Read in Odia": the way back from the English original to the Odia translation (the catalog's own "Read in Hindi" names the wrong language here). */
+const READ_IN_ODIA = 'ଓଡ଼ିଆରେ ପଢ଼ନ୍ତୁ';
 
 /**
  * The Terms & Conditions, read inside the app.
@@ -14,12 +17,14 @@ import { TERMS_EN, TERMS_HI, TERMS_NEW_PUMP_EN, TERMS_NEW_PUMP_HI } from './term
  * as a bottom sheet, so a dealer never leaves the app to read what they are
  * agreeing to. "I agree & continue" ticks the box on the form behind it.
  *
- * On the Hindi screen the clauses are a courtesy translation, so the sheet says
- * the English text is the binding one and offers it, exactly as the website does.
+ * On the Hindi and Odia screens the clauses are a courtesy translation, so the sheet
+ * says the English text is the binding one and offers it, exactly as the website does.
  *
  * `terms="newPump"` shows the Kavach Shuruaat terms instead (ADR 0058 §6): someone
  * planning a pump signs up to a ₹199 rule-book chat, not to the outlet service
- * agreement, so they must read the terms of what they are buying.
+ * agreement, so they must read the terms of what they are buying. Those terms have no
+ * Odia translation yet, so an Odia reader is shown the binding English, as an English
+ * reader is.
  */
 export function TermsSheet({
   onClose,
@@ -34,17 +39,21 @@ export function TermsSheet({
   const lang = useLang();
   const panelRef = useDialog(onClose);
   const titleId = React.useId();
-  const courtesy = lang === 'hi';
+  const newPump = terms === 'newPump';
+  // Hindi and Odia read a courtesy translation; English and Hinglish read the binding English.
+  // The Kavach Shuruaat terms have no Odia translation: there an Odia reader reads the English.
+  const courtesy = lang === 'hi' || (lang === 'or' && !newPump);
   const [original, setOriginal] = React.useState(false);
   const showEnglish = !courtesy || original;
-  const newPump = terms === 'newPump';
   const clauses = newPump
     ? showEnglish
       ? TERMS_NEW_PUMP_EN
       : TERMS_NEW_PUMP_HI
     : showEnglish
       ? TERMS_EN
-      : TERMS_HI;
+      : lang === 'or'
+        ? TERMS_OR
+        : TERMS_HI;
 
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end sm:items-center sm:justify-center sm:p-6">
@@ -92,12 +101,16 @@ export function TermsSheet({
                 aria-pressed={original}
                 className="mt-1 min-h-[44px] text-meta font-semibold text-brand underline underline-offset-4"
               >
-                {original ? t('register.showHindi') : t('register.showEnglish')}
+                {original
+                  ? lang === 'or'
+                    ? READ_IN_ODIA
+                    : t('register.showHindi')
+                  : t('register.showEnglish')}
               </button>
             </div>
           ) : null}
 
-          <ol lang={showEnglish ? 'en' : 'hi'}>
+          <ol lang={showEnglish ? 'en' : lang === 'or' ? 'or' : 'hi'}>
             {clauses.map((clause, i) => (
               <li
                 key={i}

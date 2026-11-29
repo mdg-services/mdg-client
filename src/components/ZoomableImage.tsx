@@ -110,7 +110,9 @@ export function ZoomableImage({
    *  first half of a double-tap (so it arrives a beat after the finger lifts). */
   onTap?: () => void;
   /** A one-finger drag of the UNZOOMED picture, on every move once its
-   *  direction is settled. Never fires while the picture is zoomed. */
+   *  direction is settled. Never fires while the picture is zoomed. `dx` is
+   *  always in screen terms (positive = the finger went right), also in a right
+   *  to left page: the caller turns it into reading terms with `dirSign()`. */
   onSwipeMove?: (swipe: SwipeMove) => void;
   /** …and the moment it ends. */
   onSwipeEnd?: (swipe: SwipeEnd) => void;

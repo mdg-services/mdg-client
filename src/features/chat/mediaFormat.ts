@@ -1,3 +1,4 @@
+import { clockWords, momentWords } from '@/lib/dateText';
 import type { TFunction } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 
@@ -8,8 +9,6 @@ import type { Lang } from '@/store/lang';
  * Pure and given `now`, so the tests can pin "today" instead of racing the clock
  * at midnight.
  */
-
-const LOCALES: Record<Lang, string> = { hi: 'hi-IN', hl: 'en-IN', en: 'en-IN' };
 
 function parse(iso: string): Date | null {
   const d = new Date(iso);
@@ -25,11 +24,7 @@ function sameDay(a: Date, b: Date): boolean {
 }
 
 function clock(d: Date, lang: Lang): string {
-  return d.toLocaleTimeString(LOCALES[lang], {
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
-  });
+  return clockWords(d, lang);
 }
 
 /**
@@ -50,10 +45,10 @@ export function viewerWhen(
   if (sameDay(d, now)) day = t('chat.today');
   else if (sameDay(d, yesterday)) day = t('chat.yesterday');
   else {
-    day = d.toLocaleDateString(LOCALES[lang], {
-      day: 'numeric',
+    day = momentWords(d, lang, {
+      day: true,
       month: 'short',
-      ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }),
+      year: d.getFullYear() !== now.getFullYear(),
     });
   }
   return `${day}, ${clock(d, lang)}`;
@@ -77,16 +72,12 @@ export function monthHeading(
   if (d.getFullYear() === now.getFullYear() && d.getMonth() === now.getMonth()) {
     return t('media.thisMonth');
   }
-  return d.toLocaleDateString(LOCALES[lang], { month: 'long', year: 'numeric' });
+  return momentWords(d, lang, { month: 'long', year: true });
 }
 
 /** "12 Oct 2026" — the date on a document row. */
 export function shortDate(iso: string, lang: Lang): string {
   const d = parse(iso);
   if (!d) return '';
-  return d.toLocaleDateString(LOCALES[lang], {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-  });
+  return momentWords(d, lang, { day: true, month: 'short', year: true });
 }

@@ -10,6 +10,7 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
     "test": "node scripts/leavingTheApp.check.mjs && vitest run",
+    "lang:check": "vite-node scripts/langCheck.ts",
     "check:leaving-the-app": "node scripts/leavingTheApp.check.mjs",
     "test:watch": "vitest",
     "test:coverage": "vitest run --coverage"

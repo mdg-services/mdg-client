@@ -157,9 +157,9 @@ describe('dsr_sales: overlay', () => {
     expect(rowHeaders.map((h) => h.textContent)).toEqual(
       expect.arrayContaining([expect.stringContaining('22 Nov'), expect.stringContaining('23 Nov'), expect.stringContaining('24 Nov')]),
     );
-    // The date column is sticky.
+    // The date column is sticky, pinned to the start side (the right one in Urdu).
     expect(rowHeaders[0]!.className).toContain('sticky');
-    expect(rowHeaders[0]!.className).toContain('left-0');
+    expect(rowHeaders[0]!.className).toContain('start-0');
     // The scroll region is reachable by keyboard and labelled.
     expect(screen.getAllByRole('region')[0]).toHaveAttribute('tabindex', '0');
   });

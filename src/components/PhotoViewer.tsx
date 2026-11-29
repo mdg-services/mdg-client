@@ -45,7 +45,7 @@ export function PhotoViewer({
         type="button"
         aria-label={t('common.cancel')}
         onClick={onClose}
-        className="safe-top absolute right-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white active:bg-white/20"
+        className="safe-top absolute end-4 top-4 z-10 flex h-10 w-10 items-center justify-center rounded-full bg-white/10 text-white active:bg-white/20"
       >
         <X width={22} strokeWidth={2} />
       </button>

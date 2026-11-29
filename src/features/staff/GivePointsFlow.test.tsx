@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event';
 import * as React from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import { useStaffDraftStore } from '@/store/staffDraft';
 import type { EffectiveWorkItem, EmployeeWithPoints } from '@dk/shared/types';
 
@@ -31,7 +32,7 @@ const work = (over: Partial<EffectiveWorkItem>): EffectiveWorkItem =>
     ...over,
   }) as EffectiveWorkItem;
 
-const NAMED = work({});
+const NAMED = work({ labelOr: 'DU ଆଇଲାଣ୍ଡ ସଫା କରିବା' });
 const OTHER = work({
   code: 'other-cleaning-work',
   srNo: 2,
@@ -70,6 +71,7 @@ const entriesInDraft = () =>
 
 beforeEach(() => {
   useStaffDraftStore.setState({ byDealer: {}, sync: {} });
+  useLangStore.setState({ lang: 'hi', explicit: false });
 });
 
 describe('GivePointsFlow — description for the "Other …" works', () => {
@@ -162,5 +164,38 @@ describe('GivePointsFlow — the sheet still says "warrior"', () => {
     open();
     const sheet = screen.getByText('काम किसने किया?').closest('div');
     expect(within(sheet as HTMLElement).getByText('रमेश')).toBeInTheDocument();
+  });
+});
+
+describe('GivePointsFlow — an Odia reader', () => {
+  it('sees each work in Odia, and a work with no Odia name in English (never blank)', async () => {
+    useLangStore.setState({ lang: 'or', explicit: true });
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByText('रमेश'));
+    // `NAMED` has an Odia name; `OTHER` is like a work typed by an admin: no Odia, so English.
+    expect(await screen.findByText('DU ଆଇଲାଣ୍ଡ ସଫା କରିବା')).toBeInTheDocument();
+    expect(screen.getByText('Other cleaning work')).toBeInTheDocument();
+    expect(screen.queryByText('DU आईलैंड की सफाई')).not.toBeInTheDocument();
+    expect(screen.queryByText('DU island cleaning')).not.toBeInTheDocument();
+  });
+
+  it('finds a work by typing Odia letters', async () => {
+    useLangStore.setState({ lang: 'or', explicit: true });
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByText('रमेश'));
+    await user.type(await screen.findByPlaceholderText('କାମ ଖୋଜନ୍ତୁ…'), 'ଆଇଲାଣ୍ଡ');
+    expect(await screen.findByText('DU ଆଇଲାଣ୍ଡ ସଫା କରିବା')).toBeInTheDocument();
+    expect(screen.queryByText('Other cleaning work')).not.toBeInTheDocument();
+  });
+
+  it('still shows the Hindi name to a Hindi reader and the English name to an English reader', async () => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+    const user = userEvent.setup();
+    open();
+    await user.click(screen.getByText('रमेश'));
+    expect(await screen.findByText('DU island cleaning')).toBeInTheDocument();
+    expect(screen.queryByText('DU ଆଇଲାଣ୍ଡ ସଫା କରିବା')).not.toBeInTheDocument();
   });
 });

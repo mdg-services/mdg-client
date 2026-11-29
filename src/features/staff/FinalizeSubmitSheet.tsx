@@ -230,7 +230,7 @@ export function FinalizeSubmitSheet({
                     type="button"
                     onClick={() => setFile(null)}
                     aria-label={t('staff.removeLine')}
-                    className="absolute right-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white active:bg-black/70"
+                    className="absolute end-2 top-2 flex h-9 w-9 items-center justify-center rounded-full bg-black/50 text-white active:bg-black/70"
                   >
                     <X width={18} strokeWidth={2} />
                   </button>

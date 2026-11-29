@@ -64,7 +64,7 @@ export function SetupSummary({ onOpen }: { onOpen: () => void }) {
         className="flex min-h-12 w-full items-center justify-between border-t border-wa-divider px-3.5 py-2 text-cta text-wa-accent-strong active:bg-wa-row-active"
       >
         {t('today.setup.continue')}
-        <ChevronRight width={18} strokeWidth={2} aria-hidden />
+        <ChevronRight width={18} strokeWidth={2} className="rtl:-scale-x-100" aria-hidden />
       </button>
     </section>
   );

@@ -498,22 +498,22 @@ describe('MessageBubble — the bubble itself', () => {
     expect(mine.container.firstElementChild!.className).toContain('justify-end');
   });
 
-  it('draws the tail on the first bubble of a run only: top-left for theirs, top-right for mine', () => {
+  it('draws the tail on the first bubble of a run only: at the start for theirs, at the end for mine', () => {
     const first = render(<MessageBubble message={makeMessage()} mine={false} first />);
     expect(first.container.querySelector('[data-tail]')).toBeTruthy();
-    expect(first.container.querySelector('.bg-wa-in')!.className).toContain('rounded-tl-none');
+    expect(first.container.querySelector('.bg-wa-in')!.className).toContain('rounded-ss-none');
     first.unmount();
 
     const inside = render(<MessageBubble message={makeMessage()} mine={false} first={false} />);
     expect(inside.container.querySelector('[data-tail]')).toBeNull();
-    expect(inside.container.querySelector('.bg-wa-in')!.className).not.toContain('rounded-tl-none');
+    expect(inside.container.querySelector('.bg-wa-in')!.className).not.toContain('rounded-ss-none');
     inside.unmount();
 
     const mine = render(<MessageBubble message={makeMessage()} mine first />);
-    expect(mine.container.querySelector('.bg-wa-out')!.className).toContain('rounded-tr-none');
+    expect(mine.container.querySelector('.bg-wa-out')!.className).toContain('rounded-se-none');
     const tail = mine.container.querySelector('[data-tail]')!;
     expect(tail.getAttribute('class')).toContain('text-wa-out');
-    expect(tail.getAttribute('class')).toContain('-right-[7px]');
+    expect(tail.getAttribute('class')).toContain('-end-[7px]');
   });
 
   it('a bubble drawn on its own counts as a run of one and gets a tail', () => {
@@ -521,13 +521,13 @@ describe('MessageBubble — the bubble itself', () => {
     expect(container.querySelector('[data-tail]')).toBeTruthy();
   });
 
-  it('carries its time inside the bubble, at the bottom-right', () => {
+  it('carries its time inside the bubble, at the bottom corner on the end side', () => {
     const { container } = renderBubble(makeMessage({ senderId: 'x' }), false);
     const time = screen.getByText(/^12:0\d/);
     const bubble = container.querySelector('.bg-wa-in')!;
     expect(bubble.contains(time)).toBe(true);
     // Absolutely placed in the corner, not a row of its own below the bubble.
-    expect(time.closest('.absolute')?.className).toContain('right-');
+    expect(time.closest('.absolute')?.className).toContain('end-');
     expect(time.closest('.absolute')?.className).toContain('bottom-');
   });
 

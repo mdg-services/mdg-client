@@ -143,7 +143,7 @@ function Bar({ active }: { active: Tab }) {
                   <span
                     role="img"
                     aria-label={tab.badgeLabel}
-                    className="absolute -right-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-wa-badge px-1 text-micro font-medium leading-none text-white"
+                    className="absolute -end-1 -top-1 inline-flex h-[18px] min-w-[18px] items-center justify-center rounded-full bg-wa-badge px-1 text-micro font-medium leading-none text-white"
                   >
                     {tab.badge > 99 ? '99+' : tab.badge}
                   </span>

@@ -305,7 +305,7 @@ function PendingLineRow({
     <li className="flex items-center gap-2 rounded-lg bg-surface px-2 py-1.5">
       <div className="min-w-0 flex-1">
         <p className="truncate text-meta text-text">
-          {pick(lang, line.labelEn, line.labelHi)}
+          {pick(lang, line.labelEn, line.labelHi, line.labelOr)}
         </p>
         {/*
           For a catch-all work the description IS the work — "Other cleaning work"
@@ -325,7 +325,7 @@ function PendingLineRow({
       </div>
 
       {isRupee ? (
-        <div className="flex shrink-0 items-center gap-1 rounded-lg border border-border-strong bg-surface-2 px-2">
+        <div dir="ltr" className="flex shrink-0 items-center gap-1 rounded-lg border border-border-strong bg-surface-2 px-2">
           <span className="text-meta font-semibold text-text-muted">₹</span>
           <input
             value={amountText}
@@ -333,7 +333,7 @@ function PendingLineRow({
             disabled={disabled}
             inputMode="decimal"
             aria-label={t('staff.amountRupees')}
-            className="h-8 w-20 bg-transparent text-right text-body text-text outline-none disabled:opacity-60"
+            className="h-8 w-20 bg-transparent text-end text-body text-text outline-none disabled:opacity-60"
           />
         </div>
       ) : isPerUnit ? (
@@ -362,7 +362,7 @@ function PendingLineRow({
         </div>
       ) : null}
 
-      <span className="w-12 shrink-0 text-right text-meta font-semibold tabular-nums text-text">
+      <span className="w-12 shrink-0 text-end text-meta font-semibold tabular-nums text-text">
         {fmtPoints(line.points)}
       </span>
       <button

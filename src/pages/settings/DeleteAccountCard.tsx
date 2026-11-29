@@ -109,7 +109,7 @@ function DeleteConfirm({
         <p id="delete-account-title" className="text-heading text-wa-bar-text">
           {t('account.deleteTitle')}
         </p>
-        <ul className="mt-3 flex list-disc flex-col gap-2 pl-5 text-meta text-wa-meta">
+        <ul className="mt-3 flex list-disc flex-col gap-2 ps-5 text-meta text-wa-meta">
           <li>{t('account.deleteNow')}</li>
           {allOutlets ? <li>{t('account.deleteAllOutlets')}</li> : null}
           <li>{t('account.deleteWipe', { days })}</li>

@@ -1,5 +1,13 @@
 import * as React from 'react';
 
+/**
+ * This screen has to read in every language at once: it is drawn when the app
+ * itself failed to load, so the language store and the catalog may be exactly what
+ * is missing. Hindi and English as before, now Odia too, each its own piece.
+ */
+const ODIA_DIDNT_LOAD = 'କିଛି ଲୋଡ୍ ହୋଇପାରିଲା ନାହିଁ।';
+const TRY_AGAIN = ['दोबारा कोशिश करें', 'ପୁନର୍ବାର ଚେଷ୍ଟା କରନ୍ତୁ', 'Try again'].join(' · ');
+
 interface Props {
   children: React.ReactNode;
   /** Override the reload action — mainly so tests don't hit window.location. */
@@ -51,13 +59,17 @@ export class ChunkErrorBoundary extends React.Component<
             कुछ लोड नहीं हो पाया।
             <br />
             <span className="text-text-subtle">Something didn’t load.</span>
+            <br />
+            <span lang="or" className="text-text-subtle leading-relaxed">
+              {ODIA_DIDNT_LOAD}
+            </span>
           </p>
           <button
             type="button"
             onClick={this.handleReload}
             className="rounded-full bg-brand px-5 py-2 text-cta text-text-inverse"
           >
-            दोबारा कोशिश करें · Try again
+            {TRY_AGAIN}
           </button>
         </div>
       );

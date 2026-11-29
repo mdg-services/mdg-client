@@ -34,7 +34,7 @@ export function AutopayCard({ autopay }: { autopay: DealerAutopay | null }) {
             <p className="break-words text-subheading text-text">{t('autopay.title')}</p>
             <p className="mt-1 text-body text-text-muted">{t('autopay.sub.unknown')}</p>
           </div>
-          <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle" aria-hidden />
+          <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle rtl:-scale-x-100" aria-hidden />
         </Link>
       </Card>
     );
@@ -50,13 +50,13 @@ export function AutopayCard({ autopay }: { autopay: DealerAutopay | null }) {
           <p className="break-words text-subheading text-text">{t('autopay.title')}</p>
           <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
             <p className="text-display font-bold tabular-nums text-text">
-              {formatPaise(autopay.amountPaise)}
+              <bdi dir="ltr">{formatPaise(autopay.amountPaise)}</bdi>
             </p>
             <AutopayChip state={autopay.state} />
           </div>
           <p className="mt-1 text-body text-text-muted">{autopaySubtitle(t, lang, autopay)}</p>
         </div>
-        <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle" aria-hidden />
+        <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle rtl:-scale-x-100" aria-hidden />
       </Link>
     </Card>
   );

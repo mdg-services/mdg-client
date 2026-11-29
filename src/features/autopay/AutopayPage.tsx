@@ -41,7 +41,7 @@ function ChatRow({ title, description }: { title: string; description?: string }
       <button
         type="button"
         onClick={openChat}
-        className="flex min-h-[64px] w-full items-center gap-4 rounded-2xl p-4 text-left active:bg-surface-2"
+        className="flex min-h-[64px] w-full items-center gap-4 rounded-2xl p-4 text-start active:bg-surface-2"
       >
         <MessageCircle
           width={24}
@@ -56,7 +56,7 @@ function ChatRow({ title, description }: { title: string; description?: string }
             <span className="block text-body text-text-muted">{description}</span>
           ) : null}
         </span>
-        <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle" aria-hidden />
+        <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle rtl:-scale-x-100" aria-hidden />
       </button>
     </Card>
   );

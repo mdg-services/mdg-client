@@ -232,7 +232,7 @@ function SetupSheet({
             type="button"
             onClick={onClose}
             aria-label={t('common.dismiss')}
-            className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-wa-meta active:bg-wa-row-active"
+            className="-me-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-wa-meta active:bg-wa-row-active"
           >
             <X width={20} strokeWidth={1.75} />
           </button>

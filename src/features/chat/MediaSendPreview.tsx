@@ -142,7 +142,7 @@ export function MediaSendPreview({
                     type="button"
                     aria-label={t('composer.dropPhoto')}
                     onClick={() => onRemove(item.id)}
-                    className="absolute -right-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-wa-viewer"
+                    className="absolute -end-1 -top-1 flex h-5 w-5 items-center justify-center rounded-full bg-white text-wa-viewer"
                   >
                     <X width={12} strokeWidth={3} />
                   </button>
@@ -185,7 +185,7 @@ export function MediaSendPreview({
           disabled={sending}
           className={cn(roundButton, 'h-12 w-12 bg-wa-accent disabled:cursor-not-allowed')}
         >
-          {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} />}
+          {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />}
         </button>
       </div>
     </div>

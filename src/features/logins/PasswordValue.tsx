@@ -78,9 +78,13 @@ export function PasswordValue({
   return (
     <div>
       <div className="flex items-center gap-1">
+        {/* Left to right in every language (a password's characters keep their order), flush with
+            the label above it in a right-to-left page. The copy and Show buttons that follow sit
+            on the end side by themselves. */}
         <span
           data-testid="password-value"
-          className="min-w-0 flex-1 select-text break-all font-mono text-body text-text"
+          dir="ltr"
+          className="min-w-0 flex-1 select-text break-all font-mono text-body text-text rtl:text-right"
         >
           {isShown ? shown : DOTS}
         </span>

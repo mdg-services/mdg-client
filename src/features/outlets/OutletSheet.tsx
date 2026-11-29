@@ -90,7 +90,7 @@ export function OutletSheet({
                   aria-checked={here}
                   disabled={switchOutlet.isPending && !busy}
                   onClick={() => go(pump)}
-                  className="flex min-h-[56px] w-full items-center gap-4 px-6 text-left text-body text-wa-bar-text active:bg-wa-row-active disabled:opacity-50"
+                  className="flex min-h-[56px] w-full items-center gap-4 px-6 text-start text-body text-wa-bar-text active:bg-wa-row-active disabled:opacity-50"
                 >
                   <span
                     aria-hidden
@@ -102,7 +102,9 @@ export function OutletSheet({
                     {here ? <span className="h-2.5 w-2.5 rounded-full bg-wa-accent" /> : null}
                   </span>
                   <span className="min-w-0 flex-1">
-                    <span className="block truncate font-medium">{dealerCodeLabel(pump.code)}</span>
+                    <span className="block truncate font-medium">
+                      <bdi dir="ltr">{dealerCodeLabel(pump.code)}</bdi>
+                    </span>
                     {here || busy ? (
                       <span className="block truncate text-meta text-wa-meta">
                         {busy

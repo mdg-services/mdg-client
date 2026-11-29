@@ -370,6 +370,21 @@
     transform: translateX(250%);
   }
 }
+/* Right to left (Urdu): the bar starts at the right end and runs to the left. The same
+   sums as above with every sign turned over; left to right is untouched. */
+html[dir='rtl'] .nav-progress::before {
+  left: auto;
+  right: 0;
+  animation-name: nav-progress-rtl;
+}
+@keyframes nav-progress-rtl {
+  from {
+    transform: translateX(100%);
+  }
+  to {
+    transform: translateX(-250%);
+  }
+}
 
 /* Jump-to-quoted-message: a 2s background pulse on the landed-on bubble row.
    Applied imperatively (classList) by MessageList so only that row repaints. */
@@ -441,4 +456,54 @@
 .flow-dense .text-cta {
   font-size: 0.9375rem;
   line-height: 1.25rem;
+}
+
+/* THE INDIAN SCRIPTS NEED MORE ROOM THAN LATIN OR DEVANAGARI (ADR 0062).
+   Everything here applies only while the reader's language is one of them: the app
+   sets <html lang> from the language store (store/lang.ts), so a Hindi or English
+   reader sees none of it. (Odia was first, 21 Nov; Bengali, Telugu, Tamil, Gujarati,
+   Kannada, Malayalam, Gurmukhi and Urdu share the same needs.)
+   - Their letters stack vowel signs above and conjuncts below the line, and are
+     taller than Latin ones. Tight line heights (`leading-none/tight/snug`, about
+     1 to 1.4) cut them off or make two lines touch, so they are lifted to 1.5
+     (Urdu, whose Naskh letters run high and low, to 1.7).
+   - `truncate` and `line-clamp-*` boxes clip at the edge of their last line, so the
+     line height they sit on matters most: lifted to 1.5 above, never padded (padding
+     under a clamp would show a sliver of the line it hides).
+   - Letter-spacing pulls the parts of a conjunct apart (and cuts Arabic-script
+     letters off from each other); these scripts have no capitals either, so
+     `uppercase tracking-wider` labels lose nothing by dropping it.
+   - 11px is too small to read a conjunct on a cheap screen: lifted to 12px. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  :is(.leading-none, .leading-tight, .leading-snug, .leading-\[1\.35\], .leading-\[1\.4\]) {
+  line-height: 1.5;
+}
+html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal, .leading-\[1\.35\], .leading-\[1\.4\]) {
+  line-height: 1.7;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  :is(.tracking-tight, .tracking-wide, .tracking-wider, h1, h2, h3) {
+  letter-spacing: normal;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .text-\[11px\] {
+  font-size: 12px;
+}
+
+/* RIGHT TO LEFT (Urdu). <html dir="rtl"> is set with the language (store/lang.ts); logical
+   Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) follow it by themselves.
+   What does not mirror by itself is handled with `rtl:` variants at the component: arrows
+   and chevrons (`rtl:-scale-x-100`), sliders, progress bars. Numbers, phone numbers, codes,
+   e-mail addresses and links stay left-to-right inside a right-to-left line: `bdi`/`dir="ltr"`
+   wrappers, and the rule below for form fields that hold them. */
+html[dir='rtl'] input[type='tel'],
+html[dir='rtl'] input[type='email'],
+html[dir='rtl'] input[type='url'],
+html[dir='rtl'] input[type='number'],
+html[dir='rtl'] input[inputmode='numeric'],
+html[dir='rtl'] input[inputmode='tel'],
+html[dir='rtl'] input[inputmode='decimal'],
+html[dir='rtl'] .dk-ltr {
+  direction: ltr;
+  text-align: start;
 }

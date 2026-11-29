@@ -137,7 +137,7 @@ export function SettingsPage() {
         <button
           type="button"
           onClick={() => navigate('/settings/profile')}
-          className="flex w-full items-center gap-4 border-b border-wa-divider px-4 py-4 text-left active:bg-wa-row-active"
+          className="flex w-full items-center gap-4 border-b border-wa-divider px-4 py-4 text-start active:bg-wa-row-active"
         >
           <Avatar name={user.name} size={64} />
           <span className="min-w-0 flex-1">
@@ -148,7 +148,9 @@ export function SettingsPage() {
               {roleLabel(user.role, t)}
             </span>
             {contact ? (
-              <span className="block truncate text-meta text-wa-meta">{contact}</span>
+              <span className="block truncate text-meta text-wa-meta">
+                <bdi dir="ltr">{contact}</bdi>
+              </span>
             ) : null}
           </span>
         </button>
@@ -269,6 +271,7 @@ export function SettingsPage() {
           />
           <Row
             icon={LogOut}
+            mirror
             title={t('settings.logout')}
             danger
             onClick={() => setConfirmingLogout(true)}
@@ -293,19 +296,22 @@ function Row({
   subtitle,
   onClick,
   danger,
+  mirror,
 }: {
   icon: LucideIcon;
   title: string;
   subtitle?: string;
   onClick: () => void;
   danger?: boolean;
+  /** A direction-bearing icon (the log-out arrow): turned to face the reading direction. */
+  mirror?: boolean;
 }) {
   return (
     <li>
       <button
         type="button"
         onClick={onClick}
-        className="flex min-h-[64px] w-full items-center gap-6 px-5 py-2.5 text-left active:bg-wa-row-active"
+        className="flex min-h-[64px] w-full items-center gap-6 px-5 py-2.5 text-start active:bg-wa-row-active"
       >
         <span
           aria-hidden
@@ -314,7 +320,7 @@ function Row({
             danger ? 'text-danger' : 'text-wa-bar-icon',
           )}
         >
-          <Icon width={24} height={24} strokeWidth={1.75} />
+          <Icon width={24} height={24} strokeWidth={1.75} className={mirror ? 'rtl:-scale-x-100' : undefined} />
         </span>
         <span className="min-w-0 flex-1">
           <span

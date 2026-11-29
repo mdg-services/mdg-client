@@ -81,7 +81,7 @@ export function OwnWords({
             // A quiet link, not another pill: the choices stay the thing to tap.
             'inline-flex min-h-9 items-center justify-center gap-1 rounded-full text-wa-meta',
             'active:bg-wa-row-active disabled:opacity-45 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-focus-ring',
-            compact ? 'size-9 border border-dashed border-wa-meta/50' : 'px-1.5 text-left text-micro font-medium underline decoration-dotted underline-offset-4',
+            compact ? 'size-9 border border-dashed border-wa-meta/50' : 'px-1.5 text-start text-micro font-medium underline decoration-dotted underline-offset-4',
           )}
         >
           <Pencil aria-hidden width="1em" height="1em" strokeWidth={2} className={compact ? 'shrink-0 text-meta' : 'shrink-0'} />

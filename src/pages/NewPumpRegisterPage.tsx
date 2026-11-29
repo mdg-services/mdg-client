@@ -173,9 +173,9 @@ export function NewPumpRegisterPage() {
             type="button"
             onClick={goBack}
             aria-label={t('common.back')}
-            className="-ml-2 grid h-12 w-12 shrink-0 place-items-center rounded-full text-text active:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+            className="-ms-2 grid h-12 w-12 shrink-0 place-items-center rounded-full text-text active:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
           >
-            <ArrowLeft width={22} strokeWidth={1.75} />
+            <ArrowLeft width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />
           </button>
           <h1 className="min-w-0 flex-1 text-title text-text">{t('newPump.title')}</h1>
           <button
@@ -241,7 +241,7 @@ export function NewPumpRegisterPage() {
                 <button
                   type="button"
                   onClick={() => navigate(choiceHref)}
-                  className="mt-1 min-h-12 rounded-lg text-left text-meta font-medium text-brand underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+                  className="mt-1 min-h-12 rounded-lg text-start text-meta font-medium text-brand underline underline-offset-4 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
                 >
                   {t('newPump.runningPump')}
                 </button>

@@ -73,6 +73,47 @@ describe('readerBody', () => {
     expect(readerBody(notice, 'en')).toEqual({ text: 'Report', translated: false });
   });
 
+  it('gives an Odia reader their own words, marked as translated, and the original on a tap', () => {
+    const odia = makeMessage({
+      senderRole: 'admin',
+      body: 'Aapka DSR bhej diya hai.',
+      bodyLang: 'hl',
+      bodyByLang: {
+        hl: 'Aapka DSR bhej diya hai.',
+        en: 'Your DSR has been sent.',
+        or: 'ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।',
+      },
+    });
+    expect(readerBody(odia, 'or')).toEqual({ text: 'ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।', translated: true });
+    expect(readerBody(odia, 'or', true)).toEqual({
+      text: 'Aapka DSR bhej diya hai.',
+      translated: false,
+    });
+  });
+
+  it('shows an Odia writer their own words, and an English reader the English of an Odia message', () => {
+    const fromOdia = makeMessage({
+      body: 'ଆଜି 4,500 ଲିଟର ବିକ୍ରି',
+      bodyLang: 'or',
+      bodyByLang: { or: 'ଆଜି 4,500 ଲିଟର ବିକ୍ରି', en: 'Sold 4,500 litres today' },
+    });
+    expect(readerBody(fromOdia, 'or')).toEqual({ text: 'ଆଜି 4,500 ଲିଟର ବିକ୍ରି', translated: false });
+    expect(readerBody(fromOdia, 'en')).toEqual({ text: 'Sold 4,500 litres today', translated: true });
+    // Hindi reader with no Hindi translation yet: the writer's words, never an empty bubble.
+    expect(readerBody(fromOdia, 'hi')).toEqual({ text: 'ଆଜି 4,500 ଲିଟର ବିକ୍ରି', translated: false });
+  });
+
+  it('reads a notice MDG wrote in every language in Odia for an Odia reader, never as translated', () => {
+    const notice = makeMessage({
+      body: 'रिपोर्ट',
+      bodyByLang: { hi: 'रिपोर्ट', en: 'Report', or: 'ରିପୋର୍ଟ' },
+    });
+    expect(readerBody(notice, 'or')).toEqual({ text: 'ରିପୋର୍ଟ', translated: false });
+    // Missing Odia: the English, as the language's fallback says.
+    const noOdia = makeMessage({ body: 'रिपोर्ट', bodyByLang: { hi: 'रिपोर्ट', en: 'Report' } });
+    expect(readerBody(noOdia, 'or')).toEqual({ text: 'Report', translated: false });
+  });
+
   it('keeps the original for a reader whose translation was dropped (a number did not survive)', () => {
     const partial = makeMessage({ body: 'Aaj 4,500 litre', bodyLang: 'hl', bodyByLang: { hl: 'Aaj 4,500 litre' } });
     expect(readerBody(partial, 'en')).toEqual({ text: 'Aaj 4,500 litre', translated: false });
@@ -149,6 +190,52 @@ describe('the bubble', () => {
       />,
     );
     expect(screen.queryByTestId('translated-toggle')).toBeNull();
+  });
+
+  it("labels a manager's Odia translation in Odia and switches to the original and back on a tap", () => {
+    // Only a co-owner's or manager's translated words carry the label (ADR 0055); MDG's never do.
+    useLangStore.setState({ lang: 'or', explicit: false });
+    render(
+      <MessageBubble
+        message={makeMessage({
+          senderRole: 'dealer-manager',
+          senderName: 'Sunil',
+          body: 'Aapka DSR bhej diya hai.',
+          bodyLang: 'hl',
+          bodyByLang: { hl: 'Aapka DSR bhej diya hai.', or: 'ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।' },
+        })}
+        mine={false}
+      />,
+    );
+    expect(screen.getByText('ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।')).toBeInTheDocument();
+    const toggle = screen.getByTestId('translated-toggle');
+    // The label itself is Odia, never the English or Hindi one.
+    expect(toggle).toHaveTextContent('ଅନୁବାଦିତ · ମୂଳ ଦେଖନ୍ତୁ');
+    expect(toggle.textContent).toMatch(/[ଅ-ହ]/);
+    fireEvent.click(toggle);
+    expect(screen.getByText('Aapka DSR bhej diya hai.')).toBeInTheDocument();
+    expect(screen.getByTestId('translated-toggle')).toHaveTextContent('ମୂଳ · ଅନୁବାଦ ଦେଖନ୍ତୁ');
+    fireEvent.click(screen.getByTestId('translated-toggle'));
+    expect(screen.getByText('ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।')).toBeInTheDocument();
+    expect(screen.getByTestId('translated-toggle')).toHaveTextContent('ଅନୁବାଦିତ · ମୂଳ ଦେଖନ୍ତୁ');
+  });
+
+  it("shows MDG's words to an Odia reader in Odia with no label and no toggle (ADR 0055)", () => {
+    useLangStore.setState({ lang: 'or', explicit: false });
+    render(
+      <MessageBubble
+        message={makeMessage({
+          senderRole: 'admin',
+          body: 'Aapka DSR bhej diya hai.',
+          bodyLang: 'hl',
+          bodyByLang: { hl: 'Aapka DSR bhej diya hai.', or: 'ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।' },
+        })}
+        mine={false}
+      />,
+    );
+    expect(screen.getByText('ଆପଣଙ୍କ DSR ପଠାଯାଇଛି।')).toBeInTheDocument();
+    expect(screen.queryByTestId('translated-toggle')).toBeNull();
+    expect(screen.queryByText(/ଅନୁବାଦିତ/)).toBeNull();
   });
 
   it('has no label for the writer, or on a message that was never translated', () => {

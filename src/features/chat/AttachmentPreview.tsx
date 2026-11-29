@@ -5,6 +5,7 @@ import { Avatar, Spinner } from '@/components/ui';
 import { playableSrc } from '@/features/help/helpView';
 import { useWatchReport } from '@/features/yourVideos/useYourVideos';
 import { cn } from '@/lib/cn';
+import { isRtlPage } from '@/lib/dir';
 import {
   fetchFreshInlineUrl,
   useAttachmentDownload,
@@ -63,7 +64,10 @@ function Waveform({
     if (!el) return null;
     const rect = el.getBoundingClientRect();
     if (rect.width <= 0) return null;
-    return Math.min(1, Math.max(0, (clientX - rect.left) / rect.width));
+    // The strip reads from the start edge: the left in a left-to-right page, the right in a
+    // right-to-left one, so the bars, the knob and the finger all agree.
+    const fromStart = isRtlPage() ? rect.right - clientX : clientX - rect.left;
+    return Math.min(1, Math.max(0, fromStart / rect.width));
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
@@ -123,10 +127,14 @@ function Waveform({
       {knob ? (
         <span
           className={cn(
-            'absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full',
+            'absolute top-1/2 h-3 w-3 -translate-x-1/2 -translate-y-1/2 rounded-full rtl:translate-x-1/2',
             mine ? 'bg-wa-accent' : 'bg-wa-tick-read',
           )}
-          style={{ left: `${Math.min(100, Math.max(0, progress * 100))}%` }}
+          style={
+            isRtlPage()
+              ? { right: `${Math.min(100, Math.max(0, progress * 100))}%` }
+              : { left: `${Math.min(100, Math.max(0, progress * 100))}%` }
+          }
         />
       ) : null}
     </div>
@@ -149,7 +157,7 @@ export function StagedAttachmentChip({
         ? staged.peaks
         : pseudoPeaks(staged.id, WAVEFORM_BARS);
     return (
-      <div className="group relative flex items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 pr-8 shadow-sm">
+      <div className="group relative flex items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 pe-8 shadow-sm">
         <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-surface-2 text-wa-accent-strong">
           <Mic width={18} strokeWidth={1.75} />
         </span>
@@ -167,7 +175,7 @@ export function StagedAttachmentChip({
           type="button"
           onClick={onRemove}
           aria-label={t('chat.removeVoice')}
-          className="absolute right-1 top-1 rounded-full p-1 text-text-muted hover:bg-surface-2"
+          className="absolute end-1 top-1 rounded-full p-1 text-text-muted hover:bg-surface-2"
         >
           <X width={12} strokeWidth={2} />
         </button>
@@ -177,7 +185,7 @@ export function StagedAttachmentChip({
 
   const isImage = staged.kind === 'image';
   return (
-    <div className="group relative flex items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 pr-8 shadow-sm">
+    <div className="group relative flex items-center gap-2 rounded-xl border border-border bg-surface px-2.5 py-2 pe-8 shadow-sm">
       {isImage && staged.previewUrl ? (
         <img
           src={staged.previewUrl}
@@ -203,7 +211,7 @@ export function StagedAttachmentChip({
         type="button"
         onClick={onRemove}
         aria-label={t('chat.removeAttachment')}
-        className="absolute right-1 top-1 rounded-full p-1 text-text-muted hover:bg-surface-2"
+        className="absolute end-1 top-1 rounded-full p-1 text-text-muted hover:bg-surface-2"
       >
         <X width={12} strokeWidth={2} />
       </button>
@@ -423,7 +431,7 @@ export function VoiceMessage({
       <span
         className={cn(
           'absolute -bottom-0.5 flex h-[18px] w-[18px] items-center justify-center rounded-full bg-wa-chip',
-          mine ? '-right-0.5' : '-left-0.5',
+          mine ? '-end-0.5' : '-start-0.5',
           // A received note's mic turns blue once it has been played.
           !mine && played ? 'text-wa-tick-read' : 'text-wa-meta',
         )}
@@ -848,6 +856,9 @@ export function VideoMessage({
           preload="metadata"
           disablePictureInPicture
           controlsList="nodownload noremoteplayback"
+          // The timeline fills left to right in every language: the native controls follow the
+          // element's own direction, not the page's.
+          dir="ltr"
           aria-label={attachment.filename}
           onPlay={() => setStarted(true)}
           onTimeUpdate={watch.onTimeUpdate}
@@ -879,7 +890,7 @@ export function VideoMessage({
       {attachment.durationMs && !started && !failed ? (
         <span
           data-testid="video-duration"
-          className="pointer-events-none absolute left-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-meta tabular-nums leading-tight text-white"
+          className="pointer-events-none absolute start-2 top-2 rounded-full bg-black/60 px-2 py-0.5 text-meta tabular-nums leading-tight text-white"
         >
           {formatDuration(attachment.durationMs)}
         </span>
@@ -937,7 +948,7 @@ function DocumentAttachment({
           if (pdf) setReading(true);
           else void download(attachment, source);
         }}
-        className="flex w-full items-center gap-3 rounded-md bg-black/[0.06] px-2.5 py-2 text-left active:bg-black/10 disabled:opacity-70"
+        className="flex w-full items-center gap-3 rounded-md bg-black/[0.06] px-2.5 py-2 text-start active:bg-black/10 disabled:opacity-70"
       >
         <FileTypeBadge filename={attachment.filename} contentType={attachment.contentType} />
         <span className="min-w-0 flex-1">

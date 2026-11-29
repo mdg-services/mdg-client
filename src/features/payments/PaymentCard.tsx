@@ -53,7 +53,7 @@ export function PaymentCard({
           wide, and side by side they left the title three lines tall. */}
       <div className="mt-2 flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
         <p className="text-display font-bold tabular-nums text-text">
-          {formatPaise(payment.amountPaise)}
+          <bdi dir="ltr">{formatPaise(payment.amountPaise)}</bdi>
         </p>
         <PaymentStatusChip status={payment.status} />
       </div>
@@ -86,7 +86,7 @@ export function PaymentCard({
           className="flex items-center gap-2 rounded-2xl p-4 active:bg-surface-2"
         >
           {summary}
-          <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle" aria-hidden />
+          <ChevronRight width={20} height={20} className="shrink-0 text-text-subtle rtl:-scale-x-100" aria-hidden />
         </Link>
       ) : (
         <div className="p-4">{summary}</div>

@@ -468,7 +468,7 @@ export function TodayPage() {
  * and only the frame's border shows, whatever the column count.
  */
 const TILE_FRAME = 'overflow-hidden rounded-xl border border-border bg-surface';
-const TILE_GRID = '-mb-px -mr-px grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]';
+const TILE_GRID = '-mb-px -me-px grid grid-cols-[repeat(auto-fill,minmax(8.5rem,1fr))]';
 
 /** The dashed stand-ins shown while setup is running, with the one line that says why. */
 function GhostGrid({ isOwner }: { isOwner: boolean }) {

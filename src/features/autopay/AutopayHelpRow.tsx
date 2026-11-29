@@ -29,7 +29,7 @@ export function AutopayHelpRow({ autopay }: { autopay: DealerAutopay | null }) {
         <button
           type="button"
           onClick={() => navigate('/settings/autopay')}
-          className="flex min-h-[64px] w-full items-center gap-5 px-5 py-2.5 text-left active:bg-wa-row-active"
+          className="flex min-h-[64px] w-full items-center gap-5 px-5 py-2.5 text-start active:bg-wa-row-active"
         >
           <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center text-wa-bar-icon">
             <Repeat width={24} height={24} strokeWidth={1.75} />

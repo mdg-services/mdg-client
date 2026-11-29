@@ -135,7 +135,7 @@ function BannerBar({
           type="button"
           onClick={onClose}
           aria-label={t('billBanner.hide')}
-          className="-mr-2 grid h-8 w-8 shrink-0 place-items-center rounded-full active:bg-black/5"
+          className="-me-2 grid h-8 w-8 shrink-0 place-items-center rounded-full active:bg-black/5"
         >
           <X width={16} strokeWidth={2} aria-hidden />
         </button>

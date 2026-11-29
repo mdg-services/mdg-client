@@ -55,7 +55,7 @@ export function AlertCard({
         type="button"
         onClick={() => onOpen(item.report)}
         aria-label={`${t('today.seeDetails')}: ${item.headline}`}
-        className="flex min-h-12 w-full items-center gap-1 px-4 pb-3 pt-1 text-left text-cta text-text underline-offset-4 active:underline"
+        className="flex min-h-12 w-full items-center gap-1 px-4 pb-3 pt-1 text-start text-cta text-text underline-offset-4 active:underline"
       >
         {t('today.seeDetails')}
         <ChevronRight className="size-5 shrink-0 rtl:rotate-180" strokeWidth={2} aria-hidden />

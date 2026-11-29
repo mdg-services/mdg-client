@@ -63,7 +63,7 @@ export function ChatSearchBar({
       <AppBarIconButton
         label={t('common.back')}
         onClick={onClose}
-        icon={<ArrowLeft width={24} strokeWidth={2} />}
+        icon={<ArrowLeft width={24} strokeWidth={2} className="rtl:-scale-x-100" />}
       />
       <input
         ref={inputRef}
@@ -96,7 +96,7 @@ export function ChatSearchBar({
             onClick={onRetry}
             className="shrink-0 rounded-full px-2 py-1 text-meta text-danger active:bg-wa-row-active"
           >
-            {status}
+            <bdi>{status}</bdi>
           </button>
         ) : (
           <span
@@ -106,7 +106,11 @@ export function ChatSearchBar({
               statusTone === 'error' ? 'text-danger' : 'text-wa-meta',
             )}
           >
-            {status}
+            {/* "3 of 12" is a sentence with figures in it. In a right-to-left page the bar's own
+                direction would turn it into "12 of 3"; `bdi` reads it by its own first letter (an
+                English or Hinglish sentence left to right, an Urdu one right to left) and keeps
+                the figures where its words put them. */}
+            <bdi>{status}</bdi>
           </span>
         )
       ) : null}
@@ -171,7 +175,7 @@ export function ChatSelectionBar({
         <AppBarIconButton
           label={t('chat.reply')}
           onClick={onReply}
-          icon={<Reply width={22} strokeWidth={2} />}
+          icon={<Reply width={22} strokeWidth={2} className="rtl:-scale-x-100" />}
         />
       ) : null}
       {onCopy ? (

@@ -1,4 +1,5 @@
 import type { Lang } from '@/store/lang';
+import { monthNames, weekdayNames } from '@dk/shared';
 
 import { sayWords, type Words } from '../../types';
 
@@ -64,24 +65,6 @@ export function pct(n: number): string {
 
 // ── days and clocks ─────────────────────────────────────────────────────────
 
-const MONTHS: Record<Lang, readonly string[]> = {
-  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
-  hl: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-};
-
-const WEEKDAYS_SHORT: Record<Lang, readonly string[]> = {
-  hi: ['रवि', 'सोम', 'मंगल', 'बुध', 'गुरु', 'शुक्र', 'शनि'],
-  hl: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-  en: ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'],
-};
-
-const WEEKDAYS_LONG: Record<Lang, readonly string[]> = {
-  hi: ['रविवार', 'सोमवार', 'मंगलवार', 'बुधवार', 'गुरुवार', 'शुक्रवार', 'शनिवार'],
-  hl: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-  en: ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday'],
-};
-
 interface DayParts {
   y: number;
   m: number; // 1-12
@@ -128,27 +111,27 @@ export function daysFromToday(day: string | null | undefined, now: number = Date
 export function dayWords(day: string, lang: Lang): string {
   const p = dayParts(day);
   if (!p) return day;
-  return `${p.d} ${MONTHS[lang][p.m - 1]}`;
+  return `${p.d} ${monthNames(lang)[p.m - 1]}`;
 }
 
 /** "Mon 23 Nov". */
 export function dayWithWeekday(day: string, lang: Lang): string {
   const p = dayParts(day);
   if (!p) return day;
-  return `${WEEKDAYS_SHORT[lang][p.dow]} ${p.d} ${MONTHS[lang][p.m - 1]}`;
+  return `${weekdayNames(lang, 'short')[p.dow]} ${p.d} ${monthNames(lang)[p.m - 1]}`;
 }
 
 /** "Mon 23" for a narrow strip cell. */
 export function weekdayAndDate(day: string, lang: Lang): string {
   const p = dayParts(day);
   if (!p) return day;
-  return `${WEEKDAYS_SHORT[lang][p.dow]} ${p.d}`;
+  return `${weekdayNames(lang, 'short')[p.dow]} ${p.d}`;
 }
 
 /** The weekday of a day in words: "Monday". */
 export function weekdayLong(day: string, lang: Lang): string {
   const p = dayParts(day);
-  return p ? WEEKDAYS_LONG[lang][p.dow]! : day;
+  return p ? weekdayNames(lang, 'long')[p.dow]! : day;
 }
 
 /** "last Monday" / "पिछले सोमवार" / "pichhle Monday". */

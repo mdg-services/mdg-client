@@ -150,7 +150,7 @@ export function StopAutopayDialog({
                   disabled={saving}
                   onClick={() => setReason((current) => toggleReason(current, r))}
                   className={cn(
-                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-left text-body text-wa-bar-text disabled:opacity-70',
+                    'inline-flex min-h-[44px] items-center gap-1.5 rounded-full border px-4 py-2 text-start text-body text-wa-bar-text disabled:opacity-70',
                     picked
                       ? 'border-wa-accent bg-wa-accent/10 font-medium'
                       : 'border-border-strong active:bg-wa-row-active',
@@ -186,7 +186,7 @@ export function StopAutopayDialog({
           type="button"
           disabled={saving}
           onClick={askInChat}
-          className="mt-3 min-h-[44px] w-full py-2 text-left text-cta text-wa-accent disabled:opacity-70"
+          className="mt-3 min-h-[44px] w-full py-2 text-start text-cta text-wa-accent disabled:opacity-70"
         >
           {t(helpLineKey(autopay, refund))}
         </button>

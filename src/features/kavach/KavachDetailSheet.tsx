@@ -128,7 +128,7 @@ export function KavachDetailSheet({
           <section aria-labelledby="kavach-detail-last">
             <h3 id="kavach-detail-last" className="mb-2 text-subheading text-text">
               {t('kavach.detail.last')}
-              <span className="ml-2 text-meta font-normal text-text-muted">{dayWords(data.lastApproved.at, lang)}</span>
+              <span className="ms-2 text-meta font-normal text-text-muted">{dayWords(data.lastApproved.at, lang)}</span>
             </h3>
             <Files files={data.lastApproved.files} />
           </section>

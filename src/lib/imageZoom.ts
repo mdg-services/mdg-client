@@ -209,6 +209,13 @@ export function distance(a: Point, b: Point): number {
  * between them: a zoomed picture is panned, an unzoomed one is swiped. These are
  * the numbers for the second case — which way a drag is going, and what to do
  * when the finger lifts.
+ *
+ * SCREEN TERMS, NOT READING TERMS. Every distance and speed here is on the glass:
+ * `dx > 0` is a finger moving to the RIGHT, whichever way the page reads, and
+ * nothing in this file looks at `<html dir>`. A page that reads right to left
+ * (Urdu) puts the next picture on the left, so its caller multiplies `dx` and `vx`
+ * by `dirSign()` (lib/dir.ts) before asking `pageDirection`, and multiplies the
+ * strip's offset by it again before drawing. See MediaViewer.
  */
 
 /** Movement past this settles which way a one-finger drag is going. */
@@ -280,7 +287,9 @@ export function releaseVelocity(samples: MoveSample[]): { vx: number; vy: number
 
 /**
  * Which way a page turns on release: +1 for the NEXT picture (the finger went
- * left), −1 for the PREVIOUS one (it went right), 0 for "put it back".
+ * left), −1 for the PREVIOUS one (it went right), 0 for "put it back". Left and
+ * right are the glass's; in a right-to-left page pass `dx * dirSign()` and
+ * `vx * dirSign()`, so a finger going right asks for the next picture.
  */
 export function pageDirection(dx: number, vx: number, width: number): -1 | 0 | 1 {
   const far = Math.abs(dx) > width * PAGE_FRACTION;

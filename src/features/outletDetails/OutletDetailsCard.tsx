@@ -270,7 +270,7 @@ function QuestionRow({
       <p id={`${fieldId}-label`} className="mb-1 break-words text-meta font-medium leading-snug">
         {label}
         {question.required ? (
-          <span className="ml-1.5 text-meta font-normal text-wa-meta">{t('common.required')}</span>
+          <span className="ms-1.5 text-meta font-normal text-wa-meta">{t('common.required')}</span>
         ) : null}
       </p>
       {help ? (
@@ -325,7 +325,7 @@ function BigButton({
       disabled={disabled}
       onClick={onClick}
       className={cn(
-        'flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border-2 px-3 py-1.5 text-left text-body font-medium leading-snug text-wa-bubble-text active:bg-black/10 disabled:opacity-60',
+        'flex min-h-11 w-full items-center justify-between gap-2 rounded-lg border-2 px-3 py-1.5 text-start text-body font-medium leading-snug text-wa-bubble-text active:bg-black/10 disabled:opacity-60',
         chosen ? 'border-wa-accent bg-wa-row-active' : 'border-wa-divider bg-wa-in',
       )}
     >

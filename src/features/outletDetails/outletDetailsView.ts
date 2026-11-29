@@ -1,3 +1,4 @@
+import { collatorLocale, momentWords } from '@/lib/dateText';
 import type { Lang } from '@/store/lang';
 import type {
   OutletDetailKind,
@@ -38,21 +39,29 @@ export function isOutletDetailsView(data: unknown): data is OutletDetailsView {
   return Array.isArray((data as Partial<OutletDetailsView>).questions);
 }
 
-/** The words in the reader's language, falling back to the other one rather than to nothing. */
+/**
+ * The words in the reader's language, falling back along the language's own
+ * fallback (Odia → English) and then to the other one rather than to nothing.
+ */
 export function pickWords(words: OutletDetailWords | undefined, lang: Lang): string {
   if (!words) return '';
+  if (lang === 'or') return (words.or || words.en || words.hi) ?? '';
   return (lang === 'hi' ? words.hi || words.en : words.en || words.hi) ?? '';
 }
 
 /**
- * One option's label. A state reads "हरियाणा (Haryana)" on the Hindi screen and
- * "Haryana" on the English one (the same as the bill-to card's list), so a dealer
- * who knows the English name can still find it.
+ * One option's label. A state reads "हरियाणा (Haryana)" on the Hindi screen,
+ * "ହରିୟାଣା (Haryana)" on the Odia one and "Haryana" on the English one (the same as
+ * the bill-to card's list), so a dealer who knows the English name can still find it.
  */
 export function optionLabel(kind: OutletDetailKind, option: OutletDetailOption, lang: Lang): string {
   if (kind === 'state' && lang === 'hi') {
     const { hi, en } = option.label;
     return hi && en && hi !== en ? `${hi} (${en})` : hi || en || option.value;
+  }
+  if (kind === 'state' && lang === 'or') {
+    const { or, en } = option.label;
+    return or && en && or !== en ? `${or} (${en})` : or || en || option.value;
   }
   return pickWords(option.label, lang) || option.value;
 }
@@ -69,7 +78,7 @@ export function orderedOptions(
   if (question.kind !== 'state') return rows;
   let collator: Intl.Collator;
   try {
-    collator = new Intl.Collator(lang === 'hi' ? 'hi' : 'en');
+    collator = new Intl.Collator(collatorLocale(lang));
   } catch {
     collator = new Intl.Collator();
   }
@@ -164,11 +173,7 @@ export function formatDay(day: string, lang: Lang): string {
   const date = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (Number.isNaN(date.getTime())) return day;
   try {
-    return date.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-    });
+    return momentWords(date, lang, { day: true, month: 'short', year: true });
   } catch {
     return day;
   }

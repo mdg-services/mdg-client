@@ -677,3 +677,87 @@ describe('MediaViewer — nothing to show', () => {
     expect(screen.queryByTestId('media-viewer')).toBeNull();
   });
 });
+
+// ── Which way the page reads ────────────────────────────────────────────────
+// Urdu reads right to left: the next picture sits on the LEFT, so a finger going right and the
+// left arrow key both mean "next". Left to right is the opposite, and is what every other
+// language has always had. The page direction is read at the moment of the gesture.
+
+describe.each([
+  { dir: 'ltr', next: 'ArrowRight', previous: 'ArrowLeft', toNext: [300, 100], toPrevious: [100, 300] },
+  { dir: 'rtl', next: 'ArrowLeft', previous: 'ArrowRight', toNext: [100, 300], toPrevious: [300, 100] },
+] as const)('MediaViewer — a $dir page', ({ dir, next, previous, toNext, toPrevious }) => {
+  beforeEach(() => {
+    document.documentElement.dir = dir;
+  });
+  afterEach(() => {
+    document.documentElement.dir = 'ltr';
+  });
+
+  it(`${next} goes to the next picture and ${previous} to the previous one`, async () => {
+    renderViewer();
+    layOut();
+    fireEvent.keyDown(window, { key: next });
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic2.jpg');
+    fireEvent.keyDown(window, { key: next });
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic3.jpg');
+    fireEvent.keyDown(window, { key: previous });
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic2.jpg');
+  });
+
+  it('a swipe towards the next picture turns forward, the other way turns back', async () => {
+    renderViewer();
+    layOut();
+    drag(frame(), [toNext[0]!, 400], [toNext[1]!, 400]);
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic2.jpg');
+    layOut();
+    drag(frame(), [toPrevious[0]!, 400], [toPrevious[1]!, 400]);
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic1.jpg');
+  });
+
+  it('the strip follows the finger on the glass, and slides the way the next picture is', async () => {
+    renderViewer({ initialKey: three[1]!.key });
+    layOut();
+    fireEvent.touchStart(frame(), { touches: [touch(toNext[0]!, 400)] });
+    fireEvent.touchMove(frame(), { touches: [touch((toNext[0]! + toNext[1]!) / 2, 400)] });
+    fireEvent.touchMove(frame(), { touches: [touch(toNext[1]!, 400)] });
+    // 200 px of finger, all of it on screen, in the finger's own direction.
+    expect(track().style.transform).toBe(`translate3d(${toNext[1]! - toNext[0]!}px, 0px, 0)`);
+    fireEvent.touchEnd(frame(), { touches: [] });
+    // It lands on the next picture; the strip was eased towards where that picture sat.
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic3.jpg');
+  });
+
+  it('gives a little against the first picture, and a pull there asks for older ones', async () => {
+    const onNeedOlder = vi.fn();
+    renderViewer({ hasOlder: true, onNeedOlder });
+    layOut();
+    expect(onNeedOlder).toHaveBeenCalledTimes(1);
+    // Towards the previous picture, which does not exist: 30% of the 200 px shows.
+    fireEvent.touchStart(frame(), { touches: [touch(toPrevious[0]!, 400)] });
+    fireEvent.touchMove(frame(), { touches: [touch((toPrevious[0]! + toPrevious[1]!) / 2, 400)] });
+    fireEvent.touchMove(frame(), { touches: [touch(toPrevious[1]!, 400)] });
+    expect(track().style.transform).toBe(`translate3d(${(toPrevious[1]! - toPrevious[0]!) * 0.3}px, 0px, 0)`);
+    fireEvent.touchEnd(frame(), { touches: [] });
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic1.jpg');
+    expect(onNeedOlder).toHaveBeenCalledTimes(2);
+  });
+
+  it('keeps the arrow keys for a text box that has focus', async () => {
+    renderViewer();
+    layOut();
+    const box = document.createElement('textarea');
+    document.body.appendChild(box);
+    fireEvent.keyDown(box, { key: next });
+    await settle();
+    expect(activeImg()).toHaveAttribute('alt', 'pic1.jpg');
+    box.remove();
+  });
+});

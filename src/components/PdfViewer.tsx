@@ -116,7 +116,14 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
         ) : null}
       </div>
 
-      <div ref={scrollRef} className="min-h-0 flex-1 overflow-auto overscroll-contain">
+      <div
+        ref={scrollRef}
+        // The pages are pictures of paper that reads left to right: a page zoomed past the
+        // screen opens at its left edge, as in a left-to-right app. (The words of the loading
+        // and failed states keep the page's own direction.)
+        dir={state.status === 'ready' ? 'ltr' : undefined}
+        className="min-h-0 flex-1 overflow-auto overscroll-contain"
+      >
         {state.status === 'loading' ? (
           <div role="status" className="flex h-full flex-col items-center justify-center gap-3">
             <Spinner size={24} />
@@ -169,7 +176,7 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
       </div>
 
       {state.status === 'ready' ? (
-        <div className="safe-bottom pointer-events-none absolute bottom-4 right-4 flex flex-col gap-2">
+        <div className="safe-bottom pointer-events-none absolute bottom-4 end-4 flex flex-col gap-2">
           <button
             type="button"
             aria-label={t('pdf.zoomIn')}

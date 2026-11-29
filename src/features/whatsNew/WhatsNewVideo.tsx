@@ -155,7 +155,7 @@ export function WhatsNewVideo({
         <button
           type="button"
           onClick={onClose}
-          className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full pl-3 pr-4 text-cta active:bg-white/15"
+          className="flex h-12 min-w-12 items-center justify-center gap-2 rounded-full ps-3 pe-4 text-cta active:bg-white/15"
         >
           <X width={24} height={24} strokeWidth={1.75} aria-hidden />
           <span>{t('whatsNew.close')}</span>
@@ -177,6 +177,8 @@ export function WhatsNewVideo({
             preload="auto"
             disablePictureInPicture
             controlsList="nodownload noremoteplayback"
+            // A film runs, and its timeline fills, left to right in every language.
+            dir="ltr"
             aria-label={title}
             aria-hidden={ended || undefined}
             tabIndex={ended ? -1 : undefined}

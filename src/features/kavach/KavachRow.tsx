@@ -146,7 +146,7 @@ export function KavachRow({ item, section, send, onCamera, onChoose, onSheet, on
         <button
           type="button"
           onClick={() => onOpen(item)}
-          className="flex min-h-12 min-w-0 flex-1 flex-col items-start gap-1 text-left"
+          className="flex min-h-12 min-w-0 flex-1 flex-col items-start gap-1 text-start"
         >
           <span className="break-words text-subheading text-text">{title}</span>
           {line ? <span className="break-words text-body text-text-muted">{line}</span> : null}

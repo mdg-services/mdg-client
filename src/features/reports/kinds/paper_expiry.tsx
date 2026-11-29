@@ -199,7 +199,7 @@ function VehicleBlock({ group, lang }: { group: { vehicleReg: string | null; ite
   return (
     <section aria-label={group.vehicleReg ?? sayWords(t.papersLabel, lang)} data-vehicle={group.vehicleReg ?? 'outlet'} className="space-y-2">
       {outlet ? null : (
-        <h3 className="inline-block rounded-md border border-border-strong bg-surface px-2 py-0.5 text-subheading tracking-wider text-text">{group.vehicleReg}</h3>
+        <h3 dir="ltr" className="inline-block rounded-md border border-border-strong bg-surface px-2 py-0.5 text-subheading tracking-wider text-text">{group.vehicleReg}</h3>
       )}
       <ul className="m-0 flex list-none flex-wrap gap-2 p-0">
         {group.items.map((item) => (

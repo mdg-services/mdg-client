@@ -102,6 +102,35 @@ describe('IDs & passwords page — what it shows', () => {
     expect(api.post).not.toHaveBeenCalled();
   });
 
+  it.each(['ltr', 'rtl'] as const)(
+    'the ID and the password read left to right, with the buttons after them (%s page)',
+    async (dir) => {
+      renderPage();
+      document.documentElement.dir = dir;
+      try {
+        const sdms = await card('sdms');
+        const id = sdms.getByTestId('id-value');
+        const password = sdms.getByTestId('password-value');
+        for (const el of [id, password]) {
+          expect(el).toHaveAttribute('dir', 'ltr');
+          // Flush with the label in a right-to-left page; the class is inert in a left-to-right one.
+          expect(el).toHaveClass('rtl:text-right');
+          expect(el).not.toHaveClass('text-left', 'text-right');
+        }
+        // The row is [value][buttons]: in a right-to-left page the flex row runs from the right,
+        // so the copy button and the Show button are on the end (left) side with no physical class.
+        const idRow = id.parentElement!;
+        expect(idRow.firstElementChild).toBe(id);
+        expect(idRow.lastElementChild).toBe(within(idRow).getByRole('button', { name: /copy/i }));
+        const passwordRow = password.parentElement!;
+        expect(passwordRow.firstElementChild).toBe(password);
+        expect(passwordRow.lastElementChild).toBe(within(passwordRow).getByRole('button', { name: /show/i }));
+      } finally {
+        document.documentElement.dir = 'ltr';
+      }
+    },
+  );
+
   it('says who saved it: MDG’s team, or another owner by name', async () => {
     current = { rows: [sdmsSaved({ savedBy: 'mdg' }), irasMissing({ status: 'saved', username: 'i', savedBy: 'owner', savedAt: '2026-11-17T10:00:00.000Z' })] };
     renderPage();

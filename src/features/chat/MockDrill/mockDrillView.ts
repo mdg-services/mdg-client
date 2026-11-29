@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import type { TFunction } from '@/lib/i18n';
+import type { Lang } from '@/store/lang';
 import { PhotoRejected } from '@/lib/uploadMockDrillPhoto';
 import type {
   MockDrillDependentView,
@@ -46,9 +47,46 @@ const SCENARIO_GLOSS_HI: Readonly<Record<string, string>> = {
   e25: 'स्टाफ़ को गाड़ी की टक्कर',
 };
 
-/** The Hindi gloss for a scenario id, or null where there is none. */
-export function scenarioGloss(id: string): string | null {
-  return SCENARIO_GLOSS_HI[id] ?? null;
+/**
+ * The same, in Odia (ଓଡ଼ିଆ), for an Odia reader. Plain spoken words and the English
+ * ones a pump says aloud (DU, ଟ୍ୟାଙ୍କର, ଭାଲ୍ଭ, ଗାସ୍କେଟ୍). Only the scenarios whose meaning
+ * is beyond doubt have one (the box shows the portal's English alone for the rest, as
+ * it does for Hindi): "sabotage, bomb blast, threat" (e14) has none. NOT YET READ BY AN
+ * ODIA SPEAKER: someone who reads Odia must check these before the first Odia outlet
+ * files a drill.
+ */
+const SCENARIO_GLOSS_OR: Readonly<Record<string, string>> = {
+  e1: 'ଫ୍ଲାଞ୍ଜ, ପାଇପ୍ ବା ଭାଲ୍ଭରୁ ତେଲ ଲିକେଜ୍',
+  e2: 'ପାଇପରେ ଛୋଟ ଛିଦ୍ରରୁ ଲିକେଜ୍',
+  e3: 'ଗାସ୍କେଟ୍ ଖରାପ ହେବାରୁ ଲିକେଜ୍',
+  e4: 'ତେଲ ଖାଲି କରିବା ସମୟରେ ଷ୍ଟୋରେଜ୍ ଟାଙ୍କରୁ ତେଲ ପଡ଼ିଯିବା',
+  e6: 'କଳଙ୍କି ଲାଗି ଖରାପ ହେବା',
+  e8: 'ରୋଡ୍ ଟ୍ୟାଙ୍କରରେ ସମସ୍ୟା',
+  e9: 'ପାଇପ୍ ପୂରା ଫାଟିଯିବା',
+  e12: 'ବାହାରର ଭିଡ଼ର ହଙ୍ଗାମା ବା ଜବରଦସ୍ତି ପଶିବା',
+  e13: 'ଭୂମିକମ୍ପ, ବନ୍ୟା ଭଳି ପ୍ରାକୃତିକ ବିପର୍ଯ୍ୟୟ',
+  e15: 'ଟ୍ୟାଙ୍କରରୁ ତେଲ ଖାଲି କରିବା ସମୟରେ ନିଆଁ ଲାଗିବା',
+  e16: 'ଟ୍ୟାଙ୍କରରୁ ତେଲ ଖାଲି କରିବା ସମୟରେ ତେଲ ପଡ଼ିଯିବା',
+  e17: 'ପ୍ୟାନେଲରେ ବିଦ୍ୟୁତ୍ ଯୋଗୁଁ ନିଆଁ ଲାଗିବା',
+  e18: 'DU ରେ ବିଦ୍ୟୁତ୍ ଯୋଗୁଁ ନିଆଁ ଲାଗିବା',
+  e19: 'ସେଲ୍ସ ବିଲ୍ଡିଂରେ ବିଦ୍ୟୁତ୍ ଯୋଗୁଁ ନିଆଁ ଲାଗିବା',
+  e20: 'କର୍ମଚାରୀ ବା ଠିକା ଶ୍ରମିକଙ୍କୁ ବିଦ୍ୟୁତ୍ ଝଟକା',
+  e21: 'ଗ୍ରାହକଙ୍କ ଗାଡ଼ିରେ ନିଆଁ ଲାଗିବା',
+  e22: 'ଉଚ୍ଚ ସ୍ଥାନରୁ ପଡ଼ିଯିବା',
+  e23: 'DU ରେ ଗାଡ଼ିର ଧକ୍କା, କେବଳ ଲିକେଜ୍',
+  e24: 'DU ରେ ଗାଡ଼ିର ଧକ୍କା, ଲିକେଜ୍ ଏବଂ ନିଆଁ',
+  e25: 'କର୍ମଚାରୀଙ୍କୁ ଗାଡ଼ିର ଧକ୍କା',
+};
+
+/**
+ * The gloss for a scenario id in the reader's language, or null where there is none
+ * (and always for English and Hinglish, who read the portal's own English). Hindi is
+ * the default: the function predates the other languages.
+ */
+export function scenarioGloss(id: string, lang: Lang = 'hi'): string | null {
+  if (lang === 'or') return SCENARIO_GLOSS_OR[id] ?? null;
+  if (lang === 'hi') return SCENARIO_GLOSS_HI[id] ?? null;
+  return null;
 }
 
 /**
@@ -67,16 +105,17 @@ export function splitScenarios(scenarios: readonly MockDrillScenarioOption[]): {
 
 /**
  * The scenario's name as the box writes it: the portal's English label, and, in
- * Hindi, the gloss when there is one. The label stays because it is what the
+ * Hindi or Odia, the gloss when there is one. The label stays because it is what the
  * outlet will see on the portal.
  */
 export function scenarioName(
   id: string,
   label: string,
   scenarios: readonly MockDrillScenarioOption[],
+  lang: Lang = 'hi',
 ): { label: string; gloss: string | null } {
   const fromList = scenarios.find((s) => s.id === id)?.label;
-  return { label: fromList ?? label, gloss: scenarioGloss(id) };
+  return { label: fromList ?? label, gloss: scenarioGloss(id, lang) };
 }
 
 /** The drill details the box shows: the open submission's, or the outlet's saved setup. */

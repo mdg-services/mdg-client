@@ -141,14 +141,14 @@ function countText(data: LedgerWatchData, lang: Lang, many: Words, one: Words, v
 
 // ── the page ────────────────────────────────────────────────────────────────
 
-/** The left margin: three binding holes and a margin rule, so it reads as a page and not a table. */
+/** The margin on the start side (left; right in Urdu): three binding holes and a margin rule, so it reads as a page and not a table. */
 function Margin(): ReactElement {
   return (
-    <div aria-hidden="true" className="relative w-[28px] shrink-0 border-r" style={{ borderColor: '#e7b9b0' }}>
+    <div aria-hidden="true" className="relative w-[28px] shrink-0 border-e" style={{ borderColor: '#e7b9b0' }}>
       {[14, 54, 94].map((top) => (
         <span
           key={top}
-          className="absolute left-2 h-3.5 w-3.5 rounded-full border"
+          className="absolute start-2 h-3.5 w-3.5 rounded-full border"
           style={{ top, backgroundColor: 'var(--wa-wallpaper)', borderColor: RULE }}
         />
       ))}
@@ -162,12 +162,12 @@ function Row({ m, data, lang }: { m: Movement; data: LedgerWatchData; lang: Lang
   const unknown = isUnrecognised(m);
   return (
     <tr data-testid="ledger-row" data-direction={m.direction} data-class={m.class} data-severity={m.severity} className="border-t align-top" style={{ borderColor: RULE }}>
-      <th scope="row" className="min-h-[56px] py-3 pr-2 text-left align-top text-cta" style={{ color: INK }}>
+      <th scope="row" className="min-h-[56px] py-3 pe-2 text-start align-top text-cta" style={{ color: INK }}>
         {dayWords(m.date, lang, { refYear: refYear(data) })}
       </th>
-      <td className="py-3 pr-2">
+      <td className="py-3 pe-2">
         <span className="flex items-start gap-2">
-          <Icon aria-hidden="true" className="mt-0.5 h-7 w-7 shrink-0" style={{ color: INK_MUTED }} strokeWidth={2} />
+          <Icon aria-hidden="true" className={cn('mt-0.5 h-7 w-7 shrink-0', m.class === 'REVERSAL' && 'rtl:-scale-x-100')} style={{ color: INK_MUTED }} strokeWidth={2} />
           <span className="min-w-0">
             <span className={cn('block break-words text-subheading', leadingFor(lang))} style={{ color: INK }}>
               {titleOf(m, lang)}
@@ -185,12 +185,12 @@ function Row({ m, data, lang }: { m: Movement; data: LedgerWatchData; lang: Lang
           </span>
         </span>
       </td>
-      <td className="py-3 text-right align-top">
+      <td className="py-3 text-end align-top">
         <span className="block break-words font-mono text-subheading" style={{ color: INK }}>
-          {rupees(m.amount)}
+          <bdi dir="ltr">{rupees(m.amount)}</bdi>
         </span>
         <span className={cn('inline-flex items-center justify-end gap-1 text-subheading', leadingFor(lang))} style={{ color: INK }}>
-          <Arrow aria-hidden="true" className="h-4 w-4 shrink-0" strokeWidth={2.6} />
+          <Arrow aria-hidden="true" className="h-4 w-4 shrink-0 rtl:-scale-x-100" strokeWidth={2.6} />
           {say(directionWords(m.direction), lang)}
         </span>
       </td>
@@ -222,17 +222,17 @@ export function Overlay({ data, lang }: OverlayProps<'ledger_watch'>): ReactElem
 
       <div data-testid="passbook" className="flex overflow-hidden rounded-xl border shadow-sm" style={{ backgroundColor: PAPER, borderColor: RULE, color: INK }}>
         <Margin />
-        <div className="min-w-0 flex-1 pr-3">
+        <div className="min-w-0 flex-1 pe-3">
           <table className="w-full table-auto border-collapse">
             <thead>
-              <tr className="text-left text-subheading" style={{ color: INK_MUTED }}>
-                <th scope="col" className="py-2 pr-2 font-semibold">
+              <tr className="text-start text-subheading" style={{ color: INK_MUTED }}>
+                <th scope="col" className="py-2 pe-2 font-semibold">
                   {say(T.colDate, lang)}
                 </th>
-                <th scope="col" className="py-2 pr-2 font-semibold">
+                <th scope="col" className="py-2 pe-2 font-semibold">
                   {say(T.colWhat, lang)}
                 </th>
-                <th scope="col" className="py-2 text-right font-semibold">
+                <th scope="col" className="py-2 text-end font-semibold">
                   {say(T.colAmount, lang)}
                 </th>
               </tr>
@@ -245,7 +245,7 @@ export function Overlay({ data, lang }: OverlayProps<'ledger_watch'>): ReactElem
           </table>
 
           <div data-testid="tear-off" className="relative mt-3 border-t-2 border-dashed pb-3 pt-4" style={{ borderColor: INK_MUTED }}>
-            <span aria-hidden="true" className="absolute -top-[10px] left-1 px-1" style={{ backgroundColor: PAPER, color: INK_MUTED }}>
+            <span aria-hidden="true" className="absolute -top-[10px] start-1 px-1" style={{ backgroundColor: PAPER, color: INK_MUTED }}>
               <Scissors className="h-4 w-4" />
             </span>
             <dl className="space-y-2">
@@ -254,7 +254,7 @@ export function Overlay({ data, lang }: OverlayProps<'ledger_watch'>): ReactElem
                   {fill(windowScope ? T.tearChargedWindow : T.tearCharged, lang, { n: String(nTear) })}
                 </dt>
                 <dd data-testid="total-charged" className="font-mono text-heading">
-                  {rupees(data.charged)}
+                  <bdi dir="ltr">{rupees(data.charged)}</bdi>
                 </dd>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-x-3">
@@ -262,7 +262,7 @@ export function Overlay({ data, lang }: OverlayProps<'ledger_watch'>): ReactElem
                   {fill(windowScope ? T.tearReceivedWindow : T.tearReceived, lang, { n: String(nTear) })}
                 </dt>
                 <dd data-testid="total-received" className="font-mono text-heading">
-                  {rupees(data.received)}
+                  <bdi dir="ltr">{rupees(data.received)}</bdi>
                 </dd>
               </div>
             </dl>

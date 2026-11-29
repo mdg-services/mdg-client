@@ -110,7 +110,7 @@ export function CompanyCard({ view }: { view: OutletSetupView }) {
               disabled={busy}
               onClick={() => void pick(company)}
               className={cn(
-                'flex min-h-14 w-full items-center justify-between gap-2 rounded-lg border-2 px-3 py-1.5 text-left text-wa-bubble-text active:bg-black/10 disabled:opacity-60',
+                'flex min-h-14 w-full items-center justify-between gap-2 rounded-lg border-2 px-3 py-1.5 text-start text-wa-bubble-text active:bg-black/10 disabled:opacity-60',
                 chosen ? 'border-wa-accent bg-wa-row-active' : 'border-wa-divider bg-wa-in',
               )}
             >

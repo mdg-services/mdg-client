@@ -126,9 +126,14 @@ export default {
         lg: '0 16px 40px rgba(15,23,42,0.16)',
       },
       fontFamily: {
-        // Native system stack — zero webfont download. On the target low-end
+        // Native system stack — zero webfont download for Latin. On the target low-end
         // Android phones this resolves to Roboto (highly legible); iOS uses SF.
         // Devanagari (Hindi) falls through to the on-device Noto, which is free.
+        // The other Indian scripts (Odia, Bengali, Telugu, Tamil, Gujarati, Kannada, Malayalam,
+        // Gurmukhi) and Urdu cannot count on that: many cheap phones have no font for them, so
+        // the Noto faces (self-hosted, src/fonts.css) sit after the Latin faces and before the
+        // generic one. Each face has a unicode-range, so it is only downloaded when a letter of
+        // its script is on screen — a Hindi or English reader never fetches one.
         sans: [
           'system-ui',
           '-apple-system',
@@ -136,6 +141,15 @@ export default {
           'Roboto',
           '"Helvetica Neue"',
           'Arial',
+          '"Noto Sans Oriya"',
+          '"Noto Sans Bengali"',
+          '"Noto Sans Telugu"',
+          '"Noto Sans Tamil"',
+          '"Noto Sans Gujarati"',
+          '"Noto Sans Kannada"',
+          '"Noto Sans Malayalam"',
+          '"Noto Sans Gurmukhi"',
+          '"Noto Naskh Arabic"',
           'sans-serif',
         ],
         mono: ['ui-monospace', 'SFMono-Regular', 'Menlo', 'monospace'],

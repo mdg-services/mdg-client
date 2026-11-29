@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Spinner } from '@/components/ui';
 import { ZoomableImage } from '@/components/ZoomableImage';
 import { cn } from '@/lib/cn';
+import { dirSign, isRtlPage } from '@/lib/dir';
 import { type AttachmentSource } from '@/lib/downloadAttachment';
 import { useLang, useT } from '@/lib/i18n';
 import {
@@ -280,7 +281,8 @@ export function MediaViewer({
       const next = all[at + dir];
       if (!next || busyRef.current) return false;
       busyRef.current = true;
-      pose(-dir * screenSize().width, 0, 1, 1, true);
+      // Right to left, the next picture sits on the left and the strip slides the other way.
+      pose(-dir * screenSize().width * dirSign(), 0, 1, 1, true);
       timerRef.current = setTimeout(() => {
         busyRef.current = false;
         setCurrentKey(next.key);
@@ -295,9 +297,13 @@ export function MediaViewer({
       if (busyRef.current) return;
       if (swipe.axis === 'x') {
         const { items: all, index: at } = live.current;
+        // The drag in reading terms: positive pulls the previous picture in, in either direction
+        // of reading. The strip itself is moved in screen terms, so it is turned back below.
+        const sign = dirSign();
+        const dx = swipe.dx * sign;
         // Against the first or the last picture the strip gives a little and no more.
-        const stop = (at === 0 && swipe.dx > 0) || (at === all.length - 1 && swipe.dx < 0);
-        pose(stop ? rubberBand(swipe.dx) : swipe.dx, 0, 1, 1, false);
+        const stop = (at === 0 && dx > 0) || (at === all.length - 1 && dx < 0);
+        pose((stop ? rubberBand(dx) : dx) * sign, 0, 1, 1, false);
         return;
       }
       // Only DOWN carries the picture away; up is a no-op rather than a wobble.
@@ -314,7 +320,8 @@ export function MediaViewer({
       const { width, height } = screenSize();
 
       if (swipe.axis === 'x') {
-        const dir = swipe.cancelled ? 0 : pageDirection(swipe.dx, swipe.vx, width);
+        const sign = dirSign();
+        const dir = swipe.cancelled ? 0 : pageDirection(swipe.dx * sign, swipe.vx * sign, width);
         if (dir !== 0 && turn(dir)) return;
         pose(0, 0, 1, 1, true);
         // A pull on the first picture asks again for older ones: the automatic
@@ -352,8 +359,11 @@ export function MediaViewer({
       // are for its caret, not for this.
       const typing = (e.target as HTMLElement | null)?.closest?.('input, textarea');
       if (typing) return;
-      if (e.key === 'ArrowLeft') turn(-1);
-      else if (e.key === 'ArrowRight') turn(1);
+      // The arrow points the way the picture comes from: left is "back" reading left to right,
+      // and "forward" reading right to left.
+      const sign = dirSign();
+      if (e.key === 'ArrowLeft') turn(sign === 1 ? -1 : 1);
+      else if (e.key === 'ArrowRight') turn(sign === 1 ? 1 : -1);
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -410,7 +420,9 @@ export function MediaViewer({
               'absolute top-0 flex h-full w-full flex-col',
               i !== index && 'pointer-events-none',
             )}
-            style={{ left: `${(i - index) * 100}%` }}
+            // Reading order runs from the start edge: pictures that come later sit on the
+            // left in a right-to-left page.
+            style={isRtlPage() ? { right: `${(i - index) * 100}%` } : { left: `${(i - index) * 100}%` }}
           >
             <Slide
               item={item}
@@ -434,16 +446,16 @@ export function MediaViewer({
             barsClass,
           )}
         >
-          <div className="safe-top pointer-events-auto flex items-center gap-1 pb-4 pl-1 pr-1">
+          <div className="safe-top pointer-events-auto flex items-center gap-1 pb-4 ps-1 pe-1">
             <button
               type="button"
               aria-label={t('common.back')}
               onClick={onClose}
               className="flex h-10 w-10 shrink-0 items-center justify-center rounded-full text-white active:bg-white/15"
             >
-              <ArrowLeft width={24} strokeWidth={2} />
+              <ArrowLeft width={24} strokeWidth={2} className="rtl:-scale-x-100" />
             </button>
-            <div className="min-w-0 flex-1 pl-1">
+            <div className="min-w-0 flex-1 ps-1">
               <p className="truncate text-subheading leading-tight text-white">
                 {current.senderLabel}
               </p>
@@ -484,7 +496,7 @@ export function MediaViewer({
                     />
                     <div
                       role="menu"
-                      className="absolute right-1 top-full z-20 mt-1 min-w-[200px] overflow-hidden rounded-lg bg-wa-bar py-2 shadow-lg animate-in"
+                      className="absolute end-1 top-full z-20 mt-1 min-w-[200px] overflow-hidden rounded-lg bg-wa-bar py-2 shadow-lg animate-in"
                     >
                       <button
                         type="button"
@@ -493,7 +505,7 @@ export function MediaViewer({
                           setMenuOpen(false);
                           onShowInChat(current);
                         }}
-                        className="flex w-full items-center px-5 py-3 text-left text-body text-wa-bar-text active:bg-wa-row-active"
+                        className="flex w-full items-center px-5 py-3 text-start text-body text-wa-bar-text active:bg-wa-row-active"
                       >
                         {t('media.viewer.showInChat')}
                       </button>
@@ -517,7 +529,7 @@ export function MediaViewer({
                 type="button"
                 onClick={() => setCaptionOpen((v) => !v)}
                 aria-expanded={captionOpen}
-                className="block w-full text-left text-body leading-snug text-white"
+                className="block w-full text-start text-body leading-snug text-white"
               >
                 <span
                   className={cn(

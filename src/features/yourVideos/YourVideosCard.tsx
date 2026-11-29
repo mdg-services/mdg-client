@@ -4,17 +4,24 @@ import { createPortal } from 'react-dom';
 
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { durationLabel } from '@/features/help/helpView';
+import { NarrationLine } from '@/features/help/NarrationLine';
 import { Block, CardBox, CardPending, Note } from '@/features/setup/CardParts';
 import { ApiError } from '@/lib/api';
-import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
-import { sayIn, type YourVideoRow } from '@dk/shared/types';
+import { sayIn, type DealerLang, type YourVideoRow } from '@dk/shared/types';
 
 import { useYourVideos } from './useYourVideos';
 
 /** A row shows this many of its sentences, one line each; the video shows the rest. */
 const MAX_EXAMPLES_SHOWN = 2;
+
+/**
+ * A row as the server sends it once a video has cuts in other languages (ADR 0062): `langs` names the languages the video
+ * has its own narrated cut in, as on the Help list. Read here as an optional extra, so a server (or a shared type) that
+ * does not send it reads as Hindi only.
+ */
+type RowWithCuts = YourVideoRow & { langs?: readonly DealerLang[] };
 
 /**
  * The "your videos" list inside an MDG message (`message.videoList`): a short video for
@@ -131,7 +138,7 @@ function Thumb({ posterUrl, watched }: { posterUrl: string | null | undefined; w
         <span
           aria-hidden
           data-testid="your-video-tick"
-          className="absolute -right-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-green-600 text-white ring-2 ring-wa-row-active"
+          className="absolute -end-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-green-600 text-white ring-2 ring-wa-row-active"
         >
           <Check width={12} height={12} strokeWidth={3.5} />
         </span>
@@ -161,14 +168,14 @@ function VideoRowButton({
         data-testid={`your-video-${row.id}`}
         data-watched={row.watched ? 'true' : 'false'}
         aria-label={t(row.watched ? 'yourVideos.playWatched' : 'yourVideos.play', { title })}
-        className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-2.5 py-2 text-left active:opacity-80"
+        className="flex min-h-[44px] w-full items-center gap-3 rounded-md px-2.5 py-2 text-start active:opacity-80"
       >
         <Thumb posterUrl={row.posterUrl} watched={row.watched} />
         <span className="min-w-0 flex-1">
           <span className="flex items-start gap-2">
             <span className="line-clamp-2 text-meta font-medium leading-snug text-wa-bubble-text">{title}</span>
             {length ? (
-              <span className="ml-auto shrink-0 pt-px text-meta tabular-nums text-wa-meta">{length}</span>
+              <span className="ms-auto shrink-0 pt-px text-meta tabular-nums text-wa-meta">{length}</span>
             ) : null}
           </span>
           {row.watched ? (
@@ -176,6 +183,8 @@ function VideoRowButton({
               {t('yourVideos.watched')}
             </span>
           ) : null}
+          {/* Which voice is in it: the reader's own language when the video has that cut, else Hindi. */}
+          <NarrationLine langs={(row as RowWithCuts).langs} lang={lang} />
           {row.examples.slice(0, MAX_EXAMPLES_SHOWN).map((example, i) => (
             <span key={i} className="mt-0.5 block truncate text-meta leading-snug text-wa-meta">
               “{sayIn(example, lang)}”

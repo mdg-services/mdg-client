@@ -37,6 +37,8 @@ export function VoiceTranscript({ text }: { text: string }) {
       <p className="text-meta font-medium leading-tight">{t('chat.transcript')}</p>
       <p
         id={bodyId}
+        // What was said can be in any language, whichever the app speaks: it lines up by its own first letter.
+        dir="auto"
         className={cn(
           'whitespace-pre-wrap break-words text-meta leading-snug',
           long && !open && 'line-clamp-3',
@@ -53,7 +55,7 @@ export function VoiceTranscript({ text }: { text: string }) {
           onClick={() => setOpen((v) => !v)}
           aria-expanded={open}
           aria-controls={bodyId}
-          className="-ml-1.5 min-h-9 rounded-md px-1.5 text-meta font-medium text-wa-accent-strong active:bg-black/10"
+          className="-ms-1.5 min-h-9 rounded-md px-1.5 text-meta font-medium text-wa-accent-strong active:bg-black/10"
         >
           {open ? t('chat.transcriptLess') : t('chat.transcriptMore')}
         </button>

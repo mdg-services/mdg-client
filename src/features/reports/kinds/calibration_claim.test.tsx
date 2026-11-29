@@ -38,7 +38,9 @@ describe('calibration_claim', () => {
     const { container } = open(claim);
     const stub = container.querySelector('[data-cheque-stub]')!;
     expect(stub).not.toBeNull();
-    expect(within(stub as HTMLElement).getByText('₹12,600')).toHaveAttribute('aria-hidden', 'true');
+    // The amount sits in a left-to-right <bdi> inside the hidden paragraph (it stays 12,600 in an Urdu line).
+    const amount = within(stub as HTMLElement).getByText('₹12,600');
+    expect(amount.closest('p')).toHaveAttribute('aria-hidden', 'true');
     expect(within(stub as HTMLElement).getByText('12,600 rupees')).toHaveClass('sr-only');
     expect(within(stub as HTMLElement).getByText('for 12 nozzles (₹1,050 each)')).toBeInTheDocument();
     // the perforation: a dashed line

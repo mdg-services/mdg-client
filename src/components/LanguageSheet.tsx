@@ -7,6 +7,7 @@ import { api } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
 import { useAuthStore } from '@/store/auth';
+import { switchLang } from '@/lib/langSetup';
 import { useLangStore, type Lang } from '@/store/lang';
 import { DEALER_LANGS, DEALER_LANGUAGES } from '@dk/shared/types';
 
@@ -26,7 +27,6 @@ export const LANGUAGE_NAMES: Record<Lang, string> = Object.fromEntries(
  */
 export function useLanguageChoice(): { lang: Lang; choose: (next: Lang) => void } {
   const lang = useLangStore((s) => s.lang);
-  const setLang = useLangStore((s) => s.setLang);
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   // Absent in a bare test render: nothing cached then to refresh.
@@ -35,7 +35,8 @@ export function useLanguageChoice(): { lang: Lang; choose: (next: Lang) => void 
   const choose = React.useCallback(
     (next: Lang) => {
       if (next === lang) return;
-      setLang(next);
+      // Fetch the language's words first (a short wait at most), then flip every screen at once.
+      void switchLang(next);
       // Reflect immediately in the cached user so a /me refetch doesn't flicker.
       if (user) setUser({ ...user, lang: next, langChosenAt: new Date().toISOString() });
       // Best-effort: follow the member across devices. Ignore all failures.
@@ -48,7 +49,7 @@ export function useLanguageChoice(): { lang: Lang; choose: (next: Lang) => void 
         })
         .catch(() => undefined);
     },
-    [lang, setLang, user, setUser, qc],
+    [lang, user, setUser, qc],
   );
 
   return { lang, choose };

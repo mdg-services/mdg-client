@@ -2,6 +2,7 @@ import { ChevronLeft, ChevronRight } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/cn';
+import { dirSign } from '@/lib/dir';
 import { useT } from '@/lib/i18n';
 import type { TodayTask } from '@dk/shared/types';
 
@@ -47,7 +48,8 @@ export function WorkCarousel({ tasks, labelledBy, photoFor, onPhoto, onRetry, on
   const onScroll = React.useCallback(() => {
     const el = trackRef.current;
     if (!el || el.clientWidth === 0) return;
-    const i = Math.round(el.scrollLeft / el.clientWidth);
+    // Right to left the row starts at the right edge and `scrollLeft` counts down from 0.
+    const i = Math.round(Math.abs(el.scrollLeft) / el.clientWidth);
     setIndex((prev) => (prev === i ? prev : Math.max(0, Math.min(i, count - 1))));
   }, [count]);
 
@@ -60,10 +62,11 @@ export function WorkCarousel({ tasks, labelledBy, photoFor, onPhoto, onRetry, on
       typeof window !== 'undefined' &&
       typeof window.matchMedia === 'function' &&
       window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const x = next * el.clientWidth * dirSign();
     if (typeof el.scrollTo === 'function') {
-      el.scrollTo({ left: next * el.clientWidth, behavior: reduce ? 'auto' : 'smooth' });
+      el.scrollTo({ left: x, behavior: reduce ? 'auto' : 'smooth' });
     } else {
-      el.scrollLeft = next * el.clientWidth;
+      el.scrollLeft = x;
     }
   };
 

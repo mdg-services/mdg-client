@@ -396,14 +396,17 @@ export function ChatMediaPage() {
                       });
                     }
                   }}
-                  className="flex w-full items-center gap-3 px-4 py-3 text-left active:bg-wa-row-active"
+                  className="flex w-full items-center gap-3 px-4 py-3 text-start active:bg-wa-row-active"
                 >
                   <FileTypeBadge
                     filename={item.attachment.filename}
                     contentType={item.attachment.contentType}
                   />
                   <span className="min-w-0 flex-1 border-b border-wa-divider pb-3 pt-0.5">
-                    <span className="block truncate text-body text-wa-bubble-text">
+                    {/* A file name is whoever's it is: it reads in its own direction (`auto`), so a
+                        Latin name keeps its start and is cut with "..." at its end, and sits flush
+                        with the reading edge of the page like the line under it. */}
+                    <span dir="auto" className="block truncate text-body text-wa-bubble-text rtl:text-right">
                       {item.attachment.filename}
                     </span>
                     <span className="block text-meta text-wa-meta">
@@ -435,10 +438,12 @@ export function ChatMediaPage() {
                   <LinkIcon width={18} strokeWidth={1.75} />
                 </span>
                 <span className="min-w-0 flex-1 border-b border-wa-divider pb-3 pt-0.5">
-                  <span className="block truncate text-body font-medium text-wa-bubble-text">
+                  {/* A web address reads left to right in any page: its own direction, flush
+                      with the reading edge. */}
+                  <span dir="ltr" className="block truncate text-body font-medium text-wa-bubble-text rtl:text-right">
                     {domainOf(row.url)}
                   </span>
-                  <span className="block truncate text-meta text-wa-accent-strong">
+                  <span dir="ltr" className="block truncate text-meta text-wa-accent-strong rtl:text-right">
                     {row.url}
                   </span>
                   <span className="block text-meta text-wa-meta">

@@ -1,16 +1,16 @@
 import { Check, CheckCheck, X } from 'lucide-react';
 import * as React from 'react';
 
-import { useT, type TFunction } from '@/lib/i18n';
+import { momentWords } from '@/lib/dateText';
+import { useLang, useT, type TFunction } from '@/lib/i18n';
 import { useBackToClose } from '@/lib/useBackToClose';
+import type { Lang } from '@/store/lang';
 import type { Conversation, Message } from '@dk/shared/types';
 
-function formatWhen(iso: string): string {
+function formatWhen(iso: string, lang: Lang): string {
   const d = new Date(iso);
-  return `${d.toLocaleDateString(undefined, {
-    month: 'short',
-    day: 'numeric',
-  })}, ${d.toLocaleTimeString([], { hour: 'numeric', minute: '2-digit' })}`;
+  if (Number.isNaN(d.getTime())) return '';
+  return momentWords(d, lang, { day: true, month: 'short', time: true });
 }
 
 /**
@@ -49,6 +49,7 @@ export function MessageInfoSheet({
   onClose: () => void;
 }) {
   const t = useT();
+  const lang = useLang();
   // The phone's Back button closes the sheet, not the screen behind it.
   useBackToClose(onClose);
 
@@ -87,7 +88,7 @@ export function MessageInfoSheet({
 
         <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
           <p className="pb-2 text-meta text-wa-meta">
-            {t('chat.sentLabel')} · {formatWhen(message.createdAt)}
+            {t('chat.sentLabel')} · {formatWhen(message.createdAt, lang)}
           </p>
 
           {readRows.length > 0 ? (

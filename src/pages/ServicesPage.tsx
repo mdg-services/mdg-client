@@ -7,22 +7,18 @@ import { SubPage } from '@/components/SubPage';
 import { Card, CardContent, EmptyState, Spinner } from '@/components/ui';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
+import { momentWords } from '@/lib/dateText';
 import { pick, useLang, useT, type MessageKey, type TFunction } from '@/lib/i18n';
 import { useAuthStore } from '@/store/auth';
 import type { Lang } from '@/store/lang';
 import { serviceLabel } from '@dk/shared';
 import type { Cadence, DealerService } from '@dk/shared/types';
 
-function formatDate(iso?: string): string {
+function formatDate(lang: Lang, iso?: string): string {
   if (!iso) return '—';
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return d.toLocaleString(undefined, {
-    month: 'short',
-    day: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-  });
+  return momentWords(d, lang, { day: true, month: 'short', time: true });
 }
 
 /**
@@ -32,7 +28,7 @@ function formatDate(iso?: string): string {
  */
 function serviceName(lang: Lang, serviceId: string): string {
   const label = serviceLabel(serviceId);
-  return pick(lang, label.en, label.hi);
+  return pick(lang, label.en, label.hi, label.or);
 }
 
 /** Plain-language cadence phrase — never the raw enum (adoption audit §6). */
@@ -130,11 +126,11 @@ export function ServicesPage() {
                 <div className="mt-3 grid grid-cols-2 gap-2 text-meta text-text-muted">
                   <div className="flex items-center gap-1.5">
                     <Clock width={12} strokeWidth={1.75} />
-                    <span>{t('services.last', { date: formatDate(svc.lastRunAt) })}</span>
+                    <span>{t('services.last', { date: formatDate(lang, svc.lastRunAt) })}</span>
                   </div>
                   <div className="flex items-center gap-1.5">
                     <Clock width={12} strokeWidth={1.75} />
-                    <span>{t('services.next', { date: formatDate(svc.nextRunAt) })}</span>
+                    <span>{t('services.next', { date: formatDate(lang, svc.nextRunAt) })}</span>
                   </div>
                 </div>
               </CardContent>

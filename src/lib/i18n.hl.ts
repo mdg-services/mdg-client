@@ -774,6 +774,7 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'help.play': '{title} chalaiye',
   'help.close': 'Video band karein',
   'help.playerFailed': 'Yeh video nahi chala. Phir koshish karne ke liye dabaiye.',
+  'help.narratedInHindi': 'Hindi mein bola gaya',
   'whatsNew.title': 'App mein naya kya hai',
   'whatsNew.close': 'Band karein',
   'whatsNew.soundOn': 'Awaaz chalu karein',

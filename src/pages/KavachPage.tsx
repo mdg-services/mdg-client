@@ -231,7 +231,7 @@ export function KavachPage() {
                 aria-controls="kavach-done-list"
                 onClick={() => setDoneOpen((v) => !v)}
                 data-testid="kavach-done-toggle"
-                className="flex min-h-12 w-full items-center gap-2 px-0.5 text-left"
+                className="flex min-h-12 w-full items-center gap-2 px-0.5 text-start"
               >
                 <span>{t('kavach.sec.done')}</span>
                 <span className="font-normal tabular-nums text-text-muted">{done.length}</span>
@@ -239,7 +239,7 @@ export function KavachPage() {
                   width={20}
                   strokeWidth={1.75}
                   aria-hidden
-                  className={cn('ml-auto shrink-0 transition-transform duration-150', doneOpen && 'rotate-180')}
+                  className={cn('ms-auto shrink-0 transition-transform duration-150', doneOpen && 'rotate-180')}
                 />
               </button>
             </h2>
@@ -369,7 +369,7 @@ function Folded({
           aria-expanded={open}
           aria-controls={`${id}-list`}
           onClick={onToggle}
-          className="flex min-h-12 w-full items-center gap-2 px-0.5 text-left"
+          className="flex min-h-12 w-full items-center gap-2 px-0.5 text-start"
         >
           <span>{title}</span>
           <span className="font-normal tabular-nums text-text-muted">{count}</span>
@@ -377,7 +377,7 @@ function Folded({
             width={20}
             strokeWidth={1.75}
             aria-hidden
-            className={cn('ml-auto shrink-0 transition-transform duration-150', open && 'rotate-180')}
+            className={cn('ms-auto shrink-0 transition-transform duration-150', open && 'rotate-180')}
           />
         </button>
       </h2>

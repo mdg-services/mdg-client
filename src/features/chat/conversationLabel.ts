@@ -1,3 +1,4 @@
+import { momentWords } from '@/lib/dateText';
 import type { TFunction } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 import type { Conversation } from '@dk/shared/types';
@@ -144,7 +145,7 @@ export function formatListTime(
   }
   if (daysAgo === 1) return t('chat.yesterday');
   if (daysAgo < 7) {
-    return d.toLocaleDateString(lang === 'hi' ? 'hi-IN' : 'en-IN', { weekday: 'long' });
+    return momentWords(d, lang, { weekday: true });
   }
   const dd = String(d.getDate()).padStart(2, '0');
   const mm = String(d.getMonth() + 1).padStart(2, '0');

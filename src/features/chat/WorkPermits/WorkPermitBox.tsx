@@ -49,7 +49,7 @@ import {
 type Send = (body: WorkPermitAnswerInput) => void;
 
 const CHIP =
-  'flex min-h-11 w-full items-center gap-2 rounded-lg border border-wa-divider bg-wa-chip px-3 py-2 text-left text-body text-wa-bubble-text transition-colors duration-150 active:bg-wa-row-active disabled:opacity-60';
+  'flex min-h-11 w-full items-center gap-2 rounded-lg border border-wa-divider bg-wa-chip px-3 py-2 text-start text-body text-wa-bubble-text transition-colors duration-150 active:bg-wa-row-active disabled:opacity-60';
 
 function Chip({
   option,
@@ -458,7 +458,7 @@ function LetterViewer({ permitId, title, onClose }: { permitId: string; title: s
     <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-label={title}>
       <div className="flex items-center gap-2 px-2 py-2 text-white">
         <button type="button" onClick={onClose} aria-label={t('common.cancel')} className="rounded-full p-2">
-          <ArrowLeft width={22} aria-hidden />
+          <ArrowLeft width={22} className="rtl:-scale-x-100" aria-hidden />
         </button>
         <p className="min-w-0 flex-1 truncate text-body">{title}</p>
         {url ? (
@@ -546,7 +546,7 @@ function Screen({
                     {t('chat.workPermitNumberLabel')}
                   </span>
                   <span className="select-text break-all text-subheading leading-snug tabular-nums">
-                    {view.number}
+                    <bdi dir="ltr">{view.number}</bdi>
                   </span>
                 </>
               ) : null}

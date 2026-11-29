@@ -580,8 +580,10 @@ export function Rail({ state, dates, lang }: { state: RailState; dates?: Array<s
       {STOPS.map((words, i) => {
         const stopHere = state.stopped !== null && i === 0;
         const kind: 'done' | 'current' | 'todo' = state.stopped ? 'todo' : i < state.current ? 'done' : i === state.current ? 'current' : 'todo';
-        const leftDone = !state.stopped && i <= state.current;
-        const rightDone = !state.stopped && i + 1 <= state.current;
+        // Which way the rail runs follows the page (the grid fills from the right in Urdu), so its two
+        // half-lines are the start half (towards the previous stop) and the end half (towards the next).
+        const startDone = !state.stopped && i <= state.current;
+        const endDone = !state.stopped && i + 1 <= state.current;
         const stopWord = stopHere && state.stopped === 'closed' ? T.stopClosed : words;
         const stepState = state.stopped ? T.stepTodo : kind === 'done' ? T.stepDone : kind === 'current' ? T.stepCurrent : T.stepTodo;
         const date = kind === 'current' ? dates?.[i] : null;
@@ -589,10 +591,10 @@ export function Rail({ state, dates, lang }: { state: RailState; dates?: Array<s
           <li key={i} data-stop={i} data-state={stopHere ? 'stopped' : kind} aria-current={kind === 'current' ? 'step' : undefined} className="relative flex min-w-0 flex-col items-center px-0.5">
             <span className="relative flex h-12 w-full items-center justify-center">
               {i > 0 ? (
-                <span aria-hidden="true" className={cn('absolute left-0 right-1/2 top-1/2 -translate-y-1/2', leftDone ? 'h-1 bg-kind-tanker' : 'h-0 border-t-4 border-dashed border-border-strong')} />
+                <span aria-hidden="true" className={cn('absolute start-0 end-1/2 top-1/2 -translate-y-1/2', startDone ? 'h-1 bg-kind-tanker' : 'h-0 border-t-4 border-dashed border-border-strong')} />
               ) : null}
               {i < 3 ? (
-                <span aria-hidden="true" className={cn('absolute left-1/2 right-0 top-1/2 -translate-y-1/2', rightDone ? 'h-1 bg-kind-tanker' : 'h-0 border-t-4 border-dashed border-border-strong')} />
+                <span aria-hidden="true" className={cn('absolute start-1/2 end-0 top-1/2 -translate-y-1/2', endDone ? 'h-1 bg-kind-tanker' : 'h-0 border-t-4 border-dashed border-border-strong')} />
               ) : null}
               <span className="relative z-10">
                 <StopMarker kind={kind} stopped={stopHere ? state.stopped : null} />
@@ -648,7 +650,7 @@ function Compartments({ data, lang }: { data: FuelOrderData; lang: Lang }): Reac
             style={{ flexGrow: Math.max(1, Math.round(line.kl ?? 1)), flexBasis: 0 }}
           >
             <p className="text-subheading text-kind-tanker-ink">
-              {line.product ? <FuelSwatch productKey={line.product} className="mr-2" /> : null}
+              {line.product ? <FuelSwatch productKey={line.product} className="me-2" /> : null}
               {line.product ? fuelName(line.product, lang) : line.material}
             </p>
             <p className="text-title leading-tight text-text">{line.kl === null ? say(T.klUnknown, lang) : kl(line.kl)}</p>
@@ -666,7 +668,7 @@ function FactRow({ label, children }: { label: string; children: ReactNode }): R
   return (
     <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-0.5 border-t border-border py-2 first:border-t-0">
       <dt className="text-body text-text-muted">{label}</dt>
-      <dd className="min-w-0 break-words text-right text-subheading text-text">{children}</dd>
+      <dd className="min-w-0 break-words text-end text-subheading text-text">{children}</dd>
     </div>
   );
 }
@@ -776,14 +778,18 @@ function OrdersList({ data, lang }: { data: FuelOrderData; lang: Lang }): ReactE
         return (
           <li key={`${o.orderNo ?? 'x'}-${i}`} className="rounded-xl border border-border bg-surface px-4 py-3">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
-              <span className="select-all break-all font-mono text-subheading text-text">{o.orderNo ?? '—'}</span>
+              <span dir="ltr" className="select-all break-all font-mono text-subheading text-text">{o.orderNo ?? '—'}</span>
               {day ? <span className="text-body text-text-muted">{day}</span> : null}
             </p>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               <MiniRail state={state} />
               <span className="text-subheading text-text">{say(stageWords(o.stage, o.ttNo), lang)}</span>
             </p>
-            {o.ttNo ? <p className="select-all break-all font-mono text-body text-text">{o.ttNo}</p> : null}
+            {o.ttNo ? (
+              <p className="select-all break-all font-mono text-body text-text">
+                <bdi dir="ltr">{o.ttNo}</bdi>
+              </p>
+            ) : null}
           </li>
         );
       })}
@@ -835,7 +841,7 @@ export function Overlay({ data, lang }: OverlayProps<'fuel_order'>): ReactElemen
           <NumberPlate text={ttNo} lang={lang} size="md" emptyWords={T.tankerNone} label={T.tankerLabel} />
           {data.event === 'tanker_changed' && data.prevTtNo ? (
             <p className={cn('text-body text-text-muted', leadingFor(lang))}>
-              {say(T.earlierTanker, lang)}: <s className="select-all font-mono font-semibold">{data.prevTtNo}</s>
+              {say(T.earlierTanker, lang)}: <s dir="ltr" className="select-all font-mono font-semibold">{data.prevTtNo}</s>
             </p>
           ) : null}
         </div>
@@ -864,7 +870,7 @@ export function Overlay({ data, lang }: OverlayProps<'fuel_order'>): ReactElemen
           {load ? <FactRow label={say(T.loadedAt, lang)}>{load}</FactRow> : null}
           {data.orderNo ? (
             <FactRow label={say(T.orderNo, lang)}>
-              <span className="select-all break-all font-mono">{data.orderNo}</span>
+              <span dir="ltr" className="select-all break-all font-mono">{data.orderNo}</span>
             </FactRow>
           ) : null}
           <FactRow label={say(T.source, lang)}>{say(data.source === 'chat' ? T.sourceChat : T.sourcePortal, lang)}</FactRow>

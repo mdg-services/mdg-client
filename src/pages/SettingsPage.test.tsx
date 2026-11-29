@@ -7,8 +7,10 @@ import { api } from '@/lib/api';
 import { resetEmbeddedForTests } from '@/lib/embedMode';
 import { useAuthStore } from '@/store/auth';
 import { useLangStore } from '@/store/lang';
+import { useEnabledLangsStore } from '@/store/langsEnabled';
 import { usePushStore, type PushState } from '@/store/push';
 import { renderWithProviders, resetStores, signIn } from '@/test/utils';
+import { DEALER_LANGS, DEALER_LANGUAGES } from '@dk/shared/types';
 
 vi.mock('@/lib/api', async (orig) => {
   const actual = await orig<typeof ApiModule>();
@@ -58,6 +60,7 @@ beforeEach(() => {
 
 afterEach(() => {
   resetStores();
+  useEnabledLangsStore.setState({ enabled: DEALER_LANGS });
   usePushStore.setState({ pushState: 'unknown' });
   delete (window as unknown as { ReactNativeWebView?: unknown }).ReactNativeWebView;
 });
@@ -284,13 +287,24 @@ describe('SettingsPage — language', () => {
     expect(within(row).getByText('English')).toBeInTheDocument();
   });
 
-  it('opens a sheet with every language, each named in its own script', () => {
+  it('opens a sheet with every language, each named in its own script, in the registry order', () => {
     renderSettings();
     fireEvent.click(screen.getByText('Language').closest('button')!);
     const sheet = screen.getByRole('dialog', { name: 'Language' });
     const options = within(sheet).getAllByRole('radio', { name: /./ });
-    expect(options.map((o) => o.getAttribute('aria-label'))).toEqual(['हिंदी', 'Hinglish', 'English']);
+    expect(options).toHaveLength(13);
+    expect(options.map((o) => o.getAttribute('aria-label'))).toEqual(
+      DEALER_LANGS.map((code) => DEALER_LANGUAGES[code].name),
+    );
+    // The first three are the base languages, spelled out so a registry mix-up cannot hide.
+    expect(options.slice(0, 3).map((o) => o.getAttribute('aria-label'))).toEqual(['हिंदी', 'Hinglish', 'English']);
     expect(within(sheet).getByRole('radio', { name: 'English' })).toBeChecked();
+    expect(within(sheet).getByRole('radio', { name: DEALER_LANGUAGES.or.name })).not.toBeChecked();
+    // Each row shows its own hint, in its own letters.
+    for (const code of DEALER_LANGS) {
+      const row = within(sheet).getByRole('radio', { name: DEALER_LANGUAGES[code].name });
+      expect(within(row).getByText(DEALER_LANGUAGES[code].hint)).toBeInTheDocument();
+    }
     // The sample says what the current choice means, in that language.
     expect(within(sheet).getByTestId('language-sample')).toHaveTextContent('will now come in English');
   });
@@ -300,23 +314,86 @@ describe('SettingsPage — language', () => {
     fireEvent.click(screen.getByText('Language').closest('button')!);
     fireEvent.click(screen.getByRole('radio', { name: 'हिंदी' }));
 
-    expect(useLangStore.getState().lang).toBe('hi');
+    // The account is updated and saved at once; the screens flip once the words are in (a short wait).
     expect(api.patch).toHaveBeenCalledWith('/v1/me', { lang: 'hi' });
     expect(useAuthStore.getState().user?.lang).toBe('hi');
+    await waitFor(() => expect(useLangStore.getState().lang).toBe('hi'));
+    expect(await screen.findByText('सेटिंग')).toBeInTheDocument();
     expect(screen.getByTestId('language-sample')).toHaveTextContent('हिंदी में आएँगे');
     fireEvent.click(screen.getByRole('button', { name: 'हो गया' }));
     await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
-    // The page redraws in the new language straight away.
+    // The page stays in the new language.
     expect(screen.getByText('सेटिंग')).toBeInTheDocument();
   });
 
-  it('switches to Hinglish: the page reads Hindi in English letters', () => {
+  it('switches to Hinglish: the page reads Hindi in English letters', async () => {
     renderSettings();
     fireEvent.click(screen.getByText('Language').closest('button')!);
     fireEvent.click(screen.getByRole('radio', { name: 'Hinglish' }));
-    expect(useLangStore.getState().lang).toBe('hl');
     expect(api.patch).toHaveBeenCalledWith('/v1/me', { lang: 'hl' });
+    await waitFor(() => expect(useLangStore.getState().lang).toBe('hl'));
+    expect(await screen.findByText(/Hinglish mein aayenge/)).toBeInTheDocument();
     expect(screen.getByTestId('language-sample')).toHaveTextContent('Hinglish mein aayenge');
+  });
+
+  it('switches to Odia: the page reads Odia, the language is saved, and the sample is in Odia', async () => {
+    renderSettings();
+    fireEvent.click(screen.getByText('Language').closest('button')!);
+    fireEvent.click(screen.getByRole('radio', { name: 'ଓଡ଼ିଆ' }));
+    expect(api.patch).toHaveBeenCalledWith('/v1/me', { lang: 'or' });
+    expect(useAuthStore.getState().user?.lang).toBe('or');
+    await waitFor(() => expect(useLangStore.getState().lang).toBe('or'), { timeout: 3000 });
+    expect(await screen.findByText(/ଓଡ଼ିଆରେ ଆସିବ/)).toBeInTheDocument();
+    expect(screen.getByTestId('language-sample')).toHaveAttribute('lang', 'or');
+    // Its name is the one thing that is never translated, so a lost reader finds the way back.
+    expect(screen.getByRole('radio', { name: 'ଓଡ଼ିଆ' })).toBeChecked();
+    fireEvent.click(screen.getByRole('button', { name: 'ହୋଇଗଲା' }));
+    await waitFor(() => expect(screen.queryByRole('dialog')).not.toBeInTheDocument());
+    // The row under "Settings → Language" now names Odia in Odia.
+    expect(screen.getAllByText('ଓଡ଼ିଆ').length).toBeGreaterThan(0);
+  });
+
+  it('switches to Bengali: its own sample, saved as { lang: "bn" }, and the page is marked Bengali', async () => {
+    renderSettings();
+    fireEvent.click(screen.getByText('Language').closest('button')!);
+    fireEvent.click(screen.getByRole('radio', { name: DEALER_LANGUAGES.bn.name }));
+    expect(api.patch).toHaveBeenCalledWith('/v1/me', { lang: 'bn' });
+    expect(useAuthStore.getState().user?.lang).toBe('bn');
+    await waitFor(() => expect(useLangStore.getState().lang).toBe('bn'), { timeout: 3000 });
+    const sample = await screen.findByTestId('language-sample');
+    expect(sample).toHaveTextContent(DEALER_LANGUAGES.bn.sample.example);
+    expect(sample).toHaveAttribute('lang', 'bn');
+    expect(screen.getByRole('radio', { name: DEALER_LANGUAGES.bn.name })).toBeChecked();
+    expect(document.documentElement.lang).toBe('bn');
+    expect(document.documentElement.dir).toBe('ltr');
+  });
+
+  it('switches to Urdu: the page turns right to left and the sample is drawn right to left', async () => {
+    renderSettings();
+    fireEvent.click(screen.getByText('Language').closest('button')!);
+    fireEvent.click(screen.getByRole('radio', { name: DEALER_LANGUAGES.ur.name }));
+    expect(api.patch).toHaveBeenCalledWith('/v1/me', { lang: 'ur' });
+    await waitFor(() => expect(useLangStore.getState().lang).toBe('ur'), { timeout: 3000 });
+    await waitFor(() => expect(document.documentElement.dir).toBe('rtl'));
+    expect(document.documentElement.lang).toBe('ur');
+    const sample = await screen.findByTestId('language-sample');
+    expect(sample).toHaveAttribute('dir', 'rtl');
+    expect(sample).toHaveTextContent(DEALER_LANGUAGES.ur.sample.example);
+    // Switching back to a left-to-right language puts the page back.
+    fireEvent.click(screen.getByRole('radio', { name: 'English' }));
+    await waitFor(() => expect(document.documentElement.dir).toBe('ltr'));
+  });
+
+  it('the kill switch: with only Bengali left on, the sheet lists Hindi, Hinglish, English and Bengali', () => {
+    useEnabledLangsStore.getState().setEnabled(['bn']);
+    renderSettings();
+    fireEvent.click(screen.getByText('Language').closest('button')!);
+    const sheet = screen.getByRole('dialog', { name: 'Language' });
+    const options = within(sheet).getAllByRole('radio', { name: /./ });
+    expect(options.map((o) => o.getAttribute('aria-label'))).toEqual(
+      (['hi', 'hl', 'en', 'bn'] as const).map((code) => DEALER_LANGUAGES[code].name),
+    );
+    expect(within(sheet).queryByRole('radio', { name: DEALER_LANGUAGES.or.name })).not.toBeInTheDocument();
   });
 
   it('does not call the server when the dealer picks the language they already have', () => {
@@ -332,7 +409,7 @@ describe('SettingsPage — language', () => {
     fireEvent.click(screen.getByText('Language').closest('button')!);
     fireEvent.click(screen.getByRole('radio', { name: 'हिंदी' }));
     await waitFor(() => expect(api.patch).toHaveBeenCalled());
-    expect(useLangStore.getState().lang).toBe('hi');
+    await waitFor(() => expect(useLangStore.getState().lang).toBe('hi'));
   });
 
   // A sheet that Back walked straight through would take the dealer off Settings.

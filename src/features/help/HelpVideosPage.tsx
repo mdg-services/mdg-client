@@ -12,6 +12,7 @@ import type { GuideVideoListItem } from '@dk/shared/types';
 
 import { GuideVideoSheet } from './GuideVideoSheet';
 import { durationLabel, playableVideos, videoSummary, videoTitle } from './helpView';
+import { NarrationLine } from './NarrationLine';
 import { useGuideVideos } from './useGuideVideos';
 
 /**
@@ -24,6 +25,11 @@ import { useGuideVideos } from './useGuideVideos';
  * Nothing here points at a way to pay: the server never sends the "paying your
  * bill" video to the app, and this screen adds no link of its own. Under the list
  * is the other way to get help: ask in the chat.
+ *
+ * The words of each video (title and summary) are in the reader's language, as far as the library
+ * has them, and a small line under each says which voice is in it: the reader's own language
+ * when the video has that cut ("In বাংলা"), else Hindi ("Narrated in Hindi", ADR 0062). The
+ * player asks for the video and the server answers with the reader's own cut when it has one.
  *
  * At the very top, for the owner and only while there is an autopay to show (or
  * its status would not load: then the row says so and still opens the Autopay
@@ -91,7 +97,7 @@ export function HelpVideosPage() {
             <button
               type="button"
               onClick={openChat}
-              className="flex min-h-[64px] w-full items-center gap-5 px-5 py-2.5 text-left active:bg-wa-row-active"
+              className="flex min-h-[64px] w-full items-center gap-5 px-5 py-2.5 text-start active:bg-wa-row-active"
             >
               <span aria-hidden className="flex h-6 w-6 shrink-0 items-center justify-center text-wa-bar-icon">
                 <MessageCircle width={24} height={24} strokeWidth={1.75} />
@@ -139,7 +145,7 @@ function VideoRow({
       type="button"
       onClick={onPlay}
       aria-label={t('help.play', { title })}
-      className="flex min-h-[72px] w-full items-center gap-4 border-b border-wa-divider px-5 py-3 text-left active:bg-wa-row-active"
+      className="flex min-h-[72px] w-full items-center gap-4 border-b border-wa-divider px-5 py-3 text-start active:bg-wa-row-active"
     >
       <span
         aria-hidden
@@ -152,6 +158,8 @@ function VideoRow({
         {summary ? (
           <span className="line-clamp-2 text-meta leading-snug text-wa-meta">{summary}</span>
         ) : null}
+        {/* Which voice is in it: the reader's own language when the video has that cut, else Hindi. */}
+        <NarrationLine langs={video.langs} lang={lang} />
       </span>
       {length ? (
         <span className="shrink-0 text-meta tabular-nums text-wa-meta">{length}</span>

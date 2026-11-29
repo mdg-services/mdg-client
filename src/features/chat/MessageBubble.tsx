@@ -12,6 +12,7 @@ import { sayWords } from '@/features/reports/types';
 import { SetupCard, isRetiredSetupCard, setupCardHasBody } from '@/features/setup/SetupCard';
 import { YourVideosCard } from '@/features/yourVideos/YourVideosCard';
 import { cn } from '@/lib/cn';
+import { dateLocale } from '@/lib/dateText';
 import type { AttachmentSource } from '@/lib/downloadAttachment';
 import { isEmbedded } from '@/lib/embedMode';
 import { useLang, useT } from '@/lib/i18n';
@@ -30,7 +31,7 @@ import { DuOtpAckBox } from './DuOtpAckBox';
 import { FuelOrderCardView } from './FuelOrderCardView';
 import { MockDrillBox } from './MockDrill/MockDrillBox';
 import { PortalLoginBox } from './PortalLoginBox';
-import { readerBody } from './readerLanguage';
+import { announcementTitle, readerBody } from './readerLanguage';
 import { AnsweredChoice, ReplyChoices } from './ReplyChoices';
 import { isSystemSenderName, replyPreview, replySenderLabel } from './replyContext';
 import {
@@ -54,7 +55,7 @@ export function formatTime(iso: string, lang: Lang): string {
   let fmt = TIME_FORMATS.get(lang);
   if (!fmt) {
     // One formatter per language: a long thread draws hundreds of these.
-    fmt = new Intl.DateTimeFormat(lang === 'hi' ? 'hi-IN' : 'en-IN', {
+    fmt = new Intl.DateTimeFormat(dateLocale(lang), {
       hour: 'numeric',
       minute: '2-digit',
       hour12: true,
@@ -129,7 +130,7 @@ function QuoteBlock({
     <button
       type="button"
       onClick={() => onJumpTo?.(rc.messageId, message.id)}
-      className="mb-1 flex w-full items-stretch overflow-hidden rounded-md bg-black/[0.06] text-left active:bg-black/10"
+      className="mb-1 flex w-full items-stretch overflow-hidden rounded-md bg-black/[0.06] text-start active:bg-black/10"
     >
       <span className="w-1 shrink-0 bg-wa-accent" aria-hidden />
       <span className="min-w-0 flex-1 px-2 py-1">
@@ -199,7 +200,7 @@ function Tail({ mine }: { mine: boolean }) {
       height={10}
       className={cn(
         'pointer-events-none absolute top-0 fill-current',
-        mine ? '-right-[7px] scale-x-[-1] text-wa-out' : '-left-[7px] text-wa-in',
+        mine ? '-end-[7px] scale-x-[-1] text-wa-out rtl:scale-x-100' : '-start-[7px] text-wa-in rtl:scale-x-[-1]',
       )}
     >
       <path d="M8 0H0q5 .5 8 10z" />
@@ -389,7 +390,7 @@ function ReportButtonInner({
           e.stopPropagation();
           onTap();
         }}
-        className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-[10px] border border-border bg-surface px-2.5 py-2 text-left text-cta leading-snug text-text transition-colors duration-150 active:bg-surface-2"
+        className="mt-2 flex min-h-12 w-full items-center gap-3 rounded-[10px] border border-border bg-surface px-2.5 py-2 text-start text-cta leading-snug text-text transition-colors duration-150 active:bg-surface-2"
       >
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-lg"
@@ -663,7 +664,7 @@ export const MessageBubble = React.memo(function MessageBubble({
         overlay ? 'text-white' : 'text-wa-meta',
       )}
     >
-      <span>{time}</span>
+      <span dir="ltr">{time}</span>
       {mine ? <MessageTicks message={message} /> : null}
     </span>
   );
@@ -690,7 +691,7 @@ export const MessageBubble = React.memo(function MessageBubble({
             'relative min-w-0 rounded-md text-wa-bubble-text shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]',
             wide && 'w-full',
             mine ? 'bg-wa-out' : 'bg-wa-in',
-            first && (mine ? 'rounded-tr-none' : 'rounded-tl-none'),
+            first && (mine ? 'rounded-se-none' : 'rounded-ss-none'),
             hasMedia || hasOther ? 'p-[3px]' : 'px-[9px] pb-[7px] pt-[6px]',
           )}
         >
@@ -712,7 +713,9 @@ export const MessageBubble = React.memo(function MessageBubble({
             // A plain card: a bold title, then the words. No coloured strip and no
             // label — a notice from the team reads like the rest of what it writes.
             <div data-testid="announcement-card" className="pb-0.5">
-              <p className="break-words text-subheading leading-snug">{announcement.title}</p>
+              <p className="break-words text-subheading leading-snug">
+                {announcementTitle(announcement, lang)}
+              </p>
               {hasBody ? (
                 <div className="mt-1.5 whitespace-pre-wrap break-words text-body leading-[1.4] [&_a]:text-wa-accent-strong">
                   {richText(body!, { highlight })}
@@ -767,7 +770,7 @@ export const MessageBubble = React.memo(function MessageBubble({
                         aria-hidden
                         className="pointer-events-none absolute inset-x-0 bottom-0 h-12 rounded-b-md bg-gradient-to-t from-black/45 to-transparent"
                       />
-                      <span className="pointer-events-none absolute bottom-1.5 right-2">
+                      <span className="pointer-events-none absolute bottom-1.5 end-2">
                         {meta(true)}
                       </span>
                     </>
@@ -799,7 +802,7 @@ export const MessageBubble = React.memo(function MessageBubble({
                     e.stopPropagation();
                     setShowOriginal((v) => !v);
                   }}
-                  className="-ml-1 mt-0.5 flex min-h-8 items-center rounded-md px-1 text-meta font-medium text-wa-meta active:bg-black/10"
+                  className="-ms-1 mt-0.5 flex min-h-8 items-center rounded-md px-1 text-meta font-medium text-wa-meta active:bg-black/10"
                 >
                   {showOriginal ? t('chat.originalSeeTranslation') : t('chat.translatedSeeOriginal')}
                 </button>
@@ -872,7 +875,7 @@ export const MessageBubble = React.memo(function MessageBubble({
             </div>
           ) : null}
           {!metaInFlow && !timeOnPicture ? (
-            <span className="absolute bottom-[5px] right-[8px]">{meta(false)}</span>
+            <span className="absolute bottom-[5px] end-[8px]">{meta(false)}</span>
           ) : null}
         </div>
 
@@ -890,7 +893,7 @@ export const MessageBubble = React.memo(function MessageBubble({
             className={cn(
               // Hangs off the bubble's bottom edge, half over it, like WhatsApp's.
               'relative z-10 -mt-2.5 mb-1 flex items-center gap-1',
-              mine ? 'mr-2' : 'ml-2',
+              mine ? 'me-2' : 'ms-2',
             )}
           >
             {reactionGroups.map((g) => (

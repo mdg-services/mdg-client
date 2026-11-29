@@ -2,7 +2,7 @@ import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 
 import type { Lang } from '@/store/lang';
-import type { ReportDataOf, ReportDetail, ReportKind, TodayTaskKind } from '@dk/shared/types';
+import { sayIn, type DealerWords, type ReportDataOf, type ReportDetail, type ReportKind, type TodayTaskKind } from '@dk/shared/types';
 
 
 /**
@@ -16,12 +16,16 @@ import type { ReportDataOf, ReportDetail, ReportKind, TodayTaskKind } from '@dk/
  * dates only, so every sentence is built here, in the reader's language.
  */
 
-/** A sentence in all three languages. Typed so a missing one does not compile. */
-export type Words = Record<Lang, string>;
+/**
+ * A sentence in the three base languages (hi, hl, en), plus any other language it was written in.
+ * Typed so a missing base language does not compile; a language beyond the three reads the line
+ * written for the English text in its words overlay, else English (ADR 0062).
+ */
+export type Words = DealerWords;
 
-/** The words in `lang`; falls back to Hinglish, then English, if one is ever empty. */
+/** The words in `lang`: its own, else the overlay line for the English text, else down its fallback chain. */
 export function sayWords(w: Words, lang: Lang): string {
-  return w[lang] || w.hl || w.en;
+  return sayIn(w, lang) || w.hl || w.en;
 }
 
 /**

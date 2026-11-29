@@ -180,7 +180,9 @@ export function RegisterPage() {
         password: v.password,
         // The one tick covers WhatsApp messages about the account (the label says so).
         consentWhatsApp: true as const,
-        // The Terms exist in Hindi and English: a third language ticks the one it reads.
+        // The signed Terms are English (binding) with a Hindi courtesy translation: Hinglish and
+        // Odia readers tick the English one (Odia reads its own courtesy translation on screen,
+        // but the website's sign-up endpoint knows only `hi` and `en`).
         lang: baseLangOf(lang),
         ...(ref ? { ref } : {}),
       };
@@ -223,9 +225,9 @@ export function RegisterPage() {
             type="button"
             onClick={goBack}
             aria-label={t('register.back')}
-            className="-ml-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-text active:bg-surface-2"
+            className="-ms-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-text active:bg-surface-2"
           >
-            <ArrowLeft width={22} strokeWidth={1.75} />
+            <ArrowLeft width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />
           </button>
           <h1 className="min-w-0 flex-1 text-title text-text">
             {t('register.title')}
@@ -437,6 +439,7 @@ export function RegisterPage() {
                   <Field id="reg-sap" label={t('register.sapCode')} error={errors.sapCode?.message}>
                     <Input
                       id="reg-sap"
+                      className="dk-ltr"
                       autoCapitalize="characters"
                       autoCorrect="off"
                       spellCheck={false}

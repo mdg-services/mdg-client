@@ -230,6 +230,15 @@ describe('pageDirection', () => {
     expect(pageDirection(200, 0, 360)).toBe(-1);
   });
 
+  it('counts the glass, not the reading way: a right to left page hands it distances turned over', () => {
+    // Urdu: the next picture sits on the left, so a finger going RIGHT (+200) is "forward".
+    // The caller multiplies by dirSign() (-1) first; here that is the product.
+    const rtl = -1;
+    expect(pageDirection(200 * rtl, 0.1 * rtl, 360)).toBe(1);
+    expect(pageDirection(-200 * rtl, -0.1 * rtl, 360)).toBe(-1);
+    expect(pageDirection(40 * rtl, 0.8 * rtl, 360)).toBe(1);
+  });
+
   it('wants a quarter of the width or a flick, and nothing less', () => {
     expect(pageDirection(-89, 0, 360)).toBe(0);
     expect(pageDirection(-91, 0, 360)).toBe(1);

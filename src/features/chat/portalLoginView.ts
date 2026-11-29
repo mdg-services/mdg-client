@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api';
+import { momentWords } from '@/lib/dateText';
 import type { MessageKey } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 import {
@@ -15,8 +16,6 @@ import {
  * can be tested without a screen.
  */
 
-const LOCALES: Record<Lang, string> = { hi: 'hi-IN', hl: 'en-IN', en: 'en-IN' };
-
 /**
  * "23 Oct" — the day a login was saved, in the reader's language. The year
  * comes along only when it is not this year, as it does on the viewer's line.
@@ -26,12 +25,11 @@ export function portalSavedDate(iso: string, lang: Lang, now: Date = new Date())
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
   return (
-    d
-      .toLocaleDateString(LOCALES[lang], {
-        day: 'numeric',
-        month: 'short',
-        ...(d.getFullYear() === now.getFullYear() ? {} : { year: 'numeric' as const }),
-      })
+    momentWords(d, lang, {
+      day: true,
+      month: 'short',
+      year: d.getFullYear() !== now.getFullYear(),
+    })
       // Hindi short months end in the abbreviation sign ("अक्टू॰"), which reads
       // as a stray mark in a chat bubble. The month is recognisable without it.
       .replace(/॰/g, '')

@@ -3,10 +3,10 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { MessageBubble } from '@/features/chat/MessageBubble';
 import { ApiError } from '@/lib/api';
-import { useLangStore } from '@/store/lang';
+import { useLangStore, type Lang } from '@/store/lang';
 import { makeFakeSocket, type FakeSocket } from '@/test/fakeSocket';
 import { makeMessage, renderWithProviders, signIn } from '@/test/utils';
-import type { GuideVideoPlay, YourVideoRow, YourVideosView } from '@dk/shared/types';
+import type { DealerLang, GuideVideoPlay, YourVideoRow, YourVideosView } from '@dk/shared/types';
 
 // The server is a double; ApiError stays the real one, so the card tells a 404 from any other failure.
 const h = vi.hoisted(() => ({ get: vi.fn(), post: vi.fn(), socket: null as unknown as FakeSocket }));
@@ -63,7 +63,7 @@ function serve(view: YourVideosView | Error, play?: GuideVideoPlay) {
   });
 }
 
-function list(lang: 'en' | 'hi' | 'hl' = 'en', role: 'dealer-owner' | 'dealer-staff' = 'dealer-owner') {
+function list(lang: Lang = 'en', role: 'dealer-owner' | 'dealer-staff' = 'dealer-owner') {
   signIn({ role, dealerId: 'd1' });
   useLangStore.setState({ lang, explicit: true });
   h.socket = makeFakeSocket(true);
@@ -291,5 +291,63 @@ describe('the player ticks the video once enough of it was played', () => {
     playTo(at, 44.25, 46);
     fireEvent.pause(video);
     await waitFor(() => expect(h.post).toHaveBeenCalledTimes(2));
+  });
+});
+
+/**
+ * The words and the voice, in the reader's language (ADR 0062): the same small line as the Help list. A row says
+ * which languages have a cut of their own in `langs`.
+ */
+describe('the "your videos" list, by the reader’s language', () => {
+  type WithCuts = YourVideoRow & { langs?: DealerLang[] };
+  const cutRow = (id: string, over: Partial<WithCuts> = {}): YourVideoRow =>
+    row(id, {
+      title: { hi: `${id} हिंदी`, en: `${id} title`, bn: `${id} বাংলা`, mr: `${id} मराठी` },
+      ...over,
+    } as Partial<YourVideoRow>);
+  const BN_CUT: YourVideosView = {
+    mine: [cutRow('svc_dsr', { langs: ['bn'] } as Partial<WithCuts>), cutRow('svc_fuel_orders')],
+    more: [cutRow('svc_stock_check', { service: 'stock-check', langs: ['bn', 'mr'] } as Partial<WithCuts>)],
+  };
+  const noteOf = async (id: string) => within(await rowOf(id)).queryByTestId('video-narration');
+
+  it('shows a Bengali reader the Bengali title and "In বাংলা" on a video that has the Bengali cut', async () => {
+    serve(BN_CUT);
+    list('bn');
+    const dsr = await rowOf('svc_dsr');
+    expect(within(dsr).getByText('svc_dsr বাংলা')).toBeTruthy();
+    expect((await noteOf('svc_dsr'))?.textContent).toBe('In বাংলা');
+    expect((await noteOf('svc_stock_check'))?.textContent).toBe('In বাংলা');
+    // The one with no Bengali cut is narrated in Hindi, and a Bengali reader is told.
+    expect((await noteOf('svc_fuel_orders'))?.textContent).toBe('Narrated in Hindi');
+  });
+
+  it('tells a Marathi reader which videos are only in Hindi, and "In मराठी" on the one with a Marathi cut', async () => {
+    serve(BN_CUT);
+    list('mr');
+    expect((await noteOf('svc_stock_check'))?.textContent).toBe('In मराठी');
+    expect((await noteOf('svc_dsr'))?.textContent).toBe('Narrated in Hindi');
+    expect((await noteOf('svc_fuel_orders'))?.textContent).toBe('Narrated in Hindi');
+    expect(within(await rowOf('svc_dsr')).getByText('svc_dsr मराठी')).toBeTruthy();
+  });
+
+  it('says nothing about the voice to a Hindi reader, nor to a Hinglish one', async () => {
+    serve(BN_CUT);
+    const { unmount } = list('hi');
+    await rowOf('svc_dsr');
+    expect(screen.queryAllByTestId('video-narration')).toHaveLength(0);
+    unmount();
+    list('hl');
+    await rowOf('svc_dsr');
+    expect(screen.queryAllByTestId('video-narration')).toHaveLength(0);
+  });
+
+  it('says Hindi to an English reader for every video that has no English cut, and treats a server with no `langs` as Hindi only', async () => {
+    serve(VIEW);
+    list('en');
+    await rowOf('svc_dsr');
+    const notes = screen.getAllByTestId('video-narration');
+    expect(notes).toHaveLength(3);
+    expect(notes.every((n) => n.textContent === 'Narrated in Hindi')).toBe(true);
   });
 });

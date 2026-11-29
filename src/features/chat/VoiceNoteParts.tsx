@@ -173,7 +173,7 @@ export function VoiceReviewBar({
         {t(REVIEW_LINE[reason])}
       </p>
       <div className="flex items-end gap-1.5">
-        <div className="flex min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-3xl bg-wa-chip pl-1 pr-4 shadow-sm">
+        <div className="flex min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-3xl bg-wa-chip ps-1 pe-4 shadow-sm">
           <button
             type="button"
             aria-label={t('chat.cancelRecording')}
@@ -211,7 +211,7 @@ export function VoiceReviewBar({
             disabled={sending}
             className="flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-wa-accent text-white disabled:cursor-not-allowed"
           >
-            {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} />}
+            {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />}
           </button>
         )}
       </div>
@@ -289,7 +289,7 @@ export function MicExplainerSheet({ onOk, onClose }: { onOk: () => void; onClose
 export function LockPill() {
   const t = useT();
   return (
-    <div className="pointer-events-none absolute -top-[6.5rem] right-1 z-10 flex w-[4.5rem] flex-col items-center gap-0.5 rounded-3xl bg-wa-chip px-1 py-2 text-wa-meta shadow-md">
+    <div className="pointer-events-none absolute -top-[6.5rem] end-1 z-10 flex w-[4.5rem] flex-col items-center gap-0.5 rounded-3xl bg-wa-chip px-1 py-2 text-wa-meta shadow-md">
       <Lock width={16} strokeWidth={2} aria-hidden />
       <ChevronUp width={16} strokeWidth={2} className="animate-bounce" aria-hidden />
       <span className="text-center text-meta leading-tight">{t('chat.slideToLock')}</span>

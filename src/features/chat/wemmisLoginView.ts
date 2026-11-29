@@ -1,7 +1,7 @@
 import { ApiError } from '@/lib/api';
 import type { MessageKey } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
-import type { WemmisResetState, WemmisResetView } from '@dk/shared/types';
+import { sayIn, type WemmisResetState, type WemmisResetView } from '@dk/shared/types';
 
 /**
  * The small decisions behind the eMaaptaul login box, kept apart from the drawing
@@ -121,6 +121,7 @@ export function wemmisResetErrorKey(err: unknown, step: 'start' | 'answer'): Mes
 export function resetMessage(view: Pick<WemmisResetView, 'message'>, lang: Lang): string | null {
   const m = view.message;
   if (!m) return null;
-  const text = (lang === 'hi' ? m.hi : m.en).trim();
+  // Hindi reads `hi`, Odia `or`, Hinglish `hl`, English `en`; a missing one reads along the language's fallback.
+  const text = sayIn(m, lang).trim();
   return text.length > 0 ? text : null;
 }

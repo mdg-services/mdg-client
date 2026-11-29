@@ -1,3 +1,4 @@
+import { momentWords } from '@/lib/dateText';
 import type { MessageKey, TFunction } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 import { SETTLED_STATUSES } from '@dk/shared/types';
@@ -100,20 +101,13 @@ export function splitPayments(items: readonly DealerPayment[]): {
   return { due, history };
 }
 
-const locale = (lang: Lang) => (lang === 'hi' ? 'hi-IN' : 'en-IN');
-
 /** `2026-11-05` → "5 Nov 2026". A calendar date has no time zone, so none is applied. */
 export function formatDueDate(lang: Lang, ymd: string): string {
   const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(ymd);
   if (!m) return ymd;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   if (Number.isNaN(d.getTime())) return ymd;
-  return new Intl.DateTimeFormat(locale(lang), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'UTC',
-  }).format(d);
+  return momentWords(d, lang, { day: true, month: 'short', year: true, timeZone: 'UTC' });
 }
 
 /**
@@ -126,11 +120,7 @@ export function formatDayMonth(lang: Lang, ymd: string): string {
   if (!m) return ymd;
   const d = new Date(Date.UTC(Number(m[1]), Number(m[2]) - 1, Number(m[3])));
   if (Number.isNaN(d.getTime())) return ymd;
-  return new Intl.DateTimeFormat(locale(lang), {
-    day: 'numeric',
-    month: 'short',
-    timeZone: 'UTC',
-  }).format(d);
+  return momentWords(d, lang, { day: true, month: 'short', timeZone: 'UTC' });
 }
 
 /** Today's calendar day in India, `YYYY-MM-DD`, whatever time zone the phone is set to. */
@@ -183,27 +173,20 @@ export function dueNote(
 export function formatDay(lang: Lang, iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return new Intl.DateTimeFormat(locale(lang), {
-    day: 'numeric',
-    month: 'short',
-    year: 'numeric',
-    timeZone: 'Asia/Kolkata',
-  }).format(d);
+  return momentWords(d, lang, { day: true, month: 'short', year: true, timeZone: 'Asia/Kolkata' });
 }
 
 /** A moment on a receipt, "5 Nov 2026, 3:20 pm" — always Indian time, whatever the phone says. */
 export function formatDateTimeIst(lang: Lang, iso: string): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '—';
-  return new Intl.DateTimeFormat(locale(lang), {
-    day: 'numeric',
+  return momentWords(d, lang, {
+    day: true,
     month: 'short',
-    year: 'numeric',
-    hour: 'numeric',
-    minute: '2-digit',
-    hour12: true,
+    year: true,
+    time: true,
     timeZone: 'Asia/Kolkata',
-  }).format(d);
+  });
 }
 
 const METHOD_KEY: Record<string, MessageKey> = {

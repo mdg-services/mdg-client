@@ -6,7 +6,7 @@ import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
 import type { KavachDealerView } from '@dk/shared/types';
 
-import { tileValueStyle } from './PumpTile';
+import { TILE_RULE, tileValueStyle } from './PumpTile';
 
 /**
  * The Kavach tile of "Your pump today" (ADR 0057 §5): the live % from the same query the Kavach tab
@@ -25,12 +25,13 @@ export function KavachTile({ view, onOpen }: { view: KavachDealerView; onOpen: (
   const sub = todo > 0 ? t('kavach.today.sub', { n: todo }) : t('kavach.today.subClear');
   const style = tileValueStyle(value);
   return (
-    <li data-tile="kavach" className="shadow-[inset_-1px_-1px_0_var(--color-border)]">
+    // The same rule as every other tile (PumpTile's TILE_RULE), so one change covers them all.
+    <li data-tile="kavach" className={TILE_RULE}>
       <button
         type="button"
         onClick={onOpen}
         aria-label={`${t('tabs.kavach')}: ${value}. ${sub}. ${t('kavach.today.open')}`}
-        className="flex h-full min-h-[136px] w-full flex-col px-3.5 pb-3.5 pt-3 text-left transition-colors duration-150 active:bg-surface-2"
+        className="flex h-full min-h-[136px] w-full flex-col px-3.5 pb-3.5 pt-3 text-start transition-colors duration-150 active:bg-surface-2"
       >
         <span className="flex items-center gap-2">
           <span className="flex h-6 shrink-0 items-center text-kind-kavach-ink" aria-hidden>

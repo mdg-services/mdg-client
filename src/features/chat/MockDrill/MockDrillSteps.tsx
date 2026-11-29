@@ -57,13 +57,13 @@ function ScenarioText({
   strong?: boolean;
 }) {
   const lang = useLang();
-  const name = scenarioName(id, label, scenarios);
+  const name = scenarioName(id, label, scenarios, lang);
   return (
     <span className="min-w-0 break-words">
       <span className={cn('block text-meta leading-snug', strong && 'font-medium')}>
         {name.label}
       </span>
-      {lang === 'hi' && name.gloss ? (
+      {name.gloss ? (
         <span className="block text-meta leading-snug text-wa-meta">{name.gloss}</span>
       ) : null}
     </span>
@@ -92,13 +92,13 @@ function ScenarioOption({
       disabled={busy}
       onClick={() => onPick(option.id)}
       className={cn(
-        'flex min-h-11 w-full items-center gap-2 border-b border-wa-divider px-2.5 py-1.5 text-left last:border-b-0 active:bg-wa-row-active disabled:opacity-60',
+        'flex min-h-11 w-full items-center gap-2 border-b border-wa-divider px-2.5 py-1.5 text-start last:border-b-0 active:bg-wa-row-active disabled:opacity-60',
         selected && 'bg-wa-row-active',
       )}
     >
       <ScenarioText id={option.id} label={option.label} scenarios={scenarios} />
       {selected ? (
-        <Check width={16} strokeWidth={2.5} className="ml-auto shrink-0 text-success" aria-hidden />
+        <Check width={16} strokeWidth={2.5} className="ms-auto shrink-0 text-success" aria-hidden />
       ) : null}
     </button>
   );
@@ -131,7 +131,7 @@ function ScenarioStep({ view, busy, onAnswer }: StepProps) {
         aria-expanded={listOpen}
         disabled={busy}
         onClick={() => setListOpen((v) => !v)}
-        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-wa-divider bg-wa-in px-2.5 py-1.5 text-left text-body disabled:opacity-60"
+        className="flex min-h-11 w-full items-center justify-between gap-2 rounded-md border border-wa-divider bg-wa-in px-2.5 py-1.5 text-start text-body disabled:opacity-60"
       >
         {current && dependent ? (
           <ScenarioText id={current} label={dependent.scenarioLabel} scenarios={view.scenarios} />
@@ -167,7 +167,7 @@ function ScenarioStep({ view, busy, onAnswer }: StepProps) {
                 type="button"
                 aria-expanded={moreOpen}
                 onClick={() => setMoreOpen((v) => !v)}
-                className="flex min-h-11 w-full items-center justify-between gap-2 border-t border-wa-divider px-2.5 py-1.5 text-left text-meta font-medium text-wa-accent-strong active:bg-wa-row-active"
+                className="flex min-h-11 w-full items-center justify-between gap-2 border-t border-wa-divider px-2.5 py-1.5 text-start text-meta font-medium text-wa-accent-strong active:bg-wa-row-active"
               >
                 {moreOpen ? t('chat.mockDrillFewer') : t('chat.mockDrillMore')}
                 {moreOpen ? (

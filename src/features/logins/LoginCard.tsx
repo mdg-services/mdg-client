@@ -166,7 +166,7 @@ export function LoginCard({ row }: { row: LoginRow }) {
               onClick={() => setHistoryOpen((v) => !v)}
               aria-expanded={historyOpen}
               aria-label={`${row.name}: ${historyOpen ? t('logins.historyHide') : t('logins.history', { n: row.history.length })}`}
-              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-left text-cta text-brand active:bg-surface-2"
+              className="flex min-h-11 w-full items-center justify-between gap-2 rounded-lg text-start text-cta text-brand active:bg-surface-2"
             >
               <span className="flex items-center gap-2">
                 <History width={18} strokeWidth={1.75} aria-hidden />

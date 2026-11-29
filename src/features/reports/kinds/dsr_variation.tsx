@@ -143,7 +143,7 @@ function outOf(data: DsrVariationData): Array<VarProduct & { variation: DsrVaria
 
 /** "Allowed −420 to +310 L". */
 function allowedRange(v: DsrVariationBlock, lang: Lang): string {
-  const range = `${signed(v.lowEdgeL)} ${lang === 'en' ? 'to' : lang === 'hi' ? 'से' : 'se'} ${signed(v.highEdgeL)} L`;
+  const range = `${signed(v.lowEdgeL)} ${lang === 'hi' ? 'से' : lang === 'hl' ? 'se' : 'to'} ${signed(v.highEdgeL)} L`;
   return lang === 'hi' ? `मान्य ${range}` : lang === 'hl' ? `Maanya ${range}` : `Allowed ${range}`;
 }
 
@@ -242,82 +242,85 @@ function BalanceBar({ v, label, lang }: { v: DsrVariationBlock; label: string; l
   const numberY = tone === 'low' ? 12 : barY - 8;
   const triBase = barY + barH;
   return (
-    <svg viewBox={`0 0 ${Wd} 100`} className="block h-auto w-full" role="img" aria-label={title}>
-      <title>{title}</title>
-      <defs>
-        <pattern id={`${uid}h`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
-          <rect width="8" height="8" style={{ fill: 'var(--color-surface-2)' }} />
-          <line x1="0" y1="0" x2="0" y2="8" style={{ stroke: 'var(--color-border-strong)' }} strokeWidth="2" />
-        </pattern>
-      </defs>
-      {/* the bar; the hatching beyond the zone says "outside the limit" without any colour */}
-      <rect x={padX} y={barY} width={Wd - 2 * padX} height={barH} rx="4" fill={`url(#${uid}h)`} style={{ stroke: 'var(--color-border-strong)' }} strokeWidth="2" />
-      {/* the permitted zone: shortage edge to excess edge */}
-      <rect
-        x={Math.min(zoneL, zoneR)}
-        y={barY}
-        width={Math.max(Math.abs(zoneR - zoneL), 2)}
-        height={barH}
-        style={{ fill: 'var(--status-ok-soft)', stroke: 'var(--status-ok)' }}
-        strokeWidth="2.5"
-      />
-      {/* edge ticks and zero tick */}
-      <line x1={zoneL} y1={barY} x2={zoneL} y2={triBase + 8} style={{ stroke: 'var(--status-ok)' }} strokeWidth="2.5" />
-      <line x1={zoneR} y1={barY} x2={zoneR} y2={triBase + 8} style={{ stroke: 'var(--status-ok)' }} strokeWidth="2.5" />
-      <line x1={zeroX} y1={barY - 4} x2={zeroX} y2={triBase + 4} style={{ stroke: 'var(--color-text)' }} strokeWidth="2.5" />
-      {edgeLabels.map((e, i) => (
+    // A number line: short on the left, over on the right, in every language (like any chart).
+    <div dir="ltr">
+      <svg viewBox={`0 0 ${Wd} 100`} className="block h-auto w-full" role="img" aria-label={title}>
+        <title>{title}</title>
+        <defs>
+          <pattern id={`${uid}h`} width="8" height="8" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
+            <rect width="8" height="8" style={{ fill: 'var(--color-surface-2)' }} />
+            <line x1="0" y1="0" x2="0" y2="8" style={{ stroke: 'var(--color-border-strong)' }} strokeWidth="2" />
+          </pattern>
+        </defs>
+        {/* the bar; the hatching beyond the zone says "outside the limit" without any colour */}
+        <rect x={padX} y={barY} width={Wd - 2 * padX} height={barH} rx="4" fill={`url(#${uid}h)`} style={{ stroke: 'var(--color-border-strong)' }} strokeWidth="2" />
+        {/* the permitted zone: shortage edge to excess edge */}
+        <rect
+          x={Math.min(zoneL, zoneR)}
+          y={barY}
+          width={Math.max(Math.abs(zoneR - zoneL), 2)}
+          height={barH}
+          style={{ fill: 'var(--status-ok-soft)', stroke: 'var(--status-ok)' }}
+          strokeWidth="2.5"
+        />
+        {/* edge ticks and zero tick */}
+        <line x1={zoneL} y1={barY} x2={zoneL} y2={triBase + 8} style={{ stroke: 'var(--status-ok)' }} strokeWidth="2.5" />
+        <line x1={zoneR} y1={barY} x2={zoneR} y2={triBase + 8} style={{ stroke: 'var(--status-ok)' }} strokeWidth="2.5" />
+        <line x1={zeroX} y1={barY - 4} x2={zeroX} y2={triBase + 4} style={{ stroke: 'var(--color-text)' }} strokeWidth="2.5" />
+        {edgeLabels.map((e, i) => (
+          <text
+            key={i}
+            x={clamp(e.at, 18, Wd - 18)}
+            y="94"
+            fontSize="13"
+            fontWeight="700"
+            textAnchor="middle"
+            style={{ fill: 'var(--color-text)' }}
+          >
+            {e.text}
+          </text>
+        ))}
+        {zeroLabelOk ? (
+          <text x={zeroX} y="94" fontSize="13" fontWeight="700" textAnchor="middle" style={{ fill: 'var(--color-text)' }}>
+            0
+          </text>
+        ) : null}
+        {/* the pointer */}
+        {tone === 'low' ? (
+          // Short: a triangle above the bar pointing down.
+          <polygon
+            points={`${px - 13},${barY - 24} ${px + 13},${barY - 24} ${px},${barY - 2}`}
+            style={{ fill: 'var(--status-problem)', stroke: 'var(--color-surface)' }}
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        ) : tone === 'high' ? (
+          // Over: a triangle below the bar pointing up.
+          <polygon
+            points={`${px},${triBase + 2} ${px - 13},${triBase + 24} ${px + 13},${triBase + 24}`}
+            style={{ fill: 'var(--status-problem)', stroke: 'var(--color-surface)' }}
+            strokeWidth="2"
+            strokeLinejoin="round"
+          />
+        ) : (
+          // Within: a round marker with a tick, on the bar.
+          <g>
+            <circle cx={px} cy={barY + barH / 2} r="10" style={{ fill: 'var(--status-ok)', stroke: 'var(--color-surface)' }} strokeWidth="2" />
+            <path d={`M${px - 5} ${barY + barH / 2}l3.6 3.6L${px + 5.5} ${barY + barH / 2 - 4}`} fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
+          </g>
+        )}
         <text
-          key={i}
-          x={clamp(e.at, 18, Wd - 18)}
-          y="94"
-          fontSize="13"
-          fontWeight="700"
+          x={clamp(px, 34, Wd - 34)}
+          y={numberY}
+          fontSize="15"
+          fontWeight="800"
           textAnchor="middle"
           style={{ fill: 'var(--color-text)' }}
         >
-          {e.text}
+          {numberText}
         </text>
-      ))}
-      {zeroLabelOk ? (
-        <text x={zeroX} y="94" fontSize="13" fontWeight="700" textAnchor="middle" style={{ fill: 'var(--color-text)' }}>
-          0
-        </text>
-      ) : null}
-      {/* the pointer */}
-      {tone === 'low' ? (
-        // Short: a triangle above the bar pointing down.
-        <polygon
-          points={`${px - 13},${barY - 24} ${px + 13},${barY - 24} ${px},${barY - 2}`}
-          style={{ fill: 'var(--status-problem)', stroke: 'var(--color-surface)' }}
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      ) : tone === 'high' ? (
-        // Over: a triangle below the bar pointing up.
-        <polygon
-          points={`${px},${triBase + 2} ${px - 13},${triBase + 24} ${px + 13},${triBase + 24}`}
-          style={{ fill: 'var(--status-problem)', stroke: 'var(--color-surface)' }}
-          strokeWidth="2"
-          strokeLinejoin="round"
-        />
-      ) : (
-        // Within: a round marker with a tick, on the bar.
-        <g>
-          <circle cx={px} cy={barY + barH / 2} r="10" style={{ fill: 'var(--status-ok)', stroke: 'var(--color-surface)' }} strokeWidth="2" />
-          <path d={`M${px - 5} ${barY + barH / 2}l3.6 3.6L${px + 5.5} ${barY + barH / 2 - 4}`} fill="none" stroke="#fff" strokeWidth="2.4" strokeLinecap="round" strokeLinejoin="round" />
-        </g>
-      )}
-      <text
-        x={clamp(px, 34, Wd - 34)}
-        y={numberY}
-        fontSize="15"
-        fontWeight="800"
-        textAnchor="middle"
-        style={{ fill: 'var(--color-text)' }}
-      >
-        {numberText}
-      </text>
-    </svg>
+      </svg>
+    </div>
   );
 }
 
@@ -384,8 +387,8 @@ function FuelVariation({
   const consequence = tone === 'low' ? t(W.consequenceShort, lang) : tone === 'high' ? t(W.consequenceOver, lang) : null;
   const numberColor = tone === 'ok' ? 'text-text' : 'text-status-problem-ink';
   const row = 'border-t border-border';
-  const th = 'py-2 pr-3 text-left align-top text-subheading leading-relaxed text-text-muted';
-  const td = 'whitespace-nowrap py-2 text-right align-top text-subheading tabular-nums leading-relaxed text-text';
+  const th = 'py-2 pe-3 text-start align-top text-subheading leading-relaxed text-text-muted';
+  const td = 'whitespace-nowrap py-2 text-end align-top text-subheading tabular-nums leading-relaxed text-text';
   return (
     <article className="space-y-3 rounded-lg border border-border bg-surface p-3" data-fuel={product.key} data-tone={tone}>
       <FuelBand fuelKey={product.key} tankNos={product.tankNos} lang={lang} />
@@ -396,7 +399,7 @@ function FuelVariation({
       <p className="text-body leading-relaxed text-text-muted">{positionWords(v, lang)}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className={`text-[40px] font-semibold tabular-nums leading-tight ${numberColor}`} data-testid="big-number">
-          {signed(v.variationL)} L
+          <bdi dir="ltr">{signed(v.variationL)} L</bdi>
         </span>
         <StatusBadge status={statusOf(tone)} lang={lang} word={word} />
       </div>
@@ -405,18 +408,18 @@ function FuelVariation({
         <tbody>
           <tr>
             <th scope="row" className={th}>{t(W.rowVariation, lang)}</th>
-            <td className={td}>{signedLitres(v.variationL)}</td>
+            <td className={td}><bdi dir="ltr">{signedLitres(v.variationL)}</bdi></td>
           </tr>
           <tr className={row}>
             <th scope="row" className={th}>
               {t(W.rowPermissible, lang)}
               <PermissibleParts v={v} lang={lang} />
             </th>
-            <td className={td}>{litres(v.permissibleL)}</td>
+            <td className={td}><bdi dir="ltr">{litres(v.permissibleL)}</bdi></td>
           </tr>
           <tr className={row}>
             <th scope="row" className={th}>{t(W.rowBeyond, lang)}</th>
-            <td className={td}>{v.offL === 0 ? '0 L' : signedLitres(v.offL)}</td>
+            <td className={td}><bdi dir="ltr">{v.offL === 0 ? '0 L' : signedLitres(v.offL)}</bdi></td>
           </tr>
         </tbody>
       </table>

@@ -256,7 +256,7 @@ export function GivePointsFlow({
               onClick={goBack}
               className="flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
             >
-              <ChevronLeft width={20} strokeWidth={1.75} />
+              <ChevronLeft width={20} strokeWidth={1.75} className="rtl:-scale-x-100" />
             </button>
           ) : (
             <span className="h-11 w-11" />
@@ -375,7 +375,7 @@ function WorkerPicker({
           <button
             type="button"
             onClick={() => onPick(e.id)}
-            className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-border bg-surface px-3 text-left active:bg-surface-2"
+            className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-border bg-surface px-3 text-start active:bg-surface-2"
           >
             <Avatar name={e.name} size={40} />
             <span className="min-w-0 flex-1">
@@ -424,7 +424,9 @@ function WorkPicker({
       ? active.filter(
           (w) =>
             w.labelEn.toLowerCase().includes(q) ||
-            w.labelHi.includes(search.trim()),
+            w.labelHi.includes(search.trim()) ||
+            // An Odia reader types Odia letters, which have no case.
+            (w.labelOr ?? '').includes(search.trim()),
         )
       : active;
     return STAFF_WORK_DOMAINS.map((domain) => ({
@@ -442,7 +444,7 @@ function WorkPicker({
           <Search
             width={16}
             strokeWidth={1.75}
-            className="pointer-events-none absolute left-3 top-1/2 -translate-y-1/2 text-text-subtle"
+            className="pointer-events-none absolute start-3 top-1/2 -translate-y-1/2 text-text-subtle"
           />
           <Input
             value={search}
@@ -454,7 +456,7 @@ function WorkPicker({
             autoCapitalize="none"
             autoComplete="off"
             spellCheck={false}
-            className="pl-9"
+            className="ps-9"
           />
         </div>
         {!q ? (
@@ -487,7 +489,7 @@ function WorkPicker({
                   onClick={() => onToggle(item.code)}
                   aria-pressed={on}
                   className={cn(
-                    'flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-left transition-colors',
+                    'flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-3 py-2 text-start transition-colors',
                     on
                       ? 'border-brand bg-brand-soft'
                       : 'border-border bg-surface active:bg-surface-2',
@@ -504,7 +506,7 @@ function WorkPicker({
                     <Check width={14} strokeWidth={2.5} />
                   </span>
                   <span className="min-w-0 flex-1 text-meta font-medium text-text">
-                    {pick(lang, item.labelEn, item.labelHi)}
+                    {pick(lang, item.labelEn, item.labelHi, item.labelOr)}
                   </span>
                   <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-meta font-semibold text-brand">
                     {fmtPoints(item.points)}
@@ -586,7 +588,7 @@ function Configure({
                     onClick={() => onToggleWorker(e.id)}
                     aria-pressed={on}
                     className={cn(
-                      'flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-3 text-left transition-colors',
+                      'flex min-h-[52px] w-full items-center gap-3 rounded-2xl border px-3 text-start transition-colors',
                       on
                         ? 'border-brand bg-brand-soft'
                         : 'border-border bg-surface active:bg-surface-2',
@@ -617,7 +619,7 @@ function Configure({
           {chosen.map((e) => (
             <span
               key={e.id}
-              className="inline-flex items-center gap-2 rounded-full bg-surface-2 py-1 pl-1 pr-3"
+              className="inline-flex items-center gap-2 rounded-full bg-surface-2 py-1 ps-1 pe-3"
             >
               <Avatar name={e.name} size={28} />
               <span className="text-meta font-medium text-text">{e.name}</span>
@@ -722,6 +724,7 @@ function WorkRow({
           lang,
           item.unitLabelEn ?? item.unitLabelHi ?? '',
           item.unitLabelHi ?? item.unitLabelEn ?? '',
+          item.unitLabelOr,
         )
       : t('staff.give.howMany');
 
@@ -736,7 +739,7 @@ function WorkRow({
     <li className="rounded-2xl border border-border bg-surface p-3">
       <div className="flex items-start gap-2">
         <span className="min-w-0 flex-1 text-meta font-medium text-text">
-          {pick(lang, item.labelEn, item.labelHi)}
+          {pick(lang, item.labelEn, item.labelHi, item.labelOr)}
         </span>
         <span className="shrink-0 rounded-full bg-brand-soft px-2.5 py-1 text-meta font-semibold text-brand">
           {t('staff.give.perEach', { points: fmtPoints(per) })}
@@ -746,7 +749,7 @@ function WorkRow({
             type="button"
             aria-label={t('staff.give.removeWork')}
             onClick={() => onRemove(item.code)}
-            className="-mr-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-subtle active:bg-surface-2"
+            className="-me-1 -mt-1 flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-text-subtle active:bg-surface-2"
           >
             <X width={16} strokeWidth={2} />
           </button>
@@ -758,6 +761,8 @@ function WorkRow({
       {isRupee ? (
         <div className="mt-2">
           <div
+            // An amount reads "₹ 500" in every language: the sign stays in front of the figure.
+            dir="ltr"
             className={cn(
               'flex items-center gap-2 rounded-xl border bg-surface-2 px-3',
               showAmountError ? 'border-danger' : 'border-border-strong',

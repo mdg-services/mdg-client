@@ -250,63 +250,66 @@ function Lorry({ truck, label }: { truck: LoadPlanSnapTruck; label: string }): R
   const cw = tankW / n;
   const ink = 'var(--kind-tanker-ink)';
   return (
-    <svg viewBox={`0 0 ${Wd} 134`} className="block h-auto w-full" role="img" aria-label={label}>
-      <title>{label}</title>
-      {/* cab */}
-      <path d="M4 100V58Q4 48 14 48H38L60 70V100Z" style={{ fill: 'var(--kind-tanker-soft)', stroke: ink }} strokeWidth="3" strokeLinejoin="round" />
-      <path d="M14 56H36L50 70H14Z" style={{ fill: 'var(--color-surface)', stroke: ink }} strokeWidth="2" strokeLinejoin="round" />
-      {/* tank body */}
-      <rect x={tankX} y="30" width={tankW} height="70" rx="14" style={{ fill: 'var(--color-surface)', stroke: ink }} strokeWidth="3" />
-      {/* chassis and wheels */}
-      <line x1="4" y1="100" x2={Wd - 4} y2="100" style={{ stroke: ink }} strokeWidth="3" />
-      {[30, 118, 262, 298].map((cx) => (
-        <g key={cx}>
-          <circle cx={cx} cy="108" r="10" style={{ fill: 'var(--color-text)' }} />
-          <circle cx={cx} cy="108" r="4" style={{ fill: 'var(--color-surface)' }} />
-        </g>
-      ))}
-      {truck.chambers.map((c, i) => {
-        const x = tankX + i * cw;
-        const cx = x + cw / 2;
-        const empty = !c.product;
-        const col = c.product ? fuelColor(c.product) : 'var(--color-text-muted)';
-        const letters = c.product ? fuelLetters(c.product).slice(0, 4) : '';
-        const chipW = Math.max(26, 9 + letters.length * 7);
-        return (
-          <g key={i}>
-            <rect
-              x={x + 3}
-              y="34"
-              width={cw - 6}
-              height="62"
-              rx="7"
-              style={{ fill: empty ? 'none' : col, stroke: col }}
-              fillOpacity={empty ? 0 : 0.2}
-              strokeWidth="2.5"
-              strokeDasharray={empty ? '5 4' : undefined}
-            />
-            {!empty ? (
-              <g>
-                <rect x={cx - chipW / 2} y="8" width={chipW} height="17" rx="8.5" style={{ fill: col }} />
-                <text x={cx} y="20.5" fontSize="11" fontWeight="800" textAnchor="middle" fill="#fff">
-                  {letters}
-                </text>
-              </g>
-            ) : null}
-            <text
-              x={cx}
-              y="71"
-              fontSize={cw < 50 ? 11 : 13}
-              fontWeight="800"
-              textAnchor="middle"
-              style={{ fill: 'var(--color-text)' }}
-            >
-              {empty ? '–' : indian(c.litres)}
-            </text>
+    // The lorry is a picture, not a line of text: the cab stays on the left and chamber 1 next to it, in every language.
+    <div dir="ltr">
+      <svg viewBox={`0 0 ${Wd} 134`} className="block h-auto w-full" role="img" aria-label={label}>
+        <title>{label}</title>
+        {/* cab */}
+        <path d="M4 100V58Q4 48 14 48H38L60 70V100Z" style={{ fill: 'var(--kind-tanker-soft)', stroke: ink }} strokeWidth="3" strokeLinejoin="round" />
+        <path d="M14 56H36L50 70H14Z" style={{ fill: 'var(--color-surface)', stroke: ink }} strokeWidth="2" strokeLinejoin="round" />
+        {/* tank body */}
+        <rect x={tankX} y="30" width={tankW} height="70" rx="14" style={{ fill: 'var(--color-surface)', stroke: ink }} strokeWidth="3" />
+        {/* chassis and wheels */}
+        <line x1="4" y1="100" x2={Wd - 4} y2="100" style={{ stroke: ink }} strokeWidth="3" />
+        {[30, 118, 262, 298].map((cx) => (
+          <g key={cx}>
+            <circle cx={cx} cy="108" r="10" style={{ fill: 'var(--color-text)' }} />
+            <circle cx={cx} cy="108" r="4" style={{ fill: 'var(--color-surface)' }} />
           </g>
-        );
-      })}
-    </svg>
+        ))}
+        {truck.chambers.map((c, i) => {
+          const x = tankX + i * cw;
+          const cx = x + cw / 2;
+          const empty = !c.product;
+          const col = c.product ? fuelColor(c.product) : 'var(--color-text-muted)';
+          const letters = c.product ? fuelLetters(c.product).slice(0, 4) : '';
+          const chipW = Math.max(26, 9 + letters.length * 7);
+          return (
+            <g key={i}>
+              <rect
+                x={x + 3}
+                y="34"
+                width={cw - 6}
+                height="62"
+                rx="7"
+                style={{ fill: empty ? 'none' : col, stroke: col }}
+                fillOpacity={empty ? 0 : 0.2}
+                strokeWidth="2.5"
+                strokeDasharray={empty ? '5 4' : undefined}
+              />
+              {!empty ? (
+                <g>
+                  <rect x={cx - chipW / 2} y="8" width={chipW} height="17" rx="8.5" style={{ fill: col }} />
+                  <text x={cx} y="20.5" fontSize="11" fontWeight="800" textAnchor="middle" fill="#fff">
+                    {letters}
+                  </text>
+                </g>
+              ) : null}
+              <text
+                x={cx}
+                y="71"
+                fontSize={cw < 50 ? 11 : 13}
+                fontWeight="800"
+                textAnchor="middle"
+                style={{ fill: 'var(--color-text)' }}
+              >
+                {empty ? '–' : indian(c.litres)}
+              </text>
+            </g>
+          );
+        })}
+      </svg>
+    </div>
   );
 }
 
@@ -327,10 +330,10 @@ function ChamberList({ data, truck, label, lang }: { data: LoadPlanData; truck: 
     <table className="w-full border-collapse text-body leading-relaxed text-text">
       <caption className="sr-only">{label}</caption>
       <thead>
-        <tr className="text-left text-body text-text-muted">
-          <th scope="col" className="py-1 pr-2 font-semibold">{t(W.chamberCol, lang)}</th>
-          <th scope="col" className="py-1 pr-2 font-semibold">{t(W.fuel, lang)}</th>
-          <th scope="col" className="py-1 text-right font-semibold">{t(W.litresCol, lang)}</th>
+        <tr className="text-start text-body text-text-muted">
+          <th scope="col" className="py-1 pe-2 font-semibold">{t(W.chamberCol, lang)}</th>
+          <th scope="col" className="py-1 pe-2 font-semibold">{t(W.fuel, lang)}</th>
+          <th scope="col" className="py-1 text-end font-semibold">{t(W.litresCol, lang)}</th>
         </tr>
       </thead>
       <tbody>
@@ -338,15 +341,15 @@ function ChamberList({ data, truck, label, lang }: { data: LoadPlanData; truck: 
           const about = c.product && chamberIsEstimated(data, c) ? (lang === 'hi' ? 'लगभग ' : lang === 'hl' ? 'lagbhag ' : 'about ') : '';
           return (
             <tr key={i} className="border-t border-border">
-              <th scope="row" className="py-1.5 pr-2 text-left font-semibold">
+              <th scope="row" className="py-1.5 pe-2 text-start font-semibold">
                 {i + 1}
                 {c.tankNo !== null && c.product ? (
-                  <span className="ml-1 text-body font-normal text-text-muted">
+                  <span className="ms-1 text-body font-normal text-text-muted">
                     ({t(W.tank, lang)} {c.tankNo})
                   </span>
                 ) : null}
               </th>
-              <td className="py-1.5 pr-2">
+              <td className="py-1.5 pe-2">
                 {c.product ? (
                   <span className="inline-flex items-center gap-1.5">
                     <FuelSwatch fuelKey={c.product} />
@@ -356,7 +359,7 @@ function ChamberList({ data, truck, label, lang }: { data: LoadPlanData; truck: 
                   <span className="text-text-muted">{t(W.empty, lang)}</span>
                 )}
               </td>
-              <td className="py-1.5 text-right font-semibold tabular-nums">{c.product ? `${about}${litres(c.litres)}` : '–'}</td>
+              <td className="py-1.5 text-end font-semibold tabular-nums">{c.product ? `${about}${litres(c.litres)}` : '–'}</td>
             </tr>
           );
         })}
@@ -377,9 +380,9 @@ function StockTable({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactEl
       <table className="w-full border-collapse text-body leading-snug text-text">
         <caption className="sr-only">{t(W.stockHeading, lang)}</caption>
         <thead>
-          <tr className="text-left text-body text-text-muted">
-            <th scope="col" className="py-1 pr-2 font-semibold">{t(W.fuel, lang)}</th>
-            <th scope="col" className="py-1 pr-2 text-right font-semibold">{t(W.stock, lang)}</th>
+          <tr className="text-start text-body text-text-muted">
+            <th scope="col" className="py-1 pe-2 font-semibold">{t(W.fuel, lang)}</th>
+            <th scope="col" className="py-1 pe-2 text-end font-semibold">{t(W.stock, lang)}</th>
             <th scope="col" className="py-1 font-semibold">{t(W.daysLeft, lang)}</th>
           </tr>
         </thead>
@@ -389,14 +392,14 @@ function StockTable({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactEl
             const frac = p.daysLeft === null ? 0 : Math.min(1, p.daysLeft / horizon);
             return (
               <tr key={p.key} className="border-t border-border align-top" data-pool={p.key}>
-                <th scope="row" className="py-2 pr-2 text-left font-semibold">
+                <th scope="row" className="py-2 pe-2 text-start font-semibold">
                   <span className="inline-flex flex-wrap items-center gap-x-1.5">
                     <FuelSwatch fuelKey={p.product} />
                     {fuelName(p.product, lang)}
                     <span className="text-body font-normal text-text-muted">{tanks}</span>
                   </span>
                 </th>
-                <td className="whitespace-nowrap py-2 pr-2 text-right font-semibold tabular-nums">{litres(p.stockL)}</td>
+                <td className="whitespace-nowrap py-2 pe-2 text-end font-semibold tabular-nums">{litres(p.stockL)}</td>
                 <td className="py-2">
                   {p.daysLeft === null ? (
                     <span className="text-body leading-snug text-text-muted">{t(W.noDays, lang)}</span>
@@ -539,7 +542,11 @@ function OnTheWay({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElem
               <span>{fuelName(x.product, lang)},</span>
               <span className="text-text-muted">
                 {inv}
-                {x.vehicleNo ? `, ${x.vehicleNo}` : ''}
+                {x.vehicleNo ? (
+                  <>
+                    , <bdi dir="ltr">{x.vehicleNo}</bdi>
+                  </>
+                ) : null}
               </span>
             </li>
           );

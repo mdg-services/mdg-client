@@ -27,7 +27,7 @@ export function Field({
     <div className="flex flex-col gap-1.5">
       <label className="text-subheading text-text" htmlFor={id}>
         {label}
-        {optional ? <span className="ml-1 font-normal text-text-subtle">{optional}</span> : null}
+        {optional ? <span className="ms-1 font-normal text-text-subtle">{optional}</span> : null}
       </label>
       {children}
       {error ? (

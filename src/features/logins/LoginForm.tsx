@@ -84,6 +84,7 @@ export function LoginForm({
           spellCheck={false}
           maxLength={200}
           enterKeyHint="next"
+          className="dk-ltr"
         />
       </div>
       <div className="flex flex-col gap-1">
@@ -102,14 +103,14 @@ export function LoginForm({
             spellCheck={false}
             maxLength={500}
             enterKeyHint="done"
-            className="pr-12"
+            className="pe-12"
           />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-label={show ? t('chat.portalHidePassword') : t('chat.portalShowPassword')}
             aria-pressed={show}
-            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
+            className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
           >
             {show ? (
               <EyeOff width={18} strokeWidth={1.75} aria-hidden />

@@ -64,7 +64,7 @@ function spokenAmount(n: number, lang: Lang): string {
 
 // ── the stub ────────────────────────────────────────────────────────────────
 
-/** The torn-off left edge: semicircle notches top and bottom and a dotted perforation between. */
+/** The torn-off edge (the left one, the right one in Urdu): semicircle notches top and bottom and a dotted perforation between. */
 function Perforation(): ReactElement {
   return (
     <svg width="22" height="100%" viewBox="0 0 22 120" preserveAspectRatio="none" aria-hidden="true" focusable="false" className="shrink-0 text-kind-claim-ink" style={{ minHeight: 120 }}>
@@ -81,16 +81,16 @@ function Stub({ data, lang }: { data: Data; lang: Lang }): ReactElement {
         <span aria-hidden="true" className="text-subheading leading-tight">{data.financialYear}</span>
       </div>
       <Perforation />
-      <div className="min-w-0 flex-1 py-3 pr-3">
+      <div className="min-w-0 flex-1 py-3 pe-3">
         <p className="m-0 text-[40px] font-semibold leading-none text-kind-claim-ink" aria-hidden="true">
-          {fmtRs(data.totalAmount, lang)}
+          <bdi dir="ltr">{fmtRs(data.totalAmount, lang)}</bdi>
         </p>
         <p className="sr-only">{spokenAmount(data.totalAmount, lang)}</p>
         <p className={`mt-2 text-body text-text ${lineHeight(lang)}`}>{nozzleLine(data, lang)}</p>
       </div>
-      {/* notches cut into the left edge of the paper, like a torn stub */}
-      <span aria-hidden="true" className="absolute -top-2 left-[67px] h-4 w-4 rounded-full bg-surface" />
-      <span aria-hidden="true" className="absolute -bottom-2 left-[67px] h-4 w-4 rounded-full bg-surface" />
+      {/* notches cut into the stub's edge of the paper (`start`, so they follow the stub in Urdu), like a torn stub */}
+      <span aria-hidden="true" className="absolute -top-2 start-[67px] h-4 w-4 rounded-full bg-surface" />
+      <span aria-hidden="true" className="absolute -bottom-2 start-[67px] h-4 w-4 rounded-full bg-surface" />
     </div>
   );
 }
@@ -214,7 +214,7 @@ function share(data: Data, lang: Lang): string {
     nozzleLine(data, lang),
   ];
   if (filed) lines.push(sayWords(words(`जमा: ${fmtDay(filed, 'hi')}`, `Jama: ${fmtDay(filed, 'hl')}`, `Filed ${fmtDay(filed, 'en')}`), lang));
-  if (data.reference) lines.push(t.reference(data.reference)[lang]);
+  if (data.reference) lines.push(sayWords(t.reference(data.reference), lang));
   return lines.join('\n');
 }
 

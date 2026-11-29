@@ -73,7 +73,7 @@ const MAKER_NAME: Record<PhoneMaker, string> = {
 function Steps({ maker }: { maker: PhoneMaker }) {
   const t = useT();
   return (
-    <ol className="ml-5 list-decimal space-y-1 text-meta leading-snug text-wa-bar-text">
+    <ol className="ms-5 list-decimal space-y-1 text-meta leading-snug text-wa-bar-text">
       {STEPS[maker].map((key) => (
         <li key={key}>{t(key)}</li>
       ))}
@@ -98,7 +98,7 @@ export function BatteryGuideCard() {
   return (
     <section
       aria-label={t('battery.title')}
-      className="mx-3 mb-1 mt-1 shrink-0 rounded-2xl bg-wa-row-active py-3 pl-4 pr-3"
+      className="mx-3 mb-1 mt-1 shrink-0 rounded-2xl bg-wa-row-active py-3 ps-4 pe-3"
     >
       <div className="flex items-start gap-3">
         <BatteryWarning width={20} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-wa-bar-icon" />

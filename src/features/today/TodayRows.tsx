@@ -107,7 +107,7 @@ export function DoneRow({
         type="button"
         onClick={() => onOpen(report)}
         aria-label={[headline, when, t('today.openReport', { title: name })].filter(Boolean).join('. ')}
-        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-surface-2"
+        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-start active:bg-surface-2"
       >
         <span
           className="flex size-9 shrink-0 items-center justify-center rounded-lg"
@@ -120,7 +120,7 @@ export function DoneRow({
           <span className="break-words text-body font-medium text-text">{headline}</span>
           {when ? <span className="text-meta text-text-muted">{when}</span> : null}
         </span>
-        <ChevronRight width={18} strokeWidth={1.75} className="shrink-0 text-text-subtle" aria-hidden />
+        <ChevronRight width={18} strokeWidth={1.75} className="shrink-0 text-text-subtle rtl:-scale-x-100" aria-hidden />
       </button>
     </li>
   );
@@ -164,10 +164,10 @@ export function EarlierRow({
         <button
           type="button"
           onClick={() => onSeeInChat(report)}
-          className="flex min-h-12 w-full items-center gap-1 px-3.5 text-left text-cta font-medium text-text active:bg-surface-2"
+          className="flex min-h-12 w-full items-center gap-1 px-3.5 text-start text-cta font-medium text-text active:bg-surface-2"
         >
           {t('today.seeInChat')}
-          <ChevronRight width={16} strokeWidth={2} aria-hidden />
+          <ChevronRight width={16} strokeWidth={2} className="rtl:-scale-x-100" aria-hidden />
         </button>
       </li>
     );
@@ -186,7 +186,7 @@ export function EarlierRow({
         ]
           .filter(Boolean)
           .join('. ')}
-        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-left active:bg-surface-2"
+        className="flex min-h-14 w-full items-center gap-3 px-3.5 py-2.5 text-start active:bg-surface-2"
       >
         <span
           className="flex size-9 shrink-0 items-center justify-center rounded-lg"
@@ -205,7 +205,7 @@ export function EarlierRow({
           ) : null}
           {report.status === 'attention' ? <StatusBadge status="attention" lang={lang} className="mt-1 w-fit" /> : null}
         </span>
-        <ChevronRight width={18} strokeWidth={1.75} className="shrink-0 text-text-subtle" aria-hidden />
+        <ChevronRight width={18} strokeWidth={1.75} className="shrink-0 text-text-subtle rtl:-scale-x-100" aria-hidden />
       </button>
     </li>
   );

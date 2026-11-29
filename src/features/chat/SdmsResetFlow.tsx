@@ -224,14 +224,14 @@ function OtpAndPasswordForm({
             maxLength={15}
             value={password}
             onChange={(e) => setPassword(e.target.value)}
-            className={cn(INPUT_CLASS, 'pr-11')}
+            className={cn(INPUT_CLASS, 'pe-11')}
           />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-label={show ? t('chat.portalHidePassword') : t('chat.portalShowPassword')}
             aria-pressed={show}
-            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
+            className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
           >
             {show ? <EyeOff width={18} strokeWidth={1.75} aria-hidden /> : <Eye width={18} strokeWidth={1.75} aria-hidden />}
           </button>

@@ -2,17 +2,28 @@ import { VideoOff, X } from 'lucide-react';
 import * as React from 'react';
 
 import { Spinner } from '@/components/ui';
-import { useT } from '@/lib/i18n';
-import { useDialog } from '@/lib/useDialog';
 import { useWatchReport } from '@/features/yourVideos/useYourVideos';
+import { cn } from '@/lib/cn';
+import { useLang, useT } from '@/lib/i18n';
+import { useDialog } from '@/lib/useDialog';
+import { sayIn, type GuideVideoChapterLabel } from '@dk/shared/types';
 
 import { playableSrc } from './helpView';
 import { fetchGuideVideoPlay } from './useGuideVideos';
 
 type Phase =
   | { kind: 'loading' }
-  | { kind: 'ready'; url: string; startSec: number; durationMs: number }
+  | { kind: 'ready'; url: string; startSec: number; durationMs: number; chapters: GuideVideoChapterLabel[] }
   | { kind: 'failed' };
+
+/** The chapter playing at `sec`: the last one that has started (0 when there are none). */
+function chapterAt(chapters: readonly GuideVideoChapterLabel[], sec: number): number {
+  let at = 0;
+  chapters.forEach((c, i) => {
+    if (c.startSec <= sec + 0.05) at = i;
+  });
+  return at;
+}
 
 /**
  * The player for one guide video: full screen, black, the phone's own controls.
@@ -26,6 +37,11 @@ type Phase =
  *
  * `startSec` opens it at a chapter (the chat will use that); the Help list
  * always starts at the beginning.
+ *
+ * The server answers with the reader's own cut when the video has one narrated in their
+ * language (ADR 0062), else the Hindi one, and with THAT cut's chapters (the narration is
+ * a different recording, so the seconds differ). They are shown under the video as chips to
+ * jump to, named in the reader's language; a video with one chapter or none shows no row.
  */
 export function GuideVideoSheet({
   id,
@@ -39,9 +55,13 @@ export function GuideVideoSheet({
   onClose: () => void;
 }) {
   const t = useT();
+  const lang = useLang();
   // Back, Escape, focus in and out, and a locked page behind it.
   const panelRef = useDialog(onClose);
+  const videoRef = React.useRef<HTMLVideoElement>(null);
   const [phase, setPhase] = React.useState<Phase>({ kind: 'loading' });
+  /** The chapter the film is in, for the chip that is lit. */
+  const [activeChapter, setActiveChapter] = React.useState(0);
   const [attempt, setAttempt] = React.useState(0);
   const refreshed = React.useRef(false);
   // The seconds the person really plays are counted, and the video is ticked in their
@@ -56,7 +76,10 @@ export function GuideVideoSheet({
     fetchGuideVideoPlay(id, startSec).then(
       (play) => {
         if (!cancelled) {
-          setPhase({ kind: 'ready', url: play.url, startSec: play.startSec, durationMs: play.durationMs });
+          // An older server sends no chapters: a video with none has no row to jump from.
+          const chapters = (play.chapters as GuideVideoChapterLabel[] | undefined) ?? [];
+          setActiveChapter(chapterAt(chapters, play.startSec));
+          setPhase({ kind: 'ready', url: play.url, startSec: play.startSec, durationMs: play.durationMs, chapters });
         }
       },
       () => {
@@ -83,6 +106,22 @@ export function GuideVideoSheet({
     setAttempt((n) => n + 1);
   };
 
+  const chapters = phase.kind === 'ready' ? phase.chapters : [];
+  const onTimeUpdate = (e: React.SyntheticEvent<HTMLVideoElement>) => {
+    watch.onTimeUpdate(e);
+    // Only a change of chapter redraws.
+    if (chapters.length > 1) setActiveChapter(chapterAt(chapters, e.currentTarget.currentTime));
+  };
+  /** A tap on a chapter: seek there and play. The watch counter ignores the jump (`onSeeking`). */
+  const jumpTo = (startSec: number) => {
+    const el = videoRef.current;
+    if (!el) return;
+    el.currentTime = startSec;
+    setActiveChapter(chapterAt(chapters, startSec));
+    const playing = el.play() as Promise<void> | undefined;
+    if (playing && typeof playing.catch === 'function') playing.catch(() => undefined);
+  };
+
   return (
     <div
       ref={panelRef}
@@ -102,7 +141,7 @@ export function GuideVideoSheet({
         >
           <X width={24} height={24} strokeWidth={1.75} aria-hidden />
         </button>
-        <p className="min-w-0 flex-1 truncate pr-4 text-body">{title}</p>
+        <p className="min-w-0 flex-1 truncate pe-4 text-body">{title}</p>
       </div>
 
       <div className="relative min-h-0 flex-1">
@@ -110,6 +149,7 @@ export function GuideVideoSheet({
           <video
             // A new link is a new element, so the phone starts it cleanly.
             key={phase.url}
+            ref={videoRef}
             data-testid="guide-video"
             src={playableSrc(phase.url, phase.startSec)}
             controls
@@ -118,9 +158,12 @@ export function GuideVideoSheet({
             preload="metadata"
             disablePictureInPicture
             controlsList="nodownload noremoteplayback"
+            // A film runs, and its timeline fills, left to right in every language: the native
+            // controls follow the element's own direction, not the page's.
+            dir="ltr"
             aria-label={title}
             onError={onVideoError}
-            onTimeUpdate={watch.onTimeUpdate}
+            onTimeUpdate={onTimeUpdate}
             onSeeking={watch.onSeeking}
             onPause={watch.onPause}
             onEnded={watch.onEnded}
@@ -143,6 +186,29 @@ export function GuideVideoSheet({
           </button>
         ) : null}
       </div>
+
+      {chapters.length > 1 ? (
+        <ul
+          data-testid="guide-video-chapters"
+          className="flex shrink-0 gap-2 overflow-x-auto px-3 pb-3 pt-2"
+        >
+          {chapters.map((c, i) => (
+            <li key={`${i}-${c.startSec}`} className="shrink-0">
+              <button
+                type="button"
+                onClick={() => jumpTo(c.startSec)}
+                aria-current={i === activeChapter ? 'true' : undefined}
+                className={cn(
+                  'min-h-[44px] whitespace-nowrap rounded-full px-4 text-meta',
+                  i === activeChapter ? 'bg-white text-black' : 'bg-white/15 text-white active:bg-white/25',
+                )}
+              >
+                {sayIn(c.label, lang)}
+              </button>
+            </li>
+          ))}
+        </ul>
+      ) : null}
     </div>
   );
 }

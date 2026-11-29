@@ -1,8 +1,8 @@
 
 import { formatDuration } from '@/lib/uploadAttachment';
 import type { Lang } from '@/store/lang';
-import type { GuideVideoListItem } from '@dk/shared/types';
-import { sayIn } from '@dk/shared/types';
+import type { DealerLang, GuideVideoListItem } from '@dk/shared/types';
+import { DEALER_LANGUAGES, sayIn } from '@dk/shared/types';
 
 /**
  * What the Help videos screen decides before it draws anything.
@@ -30,6 +30,26 @@ export function videoTitle(v: GuideVideoListItem, lang: Lang): string {
 
 export function videoSummary(v: GuideVideoListItem, lang: Lang): string {
   return sayIn(v.summary, lang);
+}
+
+/**
+ * What a video row says, in a small line under its title, about the VOICE in the video (ADR 0062):
+ *
+ *  - `own`: the video has a cut narrated in this reader's own language — "In বাংলা", the language's name in its own
+ *    script (never translated: a lost reader must find it) with the English "In" before it, written as it is.
+ *  - `hindi`: the reader reads another language and the video is only narrated in Hindi — said in the reader's
+ *    language (`help.narratedInHindi`), so nobody presses play expecting words they can follow.
+ *  - nothing for a Hindi or Hinglish reader: Hindi is what they hear, so there is nothing to say.
+ *
+ * `langs` is the languages the video has an uploaded cut in (`GuideVideoListItem.langs`); absent, from a video with no
+ * cuts or a server that does not send it, means Hindi only.
+ */
+export type NarrationNote = { kind: 'own'; label: string } | { kind: 'hindi' };
+
+export function narrationNote(langs: readonly DealerLang[] | undefined, lang: Lang): NarrationNote | null {
+  if (lang === 'hi' || lang === 'hl') return null;
+  if (langs?.includes(lang)) return { kind: 'own', label: `In ${DEALER_LANGUAGES[lang].name}` };
+  return { kind: 'hindi' };
 }
 
 /** "0:49", or nothing when the length is not known (the row simply has no chip). */

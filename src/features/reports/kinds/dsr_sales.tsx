@@ -298,7 +298,7 @@ function Ledger({ product, lang }: LedgerProps): ReactElement | null {
   }`;
   // Headings: the sheet's words, small capitals in English and Hinglish, never below 14 px.
   const caps = lang === 'hi' ? '' : 'uppercase tracking-[0.04em]';
-  const th = `whitespace-nowrap border-b border-l border-border bg-surface-2 px-3 py-2 text-center text-meta font-semibold leading-snug text-text-muted ${caps}`;
+  const th = `whitespace-nowrap border-b border-s border-border bg-surface-2 px-3 py-2 text-center text-meta font-semibold leading-snug text-text-muted ${caps}`;
   const dipHeads = (key: string, withStock: boolean): ReactElement[] => [
     <th key={`${key}d`} scope="col" className={th}>{t(SHEET.dip, lang)}</th>,
     <th key={`${key}w`} scope="col" className={th}>{t(SHEET.waterDip, lang)}</th>,
@@ -312,7 +312,7 @@ function Ledger({ product, lang }: LedgerProps): ReactElement | null {
             <caption className="sr-only">{caption}</caption>
             <thead>
               <tr>
-                <th rowSpan={2} scope="col" className={`${th} sticky left-0 z-20 min-w-[92px] border-l-0 text-left`}>
+                <th rowSpan={2} scope="col" className={`${th} sticky start-0 z-20 min-w-[92px] border-s-0 text-start`}>
                   {t(SHEET.date, lang)}
                 </th>
                 {cols.perTank ? (
@@ -364,7 +364,7 @@ function Ledger({ product, lang }: LedgerProps): ReactElement | null {
         </div>
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-y-0 right-0 w-5 bg-gradient-to-l from-surface to-transparent"
+          className="pointer-events-none absolute inset-y-0 end-0 w-5 bg-gradient-to-l from-surface to-transparent rtl:bg-gradient-to-r"
         />
       </div>
       <p className="mt-2 flex items-center gap-1.5 text-meta leading-snug text-text-muted">
@@ -393,7 +393,7 @@ function Ledger({ product, lang }: LedgerProps): ReactElement | null {
 
 /** The sheet's small M / D beside a receipt typed by hand or read from the dip. */
 function Mark({ letter }: { letter: 'M' | 'D' }): ReactElement {
-  return <sup className="ml-0.5 text-micro font-semibold text-text-muted">{letter}</sup>;
+  return <sup className="ms-0.5 text-micro font-semibold text-text-muted">{letter}</sup>;
 }
 
 function LedgerRow({
@@ -413,7 +413,7 @@ function LedgerRow({
 }): ReactElement {
   // A month starting inside the sheet is ruled off, so the cumulative dropping back reads as a new month.
   const rule = newMonth ? 'border-t-2 border-t-text' : 'border-t border-border';
-  const cell = `whitespace-nowrap border-l border-border px-3 py-2.5 text-right align-top tabular-nums ${rule}`;
+  const cell = `whitespace-nowrap border-s border-border px-3 py-2.5 text-end align-top tabular-nums ${rule}`;
   // A totaliser reading is a serial number on the dispenser, not a quantity: printed as the
   // dispenser shows it (1234567), never grouped as 12,34,567.
   const reading = (i: number): string => {
@@ -444,7 +444,7 @@ function LedgerRow({
     <tr className={row.open ? 'bg-surface-2' : 'bg-surface'} data-day={row.day} data-open={row.open ? 'true' : undefined}>
       <th
         scope="row"
-        className={`sticky left-0 z-10 min-w-[92px] bg-inherit px-3 py-2.5 text-left align-top font-semibold text-text ${rule}`}
+        className={`sticky start-0 z-10 min-w-[92px] bg-inherit px-3 py-2.5 text-start align-top font-semibold text-text ${rule}`}
       >
         <div className="whitespace-nowrap">{dayWords(row.day, lang)}</div>
         {row.open ? (
@@ -469,7 +469,7 @@ function LedgerRow({
       <td className={cell}>{num(row.testingL)}</td>
       <td className={`${cell} font-semibold`}>{row.open || row.soldL === null ? '—' : num(row.soldL)}</td>
       <td className={cell}>{row.open || row.monthToDateL === null ? '—' : num(row.monthToDateL)}</td>
-      <td className={`min-w-[10rem] max-w-[16rem] whitespace-normal border-l border-border px-3 py-2.5 text-left align-top ${rule}`}>
+      <td className={`min-w-[10rem] max-w-[16rem] whitespace-normal border-s border-border px-3 py-2.5 text-start align-top ${rule}`}>
         {row.remarks ?? ''}
       </td>
     </tr>
@@ -609,7 +609,7 @@ function tile(data: DsrSalesData, lang: Lang): KindTile | null {
   if (products.length === 0) return null;
   const sold = products.filter((p) => isSold(p.sales));
   if (sold.length === 0) {
-    return { value: '--', sub: t(W.notWorkedOut, lang) + (lang === 'en' ? '. We are fixing it' : lang === 'hi' ? '। हम ठीक कर रहे हैं' : '. Hum theek kar rahe hain'), status: 'waiting' };
+    return { value: '--', sub: t(W.notWorkedOut, lang) + (lang === 'hi' ? '। हम ठीक कर रहे हैं' : lang === 'hl' ? '. Hum theek kar rahe hain' : '. We are fixing it'), status: 'waiting' };
   }
   const value =
     sold.length === 1

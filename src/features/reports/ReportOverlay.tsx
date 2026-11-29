@@ -618,14 +618,14 @@ export function ReportOverlay({
             {/* Only the Close row and the badge stay pinned (the title scrolls with the report, so large text never squeezes the body to nothing); the row clears the notch and the status bar. */}
             <div
               data-testid="report-header-row"
-              className="safe-top flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pb-1 pr-3"
+              className="safe-top flex flex-wrap items-center justify-between gap-x-2 gap-y-1 pb-1 pe-3"
             >
               <button
                 type="button"
                 data-testid="report-close"
                 onClick={onClose}
                 aria-label={t('report.closeLabel')}
-                className="flex min-h-14 min-w-14 items-center gap-1.5 pl-3 pr-4 text-body font-medium text-text active:bg-surface-2"
+                className="flex min-h-14 min-w-14 items-center gap-1.5 ps-3 pe-4 text-body font-medium text-text active:bg-surface-2"
               >
                 <X width={24} strokeWidth={2.25} aria-hidden />
                 {t('report.close')}

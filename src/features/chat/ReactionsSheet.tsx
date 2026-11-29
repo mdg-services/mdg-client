@@ -71,7 +71,7 @@ export function ReactionsSheet({
             const own = r.userId === currentUserId;
             const row = (
               <>
-                <span className="min-w-0 flex-1 text-left">
+                <span className="min-w-0 flex-1 text-start">
                   <span className="block truncate text-body text-wa-bar-text">
                     {nameFor(r.userId, r.userName)}
                   </span>

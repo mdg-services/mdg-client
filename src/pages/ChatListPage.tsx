@@ -261,10 +261,10 @@ function SearchBar({
   return (
     <div className="sticky top-0 z-30 shrink-0">
       <div className="border-b border-wa-divider bg-wa-bar">
-        <div className="mx-auto flex h-14 w-full max-w-md items-center gap-1 pl-1 pr-1 md:max-w-2xl lg:max-w-3xl">
+        <div className="mx-auto flex h-14 w-full max-w-md items-center gap-1 ps-1 pe-1 md:max-w-2xl lg:max-w-3xl">
           <AppBarIconButton
             label={t('common.back')}
-            icon={<ArrowLeft width={24} strokeWidth={2} />}
+            icon={<ArrowLeft width={24} strokeWidth={2} className="rtl:-scale-x-100" />}
             onClick={onClose}
           />
           <input
@@ -366,7 +366,7 @@ function ChatRow({
       <button
         type="button"
         onClick={() => onOpen(conv.id)}
-        className="flex h-[72px] w-full items-center pl-4 text-left active:bg-wa-row-active"
+        className="flex h-[72px] w-full items-center ps-4 text-start active:bg-wa-row-active"
       >
         {/* The MDG support chat wears the logo on a light tint; the manager group
             wears a group icon — neither has a photo to show. */}
@@ -383,7 +383,7 @@ function ChatRow({
             <BrandMark size={32} />
           )}
         </span>
-        <span className="ml-3 flex h-full min-w-0 flex-1 flex-col justify-center border-b border-wa-divider pr-4">
+        <span className="ms-3 flex h-full min-w-0 flex-1 flex-col justify-center border-b border-wa-divider pe-4">
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate text-body font-medium text-wa-bar-text">
               {conversationTitle(conv, t)}

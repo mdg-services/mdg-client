@@ -14,6 +14,7 @@ import * as React from 'react';
 
 import { Spinner, useToast } from '@/components/ui';
 import { cn } from '@/lib/cn';
+import { dirSign } from '@/lib/dir';
 import { errorName } from '@/lib/errors';
 import { useT } from '@/lib/i18n';
 import { imageAccept } from '@/lib/imageAccept';
@@ -171,7 +172,7 @@ function revokeNow(items: StagedFile[]): void {
 }
 
 
-/** Leftward drag (px) that arms slide-to-cancel. */
+/** Drag (px) towards the message box (leftwards, rightwards in a right-to-left page) that arms slide-to-cancel. */
 const CANCEL_DX = 80;
 /** Upward drag (px) that locks recording hands-free. */
 const LOCK_DY = 72;
@@ -1375,10 +1376,14 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
     const g = gestureRef.current;
     if (!g || !g.active) return;
     if (e.pointerId !== g.pointerId) return;
-    const dx = e.clientX - g.startX;
+    // In reading terms: sliding towards the message box (left to right, the left; right to left,
+    // the right) is negative, so the cancel test below is the same in both. The hint is moved on
+    // screen, so the slide is turned back to screen terms.
+    const sign = dirSign();
+    const dx = (e.clientX - g.startX) * sign;
     const dy = e.clientY - g.startY;
     const slide = Math.max(-160, Math.min(0, dx));
-    if (hintRef.current) hintRef.current.style.transform = `translateX(${slide}px)`;
+    if (hintRef.current) hintRef.current.style.transform = `translateX(${slide * sign}px)`;
 
     const wantCancel = dx <= -CANCEL_DX && Math.abs(dx) >= Math.abs(dy);
     if (wantCancel !== g.cancelArmed) {
@@ -1985,7 +1990,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
             </span>
           </p>
         <div className="flex items-end gap-1.5">
-          <div className="flex min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-3xl bg-wa-chip pl-1 pr-4 shadow-sm">
+          <div className="flex min-h-[48px] min-w-0 flex-1 items-center gap-2 rounded-3xl bg-wa-chip ps-1 pe-4 shadow-sm">
             <button
               type="button"
               aria-label={t('chat.cancelRecording')}
@@ -2020,7 +2025,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
             disabled={sending || !micOpen}
             className={cn(roundButton, 'disabled:cursor-not-allowed disabled:opacity-60')}
           >
-            {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} />}
+            {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />}
           </button>
         </div>
         </div>
@@ -2032,7 +2037,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
             {replyingTo && recMode === 'idle' ? (
               <div
                 aria-label={t('chat.replyingTo', { name: replyingTo.senderLabel })}
-                className="m-1.5 mb-0 flex items-center gap-2 rounded-2xl border-l-4 border-wa-accent-strong bg-wa-row-active py-1.5 pl-3 pr-1"
+                className="m-1.5 mb-0 flex items-center gap-2 rounded-2xl border-s-4 border-wa-accent-strong bg-wa-row-active py-1.5 ps-3 pe-1"
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-meta font-medium text-wa-accent-strong">
@@ -2070,7 +2075,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
                 rows={1}
                 placeholder={t('composer.message')}
                 className={cn(
-                  'min-h-[48px] max-h-[140px] min-w-0 flex-1 resize-none bg-transparent py-3 pl-4 pr-1',
+                  'min-h-[48px] max-h-[140px] min-w-0 flex-1 resize-none bg-transparent py-3 ps-4 pe-1',
                   'text-body leading-snug text-wa-bubble-text placeholder:text-wa-meta',
                   'focus:outline-none',
                 )}
@@ -2098,7 +2103,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
                     forgetPendingAnswer();
                     cameraRef.current?.click();
                   }}
-                  className="flex h-12 w-11 shrink-0 items-center justify-center pr-1 text-wa-bar-icon active:opacity-60 disabled:opacity-40"
+                  className="flex h-12 w-11 shrink-0 items-center justify-center pe-1 text-wa-bar-icon active:opacity-60 disabled:opacity-40"
                   disabled={disabled}
                 >
                   <Camera width={22} strokeWidth={1.75} />
@@ -2119,7 +2124,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
               disabled={sending}
               className={cn(roundButton, 'transition-colors', 'disabled:cursor-not-allowed')}
             >
-              {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} />}
+              {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />}
             </button>
           ) : (
             <button
@@ -2157,7 +2162,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
               pointer event; the mic stays mounted so capture + pointerup survive. */}
           {recMode === 'hold' && !cancelArmed ? <LockPill /> : null}
           {recMode === 'hold' ? (
-            <div className="pointer-events-none absolute bottom-0 left-2 right-[3.875rem] top-1.5 z-0 flex items-center gap-3 rounded-3xl bg-wa-chip px-3 shadow-sm">
+            <div className="pointer-events-none absolute bottom-0 start-2 end-[3.875rem] top-1.5 z-0 flex items-center gap-3 rounded-3xl bg-wa-chip px-3 shadow-sm">
               <span
                 className={cn(
                   'flex h-9 w-9 shrink-0 items-center justify-center rounded-full',
@@ -2195,11 +2200,11 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
               <div
                 ref={hintRef}
                 className={cn(
-                  'ml-auto flex min-w-0 items-center gap-1',
+                  'ms-auto flex min-w-0 items-center gap-1',
                   cancelArmed ? 'text-danger' : 'text-wa-meta',
                 )}
               >
-                <ChevronLeft width={16} strokeWidth={2} className="shrink-0" />
+                <ChevronLeft width={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" />
                 <span className="truncate text-meta">
                   {cancelArmed ? t('chat.releaseToCancel') : t('chat.slideToCancel')}
                 </span>

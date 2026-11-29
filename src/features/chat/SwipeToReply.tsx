@@ -2,10 +2,14 @@ import { Reply } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/cn';
+import { dirSign } from '@/lib/dir';
 import { haptic } from '@/lib/nativeBridge';
 import type { Message } from '@dk/shared/types';
 
-/** Rightward travel (px) at which releasing triggers a reply. */
+/**
+ * Travel (px) in the reading direction at which releasing triggers a reply: rightwards on a left to right
+ * page, leftwards on a right to left one (Urdu), as WhatsApp does.
+ */
 export const SWIPE_TRIGGER_PX = 56;
 /** Hard cap (px) on how far the row can be dragged. */
 export const SWIPE_MAX_PX = 72;
@@ -14,13 +18,21 @@ export const SWIPE_ENGAGE_PX = 12;
 /** Horizontal:vertical dominance required to engage (leaves pan-y scrolling alone). */
 export const SWIPE_ENGAGE_RATIO = 1.8;
 /**
- * A touch that starts this close (px) to the left edge of the screen is never a
- * reply. The phone's own back gesture lives there — the iPhone's swipe in from
- * the edge, and Android's gesture navigation — and it needs the same rightward
+ * A touch that starts this close (px) to the edge the swipe starts from (the left edge on a left to right
+ * page, the right edge on a right to left one) is never a reply. The phone's own back gesture lives there
+ * — the iPhone's swipe in from the edge, and Android's gesture navigation — and it needs the same
  * drag this row listens for. Without the gap, going back from a chat also fired
  * a reply on whichever message sat under the thumb.
  */
 export const SWIPE_EDGE_GUARD_PX = 24;
+
+/**
+ * Whether a touch at `clientX` starts inside the guarded edge. `sign` is `dirSign()`: `1` guards the
+ * left edge, `-1` (right to left) the right edge, which is where a leftward swipe begins.
+ */
+export function swipeStartsInEdgeGuard(clientX: number, viewportWidth: number, sign: 1 | -1 = 1): boolean {
+  return sign === 1 ? clientX < SWIPE_EDGE_GUARD_PX : clientX > viewportWidth - SWIPE_EDGE_GUARD_PX;
+}
 /**
  * A touch held this long (ms) WITHOUT engaging horizontally is long-press
  * territory (the 450ms action-sheet timer on the bubble): the swipe disarms so
@@ -46,8 +58,8 @@ export function swipeHoldExpired(heldMs: number): boolean {
 }
 
 /**
- * Visual offset for a rightward drag: 1:1 up to the trigger point, then heavy
- * resistance, hard-capped. Leftward drags don't move the row at all.
+ * Visual offset for a drag in the reading direction (`dx` already multiplied by `dirSign()`): 1:1 up to the
+ * trigger point, then heavy resistance, hard-capped. Drags the other way don't move the row at all.
  */
 export function swipeOffset(dx: number): number {
   if (dx <= 0) return 0;
@@ -62,6 +74,8 @@ export function swipeTriggered(offset: number): boolean {
 
 interface DragState {
   pointerId: number;
+  /** `dirSign()` when the touch began: `1` left to right, `-1` right to left. */
+  sign: 1 | -1;
   startX: number;
   startY: number;
   startedAt: number;
@@ -71,7 +85,7 @@ interface DragState {
 }
 
 /**
- * WhatsApp-style swipe-right-to-reply row. Pointer-based with `touch-action:
+ * WhatsApp-style swipe-to-reply row (rightwards; leftwards on a right to left page). Pointer-based with `touch-action:
  * pan-y` (vertical scrolling stays native); once the gesture reads as
  * horizontal the content translates via a rAF-batched transform on a ref — no
  * per-move React state. Releasing past the trigger fires `onReply` + a
@@ -103,7 +117,7 @@ export const SwipeToReply = React.memo(function SwipeToReply({
     d.raf = 0;
     if (contentRef.current) {
       contentRef.current.style.transform =
-        d.offset > 0 ? `translateX(${d.offset}px)` : '';
+        d.offset > 0 ? `translateX(${d.offset * d.sign}px)` : '';
     }
     if (iconRef.current) {
       iconRef.current.style.opacity = String(Math.min(1, d.offset / SWIPE_TRIGGER_PX));
@@ -141,7 +155,8 @@ export const SwipeToReply = React.memo(function SwipeToReply({
     if (disabled || !onReply) return;
     if (e.pointerType === 'mouse') return; // touch/pen gesture only
     // The edge belongs to the phone's back swipe (see SWIPE_EDGE_GUARD_PX).
-    if (e.clientX < SWIPE_EDGE_GUARD_PX) return;
+    const sign = dirSign();
+    if (swipeStartsInEdgeGuard(e.clientX, window.innerWidth, sign)) return;
     if (dragRef.current) {
       // Second finger — abort the whole gesture.
       endDrag(false);
@@ -151,6 +166,7 @@ export const SwipeToReply = React.memo(function SwipeToReply({
     if (target?.closest('[data-no-swipe]')) return;
     dragRef.current = {
       pointerId: e.pointerId,
+      sign,
       startX: e.clientX,
       startY: e.clientY,
       startedAt: performance.now(),
@@ -163,7 +179,8 @@ export const SwipeToReply = React.memo(function SwipeToReply({
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = dragRef.current;
     if (!d || e.pointerId !== d.pointerId) return;
-    const dx = e.clientX - d.startX;
+    // Sideways travel in reading terms: positive is the way a reply swipe goes (right, or left in Urdu).
+    const dx = (e.clientX - d.startX) * d.sign;
     const dy = e.clientY - d.startY;
     if (!d.engaged) {
       // Held without engaging for long-press territory: the bubble's action
@@ -174,7 +191,7 @@ export const SwipeToReply = React.memo(function SwipeToReply({
       }
       if (!swipeEngaged(dx, dy)) return;
       if (dx < 0) {
-        // Committed horizontal but leftward — not a reply gesture.
+        // Committed horizontal but the wrong way — not a reply gesture.
         dragRef.current = null;
         return;
       }
@@ -206,10 +223,10 @@ export const SwipeToReply = React.memo(function SwipeToReply({
       <div
         ref={iconRef}
         aria-hidden
-        className="pointer-events-none absolute left-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-wa-chip text-wa-bar-icon shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]"
+        className="pointer-events-none absolute start-3 top-1/2 flex h-8 w-8 -translate-y-1/2 items-center justify-center rounded-full bg-wa-chip text-wa-bar-icon shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]"
         style={{ opacity: 0 }}
       >
-        <Reply width={16} strokeWidth={1.75} />
+        <Reply width={16} strokeWidth={1.75} className="rtl:-scale-x-100" />
       </div>
       <div ref={contentRef}>{children}</div>
     </div>

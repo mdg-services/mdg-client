@@ -65,6 +65,8 @@ describe('VideoMessage', () => {
     expect(v).toHaveAttribute('controls');
     expect(v).toHaveAttribute('playsinline');
     expect(v).toHaveAttribute('preload', 'metadata');
+    // The native timeline fills left to right in every language, also inside a right to left page.
+    expect(v).toHaveAttribute('dir', 'ltr');
     expect(v.getAttribute('src')).toBe('https://files.test/app-tour.mp4?sig=1#t=0.1');
     const box = screen.getByTestId('video-message');
     expect(box.className).toContain('bg-black');

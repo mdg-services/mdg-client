@@ -25,6 +25,9 @@ const STATUS_ICON: Record<PaymentStatus, LucideIcon> = {
   refunded: Undo2,
 };
 
+/** Undo arrows point the way the page reads: turned round in a right to left language. */
+const MIRRORED_IN_RTL: ReadonlySet<PaymentStatus> = new Set<PaymentStatus>(['partially_refunded', 'refunded']);
+
 /** The status of a payment in a word, in the dealer's language. 16px, like the rest. */
 export function PaymentStatusChip({ status }: { status: PaymentStatus }) {
   const t = useT();
@@ -36,7 +39,13 @@ export function PaymentStatusChip({ status }: { status: PaymentStatus }) {
         TONE_CLASS[STATUS_TONE[status]],
       )}
     >
-      <Icon width={16} height={16} strokeWidth={2} aria-hidden />
+      <Icon
+        width={16}
+        height={16}
+        strokeWidth={2}
+        className={MIRRORED_IN_RTL.has(status) ? 'rtl:-scale-x-100' : undefined}
+        aria-hidden
+      />
       {t(STATUS_KEY[status])}
     </span>
   );

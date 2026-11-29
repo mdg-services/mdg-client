@@ -122,7 +122,7 @@ export function ChatInfoPage() {
           <button
             type="button"
             onClick={() => navigate(`/chat/${conversationId}/media`)}
-            className="flex w-full items-center gap-3 px-4 py-3.5 text-left active:bg-wa-row-active"
+            className="flex w-full items-center gap-3 px-4 py-3.5 text-start active:bg-wa-row-active"
           >
             <span className="min-w-0 flex-1 text-body text-wa-bar-text">
               {t('chat.menuMedia')}
@@ -133,7 +133,7 @@ export function ChatInfoPage() {
                 {media.hasNextPage ? '+' : ''}
               </span>
             ) : null}
-            <ChevronRight width={20} strokeWidth={1.75} className="shrink-0 text-wa-meta" />
+            <ChevronRight width={20} strokeWidth={1.75} className="shrink-0 text-wa-meta rtl:-scale-x-100" />
           </button>
           {media.isLoading ? (
             <div className="flex h-[88px] items-center justify-center">

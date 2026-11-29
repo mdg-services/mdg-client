@@ -101,6 +101,8 @@ describe('when it opens', () => {
     expect(await screen.findByRole('dialog', { name: 'ऐप में नया क्या है' })).toBeInTheDocument();
     expect(h.fetchPlay).toHaveBeenCalledWith('whats_new_today');
     await waitFor(() => expect(video()).toBeInTheDocument());
+    // The native timeline fills left to right in every language, also inside a right to left page.
+    expect(video()).toHaveAttribute('dir', 'ltr');
     expect(screen.getByRole('button', { name: 'बंद करें' })).toBeInTheDocument();
   });
 

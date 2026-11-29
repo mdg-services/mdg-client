@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useInRouterContext, useNavigate } from 'react-router-dom';
 
 import type { Lang } from '@/store/lang';
+import { monthNames } from '@dk/shared';
 import type { ReportDetail, TodayTaskKind } from '@dk/shared/types';
 
 import { useReportActions } from '../reportActions';
@@ -22,25 +23,6 @@ export function num(n: number): string {
 
 // ── dates and clocks ──────────────────────────────────────────────────────────
 
-const MONTHS: Record<Lang, readonly string[]> = {
-  hi: [
-    'जनवरी',
-    'फ़रवरी',
-    'मार्च',
-    'अप्रैल',
-    'मई',
-    'जून',
-    'जुलाई',
-    'अगस्त',
-    'सितंबर',
-    'अक्टूबर',
-    'नवंबर',
-    'दिसंबर',
-  ],
-  hl: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-};
-
 const DAY_RE = /^(\d{4})-(\d{2})-(\d{2})$/;
 
 /** "24 Nov" (hi: "24 नवंबर"), from a `YYYY-MM-DD`. Empty when it is not a real day. */
@@ -50,7 +32,7 @@ export function dayWords(day: string | null | undefined, lang: Lang, withYear = 
   const month = Number(m[2]) - 1;
   const d = Number(m[3]);
   if (month < 0 || month > 11 || d < 1 || d > 31) return '';
-  const base = `${d} ${MONTHS[lang][month]}`;
+  const base = `${d} ${monthNames(lang)[month]}`;
   return withYear ? `${base} ${m[1]}` : base;
 }
 
@@ -192,7 +174,7 @@ export function More({
         aria-expanded={open}
         aria-controls={id}
         onClick={() => setOpen((v) => !v)}
-        className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3 py-2 text-left text-cta text-text"
+        className="flex min-h-[48px] w-full items-center justify-between gap-3 px-3 py-2 text-start text-cta text-text"
       >
         <span>{label}</span>
         <ChevronDown

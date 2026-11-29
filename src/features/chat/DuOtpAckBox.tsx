@@ -82,7 +82,7 @@ function StartBlock() {
   return (
     <div data-du-start className="flex flex-col gap-2 border-t border-wa-divider pt-3">
       <p className="text-meta font-medium leading-snug">{t('chat.duOtpNeedTitle')}</p>
-      <ul className="m-0 flex list-disc flex-col gap-1 pl-5 text-meta leading-snug">
+      <ul className="m-0 flex list-disc flex-col gap-1 ps-5 text-meta leading-snug">
         {NEED_KEYS.map((key) => (
           <li key={key} className="break-words">
             {t(key)}

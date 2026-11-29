@@ -85,7 +85,7 @@ function FileLink({ file }: { file: DuOtpFileView }) {
   const body = (
     <>
       <FileText width={16} strokeWidth={1.75} className="shrink-0 text-wa-meta" aria-hidden />
-      <span className="min-w-0 break-all">{file.filename}</span>
+      <span dir="auto" className="min-w-0 break-all">{file.filename}</span>
     </>
   );
   if (!file.url) {
@@ -97,7 +97,7 @@ function FileLink({ file }: { file: DuOtpFileView }) {
       <button
         type="button"
         onClick={() => setReading(true)}
-        className="inline-flex min-h-11 items-center gap-1.5 text-left text-meta leading-snug text-wa-accent-strong underline"
+        className="inline-flex min-h-11 items-center gap-1.5 text-start text-meta leading-snug text-wa-accent-strong underline"
       >
         {body}
       </button>
@@ -340,14 +340,18 @@ function RemarksStep({ group, busy, onAnswer }: StepProps) {
           rows={3}
           value={text}
           maxLength={DU_OTP_REMARKS_MAX}
+          // The remark goes to IndianOil's portal and may be in any language: it lines up by its first letter.
+          dir="auto"
           disabled={busy}
           onChange={(e) => setText(e.target.value.replace(/[\r\n]+/g, ' '))}
           onFocus={bringIntoView}
           enterKeyHint="done"
           className={cn(INPUT_CLASS, 'resize-none py-2 leading-snug')}
         />
-        <p className="mt-0.5 text-right text-meta tabular-nums leading-tight text-wa-meta">
-          {text.length} / {DU_OTP_REMARKS_MAX}
+        <p className="mt-0.5 text-end text-meta tabular-nums leading-tight text-wa-meta">
+          <bdi dir="ltr">
+            {text.length} / {DU_OTP_REMARKS_MAX}
+          </bdi>
         </p>
       </div>
       <button type="submit" disabled={!canNext} aria-busy={busy} className={PRIMARY_BUTTON}>

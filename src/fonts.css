@@ -1,0 +1,307 @@
+/*
+ * LETTERS FOR PHONES THAT HAVE NO FONT FOR THEM (ADR 0062).
+ *
+ * A cheap Android phone often ships without a system font for an Indian script, and then every
+ * word in it is a row of empty boxes. These are the Noto faces (SIL Open Font Licence 1.1; the licence
+ * text sits beside them in /fonts) served from our own address — never a font CDN: the app must work on a
+ * slow link and nothing a dealer reads may be fetched from a third party.
+ *
+ * `unicode-range` is what keeps it free for everybody else. A face that has one is downloaded only when
+ * a character inside the range is actually on screen, so a reader of another language never fetches a byte of
+ * it. Each range is that script's own block and nothing more: the danda "।" and "₹" are shared with
+ * Hindi and English, so claiming them would make every Hindi reader download a font.
+ * Devanagari (Hindi, Marathi) is not here on purpose: every Android phone ships it.
+ *
+ * One face per weight the app draws text in (`font-normal`, `font-medium`, `font-semibold`, `font-bold`).
+ * `font-display: swap` shows the phone's own letters first, if it has any, then ours.
+ * The files are subsets cut by @fontsource from Noto; to add a script see docs/how-to-add-a-language.md.
+ * Naskh (not Nastaliq) for Urdu: it stays legible at the app's small sizes.
+ */
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-bengali-400.woff2') format('woff2');
+  unicode-range: U+0980-09FE;
+}
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-bengali-500.woff2') format('woff2');
+  unicode-range: U+0980-09FE;
+}
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-bengali-600.woff2') format('woff2');
+  unicode-range: U+0980-09FE;
+}
+@font-face {
+  font-family: 'Noto Sans Bengali';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-bengali-700.woff2') format('woff2');
+  unicode-range: U+0980-09FE;
+}
+@font-face {
+  font-family: 'Noto Sans Telugu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-telugu-400.woff2') format('woff2');
+  unicode-range: U+0C00-0C7F;
+}
+@font-face {
+  font-family: 'Noto Sans Telugu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-telugu-500.woff2') format('woff2');
+  unicode-range: U+0C00-0C7F;
+}
+@font-face {
+  font-family: 'Noto Sans Telugu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-telugu-600.woff2') format('woff2');
+  unicode-range: U+0C00-0C7F;
+}
+@font-face {
+  font-family: 'Noto Sans Telugu';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-telugu-700.woff2') format('woff2');
+  unicode-range: U+0C00-0C7F;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-tamil-400.woff2') format('woff2');
+  unicode-range: U+0B80-0BFF;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-tamil-500.woff2') format('woff2');
+  unicode-range: U+0B80-0BFF;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-tamil-600.woff2') format('woff2');
+  unicode-range: U+0B80-0BFF;
+}
+@font-face {
+  font-family: 'Noto Sans Tamil';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-tamil-700.woff2') format('woff2');
+  unicode-range: U+0B80-0BFF;
+}
+@font-face {
+  font-family: 'Noto Sans Gujarati';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-gujarati-400.woff2') format('woff2');
+  unicode-range: U+0A81-0AFF;
+}
+@font-face {
+  font-family: 'Noto Sans Gujarati';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-gujarati-500.woff2') format('woff2');
+  unicode-range: U+0A81-0AFF;
+}
+@font-face {
+  font-family: 'Noto Sans Gujarati';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-gujarati-600.woff2') format('woff2');
+  unicode-range: U+0A81-0AFF;
+}
+@font-face {
+  font-family: 'Noto Sans Gujarati';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-gujarati-700.woff2') format('woff2');
+  unicode-range: U+0A81-0AFF;
+}
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-kannada-400.woff2') format('woff2');
+  unicode-range: U+0C80-0CF3;
+}
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-kannada-500.woff2') format('woff2');
+  unicode-range: U+0C80-0CF3;
+}
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-kannada-600.woff2') format('woff2');
+  unicode-range: U+0C80-0CF3;
+}
+@font-face {
+  font-family: 'Noto Sans Kannada';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-kannada-700.woff2') format('woff2');
+  unicode-range: U+0C80-0CF3;
+}
+@font-face {
+  font-family: 'Noto Sans Malayalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-malayalam-400.woff2') format('woff2');
+  unicode-range: U+0D00-0D7F;
+}
+@font-face {
+  font-family: 'Noto Sans Malayalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-malayalam-500.woff2') format('woff2');
+  unicode-range: U+0D00-0D7F;
+}
+@font-face {
+  font-family: 'Noto Sans Malayalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-malayalam-600.woff2') format('woff2');
+  unicode-range: U+0D00-0D7F;
+}
+@font-face {
+  font-family: 'Noto Sans Malayalam';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-malayalam-700.woff2') format('woff2');
+  unicode-range: U+0D00-0D7F;
+}
+@font-face {
+  font-family: 'Noto Sans Gurmukhi';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-gurmukhi-400.woff2') format('woff2');
+  unicode-range: U+0A01-0A76;
+}
+@font-face {
+  font-family: 'Noto Sans Gurmukhi';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-gurmukhi-500.woff2') format('woff2');
+  unicode-range: U+0A01-0A76;
+}
+@font-face {
+  font-family: 'Noto Sans Gurmukhi';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-gurmukhi-600.woff2') format('woff2');
+  unicode-range: U+0A01-0A76;
+}
+@font-face {
+  font-family: 'Noto Sans Gurmukhi';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-gurmukhi-700.woff2') format('woff2');
+  unicode-range: U+0A01-0A76;
+}
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-naskh-arabic-400.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-naskh-arabic-500.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-naskh-arabic-600.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Noto Naskh Arabic';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-naskh-arabic-700.woff2') format('woff2');
+  unicode-range: U+0600-06FF,U+0750-077F,U+08A0-08FF,U+FB50-FDFF,U+FE70-FEFF;
+}
+@font-face {
+  font-family: 'Noto Sans Oriya';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 400;
+  src: url('/fonts/noto-sans-oriya-400.woff2') format('woff2');
+  unicode-range: U+0B01-0B77;
+}
+@font-face {
+  font-family: 'Noto Sans Oriya';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 500;
+  src: url('/fonts/noto-sans-oriya-500.woff2') format('woff2');
+  unicode-range: U+0B01-0B77;
+}
+@font-face {
+  font-family: 'Noto Sans Oriya';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 600;
+  src: url('/fonts/noto-sans-oriya-600.woff2') format('woff2');
+  unicode-range: U+0B01-0B77;
+}
+@font-face {
+  font-family: 'Noto Sans Oriya';
+  font-style: normal;
+  font-display: swap;
+  font-weight: 700;
+  src: url('/fonts/noto-sans-oriya-700.woff2') format('woff2');
+  unicode-range: U+0B01-0B77;
+}

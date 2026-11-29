@@ -38,7 +38,7 @@ type Send = (body: ComplaintAnswerInput) => void;
 
 /** One option as a big tappable row: the label, and under it the small line (a machine's make and serial). */
 const CHIP =
-  'flex min-h-11 w-full items-center gap-2 rounded-lg border border-wa-divider bg-wa-chip px-3 py-2 text-left text-body text-wa-bubble-text transition-colors duration-150 active:bg-wa-row-active disabled:opacity-60';
+  'flex min-h-11 w-full items-center gap-2 rounded-lg border border-wa-divider bg-wa-chip px-3 py-2 text-start text-body text-wa-bubble-text transition-colors duration-150 active:bg-wa-row-active disabled:opacity-60';
 
 function Chip({
   option,

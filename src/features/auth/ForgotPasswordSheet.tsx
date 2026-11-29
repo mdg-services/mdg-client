@@ -307,7 +307,7 @@ export function ForgotPasswordSheet({
             type="button"
             onClick={leave}
             aria-label={t('common.dismiss')}
-            className="-mr-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-muted active:bg-surface-2"
+            className="-me-2 grid h-11 w-11 shrink-0 place-items-center rounded-full text-text-muted active:bg-surface-2"
           >
             <X width={20} strokeWidth={1.75} />
           </button>
@@ -327,7 +327,9 @@ export function ForgotPasswordSheet({
           <form onSubmit={submitCode} noValidate className="flex flex-col gap-3 px-5 pt-1">
             <div role="status" aria-live="polite" className="flex flex-col gap-0.5">
               <p className="text-meta leading-relaxed text-text-muted">{t('auth.resetSent')}</p>
-              <p className="break-all text-meta font-medium text-text">{identifier}</p>
+              <p className="break-all text-meta font-medium text-text">
+                <bdi dir="ltr">{identifier}</bdi>
+              </p>
             </div>
             <div className="flex flex-col gap-1.5">
               <label htmlFor={codeId} className="text-meta font-medium text-text">
@@ -434,6 +436,8 @@ export function ForgotPasswordSheet({
                 spellCheck={false}
                 maxLength={200}
                 invalid={invalid}
+                // An e-mail address, a phone number or a user ID: typed and shown left to right.
+                className="dk-ltr"
                 placeholder={t('auth.identifierPlaceholder')}
               />
               {invalid ? (

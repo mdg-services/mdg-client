@@ -61,7 +61,7 @@ export function ReportHistoryRow({ row, onOpen }: { row: HistoryRow; onOpen: (ro
         data-kind={report.kind}
         data-replaced={row.replaced || undefined}
         onClick={() => onOpen(row)}
-        className="flex min-h-[72px] w-full flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-4 py-3.5 text-left transition-colors duration-150 active:bg-surface-2"
+        className="flex min-h-[72px] w-full flex-wrap items-center gap-x-3.5 gap-y-2 border-b border-border px-4 py-3.5 text-start transition-colors duration-150 active:bg-surface-2"
       >
         <IdentityTile kind={report.kind} />
         <span className="min-w-[9rem] flex-1">

@@ -4,6 +4,7 @@ import { useCallback, useMemo, useState, type ReactElement, type ReactNode } fro
 import { MediaViewer, type MediaViewerItem } from '@/features/chat/MediaViewer';
 import { useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
+import { monthNames } from '@dk/shared';
 import type { ReportDetail } from '@dk/shared/types';
 
 import { sayWords, type Words } from '../types';
@@ -21,15 +22,9 @@ export const words = (hi: string, hl: string, en: string): Words => ({ hi, hl, e
 
 // ── dates and times ─────────────────────────────────────────────────────────
 
-const MONTHS: Record<Lang, readonly string[]> = {
-  hi: ['जनवरी', 'फ़रवरी', 'मार्च', 'अप्रैल', 'मई', 'जून', 'जुलाई', 'अगस्त', 'सितंबर', 'अक्टूबर', 'नवंबर', 'दिसंबर'],
-  hl: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-  en: ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'],
-};
-
 /** The month's short name in the reader's language ("Nov", "नवंबर"). */
 export function monthName(month1to12: number, lang: Lang): string {
-  return MONTHS[lang][month1to12 - 1] ?? '';
+  return monthNames(lang)[month1to12 - 1] ?? '';
 }
 
 const ISO_DAY = /^(\d{4})-(\d{2})-(\d{2})/;
@@ -167,7 +162,7 @@ export function QuotedBox({ title, children, lang }: { title: string; children: 
   return (
     <figure className="rounded-lg bg-surface-2 px-3.5 py-3">
       <figcaption className={`text-meta font-semibold text-text-muted ${lineHeight(lang)}`}>{title}</figcaption>
-      <blockquote className={`text-body text-text ${lineHeight(lang)}`}>{children}</blockquote>
+      <blockquote dir="auto" className={`text-body text-text ${lineHeight(lang)}`}>{children}</blockquote>
     </figure>
   );
 }
@@ -291,7 +286,7 @@ export function PhotoFrame({ src, label, size, lang, onOpen }: PhotoFrameProps):
               <span className="sr-only">{`: ${sayWords(OPEN_PHOTO, lang)}`}</span>
               <span
                 aria-hidden="true"
-                className="pointer-events-none absolute bottom-1.5 right-1.5 inline-flex size-8 items-center justify-center rounded-full bg-black/70 text-white"
+                className="pointer-events-none absolute bottom-1.5 end-1.5 inline-flex size-8 items-center justify-center rounded-full bg-black/70 text-white"
               >
                 <ZoomIn className="h-4 w-4" />
               </span>

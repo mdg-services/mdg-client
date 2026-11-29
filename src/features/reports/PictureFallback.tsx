@@ -66,7 +66,7 @@ function PictureTile({ attachment, source, onOpen }: PictureTileProps) {
       onClick={onOpen}
       aria-label={t('report.picture.zoom')}
       data-testid="picture-tile"
-      className="relative block w-full overflow-hidden rounded-2xl border border-wa-divider bg-white text-left active:opacity-90"
+      className="relative block w-full overflow-hidden rounded-2xl border border-wa-divider bg-white text-start active:opacity-90"
     >
       {src ? (
         <img
@@ -84,7 +84,7 @@ function PictureTile({ attachment, source, onOpen }: PictureTileProps) {
         </span>
       ) : null}
       {loaded ? (
-        <span className="pointer-events-none absolute bottom-2 right-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-body font-medium text-white">
+        <span className="pointer-events-none absolute bottom-2 end-2 inline-flex items-center gap-1 rounded-full bg-black/70 px-2.5 py-1 text-body font-medium text-white">
           <ZoomIn width={16} strokeWidth={2} aria-hidden />
           {t('report.picture.zoomHint')}
         </span>
@@ -153,7 +153,7 @@ export function PictureFallback({
           key={a.storageKey}
           type="button"
           onClick={() => void download(a, source)}
-          className="flex min-h-14 items-center gap-3 rounded-2xl border border-wa-divider bg-wa-in px-4 text-left text-cta text-wa-bubble-text active:bg-wa-row-active"
+          className="flex min-h-14 items-center gap-3 rounded-2xl border border-wa-divider bg-wa-in px-4 text-start text-cta text-wa-bubble-text active:bg-wa-row-active"
         >
           <FileText width={24} strokeWidth={1.75} className="shrink-0" aria-hidden />
           <span className="min-w-0 flex-1 break-words">{t('report.picture.openFile')}</span>

@@ -54,7 +54,7 @@ const NEEDS_ID_KEY: Partial<Record<PortalId, MessageKey>> = {
 };
 
 const INPUT_CLASS =
-  'h-11 w-full rounded-md border border-wa-divider bg-wa-in px-2.5 text-body text-wa-bubble-text placeholder:text-wa-meta focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
+  'dk-ltr h-11 w-full rounded-md border border-wa-divider bg-wa-in px-2.5 text-body text-wa-bubble-text placeholder:text-wa-meta focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
 
 /**
  * The form for ONE login: user ID, password, Save.
@@ -178,7 +178,7 @@ function PortalForm({
         <label htmlFor={passId} className="mb-0.5 block text-meta leading-tight text-wa-meta">
           {t('chat.portalPassword')}
         </label>
-        <div className="relative">
+        <div className="relative" dir="ltr">
           <input
             id={passId}
             type={show ? 'text' : 'password'}
@@ -191,14 +191,14 @@ function PortalForm({
             spellCheck={false}
             maxLength={500}
             enterKeyHint="done"
-            className={cn(INPUT_CLASS, 'pr-11')}
+            className={cn(INPUT_CLASS, 'pe-11')}
           />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-label={show ? t('chat.portalHidePassword') : t('chat.portalShowPassword')}
             aria-pressed={show}
-            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
+            className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
           >
             {show ? (
               <EyeOff width={18} strokeWidth={1.75} aria-hidden />
@@ -654,7 +654,7 @@ function PortalResetGuide({ url }: { url: string }) {
       className="mt-2 flex flex-col gap-2"
     >
       <p className="text-meta leading-snug text-wa-bubble-text">{t('chat.xtrapowerGuideIntro')}</p>
-      <ol className="flex list-decimal flex-col gap-1 pl-5 text-meta leading-snug text-wa-bubble-text">
+      <ol className="flex list-decimal flex-col gap-1 ps-5 text-meta leading-snug text-wa-bubble-text">
         {steps.map((step) => (
           <li key={step} className="break-words">
             {step}
@@ -845,7 +845,7 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
           {field(
             `${ids}-pass`,
             'chat.xtrapowerNewPassword',
-            <div className="relative">
+            <div className="relative" dir="ltr">
               <input
                 id={`${ids}-pass`}
                 type={show ? 'text' : 'password'}
@@ -856,14 +856,14 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
                 autoCorrect="off"
                 spellCheck={false}
                 maxLength={100}
-                className={cn(INPUT_CLASS, 'pr-11')}
+                className={cn(INPUT_CLASS, 'pe-11')}
               />
               <button
                 type="button"
                 onClick={() => setShow((v) => !v)}
                 aria-label={show ? t('chat.portalHidePassword') : t('chat.portalShowPassword')}
                 aria-pressed={show}
-                className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
+                className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
               >
                 {show ? (
                   <EyeOff width={18} strokeWidth={1.75} aria-hidden />
@@ -1139,7 +1139,7 @@ function PasswordPicker({
           onClick={() => setChosen(null)}
           className="flex min-h-11 items-center gap-1 self-start rounded-md px-1 text-meta font-medium text-wa-accent-strong active:bg-black/10"
         >
-          <ChevronLeft width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+          <ChevronLeft width={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden />
           {t('chat.pickerBack')}
         </button>
         {chosen === 'app' ? <AppPasswordChoice /> : chosen === 'wemmis' ? <WemmisLoginBox /> : renderRow(chosen)}
@@ -1179,7 +1179,7 @@ function PasswordPicker({
           type="button"
           data-choice={c.id}
           onClick={() => setChosen(c.id)}
-          className="flex min-h-11 w-full items-center gap-2 rounded-md bg-wa-row-active px-2.5 py-2 text-left active:bg-black/10"
+          className="flex min-h-11 w-full items-center gap-2 rounded-md bg-wa-row-active px-2.5 py-2 text-start active:bg-black/10"
         >
           <Lock width={14} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
           <span className="min-w-0 flex-1">
@@ -1197,7 +1197,7 @@ function PasswordPicker({
               <Spinner size={12} />
             ) : null}
           </span>
-          <ChevronRight width={16} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
+          <ChevronRight width={16} strokeWidth={2} className="shrink-0 text-wa-meta rtl:-scale-x-100" aria-hidden />
         </button>
       ))}
     </div>

@@ -29,7 +29,7 @@ export function FuelOrderCardView({ card, lang }: { card: FuelOrderCard; lang: L
               data-testid="fuel-order-card-hero"
               className="select-all break-all font-mono text-title leading-snug tracking-wide"
             >
-              {card.hero}
+              <bdi dir="ltr">{card.hero}</bdi>
             </p>
           </>
         ) : null}
@@ -37,7 +37,7 @@ export function FuelOrderCardView({ card, lang }: { card: FuelOrderCard; lang: L
           {card.rows.map((row, i) => (
             <div key={i} className="contents">
               <dt className="text-wa-meta">{sayIn(row.label, lang)}</dt>
-              <dd className={cn('break-words text-right', row.strong && 'font-bold')}>{sayIn(row.value, lang)}</dd>
+              <dd className={cn('break-words text-end', row.strong && 'font-bold')}>{sayIn(row.value, lang)}</dd>
             </div>
           ))}
         </dl>

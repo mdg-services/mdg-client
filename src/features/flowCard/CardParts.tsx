@@ -288,7 +288,7 @@ export function VideoRow({ title, seconds, onPlay }: { title: string; seconds: n
       type="button"
       onClick={onPlay}
       aria-label={`${t('flow.watch')}: ${title}`}
-      className="flex min-h-9 min-w-0 flex-1 basis-[11rem] items-center gap-1.5 rounded-md px-2 text-left text-micro text-wa-meta active:bg-wa-row-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring"
+      className="flex min-h-9 min-w-0 flex-1 basis-[11rem] items-center gap-1.5 rounded-md px-2 text-start text-micro text-wa-meta active:bg-wa-row-active focus-visible:outline focus-visible:outline-2 focus-visible:outline-focus-ring"
     >
       <Play aria-hidden width="1em" height="1em" strokeWidth={2.5} className="shrink-0 fill-current" />
       <span className="min-w-0 break-words">

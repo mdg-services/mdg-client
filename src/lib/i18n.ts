@@ -1,7 +1,15 @@
 import * as React from 'react';
+import { create } from 'zustand';
 
 import { useLangStore, type Lang } from '@/store/lang';
-import { DEALER_LANGUAGES, baseLangOf } from '@dk/shared/types';
+import {
+  DEALER_LANGUAGES,
+  baseLangOf,
+  isBaseLang,
+  overlayWord,
+  registerWords,
+  type WordsTable,
+} from '@dk/shared/types';
 
 import { hl } from './i18n.hl';
 import { plannerMessages } from './i18n.planner';
@@ -11,17 +19,23 @@ import { plannerMessages } from './i18n.planner';
  *
  * Two mechanisms, one convention:
  *  - `t(key, vars?)` for UI strings we author — one typed message per concept.
- *  - `pick(lang, en, hi)` for bilingual DATA already shipped as `labelEn`/`labelHi`
- *    sibling fields on the shared contracts.
+ *  - `pick(lang, en, hi, or?)` for bilingual DATA already shipped as `labelEn`/`labelHi`
+ *    sibling fields on the shared contracts (and, where the data has one, `labelOr`
+ *    for an Odia reader). A language with a words overlay (`shared/src/words/<code>.ts`,
+ *    keyed by the English text) reads its line for that English text; otherwise the English.
  *
  * Keys are dot-namespaced and every value is `{ en, hi }`. The catalog is a
  * single typed object so a MISSING KEY IS A COMPILE ERROR (`t('nav.nope')` fails
  * typechecking). Interpolation uses `{var}` placeholders.
  *
  * Every other language (`shared/types/dealerLanguage.ts`) has its OWN file,
- * `i18n.<code>.ts`, typed `Record<MessageKey, string>`: a key added here and not
- * written there is a compile error too. Hinglish is `i18n.hl.ts`. To add a
- * language, add its file and its line to `MORE` below.
+ * `i18n.<code>.ts`. Hinglish (`i18n.hl.ts`) is a BASE language: typed
+ * `Record<MessageKey, string>`, so a key added here and not written there is a compile
+ * error. The ten MORE languages (or bn mr te ta gu ur kn ml pa) are PARTIAL
+ * (`Partial<Record<MessageKey, string>>`): a key they lack reads English, `npm run lang:check`
+ * lists the gaps and never blocks a new key. They are loaded lazily, one chunk per language
+ * (`loadCatalog`), only when somebody reads that language — adding a language needs no edit here:
+ * drop `i18n.<code>.ts` next to this file (ADR 0062, docs/how-to-add-a-language.md).
  */
 export interface LangMessage {
   en: string;
@@ -1451,6 +1465,9 @@ export const messages = {
     en: "This video didn't play. Tap to try again.",
     hi: 'यह वीडियो नहीं चला। फिर कोशिश करने के लिए दबाइए।',
   },
+  // A video with no cut narrated in the reader's own language is narrated in Hindi (ADR 0062): said in a small line
+  // under its title, to every reader but a Hindi or Hinglish one.
+  'help.narratedInHindi': { en: 'Narrated in Hindi', hi: 'हिंदी में सुनाया गया' },
   // ── the one-time "what is new" video on the next phone open (ADR 0056) ──
   'whatsNew.title': { en: 'What is new in the app', hi: 'ऐप में नया क्या है' },
   'whatsNew.close': { en: 'Close', hi: 'बंद करें' },
@@ -3322,19 +3339,98 @@ function interpolate(template: string, vars?: TVars): string {
   });
 }
 
-/** The languages beyond `messages`' two, one file each (see the header). */
-const MORE: Partial<Record<Lang, Readonly<Record<MessageKey, string>>>> = { hl };
+/** One language's catalog: every key a language has been written for; the rest reads its fallback. */
+export type PartialCatalog = Readonly<Partial<Record<MessageKey, string>>>;
 
-/** The words for a key in `lang`, walking the language's fallback when a file lacks one. */
+/**
+ * Catalogs held in memory. Hinglish is always there (a base language, in the main bundle); every
+ * other language arrives through `loadCatalog` and is read synchronously from here.
+ */
+const CATALOGS = new Map<Lang, PartialCatalog>([['hl', hl]]);
+
+/** A language's chunk, found by file name: `./i18n.<code>.ts`, any two-letter code except Hinglish. */
+const CATALOG_FILES = import.meta.glob<Record<string, unknown>>(['./i18n.??.ts', '!./i18n.hl.ts']);
+/** A language's words overlay, found by file name: `shared/src/words/<code>.ts`. */
+const WORDS_FILES = import.meta.glob<{ words?: WordsTable }>('../../shared/src/words/??.ts');
+
+/** Bumped each time a catalog or overlay arrives, so `useT` re-reads and the screen redraws. */
+interface CatalogState {
+  version: number;
+}
+const useCatalogStore = create<CatalogState>(() => ({ version: 0 }));
+
+function bump(): void {
+  useCatalogStore.setState((s) => ({ version: s.version + 1 }));
+}
+
+/** Install a catalog (tests, and `loadCatalog`). */
+export function registerCatalog(lang: Lang, catalog: PartialCatalog): void {
+  CATALOGS.set(lang, catalog);
+  bump();
+}
+
+/** True when `lang` can be read from memory right now (a base language, or a loaded chunk). */
+export function isCatalogLoaded(lang: Lang): boolean {
+  return isBaseLang(lang) || CATALOGS.has(lang);
+}
+
+const pending = new Map<Lang, Promise<void>>();
+
+/**
+ * Bring a language's screen words and its overlay lines into memory. Resolves when both are
+ * there; never rejects — a chunk that cannot be fetched leaves that language reading English,
+ * and the next call tries again. A base language resolves at once.
+ */
+export function loadCatalog(lang: Lang): Promise<void> {
+  if (isBaseLang(lang) && lang !== 'hl') return Promise.resolve();
+  if (CATALOGS.has(lang) && (lang === 'hl' || WORDS_DONE.has(lang))) return Promise.resolve();
+  const running = pending.get(lang);
+  if (running) return running;
+  const job = (async () => {
+    const catalogLoader = CATALOG_FILES[`./i18n.${lang}.ts`];
+    const wordsLoader = WORDS_FILES[`../../shared/src/words/${lang}.ts`];
+    const [catalogModule, wordsModule] = await Promise.all([
+      catalogLoader ? catalogLoader().catch(() => null) : Promise.resolve(null),
+      wordsLoader ? wordsLoader().catch(() => null) : Promise.resolve(null),
+    ]);
+    const table = (catalogModule?.[lang] ?? catalogModule?.default) as PartialCatalog | undefined;
+    if (table && typeof table === 'object') CATALOGS.set(lang, table);
+    else if (!catalogLoader) CATALOGS.set(lang, {});
+    if (wordsModule?.words) registerWords(lang, wordsModule.words);
+    if (catalogModule || !catalogLoader) WORDS_DONE.add(lang);
+    bump();
+  })().finally(() => pending.delete(lang));
+  pending.set(lang, job);
+  return job;
+}
+const WORDS_DONE = new Set<Lang>();
+
+/** Load every language that has a file (tests, `lang:check`). */
+export async function loadAllCatalogs(): Promise<void> {
+  const codes = Object.keys(CATALOG_FILES).map((f) => f.slice(7, 9) as Lang);
+  await Promise.all(codes.map((c) => loadCatalog(c)));
+}
+
+/** The codes that have a catalog file (for `lang:check`). */
+export function catalogLangs(): Lang[] {
+  return ['hl', ...Object.keys(CATALOG_FILES).map((f) => f.slice(7, 9) as Lang)];
+}
+
+/** What is in memory for a language right now (for `lang:check` and tests). */
+export function catalogOf(lang: Lang): PartialCatalog | undefined {
+  return CATALOGS.get(lang);
+}
+
+/** The words for a key in `lang`: its own, else along the language's fallback to English. */
 function textFor(lang: Lang, key: MessageKey): string {
   let at: Lang | null = lang;
   for (let i = 0; at && i < 8; i++) {
     if (at === 'hi' || at === 'en') return messages[key][at];
-    const text = MORE[at]?.[key];
+    const text = CATALOGS.get(at)?.[key];
     if (text) return text;
     at = DEALER_LANGUAGES[at].fallback;
   }
-  return messages[key].hi;
+  return messages[key].en;
 }
 
 /** Translate a catalog key for an explicit language (use outside React). */
@@ -3343,11 +3439,17 @@ export function translate(lang: Lang, key: MessageKey, vars?: TVars): string {
 }
 
 /**
- * Choose between two already-authored strings — for two-language DATA fields
+ * Choose between already-authored strings — for two-language DATA fields
  * (`labelEn`/`labelHi`). A third language reads the one of the two its fallback
  * reaches: Hinglish shares English's letters, so it reads the English label.
+ * An Odia reader gets `or` when the data has an Odia sibling (`labelOr`). Every language
+ * with a words overlay reads the line written for the English text, else the English,
+ * exactly as the language's `fallback` says.
  */
-export function pick(lang: Lang, en: string, hi: string): string {
+export function pick(lang: Lang, en: string, hi: string, or?: string): string {
+  if (lang === 'or' && or !== undefined && or !== '') return or;
+  const overlaid = overlayWord(lang, en);
+  if (overlaid !== undefined) return overlaid;
   return baseLangOf(lang) === 'hi' ? hi : en;
 }
 
@@ -3367,8 +3469,11 @@ export function useLang(): Lang {
  */
 export function useT(): TFunction {
   const lang = useLangStore((s) => s.lang);
+  // A catalog that arrives after the first paint redraws the screen in the right words.
+  const version = useCatalogStore((s) => s.version);
   return React.useCallback(
     (key: MessageKey, vars?: TVars) => translate(lang, key, vars),
-    [lang],
+    // eslint-disable-next-line react-hooks/exhaustive-deps -- `version` is the trigger, not an input
+    [lang, version],
   );
 }

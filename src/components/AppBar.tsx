@@ -102,14 +102,14 @@ export function AppBar({
         <div
           className={cn(
             'mx-auto flex min-h-14 w-full max-w-md items-center gap-1 md:max-w-2xl lg:max-w-3xl',
-            onBack ? 'pl-1 pr-1' : 'pl-4 pr-1',
+            onBack ? 'ps-1 pe-1' : 'ps-4 pe-1',
           )}
         >
           {onBack ? (
             <AppBarIconButton
               label={backLabel ?? t('common.back')}
               onClick={onBack}
-              icon={<ArrowLeft width={24} strokeWidth={2} />}
+              icon={<ArrowLeft width={24} strokeWidth={2} className="rtl:-scale-x-100" />}
             />
           ) : null}
           {onTitleClick ? (
@@ -117,12 +117,12 @@ export function AppBar({
               type="button"
               onClick={onTitleClick}
               aria-label={titleLabel}
-              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 pr-2 text-left active:bg-wa-row-active"
+              className="flex min-w-0 flex-1 items-center gap-2.5 rounded-lg py-1 pe-2 text-start active:bg-wa-row-active"
             >
               {titleBlock}
             </button>
           ) : (
-            <div className="flex min-w-0 flex-1 items-center gap-2.5 py-1 pr-2">
+            <div className="flex min-w-0 flex-1 items-center gap-2.5 py-1 pe-2">
               {titleBlock}
             </div>
           )}
@@ -226,7 +226,7 @@ export function OverflowMenu({
           />
           <div
             role="menu"
-            className="absolute right-1 top-1 z-50 min-w-[200px] overflow-hidden rounded-lg bg-wa-bar py-2 shadow-lg animate-in"
+            className="absolute end-1 top-1 z-50 min-w-[200px] overflow-hidden rounded-lg bg-wa-bar py-2 shadow-lg animate-in"
           >
             {items.map((item) => (
               <button
@@ -235,7 +235,7 @@ export function OverflowMenu({
                 role="menuitem"
                 onClick={() => select(item)}
                 className={cn(
-                  'flex w-full items-center gap-3 px-5 py-3 text-left text-body active:bg-wa-row-active',
+                  'flex w-full items-center gap-3 px-5 py-3 text-start text-body active:bg-wa-row-active',
                   item.danger ? 'text-danger' : 'text-wa-bar-text',
                 )}
               >

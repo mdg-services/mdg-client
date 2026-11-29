@@ -152,6 +152,8 @@ export interface DraftLine {
   workItemCode: string;
   labelEn: string;
   labelHi: string;
+  /** Odia (ଓଡ଼ିଆ) name of the work; absent → an Odia reader reads `labelEn`. Read it with `pick(lang, en, hi, or)`. */
+  labelOr?: string;
   distribution: StaffPointDistribution;
   unit?: StaffWorkUnit;
   quantity?: number;
@@ -218,6 +220,7 @@ export function buildDraftLines(
         workItemCode: e.workItemCode,
         labelEn: fb?.workLabelEn ?? e.workItemCode,
         labelHi: fb?.workLabelHi ?? e.workItemCode,
+        labelOr: fb?.workLabelOr,
         distribution: fb?.distribution ?? 'FLAT',
         unit: fb?.unit,
         quantity: e.quantity ?? fb?.quantity,
@@ -252,6 +255,7 @@ export function buildDraftLines(
       workItemCode: e.workItemCode,
       labelEn: w.labelEn,
       labelHi: w.labelHi,
+      labelOr: w.labelOr,
       distribution: w.distribution,
       unit: w.unit,
       quantity: e.quantity,

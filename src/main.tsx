@@ -7,12 +7,14 @@ import { App } from './App';
 import { ToastProvider } from './components/ui';
 import { loadEmbedBridge } from './features/embed/loadEmbedBridge';
 import { isEmbedded } from './lib/embedMode';
+import { bootLang, installLangLoader, refreshEnabledLangs } from './lib/langSetup';
 import { initMonitoring } from './lib/monitoring';
 import { installPerfReport } from './lib/perfReport';
 import { queryClient } from './lib/queryClient';
 import { clearRetiredStorage } from './lib/retiredStorage';
 import { installTouchGuards } from './lib/touchGuards';
 
+import './fonts.css';
 import './index.css';
 
 const rootEl = document.getElementById('root');
@@ -41,7 +43,15 @@ if (isEmbedded()) {
   void loadEmbedBridge();
 }
 
-ReactDOM.createRoot(rootEl).render(
+// A language beyond Hindi/Hinglish/English is a lazy chunk of words: have it ready before the first
+// paint (a short wait at most), keep it loaded when the language changes, and learn which languages the
+// server has switched on for the picker. None of this blocks a Hindi or English reader.
+installLangLoader();
+void refreshEnabledLangs();
+
+async function start(rootElement: HTMLElement): Promise<void> {
+  await bootLang();
+  ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     <QueryClientProvider client={queryClient}>
       {/* Every screen change runs as a React transition: the screen on show
@@ -54,4 +64,7 @@ ReactDOM.createRoot(rootEl).render(
       </BrowserRouter>
     </QueryClientProvider>
   </React.StrictMode>,
-);
+  );
+}
+
+void start(rootEl);

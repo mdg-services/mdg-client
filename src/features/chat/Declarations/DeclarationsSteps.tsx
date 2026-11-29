@@ -102,7 +102,7 @@ function PhotoSlot({
               {photo.reused ? (
                 <span
                   data-photo-reused
-                  className="ml-1 rounded-full bg-wa-chip px-1.5 py-0.5 text-micro leading-none"
+                  className="ms-1 rounded-full bg-wa-chip px-1.5 py-0.5 text-micro leading-none"
                 >
                   {t('chat.declPhotoReused')}
                 </span>
@@ -305,7 +305,7 @@ export function CollectScreen({
         {busy && uploadingSlot === null && !reusing ? (
           <Spinner size={16} />
         ) : (
-          <Send width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+          <Send width={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden />
         )}
         {t('chat.declSend')}
       </button>

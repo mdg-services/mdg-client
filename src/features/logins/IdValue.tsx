@@ -14,7 +14,14 @@ export function IdValue({ value, name }: { value: string; name: string }) {
   };
   return (
     <div className="flex items-center gap-1">
-      <span data-testid="id-value" className="min-w-0 flex-1 select-text break-all font-mono text-body text-text">
+      {/* An ID is typed on a portal's own page, left to right in every language: it keeps that
+          order inside a right-to-left page, and sits flush with the label above it. The copy
+          button is the next child, so it lands on the end side by itself. */}
+      <span
+        data-testid="id-value"
+        dir="ltr"
+        className="min-w-0 flex-1 select-text break-all font-mono text-body text-text rtl:text-right"
+      >
         {value}
       </span>
       <button

@@ -98,7 +98,7 @@ function ChoiceCard({ icon, label, onClick }: { icon: React.ReactNode; label: st
     <button
       type="button"
       onClick={onClick}
-      className="flex min-h-[88px] w-full items-center gap-4 rounded-2xl border border-border-strong bg-surface px-4 py-4 text-left shadow-sm transition-colors active:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
+      className="flex min-h-[88px] w-full items-center gap-4 rounded-2xl border border-border-strong bg-surface px-4 py-4 text-start shadow-sm transition-colors active:bg-surface-2 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring"
     >
       <span aria-hidden className="grid h-14 w-14 shrink-0 place-items-center rounded-full bg-brand-soft text-brand">
         {icon}

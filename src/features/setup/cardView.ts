@@ -1,6 +1,7 @@
+import { collatorLocale, momentWords } from '@/lib/dateText';
 import { pick } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
-import { GST_STATES, cleanGstin, isGstin } from '@dk/shared';
+import { GST_STATES, GST_STATE_NAMES_OR, cleanGstin, isGstin } from '@dk/shared';
 import { OIL_COMPANY_NAMES, type OilCompanyId, type SetupStage } from '@dk/shared/types';
 
 /**
@@ -96,19 +97,22 @@ export const GST_STATE_HI: Readonly<Record<string, string>> = {
   '99': 'केंद्र अधिकार क्षेत्र',
 };
 
-/** "हरियाणा (Haryana)" on the Hindi screen, "Haryana" on the English one. */
+/**
+ * "हरियाणा (Haryana)" on the Hindi screen, "ହରିୟାଣା (Haryana)" on the Odia one,
+ * "Haryana" on the English one (Hinglish reads English).
+ */
 export function stateLabel(code: string, lang: Lang): string {
   const en = GST_STATES[code] ?? code;
-  if (lang !== 'hi') return en;
-  const hi = GST_STATE_HI[code];
-  return hi ? `${hi} (${en})` : en;
+  if (lang !== 'hi' && lang !== 'or') return en;
+  const own = lang === 'or' ? GST_STATE_NAMES_OR[code] : GST_STATE_HI[code];
+  return own ? `${own} (${en})` : en;
 }
 
-/** Every state, in the reader's alphabet (a Hindi reader finds "हरियाणा" under ह). */
+/** Every state, in the reader's alphabet (a Hindi reader finds "हरियाणा" under ह, an Odia reader "ହରିୟାଣା" under ହ). */
 export function stateOptions(lang: Lang): Array<{ code: string; label: string }> {
   let collator: Intl.Collator;
   try {
-    collator = new Intl.Collator(lang === 'hi' ? 'hi' : 'en');
+    collator = new Intl.Collator(collatorLocale(lang));
   } catch {
     collator = new Intl.Collator();
   }
@@ -128,10 +132,8 @@ export function formatRupees(paise: number): string {
   })}`;
 }
 
-const LOCALES: Record<Lang, string> = { hi: 'hi-IN', hl: 'en-IN', en: 'en-IN' };
-
 /**
- * "2 November" / "2 नवंबर" from a `YYYY-MM-DD` day. Built from its parts, not
+ * "2 November" / "2 नवंबर" / "2 ନଭେମ୍ବର" from a `YYYY-MM-DD` day. Built from its parts, not
  * parsed as a timestamp, so the day never slips by one in a zone behind UTC.
  * Empty when it cannot be read, so the card shows what it can and nothing odd.
  */
@@ -140,7 +142,7 @@ export function formatDay(ymd: string | null | undefined, lang: Lang): string {
   if (!m) return '';
   const d = new Date(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
   if (Number.isNaN(d.getTime())) return '';
-  return d.toLocaleDateString(LOCALES[lang], { day: 'numeric', month: 'long' }).replace(/॰/g, '');
+  return momentWords(d, lang, { day: true, month: 'long' }).replace(/॰/g, '');
 }
 
 /**

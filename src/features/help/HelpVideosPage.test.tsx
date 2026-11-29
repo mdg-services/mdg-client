@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import type * as ApiModule from '@/lib/api';
 import { ApiError, api } from '@/lib/api';
-import { useLangStore } from '@/store/lang';
+import { useLangStore, type Lang } from '@/store/lang';
 import { makeAutopayStatus } from '@/test/payments';
 import { renderWithProviders, resetStores, signIn } from '@/test/utils';
 import type { DealerAutopayStatus, GuideVideoListItem, GuideVideoPlay } from '@dk/shared/types';
@@ -64,7 +64,7 @@ function serve(
   }) as never);
 }
 
-function renderPage(lang: 'en' | 'hi' = 'en', role: 'dealer-owner' | 'dealer-staff' = 'dealer-owner') {
+function renderPage(lang: Lang = 'en', role: 'dealer-owner' | 'dealer-staff' = 'dealer-owner') {
   signIn({ id: 'owner', role });
   useLangStore.setState({ lang, explicit: true });
   return renderWithProviders(
@@ -162,6 +162,141 @@ describe('HelpVideosPage — the list', () => {
   });
 });
 
+/**
+ * The words and the voice, in the reader's language (ADR 0062). The library writes a video's title and summary in as
+ * many languages as it has, and says which languages have a cut narrated in them (`langs`). A line under the title
+ * says which voice is in the video: nothing for a Hindi or Hinglish reader, "In <language>" when the video has that
+ * reader's own cut, "Narrated in Hindi" (in the reader's words) when it has only Hindi.
+ */
+describe('HelpVideosPage — the words and the voice in the reader\u2019s language', () => {
+  const dsr = (over: Partial<GuideVideoListItem> = {}) =>
+    video({
+      id: 'svc_dsr',
+      title: { hi: 'रोज़ की बिक्री', en: 'The daily sales report', bn: 'দৈনিক বিক্রির রিপোর্ট', mr: 'रोजचा विक्री अहवाल' },
+      summary: { hi: 'हर दिन की बिक्री', en: 'Every day of sales', bn: 'প্রতিদিনের বিক্রি' },
+      langs: ['bn'],
+      ...over,
+    });
+  const note = () => screen.queryByTestId('video-narration');
+
+  it('shows a Bengali reader the Bengali words and "In বাংলা", for a video that has the Bengali cut', async () => {
+    serve([dsr()]);
+    renderPage('bn');
+    expect(await screen.findByText('দৈনিক বিক্রির রিপোর্ট')).toBeInTheDocument();
+    expect(screen.getByText('প্রতিদিনের বিক্রি')).toBeInTheDocument();
+    expect(note()).toHaveTextContent('In বাংলা');
+    expect(note()).toHaveAttribute('data-narration', 'own');
+    expect(screen.queryByText('Narrated in Hindi')).not.toBeInTheDocument();
+  });
+
+  it('says nothing about the voice to a Hindi reader, and shows them the Hindi words', async () => {
+    serve([dsr()]);
+    renderPage('hi');
+    expect(await screen.findByText('रोज़ की बिक्री')).toBeInTheDocument();
+    expect(note()).not.toBeInTheDocument();
+    expect(screen.queryByText('हिंदी में सुनाया गया')).not.toBeInTheDocument();
+  });
+
+  it('says nothing about the voice to a Hinglish reader either (Hindi is what they hear)', async () => {
+    serve([dsr(), video()]);
+    renderPage('hl');
+    // Hinglish reads the English words of a video, and hears Hindi.
+    expect(await screen.findByText('The daily sales report')).toBeInTheDocument();
+    expect(note()).not.toBeInTheDocument();
+    expect(screen.queryByText('Hindi mein bola gaya')).not.toBeInTheDocument();
+  });
+
+  it('tells a Marathi reader the video is narrated in Hindi when the only cut besides Hindi is Bengali, with the Marathi title', async () => {
+    serve([dsr()]);
+    renderPage('mr');
+    expect(await screen.findByText('रोजचा विक्री अहवाल')).toBeInTheDocument();
+    // Marathi has no screen words of its own yet: the line reads English, the reader's fallback.
+    expect(note()).toHaveTextContent('Narrated in Hindi');
+    expect(note()).toHaveAttribute('data-narration', 'hindi');
+  });
+
+  it('tells an English reader a Hindi-only video is narrated in Hindi, and says it in Hindi words nowhere', async () => {
+    serve([video()]);
+    renderPage('en');
+    expect(await screen.findByText('How the app works')).toBeInTheDocument();
+    expect(note()).toHaveTextContent('Narrated in Hindi');
+  });
+
+  it('says it once per video, under that video, and only on the videos that need it', async () => {
+    serve([
+      dsr(),
+      video({ id: 'add_manager', title: { hi: 'मैनेजर जोड़ें', en: 'Add your manager', bn: 'ম্যানেজার যোগ করুন' }, langs: ['bn', 'mr'] }),
+      video({ id: 'papers', title: { hi: 'कागज़', en: 'Papers' } }),
+    ]);
+    renderPage('bn');
+    await screen.findByText('দৈনিক বিক্রির রিপোর্ট');
+    const rows = within(screen.getByTestId('help-videos')).getAllByRole('listitem');
+    // Bengali cut on the first two; the third is Hindi only, so a Bengali reader is told so.
+    expect(within(rows[0]!).getByTestId('video-narration')).toHaveTextContent('In বাংলা');
+    expect(within(rows[1]!).getByTestId('video-narration')).toHaveTextContent('In বাংলা');
+    expect(within(rows[2]!).getByTestId('video-narration')).toHaveTextContent('Narrated in Hindi');
+    expect(screen.getAllByTestId('video-narration')).toHaveLength(3);
+  });
+
+  it('reads English words for a language the video has no words in, and still says which voice it has', async () => {
+    serve([dsr({ title: { hi: 'रोज़ की बिक्री', en: 'The daily sales report' }, summary: { hi: 'सार', en: 'Every day of sales' }, langs: ['bn'] })]);
+    renderPage('mr');
+    expect(await screen.findByText('The daily sales report')).toBeInTheDocument();
+    expect(screen.getByText('Every day of sales')).toBeInTheDocument();
+    expect(note()).toHaveTextContent('Narrated in Hindi');
+  });
+});
+
+describe('HelpVideosPage — the chapters of the cut being played', () => {
+  const chaptersOf = (...labels: string[]) =>
+    labels.map((label, i) => ({ startSec: i * 20, label: { hi: label, en: label, bn: label } }));
+
+  it('shows no row to jump from while a video has one chapter or none', async () => {
+    serve([video()], () => play({ chapters: chaptersOf('Start') }));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Play How the app works' }));
+    await screen.findByTestId('guide-video');
+    expect(screen.queryByTestId('guide-video-chapters')).not.toBeInTheDocument();
+  });
+
+  it('lists the chapters the server sent, named in the reader’s language, and the first is lit', async () => {
+    serve([video()], () =>
+      play({
+        chapters: [
+          { startSec: 0, label: { hi: 'शुरू', en: 'Start', bn: 'শুরু' } },
+          { startSec: 14, label: { hi: 'आगे', en: 'Next', bn: 'পরে' } },
+          { startSec: 33, label: { hi: 'आख़िर', en: 'End', bn: 'শেষ' } },
+        ],
+      }),
+    );
+    renderPage('bn');
+    fireEvent.click(await screen.findByRole('button', { name: /^Play / }));
+    const strip = await screen.findByTestId('guide-video-chapters');
+    expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual(['শুরু', 'পরে', 'শেষ']);
+    expect(within(strip).getByRole('button', { name: 'শুরু' })).toHaveAttribute('aria-current', 'true');
+    expect(within(strip).getByRole('button', { name: 'পরে' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('jumps the film to a chapter on a tap, and lights that chapter', async () => {
+    serve([video()], () => play({ chapters: chaptersOf('One', 'Two', 'Three') }));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Play How the app works' }));
+    const el = (await screen.findByTestId('guide-video')) as HTMLVideoElement;
+    fireEvent.click(within(await screen.findByTestId('guide-video-chapters')).getByRole('button', { name: 'Three' }));
+    expect(el.currentTime).toBe(40);
+    expect(screen.getByRole('button', { name: 'Three' })).toHaveAttribute('aria-current', 'true');
+    expect(screen.getByRole('button', { name: 'One' })).not.toHaveAttribute('aria-current');
+  });
+
+  it('lights the chapter the film opens in when it opens at one', async () => {
+    serve([video()], () => play({ startSec: 25, chapters: chaptersOf('One', 'Two', 'Three') }));
+    renderPage();
+    fireEvent.click(await screen.findByRole('button', { name: 'Play How the app works' }));
+    await screen.findByTestId('guide-video');
+    expect(await screen.findByRole('button', { name: 'Two' })).toHaveAttribute('aria-current', 'true');
+  });
+});
+
 describe('HelpVideosPage — playing', () => {
   it('opens the in-app player with a fresh link for the video that was tapped', async () => {
     serve([video()]);
@@ -171,6 +306,8 @@ describe('HelpVideosPage — playing', () => {
     const sheet = await screen.findByRole('dialog', { name: 'How the app works' });
     const el = await within(sheet).findByTestId('guide-video');
     expect(el.getAttribute('src')).toBe('https://bucket.test/guides/app-tour-hi-v2.mp4?sig=abc#t=0.1');
+    // The native timeline fills left to right in every language, also inside a right to left page.
+    expect(el).toHaveAttribute('dir', 'ltr');
     expect(api.get).toHaveBeenCalledWith('/v1/me/guide-videos/app_tour', { start: undefined });
   });
 

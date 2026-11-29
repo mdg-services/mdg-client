@@ -27,7 +27,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(func
         autoCapitalize="none"
         autoCorrect="off"
         spellCheck={false}
-        className={cn('pr-12', className)}
+        className={cn('pe-12', className)}
         {...rest}
       />
       <button
@@ -35,7 +35,7 @@ export const PasswordInput = React.forwardRef<HTMLInputElement, InputProps>(func
         onClick={() => setShow((v) => !v)}
         aria-label={show ? t('auth.hidePassword') : t('auth.showPassword')}
         aria-pressed={show}
-        className="absolute right-0 top-0 grid h-11 w-11 place-items-center rounded-xl text-text-subtle active:bg-surface-2"
+        className="absolute end-0 top-0 grid h-11 w-11 place-items-center rounded-xl text-text-subtle active:bg-surface-2"
       >
         {show ? (
           <EyeOff width={18} strokeWidth={1.75} aria-hidden />

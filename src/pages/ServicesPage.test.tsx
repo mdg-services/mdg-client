@@ -33,7 +33,7 @@ function svc(overrides: Partial<DealerService> = {}): DealerService {
   } as DealerService;
 }
 
-function renderServices(lang: 'en' | 'hi' = 'en') {
+function renderServices(lang: 'en' | 'hi' | 'or' = 'en') {
   signIn({ id: 'owner', dealerId: 'd1' });
   useLangStore.setState({ lang, explicit: true });
   return renderWithProviders(<ServicesPage />);
@@ -89,6 +89,18 @@ describe('ServicesPage', () => {
     expect(await screen.findByText('डेंसिटी रजिस्टर')).toBeInTheDocument();
     expect(screen.queryByText('tt-density')).not.toBeInTheDocument();
     expect(screen.queryByText('TT Density')).not.toBeInTheDocument();
+  });
+
+  /** Odia (ଓଡ଼ିଆ): the same register's name in Odia, and the run times as Odia dates in Latin digits. */
+  it('names it in Odia for an Odia reader, with the run dates spelled in Odia', async () => {
+    vi.mocked(api.get).mockResolvedValue([svc({ serviceId: 'tt-density' })]);
+
+    renderServices('or');
+
+    expect(await screen.findByText('ଘନତା ରେଜିଷ୍ଟର')).toBeInTheDocument();
+    expect(screen.queryByText('TT Density')).not.toBeInTheDocument();
+    expect(screen.getAllByText(/ଅଗଷ୍ଟ/).length).toBeGreaterThan(0);
+    expect(document.body.textContent).not.toMatch(/[୦-୯]/);
   });
 
   /** An id we have no name for is shown as-is rather than crashing the page. */

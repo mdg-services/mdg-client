@@ -160,7 +160,7 @@ function LoginForm({
           spellCheck={false}
           maxLength={200}
           enterKeyHint="next"
-          className={INPUT_CLASS}
+          className={cn(INPUT_CLASS, 'dk-ltr')}
         />
       </div>
       <div>
@@ -180,14 +180,14 @@ function LoginForm({
             spellCheck={false}
             maxLength={500}
             enterKeyHint="done"
-            className={cn(INPUT_CLASS, 'pr-11')}
+            className={cn(INPUT_CLASS, 'pe-11')}
           />
           <button
             type="button"
             onClick={() => setShow((v) => !v)}
             aria-label={show ? t('chat.portalHidePassword') : t('chat.portalShowPassword')}
             aria-pressed={show}
-            className="absolute right-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
+            className="absolute end-0 top-0 flex h-11 w-11 items-center justify-center rounded-md text-wa-meta active:bg-black/10"
           >
             {show ? (
               <EyeOff width={18} strokeWidth={1.75} aria-hidden />
@@ -419,7 +419,7 @@ function OtpForm({
         </p>
       ) : null}
 
-      <div role="group" aria-label={t('chat.wemmisOtpGroup')} className="flex gap-2">
+      <div role="group" aria-label={t('chat.wemmisOtpGroup')} dir="ltr" className="flex gap-2">
         {digits.map((digit, i) => (
           <input
             // The boxes never reorder: the position is their identity.
@@ -486,7 +486,7 @@ function OtpForm({
               spellCheck={false}
               maxLength={12}
               enterKeyHint="done"
-              className={INPUT_CLASS}
+              className={cn(INPUT_CLASS, 'dk-ltr')}
             />
           </div>
         </div>

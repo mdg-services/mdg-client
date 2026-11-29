@@ -27,7 +27,7 @@ export function PushNotice() {
   return (
     <section
       aria-label={t('push.offTitle')}
-      className="mx-3 mb-1 mt-1 flex shrink-0 items-center gap-3 rounded-2xl bg-wa-row-active py-2 pl-4 pr-3"
+      className="mx-3 mb-1 mt-1 flex shrink-0 items-center gap-3 rounded-2xl bg-wa-row-active py-2 ps-4 pe-3"
     >
       <BellOff width={20} strokeWidth={1.75} aria-hidden className="shrink-0 text-wa-bar-icon" />
       <div className="min-w-0 flex-1">

@@ -609,3 +609,39 @@ describe('ChatMediaPage — the viewer', () => {
     expect(screen.queryByAltText('pic7.jpg')).toBeNull();
   });
 });
+
+describe('ChatMediaPage — a right-to-left page', () => {
+  beforeEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: false });
+    api.get.mockReset();
+    mockByTab();
+    document.documentElement.dir = 'rtl';
+  });
+  afterEach(() => {
+    document.documentElement.dir = 'ltr';
+  });
+
+  it('a file name reads in its own direction and sits flush with the right edge', async () => {
+    renderPage();
+    await screen.findByAltText('pic0.jpg');
+    fireEvent.click(screen.getByRole('tab', { name: 'Docs' }));
+    const name = await screen.findByText('report.pdf');
+    expect(name).toHaveAttribute('dir', 'auto');
+    expect(name).toHaveClass('truncate', 'rtl:text-right');
+    // The row itself follows the page: no physical left alignment.
+    expect(name.closest('button')).toHaveClass('text-start');
+    expect(name.closest('button')).not.toHaveClass('text-left');
+  });
+
+  it('a web address and its domain read left to right, flush with the right edge', async () => {
+    renderPage();
+    await screen.findByAltText('pic0.jpg');
+    fireEvent.click(screen.getByRole('tab', { name: 'Links' }));
+    const domain = await screen.findByText('example.com');
+    const address = screen.getByText('https://example.com/offer');
+    for (const el of [domain, address]) {
+      expect(el).toHaveAttribute('dir', 'ltr');
+      expect(el).toHaveClass('truncate', 'rtl:text-right');
+    }
+  });
+});

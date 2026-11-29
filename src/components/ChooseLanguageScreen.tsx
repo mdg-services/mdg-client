@@ -4,16 +4,27 @@ import * as React from 'react';
 import { LanguageOptions, LanguageSample } from '@/components/LanguageChoice';
 import { invalidateTodayFeed } from '@/hooks/api/useTodayFeed';
 import { api } from '@/lib/api';
+import { switchLang } from '@/lib/langSetup';
 import { useAuthStore } from '@/store/auth';
-import { useLangStore, type Lang } from '@/store/lang';
+import type { Lang } from '@/store/lang';
 import { DEALER_LANGUAGES } from '@dk/shared/types';
+
+/**
+ * The words before a language is picked, in every language at once (a person who
+ * has not chosen yet cannot be addressed in one). Kept as separate pieces, one
+ * script each, so no line mixes Hindi and Odia letters inside a single string.
+ */
+const GROUP_LABEL = ['भाषा', 'Bhasha', 'Language'].join(' · ');
+const CONTINUE_LABEL = ['आगे बढ़ें', 'Continue'].join(' · ');
 
 /**
  * The first thing a dealer sees after signing in, once (owner, 17 Nov 2026):
  * which language should everything come in — the app, the chat, the report
  * cards, the notifications, the AI's answers.
  *
- * One screen, three big choices. Tapping one shows, in that language, what it
+ * One screen, one big choice per language the server has switched on (up to thirteen: Hindi, Hinglish,
+ * English, Bengali, Marathi, Telugu, Tamil, Gujarati, Urdu, Kannada, Odia, Malayalam, Punjabi), each
+ * named in its own script. Tapping one shows, in that language, what it
  * means and a message as it will really arrive; the button under it (also in
  * that language) saves it. Nothing else is asked. Shown to anyone whose account
  * has `langChosenAt: null` — new dealers, and every existing one once, since
@@ -22,13 +33,14 @@ import { DEALER_LANGUAGES } from '@dk/shared/types';
 export function ChooseLanguageScreen() {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
-  const setLang = useLangStore((s) => s.setLang);
   const [picked, setPicked] = React.useState<Lang | null>(null);
   const qc = React.useContext(QueryClientContext);
 
   const confirm = React.useCallback(() => {
     if (!picked) return;
-    setLang(picked);
+    // The language's words were already being fetched since the tap that picked it; switch once
+    // they are in (a short wait at most), so no screen flashes English first.
+    void switchLang(picked);
     // Show the app straight away; the save follows the person across phones.
     if (user) setUser({ ...user, lang: picked, langChosenAt: new Date().toISOString() });
     // Today mounts the moment the choice is confirmed and asks for its feed in parallel with
@@ -39,7 +51,7 @@ export function ChooseLanguageScreen() {
         if (qc) invalidateTodayFeed(qc);
       })
       .catch(() => undefined);
-  }, [picked, setLang, setUser, user, qc]);
+  }, [picked, setUser, user, qc]);
 
   return (
     <div className="flex min-h-full flex-1 flex-col bg-wa-bar safe-bottom">
@@ -52,12 +64,12 @@ export function ChooseLanguageScreen() {
         </p>
 
         <div className="mt-6">
-          <LanguageOptions value={picked} onPick={setPicked} label="भाषा · Bhasha · Language" />
+          <LanguageOptions value={picked} onPick={setPicked} label={GROUP_LABEL} />
         </div>
 
         {picked ? (
           <div className="mt-5">
-            <LanguageSample lang={picked} />
+            <LanguageSample lang={picked} revealOnMount />
           </div>
         ) : null}
       </div>
@@ -67,9 +79,9 @@ export function ChooseLanguageScreen() {
           type="button"
           disabled={!picked}
           onClick={confirm}
-          className="flex h-12 w-full items-center justify-center rounded-lg bg-wa-accent px-3 text-cta text-white active:opacity-90 disabled:opacity-40"
+          className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-wa-accent px-3 py-2 text-center text-cta leading-snug text-white active:opacity-90 disabled:opacity-40"
         >
-          {picked ? DEALER_LANGUAGES[picked].confirm : 'आगे बढ़ें · Continue'}
+          {picked ? DEALER_LANGUAGES[picked].confirm : CONTINUE_LABEL}
         </button>
       </div>
     </div>

@@ -24,6 +24,14 @@ export function tileValueStyle(value: string): { size: string; unbroken: boolean
 }
 
 /**
+ * The rule a tile draws on its own end and bottom edge (see `TILE_GRID` in TodayPage). An inset
+ * shadow cannot take logical sides, so the end edge is the right in a left-to-right page and the
+ * left in a right-to-left one: the offset is turned over with an `rtl:` variant.
+ */
+export const TILE_RULE =
+  'shadow-[inset_-1px_-1px_0_var(--color-border)] rtl:shadow-[inset_1px_-1px_0_var(--color-border)]';
+
+/**
  * One tile of "Your pump today": the report's family colour and icon, its name, one big
  * value, one small line, and its own signature in miniature (the same shape the report
  * opens with). A badge appears only when the report is not fine, always as a shape and a
@@ -66,14 +74,14 @@ export function PumpTile({
       data-tile={item.slot.id}
       data-report-id={item.report.messageId}
       data-report-kind={item.kind}
-      className={cn('shadow-[inset_-1px_-1px_0_var(--color-border)]', item.slot.wide && 'col-span-full')}
+      className={cn(TILE_RULE, item.slot.wide && 'col-span-full')}
     >
       <button
         type="button"
         onClick={() => onOpen(item.report)}
         aria-label={label}
         className={cn(
-          'flex h-full w-full flex-col px-3.5 pb-3.5 pt-3 text-left transition-colors duration-150 active:bg-surface-2',
+          'flex h-full w-full flex-col px-3.5 pb-3.5 pt-3 text-start transition-colors duration-150 active:bg-surface-2',
           item.slot.wide ? 'min-h-[112px]' : 'min-h-[136px]',
         )}
       >
@@ -93,7 +101,9 @@ export function PumpTile({
             value.unbroken && 'whitespace-nowrap',
           )}
         >
-          {tile.value}
+          {/* `bdi` reads its own first letter: a figure with its unit ("24,330 L") stays in
+              that order inside a right-to-left tile, and a word value keeps its own direction. */}
+          <bdi>{tile.value}</bdi>
         </span>
         {tile.sub ? (
           <span className="mt-1 break-words text-meta text-text-muted">{tile.sub}</span>
@@ -126,7 +136,7 @@ export function GhostTile({ slot }: { slot: TileSlotSpec }) {
   return (
     <li
       data-ghost-tile={slot.id}
-      className={cn('flex min-h-[112px] flex-col gap-1.5 bg-surface px-3.5 py-3 text-text-muted shadow-[inset_-1px_-1px_0_var(--color-border)]', slot.wide && 'col-span-full')}
+      className={cn('flex min-h-[112px] flex-col gap-1.5 bg-surface px-3.5 py-3 text-text-muted', TILE_RULE, slot.wide && 'col-span-full')}
     >
       <span className="flex items-center gap-2" aria-hidden>
         <Icon width={18} strokeWidth={1.75} />

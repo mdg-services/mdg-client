@@ -901,7 +901,7 @@ export function MessageList({
             {rendered}
             {typing?.active ? (
               <div className="flex w-full justify-start px-3 pt-2">
-                <div className="flex items-center gap-1.5 rounded-md rounded-tl-none bg-wa-in px-3.5 py-3 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]">
+                <div className="flex items-center gap-1.5 rounded-md rounded-ss-none bg-wa-in px-3.5 py-3 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]">
                   <span className="sr-only">
                     {t('chat.isTyping', {
                       name: typing.userName ?? t('chat.supportName'),
@@ -938,11 +938,11 @@ export function MessageList({
                 : t('chat.scrollToBottom')
             }
             onClick={scrollToBottom}
-            className="absolute bottom-3 right-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-wa-chip text-wa-bar-icon shadow-md active:bg-wa-row-active animate-in"
+            className="absolute bottom-3 end-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-wa-chip text-wa-bar-icon shadow-md active:bg-wa-row-active animate-in"
           >
             <ChevronDown width={22} strokeWidth={2} />
             {newWhileAway > 0 ? (
-              <span className="absolute -right-0.5 -top-2 min-w-[20px] rounded-full bg-wa-badge px-1 text-center text-meta font-semibold leading-[20px] text-text-inverse">
+              <span className="absolute -end-0.5 -top-2 min-w-[20px] rounded-full bg-wa-badge px-1 text-center text-meta font-semibold leading-[20px] text-text-inverse">
                 {newWhileAway > 99 ? '99+' : newWhileAway}
               </span>
             ) : null}
@@ -1053,7 +1053,7 @@ function ReactionStrip({
       className={cn(
         'absolute z-20 flex items-center gap-0.5 rounded-full bg-wa-chip px-2 py-1 shadow-lg animate-in',
         below ? 'top-full -mt-1' : '-top-11',
-        mine ? 'right-3' : 'left-3',
+        mine ? 'end-3' : 'start-3',
       )}
     >
       {QUICK_REACTIONS.map((emoji) => (

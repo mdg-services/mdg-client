@@ -1,3 +1,4 @@
+import { momentWords } from '@/lib/dateText';
 import type { TFunction } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 import type { Message } from '@dk/shared/types';
@@ -40,9 +41,8 @@ export function dayLabel(iso: string, t: TFunction, lang: Lang, now: Date = new 
   const apart = Math.round((startOfDay(now) - startOfDay(d)) / DAY_MS);
   if (apart <= 0) return t('chat.today');
   if (apart === 1) return t('chat.yesterday');
-  const locale = lang === 'hi' ? 'hi-IN' : 'en-IN';
-  if (apart < 7) return d.toLocaleDateString(locale, { weekday: 'long' });
-  return d.toLocaleDateString(locale, { day: 'numeric', month: 'long', year: 'numeric' });
+  if (apart < 7) return momentWords(d, lang, { weekday: true });
+  return momentWords(d, lang, { day: true, month: 'long', year: true });
 }
 
 export interface RowMeta {

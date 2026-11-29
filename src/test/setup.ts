@@ -1,10 +1,22 @@
 import '@testing-library/jest-dom/vitest';
-import { afterEach } from 'vitest';
+import { afterEach, beforeAll } from 'vitest';
 
 import { resetStores } from './utils';
 
 // jsdom doesn't implement scrollIntoView, which the chat auto-scroll calls.
 Element.prototype.scrollIntoView = () => {};
+
+// The optional languages (Odia, Bengali ...) are lazy chunks in the app; a test that renders one
+// reads it synchronously, so every chunk is loaded once before a file's tests start. A file that
+// mocks the i18n module away simply skips this.
+beforeAll(async () => {
+  try {
+    const mod = await import('@/lib/i18n');
+    await mod.loadAllCatalogs?.();
+  } catch {
+    // No catalog to load: the tests of that file read English for a missing key, as the app does.
+  }
+});
 
 // Keep the persisted Zustand stores (auth, lang) from leaking between tests.
 afterEach(() => {

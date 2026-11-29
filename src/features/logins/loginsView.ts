@@ -1,3 +1,4 @@
+import { momentWords } from '@/lib/dateText';
 import type { MessageKey, TFunction } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 
@@ -8,8 +9,6 @@ import type { LoginVersion } from './types';
  * tested without a screen.
  */
 
-const LOCALES: Record<Lang, string> = { hi: 'hi-IN', hl: 'en-IN', en: 'en-IN' };
-
 /**
  * "18 Nov 2026, 3:40 pm" — the moment a login changed, in the reader's language. Always
  * with the year, because a history is read back years later. Empty when the date cannot
@@ -18,14 +17,7 @@ const LOCALES: Record<Lang, string> = { hi: 'hi-IN', hl: 'en-IN', en: 'en-IN' };
 export function formatWhen(iso: string, lang: Lang): string {
   const d = new Date(iso);
   if (Number.isNaN(d.getTime())) return '';
-  return d
-    .toLocaleString(LOCALES[lang], {
-      day: 'numeric',
-      month: 'short',
-      year: 'numeric',
-      hour: 'numeric',
-      minute: '2-digit',
-    })
+  return momentWords(d, lang, { day: true, month: 'short', year: true, time: true })
     // Hindi short months end in the abbreviation sign ("अक्टू॰"), which reads as a stray mark.
     .replace(/॰/g, '');
 }

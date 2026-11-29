@@ -7,8 +7,8 @@
  * is translated a few seconds after it arrives (`Message.bodyByLang` + `bodyLang`).
  * These two helpers pick this reader's own.
  */
-import { sayIn, type DealerLang } from '@dk/shared/types';
-import type { Message } from '@dk/shared/types';
+import { sayIn, type DealerLang, type SomeDealerWords } from '@dk/shared/types';
+import type { Message, MessageAnnouncement } from '@dk/shared/types';
 
 /**
  * The message with this reader's own-language pictures in `attachments`, so every
@@ -50,4 +50,21 @@ export function readerBody(message: Message, lang: DealerLang, showOriginal = fa
   }
   // A notice MDG wrote in every language: the reader's own, never "translated".
   return { text: sayIn(byLang, lang) || message.body, translated: false };
+}
+
+/**
+ * An announcement's bold title for this reader. The words of an announcement are
+ * written once, in Hinglish, for everybody (ADR 0039), so the title is that Hinglish
+ * line. Where the server also sends the title in each reader's language
+ * (`titleByLang`, the way an ask's title is: `Message.ask.titleByLang`), the reader's
+ * own is drawn, and an Odia reader is never left with a Hinglish heading over an
+ * Odia body. `titleByLang` is read defensively (it is optional on the wire).
+ */
+export function announcementTitle(
+  announcement: MessageAnnouncement & { titleByLang?: SomeDealerWords },
+  lang: DealerLang,
+): string {
+  // The reader's own language or the title as written: never another language's, which `sayIn`
+  // would fall to (it ends at "the first language written").
+  return announcement.titleByLang?.[lang] || announcement.title;
 }

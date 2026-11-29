@@ -102,3 +102,78 @@ describe('an MDG announcement', () => {
     expect(screen.getByText('ji').tagName).toBe('STRONG');
   });
 });
+
+describe('an MDG announcement for an Odia reader', () => {
+  beforeEach(() => {
+    useLangStore.setState({ lang: 'or', explicit: true });
+  });
+
+  it.each(['new', 'notice', 'important'] as const)(
+    'still renders its body for an Odia reader, and draws no strip or tone label (%s)',
+    (tone) => {
+      render(
+        <MessageBubble
+          message={announce({
+            announcement: { title: 'TT Acknowledgement', tone },
+            bodyByLang: { hi: 'आज से रात को हम करेंगे।', en: 'From today we do it at night.', or: 'ଆଜିଠାରୁ ଆମେ ରାତିରେ କରିବୁ।' },
+          })}
+          mine={false}
+          first
+        />,
+      );
+      // The coloured strip and its tone label left the dealer side (ADR 0055): nothing in Odia names the tone.
+      expect(screen.queryByTestId('announcement-strip')).toBeNull();
+      expect(screen.queryByText('ନୂଆ ସୁବିଧା')).toBeNull();
+      expect(screen.queryByText('ସୂଚନା')).toBeNull();
+      expect(screen.queryByText('ଜରୁରୀ ସୂଚନା')).toBeNull();
+      const card = screen.getByTestId('announcement-card');
+      expect(card).toHaveTextContent('TT Acknowledgement');
+      expect(card).toHaveTextContent('ଆଜିଠାରୁ ଆମେ ରାତିରେ କରିବୁ।');
+    },
+  );
+
+  it('falls back to the written body when the message has no Odia one', () => {
+    render(<MessageBubble message={announce()} mine={false} first />);
+    expect(screen.queryByTestId('announcement-strip')).toBeNull();
+    expect(screen.getByTestId('announcement-card')).toHaveTextContent('Excellent mark kar degi');
+  });
+
+  it('reads its Odia body from bodyByLang and keeps the title the server wrote', () => {
+    render(
+      <MessageBubble
+        message={announce({
+          bodyByLang: { hi: 'आज से रात को हम करेंगे।', en: 'From today we do it at night.', or: 'ଆଜିଠାରୁ ଆମେ ରାତିରେ କରିବୁ।' },
+        })}
+        mine={false}
+        first
+      />,
+    );
+    const card = screen.getByTestId('announcement-card');
+    expect(card).toHaveTextContent('ଆଜିଠାରୁ ଆମେ ରାତିରେ କରିବୁ।');
+    // The words of an announcement are never "translated": there is no toggle on a notice.
+    expect(screen.queryByTestId('translated-toggle')).toBeNull();
+    expect(within(card).getByText('TT Acknowledgement ab raat ko hum karenge')).toBeInTheDocument();
+  });
+
+  it('draws the title in Odia when the server sends one, and falls back to the written one', () => {
+    const withTitle = announce();
+    Object.assign(withTitle.announcement!, {
+      titleByLang: { or: 'ଏବେ ରାତିରେ TT Acknowledgement ଆମେ କରିବୁ' },
+    });
+    const { unmount } = render(<MessageBubble message={withTitle} mine={false} first />);
+    expect(screen.getByTestId('announcement-card')).toHaveTextContent(
+      'ଏବେ ରାତିରେ TT Acknowledgement ଆମେ କରିବୁ',
+    );
+    unmount();
+
+    // A Hindi reader of the same message still reads the title as written.
+    useLangStore.setState({ lang: 'hi', explicit: true });
+    render(<MessageBubble message={withTitle} mine={false} first />);
+    expect(
+      within(screen.getByTestId('announcement-card')).getByText(
+        'TT Acknowledgement ab raat ko hum karenge',
+      ),
+    ).toBeInTheDocument();
+  });
+});
+

@@ -127,6 +127,26 @@ describe('ZoomableImage — what the register and the hardcopy viewers rely on',
 });
 
 describe('ZoomableImage — one-finger swipes of an unzoomed picture', () => {
+  it.each(['ltr', 'rtl'] as const)(
+    'reports the drag in screen terms whichever way the page reads (%s)',
+    (dir) => {
+      // The caller turns it into reading terms with dirSign(); this component never does.
+      document.documentElement.dir = dir;
+      try {
+        const onSwipeMove = vi.fn();
+        const onSwipeEnd = vi.fn();
+        const { frame } = renderImage({ onSwipeMove, onSwipeEnd });
+        // 200px to the RIGHT in three 100ms moves.
+        drag(frame, [100, 400], [300, 400], { steps: 3, stepMs: 100 });
+        expect(onSwipeMove.mock.calls.at(-1)![0].dx).toBeCloseTo(200, 5);
+        expect(onSwipeEnd.mock.calls[0]![0].dx).toBeCloseTo(200, 5);
+        expect(onSwipeEnd.mock.calls[0]![0].vx).toBeGreaterThan(0);
+      } finally {
+        document.documentElement.dir = 'ltr';
+      }
+    },
+  );
+
   it('reports the drag once its direction is settled, then the lift with its speed', () => {
     const onSwipeMove = vi.fn();
     const onSwipeEnd = vi.fn();

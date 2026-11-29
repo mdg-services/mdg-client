@@ -9,18 +9,29 @@ import { formatDay } from './paymentView';
 import { useGstDownload } from './useGstDownload';
 
 /** A label on the left, a figure or a name on the right — on a phone too, never stacked. */
-function Row({ label, value, strong }: { label: string; value: string; strong?: boolean }) {
+function Row({
+  label,
+  value,
+  strong,
+  ltr,
+}: {
+  label: string;
+  value: string;
+  strong?: boolean;
+  /** A number or an amount: it keeps its own left-to-right order inside a right-to-left line. */
+  ltr?: boolean;
+}) {
   return (
     <div className="flex items-baseline justify-between gap-4 py-2">
       <dt className="text-body text-text-muted">{label}</dt>
       <dd
         className={
           strong
-            ? 'break-words text-right text-body font-semibold tabular-nums text-text'
-            : 'break-words text-right text-body font-medium tabular-nums text-text'
+            ? 'break-words text-end text-body font-semibold tabular-nums text-text'
+            : 'break-words text-end text-body font-medium tabular-nums text-text'
         }
       >
-        {value}
+        {ltr ? <bdi dir="ltr">{value}</bdi> : value}
       </dd>
     </div>
   );
@@ -77,36 +88,41 @@ function GstDocumentCard({
               isCreditNote ? 'payments.invoice.creditNoteNumber' : 'payments.invoice.number',
             )}
             value={doc.number}
+            ltr
           />
           <Row label={t('payments.invoice.date')} value={formatDay(lang, doc.issuedAt)} />
           {isCreditNote && doc.againstNumber ? (
-            <Row label={t('payments.invoice.against')} value={doc.againstNumber} />
+            <Row label={t('payments.invoice.against')} value={doc.againstNumber} ltr />
           ) : null}
-          <Row label={t('payments.invoice.taxable')} value={formatPaise(doc.taxablePaise)} />
+          <Row label={t('payments.invoice.taxable')} value={formatPaise(doc.taxablePaise)} ltr />
           {doc.igstPaise > 0 ? (
             <Row
               label={t('payments.invoice.igst', { rate: GST_RATE_PERCENT })}
               value={formatPaise(doc.igstPaise)}
+              ltr
             />
           ) : (
             <>
               <Row
                 label={t('payments.invoice.cgst', { rate: half })}
                 value={formatPaise(doc.cgstPaise)}
+                ltr
               />
               <Row
                 label={t('payments.invoice.sgst', { rate: half })}
                 value={formatPaise(doc.sgstPaise)}
+                ltr
               />
             </>
           )}
           {doc.roundOffPaise !== 0 ? (
-            <Row label={t('payments.invoice.roundOff')} value={formatPaise(doc.roundOffPaise)} />
+            <Row label={t('payments.invoice.roundOff')} value={formatPaise(doc.roundOffPaise)} ltr />
           ) : null}
           <Row
             label={t(isCreditNote ? 'payments.invoice.totalCredited' : 'payments.invoice.total')}
             value={formatPaise(doc.totalPaise)}
             strong
+            ltr
           />
         </dl>
         <Button
