@@ -1,6 +1,7 @@
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import * as React from 'react';
 
+import { invalidateDsrMonthTotal } from '@/features/dsrMonthTotal/useDsrMonthTotal';
 import { invalidateFlowCards } from '@/features/flowCard/useFlowCard';
 import { invalidateOutletDetails } from '@/features/outletDetails/useOutletDetails';
 import { invalidateChatAskStates, markAskSentThenRecheck } from '@/hooks/api/useChatAskStates';
@@ -286,6 +287,7 @@ export function useConversationSocket(
       // THE PUMP DETAILS FORM ARRIVED: it draws the outlet's answers NOW, and another
       // owner (or MDG's team) may have answered since the cache last heard.
       if (!alreadyPresent && payload.message.outletDetails) invalidateOutletDetails(qc);
+      if (!alreadyPresent && payload.message.dsrMonthTotal) invalidateDsrMonthTotal(qc);
       // The chat is open, so a message from the other party is read on arrival —
       // but only ack the first delivery (not the duplicate room echo).
       // NOT while the page is hidden (app in the background, phone locked): "seen"

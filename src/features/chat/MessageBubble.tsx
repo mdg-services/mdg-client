@@ -3,6 +3,7 @@ import * as React from 'react';
 import { useInRouterContext } from 'react-router-dom';
 
 import { Spinner } from '@/components/ui';
+import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
 import { OutletDetailsCard } from '@/features/outletDetails/OutletDetailsCard';
 import { familyVar } from '@/features/reports/familyVar';
 import { kindStyle } from '@/features/reports/kindStyle';
@@ -593,6 +594,9 @@ export const MessageBubble = React.memo(function MessageBubble({
   // pump (its state first). An empty object means "draw it": the card reads the outlet's
   // live view and the message carries nothing else. Wide and timed on its own line.
   const outletDetails = message.outletDetails;
+  // THE DSR MONTH TOTAL BOX (`message.dsrMonthTotal`): the litres sold this month before
+  // our first DSR day. Same rule: it reads the live view. Wide and timed on its own line.
+  const dsrMonthTotal = message.dsrMonthTotal;
   // THE "YOUR VIDEOS" LIST (`message.videoList`): a video for each service, the sentences to
   // type to it and a tick on the ones this reader has watched. An empty object means "draw
   // it": the card reads this person's live list. Wide and timed on its own line.
@@ -624,6 +628,7 @@ export const MessageBubble = React.memo(function MessageBubble({
     !!workPermit ||
     !!declarations ||
     !!outletDetails ||
+    !!dsrMonthTotal ||
     !!videoList ||
     !!announcement ||
     !!fuelCard ||
@@ -651,6 +656,7 @@ export const MessageBubble = React.memo(function MessageBubble({
       !!workPermit ||
       !!declarations ||
       !!outletDetails ||
+      !!dsrMonthTotal ||
       !!videoList ||
       !!announcement ||
       !!fuelCard ||
@@ -848,6 +854,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           {declarations ? <DeclarationsBox /> : null}
 
           {outletDetails ? <OutletDetailsCard /> : null}
+          {dsrMonthTotal ? <DsrMonthTotalCard /> : null}
           {videoList ? <YourVideosCard /> : null}
 
           {setupCard ? <SetupCard card={setupCard.card} /> : null}
