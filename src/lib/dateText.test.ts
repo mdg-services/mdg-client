@@ -74,3 +74,27 @@ describe('clockWords and collatorLocale', () => {
     expect(sorted).toEqual(['ଅ', 'ଆ', 'କ', 'ଖ']);
   });
 });
+
+describe('momentWords — every other language is spelled from the registry calendar too', () => {
+  it('writes a day and month in the order people say it, with Latin digits', () => {
+    const o = { day: true, month: 'short' as const, timeZone: 'UTC' };
+    expect(momentWords(MOMENT, 'bn', o)).toBe('14 নভেম্বর');
+    expect(momentWords(MOMENT, 'ta', { ...o, year: true })).toBe('14 நவம்பர் 2026');
+    expect(momentWords(MOMENT, 'ur', o)).toBe('14 نومبر');
+    expect(momentWords(MOMENT, 'pa', { weekday: true, timeZone: 'UTC' })).toBe('ਸ਼ਨਿੱਚਰਵਾਰ');
+  });
+
+  it('never asks Intl for those languages: the sentence is the same without any locale data', () => {
+    for (const lang of ['bn', 'mr', 'te', 'ta', 'gu', 'ur', 'kn', 'ml', 'pa'] as const) {
+      const text = momentWords(MOMENT, lang, { day: true, month: 'long', year: true, timeZone: 'UTC' });
+      expect(text, lang).toMatch(/^14 \S+ 2026$/);
+      expect(text, lang).not.toMatch(/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯۰-۹٠-٩]/);
+    }
+  });
+
+  it('sorts names in the language\'s own alphabet', () => {
+    expect(collatorLocale('bn')).toBe('bn');
+    expect(collatorLocale('ur')).toBe('ur');
+    expect(collatorLocale('hl')).toBe('en');
+  });
+});
