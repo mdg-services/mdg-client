@@ -1,4 +1,14 @@
-import { Check, ChevronLeft, ChevronRight, ExternalLink, Eye, EyeOff, KeyRound, Lock, Truck } from 'lucide-react';
+import {
+  Check,
+  ChevronLeft,
+  ChevronRight,
+  ExternalLink,
+  Eye,
+  EyeOff,
+  KeyRound,
+  Lock,
+  Truck,
+} from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -72,9 +82,12 @@ function PortalForm({
   onForgot,
   hasSavedId = false,
   lead,
+  suggestedId = '',
 }: {
   portal: PortalId;
   onSaved: () => void;
+  /** The user ID the field opens with (IRAS: the outlet's SAP code); the owner can change it. */
+  suggestedId?: string;
   /** Present when the form was reopened over a saved login: a way back out. */
   onCancel?: () => void;
   /**
@@ -92,7 +105,7 @@ function PortalForm({
   const ids = React.useId();
   const userId = `${ids}-user`;
   const passId = `${ids}-pass`;
-  const [username, setUsername] = React.useState('');
+  const [username, setUsername] = React.useState(suggestedId);
   const [password, setPassword] = React.useState('');
   const [show, setShow] = React.useState(false);
   const [errorKey, setErrorKey] = React.useState<MessageKey | null>(null);
@@ -151,7 +164,9 @@ function PortalForm({
       noValidate
       className="mt-2 flex flex-col gap-2"
     >
-      {lead ? <p className="text-meta font-medium leading-snug text-wa-bubble-text">{t(lead)}</p> : null}
+      {lead ? (
+        <p className="text-meta font-medium leading-snug text-wa-bubble-text">{t(lead)}</p>
+      ) : null}
       <div>
         <label htmlFor={userId} className="mb-0.5 block text-meta leading-tight text-wa-meta">
           {t('chat.portalUserId')}
@@ -313,9 +328,12 @@ function PortalRow({
   otpReset = null,
   startOpen = false,
   waiting = false,
+  idHint = '',
 }: {
   portal: PortalId;
   state: PortalLoginState | undefined;
+  /** IRAS: the SAP code to open an empty user ID field with. */
+  idHint?: string;
   canEdit: boolean;
   loading: boolean;
   failed: boolean;
@@ -387,13 +405,27 @@ function PortalRow({
     (state.status !== 'saved' || changing || awaitingNew);
   const guideUrl = guidedResetUrl(portal);
   const canForget =
-    !!state && !notNeeded && canEdit && canResetPortalPassword(portal) && !resetRunning && !askingReset;
+    !!state &&
+    !notNeeded &&
+    canEdit &&
+    canResetPortalPassword(portal) &&
+    !resetRunning &&
+    !askingReset;
   // A portal whose reset the owner does on its own page, with the steps here.
   const canGuide = !!state && !notNeeded && canEdit && !!guideUrl && !guiding;
   const savedDate = state?.savedAt ? portalSavedDate(state.savedAt, lang) : '';
 
   // Its turn has not come yet (one login at a time): its name, its "Needed" and "Fill now".
-  if (waiting && !changing && state && !notNeeded && state.status !== 'saved' && canEdit && !resetRunning && !pReset) {
+  if (
+    waiting &&
+    !changing &&
+    state &&
+    !notNeeded &&
+    state.status !== 'saved' &&
+    canEdit &&
+    !resetRunning &&
+    !pReset
+  ) {
     return (
       <div
         data-portal={portal}
@@ -482,7 +514,11 @@ function PortalRow({
       ) : null}
 
       {askingReset && state ? (
-        <ResetConfirm portal={portal} userId={askingReset.userId} onDone={() => setAskingReset(null)} />
+        <ResetConfirm
+          portal={portal}
+          userId={askingReset.userId}
+          onDone={() => setAskingReset(null)}
+        />
       ) : null}
 
       {guiding && guideUrl && state && canEdit ? (
@@ -557,6 +593,7 @@ function PortalRow({
         <>
           <PortalForm
             portal={portal}
+            suggestedId={portal === 'iras' && state.status === 'missing' ? idHint : ''}
             onSaved={() => setChanging(false)}
             onCancel={
               state.status === 'saved'
@@ -580,7 +617,9 @@ function PortalRow({
             }
             // The guided reset types the user ID on the portal's own page, not here; the old
             // SDMS's and IRAS's use the one the server has when none is typed.
-            hasSavedId={state.status === 'saved' || canGuide || (idResetPortal && !!state.resetPossible)}
+            hasSavedId={
+              state.status === 'saved' || canGuide || (idResetPortal && !!state.resetPossible)
+            }
           />
           {portal === 'sdms' && state.resetPossible ? (
             <button
@@ -674,7 +713,8 @@ function PortalResetGuide({ url }: { url: string }) {
 }
 
 /** XtraPower's own password rule, from its page: the app checks it before anything opens. */
-const XTRAPOWER_PASSWORD_RULE = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%&*_])[A-Za-z][A-Za-z0-9@#$%&*_]{7,}$/;
+const XTRAPOWER_PASSWORD_RULE =
+  /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@#$%&*_])[A-Za-z][A-Za-z0-9@#$%&*_]{7,}$/;
 /** A mobile number XtraPower's page accepts. */
 const XTRAPOWER_MOBILE = /^[6-9]\d{9}$/;
 
@@ -699,7 +739,15 @@ function tenDigitMobile(raw: string): string {
  * What is typed stays in this component and goes only to the phone app (to type into
  * XtraPower's page) and, once XtraPower took it, to the outlet's record.
  */
-function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () => void; onCancel: () => void }) {
+function XtraPowerAssist({
+  url,
+  onSaved,
+  onCancel,
+}: {
+  url: string;
+  onSaved: () => void;
+  onCancel: () => void;
+}) {
   const t = useT();
   const save = useSavePortalLogin();
   const ids = React.useId();
@@ -795,7 +843,9 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
           noValidate
           className="flex flex-col gap-2"
         >
-          <p className="text-meta leading-snug text-wa-bubble-text">{t('chat.xtrapowerAssistIntro')}</p>
+          <p className="text-meta leading-snug text-wa-bubble-text">
+            {t('chat.xtrapowerAssistIntro')}
+          </p>
           {field(
             `${ids}-id`,
             'chat.portalUserId',
@@ -833,7 +883,14 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
               id={`${ids}-pan`}
               type="text"
               value={pan}
-              onChange={(e) => setPan(e.target.value.toUpperCase().replace(/[^A-Z0-9]/g, '').slice(0, 10))}
+              onChange={(e) =>
+                setPan(
+                  e.target.value
+                    .toUpperCase()
+                    .replace(/[^A-Z0-9]/g, '')
+                    .slice(0, 10),
+                )
+              }
               autoComplete="off"
               autoCapitalize="characters"
               autoCorrect="off"
@@ -875,7 +932,10 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
           )}
           <p className="text-meta leading-snug text-wa-meta">{t('chat.xtrapowerRule')}</p>
           {errorKey ? (
-            <p role="alert" className="rounded-md bg-wa-notice px-2.5 py-1.5 text-meta leading-snug text-wa-bubble-text">
+            <p
+              role="alert"
+              className="rounded-md bg-wa-notice px-2.5 py-1.5 text-meta leading-snug text-wa-bubble-text"
+            >
               {t(errorKey)}
             </p>
           ) : null}
@@ -898,7 +958,9 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
         <div role="status" className="flex flex-col gap-2">
           <p className="flex items-start gap-1.5 text-meta leading-snug text-wa-bubble-text">
             {busy ? <Spinner size={14} /> : null}
-            <span className="min-w-0 break-words">{busy ? t('chat.xpaDone') : t('chat.xtrapowerOpenNow')}</span>
+            <span className="min-w-0 break-words">
+              {busy ? t('chat.xpaDone') : t('chat.xtrapowerOpenNow')}
+            </span>
           </p>
           {!busy ? (
             <button
@@ -912,9 +974,14 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
         </div>
       ) : (
         <div className="flex flex-col gap-2">
-          <p className="text-meta font-medium leading-snug text-wa-bubble-text">{t('chat.xtrapowerClosedAsk')}</p>
+          <p className="text-meta font-medium leading-snug text-wa-bubble-text">
+            {t('chat.xtrapowerClosedAsk')}
+          </p>
           {errorKey ? (
-            <p role="alert" className="rounded-md bg-wa-notice px-2.5 py-1.5 text-meta leading-snug text-wa-bubble-text">
+            <p
+              role="alert"
+              className="rounded-md bg-wa-notice px-2.5 py-1.5 text-meta leading-snug text-wa-bubble-text"
+            >
               {t(errorKey)}
             </p>
           ) : null}
@@ -925,7 +992,11 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
             onClick={() => void keep()}
             className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-wa-accent px-3 text-cta text-white active:opacity-90 disabled:opacity-60"
           >
-            {busy ? <Spinner size={16} /> : <Lock width={16} strokeWidth={2} className="shrink-0" aria-hidden />}
+            {busy ? (
+              <Spinner size={16} />
+            ) : (
+              <Lock width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+            )}
             {t('chat.xtrapowerYesSave')}
           </button>
           <button
@@ -950,7 +1021,15 @@ function XtraPowerAssist({ url, onSaved, onCancel }: { url: string; onSaved: () 
  * (`userId`). MDG fills the portal's own reset page; the portal sends the new password to
  * the owner's registered mobile or email.
  */
-function ResetConfirm({ portal, userId, onDone }: { portal: PortalId; userId: string; onDone: () => void }) {
+function ResetConfirm({
+  portal,
+  userId,
+  onDone,
+}: {
+  portal: PortalId;
+  userId: string;
+  onDone: () => void;
+}) {
   const t = useT();
   const reset = useResetPortalPassword();
   const [errorKey, setErrorKey] = React.useState<MessageKey | null>(null);
@@ -990,7 +1069,11 @@ function ResetConfirm({ portal, userId, onDone }: { portal: PortalId; userId: st
         aria-busy={busy}
         className="flex h-11 w-full items-center justify-center gap-2 rounded-lg bg-wa-accent px-3 text-cta text-white active:opacity-90 disabled:opacity-60"
       >
-        {busy ? <Spinner size={16} /> : <KeyRound width={16} strokeWidth={2} className="shrink-0" aria-hidden />}
+        {busy ? (
+          <Spinner size={16} />
+        ) : (
+          <KeyRound width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+        )}
         {t('chat.portalResetGo')}
       </button>
       <button
@@ -1079,7 +1162,9 @@ function TankerQuestion({ tanker, canEdit }: { tanker: PortalTankerView; canEdit
             ) : null}
           </>
         ) : (
-          <p className="mt-0.5 text-meta leading-snug text-wa-meta">{t('chat.tankerOwnerAnswers')}</p>
+          <p className="mt-0.5 text-meta leading-snug text-wa-meta">
+            {t('chat.tankerOwnerAnswers')}
+          </p>
         )
       ) : null}
     </div>
@@ -1139,10 +1224,21 @@ function PasswordPicker({
           onClick={() => setChosen(null)}
           className="flex min-h-11 items-center gap-1 self-start rounded-md px-1 text-meta font-medium text-wa-accent-strong active:bg-black/10"
         >
-          <ChevronLeft width={16} strokeWidth={2} className="shrink-0 rtl:-scale-x-100" aria-hidden />
+          <ChevronLeft
+            width={16}
+            strokeWidth={2}
+            className="shrink-0 rtl:-scale-x-100"
+            aria-hidden
+          />
           {t('chat.pickerBack')}
         </button>
-        {chosen === 'app' ? <AppPasswordChoice /> : chosen === 'wemmis' ? <WemmisLoginBox /> : renderRow(chosen)}
+        {chosen === 'app' ? (
+          <AppPasswordChoice />
+        ) : chosen === 'wemmis' ? (
+          <WemmisLoginBox />
+        ) : (
+          renderRow(chosen)
+        )}
       </div>
     );
   }
@@ -1152,7 +1248,9 @@ function PasswordPicker({
       const s = states.find((x) => x.portal === p);
       return {
         id: p as PickerChoice,
-        label: isCompanyPortal(p) ? PORTAL_NAMES[p] : t('chat.portalTitle', { portal: PORTAL_NAMES[p] }),
+        label: isCompanyPortal(p)
+          ? PORTAL_NAMES[p]
+          : t('chat.portalTitle', { portal: PORTAL_NAMES[p] }),
         note: (s?.status === 'refused'
           ? 'chat.portalRefused'
           : s?.status === 'saved'
@@ -1188,7 +1286,9 @@ function PasswordPicker({
               <span
                 className={cn(
                   'block text-meta leading-snug',
-                  c.note === 'chat.portalRefused' ? 'font-medium text-wa-bubble-text' : 'text-wa-meta',
+                  c.note === 'chat.portalRefused'
+                    ? 'font-medium text-wa-bubble-text'
+                    : 'text-wa-meta',
                 )}
               >
                 {t(c.note)}
@@ -1197,7 +1297,12 @@ function PasswordPicker({
               <Spinner size={12} />
             ) : null}
           </span>
-          <ChevronRight width={16} strokeWidth={2} className="shrink-0 text-wa-meta rtl:-scale-x-100" aria-hidden />
+          <ChevronRight
+            width={16}
+            strokeWidth={2}
+            className="shrink-0 text-wa-meta rtl:-scale-x-100"
+            aria-hidden
+          />
         </button>
       ))}
     </div>
@@ -1238,7 +1343,9 @@ export function PortalLoginBox({
   // while it was still down as Indian Oil (the company changed afterwards) no longer
   // shows its SDMS and IRAS rows, so such an owner never sees those portals.
   const companyPump = !!view?.portals.some((p) => isCompanyPortal(p.portal) && p.needed);
-  const shown = (companyPump ? portals.filter(isCompanyPortal) : portals).filter((p) => p !== TANKER_PORTAL);
+  const shown = (companyPump ? portals.filter(isCompanyPortal) : portals).filter(
+    (p) => p !== TANKER_PORTAL,
+  );
   // An Indian Oil box (SDMS or IRAS in it) also carries the tanker question, and — once
   // the owner says yes, or a login is saved — the IndianOil Partners row under it. A box
   // posted before the question existed grows both by itself: they follow the server.
@@ -1262,6 +1369,7 @@ export function PortalLoginBox({
       key={portal}
       startOpen={startOpen}
       waiting={!!firstNeeded && portal !== firstNeeded}
+      idHint={view?.irasUserIdHint ?? ''}
       portal={portal}
       state={view?.portals.find((p) => p.portal === portal)}
       canEdit={view?.canEdit ?? false}
@@ -1295,7 +1403,9 @@ export function PortalLoginBox({
   return (
     <div data-portal-login className="mt-1 flex flex-col gap-1.5">
       {shown.map((p) => row(p))}
-      {tanker && !firstNeeded ? <TankerQuestion tanker={tanker} canEdit={view?.canEdit ?? false} /> : null}
+      {tanker && !firstNeeded ? (
+        <TankerQuestion tanker={tanker} canEdit={view?.canEdit ?? false} />
+      ) : null}
       {showPartners ? row(TANKER_PORTAL) : null}
     </div>
   );
