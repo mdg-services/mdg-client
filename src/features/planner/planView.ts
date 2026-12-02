@@ -19,6 +19,10 @@ export type PlanState = 'active' | 'waiting' | 'paused' | 'stopped';
 export type PlanAction = 'resend' | 'restart' | null;
 
 export interface PlanSummary {
+  /** The sale: free for a limited time (`PlannerView.freeOffer`). Nothing to pay, nothing to press. */
+  free: boolean;
+  /** An earlier sign-up whose fee the sale removed (`PlannerView.feeRemoved`). */
+  feeRemoved: boolean;
   state: PlanState;
   action: PlanAction;
   /** `YYYY-MM-DD` the plan is paid through, or null before the first payment. */
@@ -31,17 +35,30 @@ export interface PlanSummary {
 
 export function planSummary(view: PlannerView): PlanSummary {
   const paidThrough = view.paidThrough ?? null;
+  // The sale: active for everyone, with no end date, no autopay and no button.
+  if (view.freeOffer === true) {
+    return {
+      free: true,
+      feeRemoved: view.feeRemoved === true,
+      state: 'active',
+      action: null,
+      paidThrough: null,
+      ending: false,
+      autopay: false,
+    };
+  }
+  const base = { free: false, feeRemoved: false };
   if (view.active) {
     const ending = view.bill.state === 'stopped' || !view.bill.autopay;
-    return { state: 'active', action: null, paidThrough, ending, autopay: !ending };
+    return { ...base, state: 'active', action: null, paidThrough, ending, autopay: !ending };
   }
   if (view.bill.state === 'sent') {
-    return { state: 'waiting', action: 'resend', paidThrough, ending: false, autopay: false };
+    return { ...base, state: 'waiting', action: 'resend', paidThrough, ending: false, autopay: false };
   }
   if (view.bill.state === 'closed') {
-    return { state: 'paused', action: 'restart', paidThrough, ending: false, autopay: false };
+    return { ...base, state: 'paused', action: 'restart', paidThrough, ending: false, autopay: false };
   }
-  return { state: 'stopped', action: 'restart', paidThrough, ending: false, autopay: false };
+  return { ...base, state: 'stopped', action: 'restart', paidThrough, ending: false, autopay: false };
 }
 
 /**
@@ -72,6 +89,8 @@ export type PlanLine =
   | { key: 'planner.activeUntil' | 'planner.activeEnds' | 'planner.endedBody' | 'planner.endedBodyApp'; date: string }
   | {
       key:
+        | 'planner.freeLine'
+        | 'planner.feeRemoved'
         | 'planner.activeAutopay'
         | 'planner.waitingBody'
         | 'planner.waitingBodyApp'
@@ -83,6 +102,12 @@ export type PlanLine =
 
 export function planLines(plan: PlanSummary, date: string | null, sendable: boolean): PlanLine[] {
   const lines: PlanLine[] = [];
+  if (plan.free) {
+    // The sale: the one line that says so; an earlier sign-up is also told its fee was removed.
+    if (plan.feeRemoved) lines.push({ key: 'planner.feeRemoved' });
+    lines.push({ key: 'planner.freeLine' });
+    return lines;
+  }
   if (plan.state === 'active') {
     if (date) lines.push({ key: 'planner.activeUntil', date });
     if (plan.ending && date) lines.push({ key: 'planner.activeEnds', date });
@@ -116,6 +141,8 @@ export function planButtonKey(
  * plan waiting for money the price reads as a call to pay (ADR 0022 §1).
  */
 export function showPlanPrice(plan: PlanSummary, payHere: boolean): boolean {
+  // The sale shows the struck price with "Free" instead (`FreeOfferPrice`), never this line.
+  if (plan.free) return false;
   return payHere || plan.state === 'active';
 }
 

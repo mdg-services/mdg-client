@@ -8,6 +8,7 @@ import { cn } from '@/lib/cn';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import type { PlannerView } from '@dk/shared/types';
 
+import { FreeOfferPrice } from './FreeOfferPrice';
 import { planButtonKey, planLines, planSendable, planSummary, showPlanPrice, type PlanState } from './planView';
 import { usePlannerView } from './usePlanner';
 import { usePlanSend } from './usePlanSend';
@@ -104,6 +105,11 @@ export function PlanStateCardView({ view }: { view: PlannerView }) {
           {line}
         </p>
       ))}
+      {plan.free ? (
+        <p className="mt-2 text-meta">
+          <FreeOfferPrice />
+        </p>
+      ) : null}
       {showPlanPrice(plan, payHere) ? <p className="mt-2 text-meta text-text-muted">{t('planner.price')}</p> : null}
       {button ? (
         <div className="mt-3">

@@ -12,6 +12,7 @@ import { ApiError } from '@/lib/api';
 import { useT } from '@/lib/i18n';
 import { useGoBack } from '@/lib/useGoBack';
 
+import { plannerFreeOffer } from './enabled';
 import { useIsPlanner } from './isPlanner';
 import { RadioCards } from './RadioCards';
 import {
@@ -87,7 +88,7 @@ export function SwitchToDealerKavachPage() {
   // (ADR 0022 §1); the plan's terms in the app state it in full.
   const changes = [
     t('switch.sameLogin'),
-    t('switch.guideStops'),
+    t(plannerFreeOffer() ? 'switch.guideStopsFree' : 'switch.guideStops'),
     t(canPayHere() ? 'switch.dkPrice' : 'switch.dkPriceApp'),
     t('switch.billedInSetup'),
   ];

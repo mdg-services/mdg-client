@@ -52,10 +52,10 @@ export const TERMS_HI: readonly string[] = [
  * translation.
  */
 export const TERMS_NEW_PUMP_EN: readonly string[] = [
-  "Kavach Shuruaat costs ₹199 a month plus 18% GST (₹234.82 in all), paid by autopay through Razorpay from a link sent on WhatsApp or SMS. There is no payment inside the app.",
-  "The plan starts when the first payment is done, and renews every month until it is cancelled or the autopay stops.",
+  "Special sale: free for a limited time. Its usual price is ₹199 a month plus 18% GST (₹234.82 in all); nothing is charged while the sale lasts.",
+  "The plan starts as soon as you sign up. There is nothing to pay, and no autopay to set up. If we start charging later, we will tell you in the app and on WhatsApp first, and nothing is charged unless you approve it.",
   "It can be cancelled at any time. Access continues to the end of the month already paid for. A month that has started is not refunded, and there is no first-month money-back: the first-month money-back of Dealer's Kavach does not apply to Kavach Shuruaat.",
-  "A bill that is not paid within 7 days of being sent is closed, and the plan stays paused. The payment details can be asked for again at any time, in the app's chat or from us, and they come on WhatsApp and SMS.",
+  "We may end the sale at any time by saying so in the app. If it ends and you do not approve the charge, the plan pauses until you choose to continue.",
   "The answers are general guidance read from official documents. They are not legal advice and they are not an approval: the oil company, PESO, the highway authority and the other offices concerned decide.",
   "MDG Services does not promise, sell, allot or arrange a dealership, a licence or an approval.",
   "When the pump opens and the account switches to Dealer's Kavach, Kavach Shuruaat and its autopay stop, and the price and terms of Dealer's Kavach apply from then on.",
@@ -63,10 +63,10 @@ export const TERMS_NEW_PUMP_EN: readonly string[] = [
 ];
 
 export const TERMS_NEW_PUMP_HI: readonly string[] = [
-  "कवच शुरुआत की क़ीमत ₹199 महीना और 18% GST है (कुल ₹234.82), जो Razorpay के ज़रिए ऑटोपे से दी जाती है, WhatsApp या SMS पर भेजे गए लिंक से। ऐप के अंदर कोई भुगतान नहीं होता।",
-  "पहला भुगतान होते ही प्लान शुरू होता है, और हर महीने चलता रहता है, जब तक इसे बंद न किया जाए या ऑटोपे रुक न जाए।",
+  "स्पेशल सेल: कुछ समय के लिए मुफ़्त। इसकी सामान्य क़ीमत ₹199 महीना और 18% GST है (कुल ₹234.82); सेल चलने तक कुछ नहीं लिया जाता।",
+  "साइन अप करते ही प्लान शुरू हो जाता है। कुछ भी भुगतान नहीं करना है, और ऑटोपे भी नहीं लगाना है। आगे चलकर अगर हम पैसे लेना शुरू करेंगे, तो पहले ऐप में और WhatsApp पर बताएँगे, और आपकी मंज़ूरी के बिना कुछ नहीं लिया जाएगा।",
   "इसे कभी भी बंद किया जा सकता है। जिस महीने का पैसा दिया जा चुका है, उसके आख़िर तक इस्तेमाल चलता है। शुरू हो चुके महीने का पैसा वापस नहीं होता, और पहले महीने का पैसा-वापसी वादा भी नहीं है: Dealer's कवच का यह वादा कवच शुरुआत पर लागू नहीं होता।",
-  "जो बिल भेजे जाने के 7 दिन के भीतर नहीं भरा जाता, वह बंद हो जाता है और प्लान रुका रहता है। पेमेंट की जानकारी कभी भी फिर से माँगी जा सकती है, ऐप की चैट में या हमसे, और वह WhatsApp और SMS पर आती है।",
+  "हम ऐप में बताकर सेल कभी भी ख़त्म कर सकते हैं। सेल ख़त्म होने पर अगर आप पैसे की मंज़ूरी नहीं देते, तो प्लान तब तक रुका रहता है जब तक आप आगे चलने का फ़ैसला न करें।",
   "जवाब आधिकारिक दस्तावेज़ों से पढ़ी गई सामान्य जानकारी हैं। ये क़ानूनी सलाह नहीं हैं, और मंज़ूरी भी नहीं: फ़ैसला तेल कंपनी, PESO, हाईवे अथॉरिटी और संबंधित दफ़्तर करते हैं।",
   "MDG Services डीलरशिप, लाइसेंस या मंज़ूरी का न वादा करती है, न उसे बेचती, आवंटित करती या दिलाती है।",
   "जब पंप खुल जाए और खाता Dealer's कवच पर आ जाए, तो कवच शुरुआत और उसका ऑटोपे बंद हो जाते हैं, और उसके बाद Dealer's कवच की क़ीमत और शर्तें लागू होती हैं।",

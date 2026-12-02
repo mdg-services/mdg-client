@@ -12,7 +12,8 @@ import { markAccountHere } from '@/features/auth/firstScreen';
 import { PasswordInput } from '@/features/auth/PasswordInput';
 import { requestSignIn, startSession } from '@/features/auth/signIn';
 import { canPayHere } from '@/features/payments/policy';
-import { plannerSignUpEnabled } from '@/features/planner/enabled';
+import { plannerFreeOffer, plannerSignUpEnabled } from '@/features/planner/enabled';
+import { FreeOfferPrice } from '@/features/planner/FreeOfferPrice';
 import {
   DISTRICT_MAX,
   EMPTY_PLANNER_FORM,
@@ -114,6 +115,9 @@ export function NewPumpRegisterPage() {
   // §13.4): no "₹199 + GST" and no "the payment link comes on WhatsApp". The terms
   // sheet still states the price in full, as the outlet's terms do.
   const payHere = canPayHere();
+  // The sale: free for a limited time. The struck price and "Free" show in the apps too: there
+  // is nothing to pay, so no pay-call rule applies.
+  const freeOffer = plannerFreeOffer();
 
   // The film link's share code, when this screen was opened from one.
   const ref = React.useMemo(() => refFromSearch(location.search), [location.search]);
@@ -247,7 +251,17 @@ export function NewPumpRegisterPage() {
                 </button>
               </div>
             ) : null}
-            <p className="mt-2 text-body leading-relaxed text-text-muted">{t(payHere ? 'newPump.intro' : 'newPump.introApp')}</p>
+            {freeOffer ? (
+              <>
+                <p className="mt-2 text-body leading-relaxed text-text-muted">{t('newPump.introFree')}</p>
+                <p className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-body text-text">
+                  <FreeOfferPrice />
+                  <span className="mt-0.5 block text-meta text-text-muted">{t('newPump.offerNote')}</span>
+                </p>
+              </>
+            ) : (
+              <p className="mt-2 text-body leading-relaxed text-text-muted">{t(payHere ? 'newPump.intro' : 'newPump.introApp')}</p>
+            )}
             <p className="mt-3 text-meta text-text-muted">
               {t('welcome.haveAccount')}{' '}
               <button
@@ -453,7 +467,9 @@ export function NewPumpRegisterPage() {
                     </p>
                   ) : null}
 
-                  <p className="text-meta leading-relaxed text-text-muted">{t(payHere ? 'newPump.afterSubmit' : 'newPump.afterSubmitApp')}</p>
+                  <p className="text-meta leading-relaxed text-text-muted">
+                    {t(freeOffer ? 'newPump.afterSubmitFree' : payHere ? 'newPump.afterSubmit' : 'newPump.afterSubmitApp')}
+                  </p>
 
                   <Button type="submit" size="lg" fullWidth loading={enroll.isPending}>
                     {t('newPump.submit')}

@@ -21,7 +21,7 @@ const READ_IN_ODIA = 'ଓଡ଼ିଆରେ ପଢ଼ନ୍ତୁ';
  * says the English text is the binding one and offers it, exactly as the website does.
  *
  * `terms="newPump"` shows the Kavach Shuruaat terms instead (ADR 0058 §6): someone
- * planning a pump signs up to a ₹199 rule-book chat, not to the outlet service
+ * planning a pump signs up to a rule-book chat (free for a limited time, usually ₹199 a month), not to the outlet service
  * agreement, so they must read the terms of what they are buying. Those terms have no
  * Odia translation yet, so an Odia reader is shown the binding English, as an English
  * reader is.

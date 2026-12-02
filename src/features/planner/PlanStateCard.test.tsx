@@ -24,6 +24,8 @@ function view(over: Partial<PlannerView> = {}): PlannerView {
     paidThrough: null,
     bill: { state: 'sent', amountPaise: 23482, autopay: true },
     resendInApp: false,
+    freeOffer: false,
+    feeRemoved: false,
     priceBeforeGstPaise: 19900,
     priceTotalPaise: 23482,
     stateCode: '06',
@@ -279,5 +281,50 @@ describe('PlanStateCard', () => {
     renderWithProviders(<PlanStateCard />);
     await new Promise((r) => setTimeout(r, 20));
     expect(h.get).not.toHaveBeenCalled();
+  });
+});
+
+describe('the sale: Kavach Shuruaat is free for a limited time', () => {
+  const FREE = view({ active: true, freeOffer: true, bill: { state: 'none', amountPaise: 23482, autopay: false } });
+  const REMOVED = view({ active: true, freeOffer: true, feeRemoved: true, bill: { state: 'none', amountPaise: 23482, autopay: false } });
+
+  it('reads active with nothing to press, whatever the bill left behind', () => {
+    expect(planSummary(FREE)).toMatchObject({ free: true, state: 'active', action: null, paidThrough: null });
+    expect(planSummary(view({ freeOffer: true, bill: { state: 'sent', amountPaise: 23482, autopay: true } }))).toMatchObject({
+      free: true,
+      state: 'active',
+      action: null,
+    });
+  });
+
+  it('says the sale, and for an earlier sign-up that the fee has been removed', () => {
+    expect(planLines(planSummary(FREE), null, false)).toEqual([{ key: 'planner.freeLine' }]);
+    expect(planLines(planSummary(REMOVED), null, false)).toEqual([{ key: 'planner.feeRemoved' }, { key: 'planner.freeLine' }]);
+  });
+
+  it('shows the usual price struck through with Free, and no button, in a browser', () => {
+    renderWithProviders(<PlanStateCardView view={FREE} />);
+    expect(screen.getByText('Active')).toBeInTheDocument();
+    expect(screen.getByText('Special sale: Kavach Shuruaat is free for a limited time. Ask your questions any time.')).toBeInTheDocument();
+    expect(screen.getByText('₹199 + GST a month').tagName).toBe('S');
+    expect(screen.getByText('Free')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+    expect(screen.queryByText(/Paid till|autopay/i)).toBeNull();
+  });
+
+  it('inside the phone apps it is the same: no amount to pay, so the struck price may show', () => {
+    enterNativeShell();
+    renderWithProviders(<PlanStateCardView view={REMOVED} />);
+    expect(screen.getByText('The fee has been removed. You can use our services.')).toBeInTheDocument();
+    expect(screen.getByText('₹199 + GST a month').tagName).toBe('S');
+    expect(screen.getByText('Free')).toBeInTheDocument();
+    expect(screen.queryByRole('button')).toBeNull();
+  });
+
+  it('in Hindi', () => {
+    useLangStore.setState({ lang: 'hi', explicit: true });
+    renderWithProviders(<PlanStateCardView view={REMOVED} />);
+    expect(screen.getByText('फ़ीस हटा दी गई है। आप हमारी सेवाओं का इस्तेमाल कर सकते हैं।')).toBeInTheDocument();
+    expect(screen.getByText('मुफ़्त')).toBeInTheDocument();
   });
 });

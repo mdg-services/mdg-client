@@ -94,6 +94,36 @@ export const plannerMessages = {
   'planner.title': { en: 'Kavach Shuruaat', hi: 'कवच शुरुआत' },
   'planner.planTitle': { en: 'Your plan', hi: 'आपका प्लान' },
   'planner.price': { en: '₹199 + GST a month (₹234.82)', hi: '₹199 + GST महीना (₹234.82)' },
+  /* The sale (owner, 2 Dec 2026): free for a limited time. The usual price is shown struck
+     through with "Free" beside it, in the browser and inside the phone apps alike: nothing
+     here asks for money, so ADR 0022 §1 has nothing to forbid. */
+  'planner.priceWas': { en: '₹199 + GST a month', hi: '₹199 + GST महीना' },
+  'planner.priceFree': { en: 'Free', hi: 'मुफ़्त' },
+  'planner.freeLine': {
+    en: 'Special sale: Kavach Shuruaat is free for a limited time. Ask your questions any time.',
+    hi: 'स्पेशल सेल: कवच शुरुआत कुछ समय के लिए मुफ़्त है। जब चाहें अपने सवाल पूछिए।',
+  },
+  // For someone who signed up before the sale: their fee was taken away.
+  'planner.feeRemoved': {
+    en: 'The fee has been removed. You can use our services.',
+    hi: 'फ़ीस हटा दी गई है। आप हमारी सेवाओं का इस्तेमाल कर सकते हैं।',
+  },
+  'newPump.introFree': {
+    en: 'Ask anything about opening a petrol pump: land, distances, licences, how dealers are chosen, building and opening. Answers come from the official rule books.',
+    hi: 'पेट्रोल पंप खोलने के बारे में कुछ भी पूछिए: ज़मीन, दूरी, लाइसेंस, डीलर कैसे चुने जाते हैं, बनाना और चालू करना। जवाब सरकारी और कंपनी की नियम-किताबों से आते हैं।',
+  },
+  'newPump.offerNote': {
+    en: 'Special sale: free for a limited time.',
+    hi: 'स्पेशल सेल: कुछ समय के लिए मुफ़्त।',
+  },
+  'newPump.afterSubmitFree': {
+    en: 'Answers start right away. It is free for a limited time, as a special sale.',
+    hi: 'जवाब तुरंत मिलने लगेंगे। यह स्पेशल सेल में कुछ समय के लिए मुफ़्त है।',
+  },
+  'switch.guideStopsFree': {
+    en: 'Kavach Shuruaat stops.',
+    hi: 'कवच शुरुआत बंद हो जाएगी।',
+  },
   'planner.loading': { en: 'Checking your plan…', hi: 'आपका प्लान देख रहे हैं…' },
   'planner.loadFailed': {
     en: "Couldn't check your plan. Check your network and try again.",
@@ -326,6 +356,15 @@ export const plannerHl: Readonly<Record<PlannerMessageKey, string>> = {
   'planner.title': 'Kavach Shuruaat',
   'planner.planTitle': 'Aapka plan',
   'planner.price': '₹199 + GST mahina (₹234.82)',
+  'planner.priceWas': '₹199 + GST mahina',
+  'planner.priceFree': 'Muft',
+  'planner.freeLine': 'Special sale: Kavach Shuruaat kuch samay ke liye muft hai. Jab chahein apne sawal poochiye.',
+  'planner.feeRemoved': 'Fees hata di gayi hai. Aap hamari sevaon ka istemaal kar sakte hain.',
+  'newPump.introFree':
+    'Petrol pump kholne ke baare mein kuch bhi poochhiye: zameen, doori, licence, dealer kaise chune jaate hain, banana aur chalu karna. Jawab sarkari aur company ki niyam-kitabon se aate hain.',
+  'newPump.offerNote': 'Special sale: kuch samay ke liye muft.',
+  'newPump.afterSubmitFree': 'Jawab turant milne lagenge. Yeh special sale mein kuch samay ke liye muft hai.',
+  'switch.guideStopsFree': 'Kavach Shuruaat band ho jayegi.',
   'planner.loading': 'Aapka plan dekh rahe hain…',
   'planner.loadFailed': 'Plan nahi dekh paaye. Network check karein aur phir koshish karein.',
   'planner.state.active': 'Chalu',

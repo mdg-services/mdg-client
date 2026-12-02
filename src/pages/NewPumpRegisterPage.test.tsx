@@ -233,12 +233,54 @@ describe('NewPumpRegisterPage (ADR 0058 §3.2)', () => {
   });
 
   /**
-   * ADR 0022 §1 / ADR 0058 §13.4: inside the phone apps (Android and iPhone) the
-   * outlet sign-up shows no price and nothing about paying, so this form does not
-   * either. In a browser the price and where the link comes stay.
+   * THE SALE (owner, 2 Dec 2026): Kavach Shuruaat is free for a limited time. The usual price
+   * is shown struck through with "Free" beside it, in the browser and inside the phone apps
+   * alike, and no word says anything is to be paid (ADR 0022 §1, ADR 0058 §13.4 have no
+   * pay call to forbid).
    */
-  describe('inside the phone apps', () => {
+  describe('the sale', () => {
     afterEach(() => leaveNativeShell());
+
+    it('shows the usual price struck through with Free, in a browser', () => {
+      renderAt();
+      const was = screen.getByText('₹199 + GST a month');
+      expect(was.tagName).toBe('S');
+      expect(screen.getByText('Free')).toBeInTheDocument();
+      expect(screen.getByText('Special sale: free for a limited time.')).toBeInTheDocument();
+      expect(screen.getByText('Answers start right away. It is free for a limited time, as a special sale.')).toBeInTheDocument();
+      expect(screen.queryByText(/payment link/i)).toBeNull();
+    });
+
+    it('inside the phone apps too, with no word about a payment link', () => {
+      enterNativeShell();
+      renderAt();
+      expect(screen.getByText('₹199 + GST a month').tagName).toBe('S');
+      expect(screen.getByText('Free')).toBeInTheDocument();
+      expect(screen.queryByText(/payment link/i)).toBeNull();
+      expect(screen.getByText('Answers start right away. It is free for a limited time, as a special sale.')).toBeInTheDocument();
+    });
+
+    it('in Hindi too', () => {
+      enterNativeShell();
+      renderAt('hi');
+      expect(screen.getByText('₹199 + GST महीना').tagName).toBe('S');
+      expect(screen.getByText('मुफ़्त')).toBeInTheDocument();
+      expect(screen.queryByText(/पेमेंट लिंक/)).toBeNull();
+      expect(screen.getByText('जवाब तुरंत मिलने लगेंगे। यह स्पेशल सेल में कुछ समय के लिए मुफ़्त है।')).toBeInTheDocument();
+    });
+  });
+
+  /**
+   * ADR 0022 §1 / ADR 0058 §13.4, with the sale off (`VITE_PLANNER_FREE_OFFER=false`): inside
+   * the phone apps the outlet sign-up shows no price and nothing about paying, so this form
+   * does not either. In a browser the price and where the link comes stay.
+   */
+  describe('inside the phone apps, with the sale off', () => {
+    beforeEach(() => vi.stubEnv('VITE_PLANNER_FREE_OFFER', 'false'));
+    afterEach(() => {
+      leaveNativeShell();
+      vi.unstubAllEnvs();
+    });
 
     it('shows no amount and no word about the payment link', () => {
       enterNativeShell();
