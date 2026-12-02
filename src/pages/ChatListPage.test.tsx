@@ -122,7 +122,7 @@ describe('ChatListPage — the Chats tab', () => {
   it('shows the list even when there is exactly one chat — no auto-forward', () => {
     h.result = loaded([support({ lastMessagePreview: 'Your report is ready' })]);
     renderList();
-    expect(screen.getByText('Support')).toBeInTheDocument();
+    expect(screen.getByText('Owner chat')).toBeInTheDocument();
     expect(screen.getByText('Your report is ready')).toBeInTheDocument();
     expect(screen.queryByText('thread-page')).not.toBeInTheDocument();
   });
@@ -281,7 +281,7 @@ describe('ChatListPage — a row', () => {
       // The read thread has no pill.
       expect(screen.getAllByRole('img')).toHaveLength(1);
 
-      const supportRow = screen.getByText('Support').closest('button')!;
+      const supportRow = screen.getByText('Owner chat').closest('button')!;
       const time = within(supportRow).getByText('9:05 am');
       expect(time.className).toMatch(/text-wa-badge/);
       const groupRow = screen.getByText('Manager chat').closest('button')!;
@@ -336,7 +336,7 @@ describe('ChatListPage — the chips', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Unread' }));
     expect(screen.getByRole('button', { name: 'Unread' })).toHaveAttribute('aria-pressed', 'true');
-    expect(screen.getByText('Support')).toBeInTheDocument();
+    expect(screen.getByText('Owner chat')).toBeInTheDocument();
     expect(screen.queryByText('Manager chat')).not.toBeInTheDocument();
   });
 
@@ -347,7 +347,7 @@ describe('ChatListPage — the chips', () => {
     expect(screen.getByText('No unread chats')).toBeInTheDocument();
     // The way back is still on screen.
     fireEvent.click(screen.getByRole('button', { name: 'All' }));
-    expect(screen.getByText('Support')).toBeInTheDocument();
+    expect(screen.getByText('Owner chat')).toBeInTheDocument();
   });
 
   it('filters to the group', () => {
@@ -355,7 +355,7 @@ describe('ChatListPage — the chips', () => {
     renderList();
     fireEvent.click(screen.getByRole('button', { name: 'Groups' }));
     expect(screen.getByText('Manager chat')).toBeInTheDocument();
-    expect(screen.queryByText('Support')).not.toBeInTheDocument();
+    expect(screen.queryByText('Owner chat')).not.toBeInTheDocument();
   });
 });
 
@@ -420,11 +420,11 @@ describe('ChatListPage — search', () => {
 
     await user.type(field, 'TANKER');
     expect(screen.getByText('Manager chat')).toBeInTheDocument();
-    expect(screen.queryByText('Support')).not.toBeInTheDocument();
+    expect(screen.queryByText('Owner chat')).not.toBeInTheDocument();
 
     await user.clear(field);
-    await user.type(field, 'support');
-    expect(screen.getByText('Support')).toBeInTheDocument();
+    await user.type(field, 'owner');
+    expect(screen.getByText('Owner chat')).toBeInTheDocument();
     expect(screen.queryByText('Manager chat')).not.toBeInTheDocument();
   });
 
@@ -437,7 +437,7 @@ describe('ChatListPage — search', () => {
 
     fireEvent.click(screen.getByRole('button', { name: 'Clear' }));
     expect(screen.getByRole('searchbox')).toHaveValue('');
-    expect(screen.getByText('Support')).toBeInTheDocument();
+    expect(screen.getByText('Owner chat')).toBeInTheDocument();
     // Nothing typed, nothing to clear.
     expect(screen.queryByRole('button', { name: 'Clear' })).not.toBeInTheDocument();
   });

@@ -6,7 +6,6 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import {
-  Avatar,
   Button,
   Card,
   CardContent,
@@ -14,6 +13,7 @@ import {
   Spinner,
   useToast,
 } from '@/components/ui';
+import { UserAvatar } from '@/components/UserAvatar';
 import { toMobile } from '@/features/register/enroll';
 import { ApiError, api } from '@/lib/api';
 import { useT } from '@/lib/i18n';
@@ -271,7 +271,7 @@ export function TeamSection() {
                 key={member.id}
                 className="flex items-center gap-3 py-2.5"
               >
-                <Avatar name={member.name} size={36} />
+                <UserAvatar user={member} size={36} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <p className="truncate text-meta font-medium text-text">

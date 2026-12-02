@@ -357,7 +357,7 @@ describe('ChatPage — the bar', () => {
   it('shows the chat\'s name with who answers under it, and no fake "Online"', async () => {
     mount(conversation(undefined));
     await screen.findByText('Ye MDG team ko bhej diya hai.');
-    expect(screen.getByText('Support')).toBeInTheDocument();
+    expect(screen.getByText('Owner chat')).toBeInTheDocument();
     expect(screen.getByText('MDG team')).toBeInTheDocument();
     expect(screen.queryByText('Online')).toBeNull();
     expect(screen.queryByText('ऑनलाइन')).toBeNull();

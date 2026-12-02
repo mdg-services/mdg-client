@@ -1,13 +1,15 @@
-import { Users } from 'lucide-react';
+import { UserRound, Users } from 'lucide-react';
 
-import { BrandMark } from '@/components/BrandMark';
 import { cn } from '@/lib/cn';
 import type { ConversationKind } from '@dk/shared/types';
 
 /**
- * The round picture of a chat: the MDG mark on a light tint for the support
- * chat, a group glyph for the manager chat — the two kinds of thread a dealer has.
- * Used in the open chat's bar and on the chat info screen.
+ * The round picture of a chat, one per kind of thread a dealer has, so the two are
+ * told apart at a glance in the list: the owners' chat (where MDG answers) is a
+ * green circle with one person, the manager chat is an amber circle with a group.
+ * White glyphs on a solid colour, so both read the same on a light or a dark screen.
+ *
+ * Used in the chat list, the open chat's bar and the chat info screen.
  */
 export function ChatAvatar({
   kind,
@@ -18,19 +20,23 @@ export function ChatAvatar({
   size?: number;
   className?: string;
 }) {
+  const group = kind === 'manager';
+  const glyph = Math.round(size * 0.54);
   return (
     <span
       aria-hidden
+      data-chat-avatar={group ? 'manager' : 'owner'}
       className={cn(
-        'inline-flex shrink-0 items-center justify-center rounded-full bg-wa-row-active text-wa-accent-strong',
+        'inline-flex shrink-0 items-center justify-center rounded-full text-white',
+        group ? 'bg-[#d97706]' : 'bg-[#15803d]',
         className,
       )}
       style={{ width: size, height: size }}
     >
-      {kind === 'manager' ? (
-        <Users width={Math.round(size * 0.5)} height={Math.round(size * 0.5)} strokeWidth={1.75} />
+      {group ? (
+        <Users width={glyph} height={glyph} strokeWidth={1.75} />
       ) : (
-        <BrandMark size={Math.round(size * 0.62)} />
+        <UserRound width={glyph} height={glyph} strokeWidth={1.75} />
       )}
     </span>
   );

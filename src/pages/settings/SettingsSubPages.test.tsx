@@ -14,7 +14,7 @@ vi.mock('@/lib/api', async (orig) => {
   const actual = await orig<typeof ApiModule>();
   return {
     ...actual,
-    api: { ...actual.api, get: vi.fn(), post: vi.fn(), patch: vi.fn() },
+    api: { ...actual.api, get: vi.fn(), post: vi.fn(), patch: vi.fn(), put: vi.fn(), del: vi.fn() },
   };
 });
 
@@ -42,6 +42,8 @@ beforeEach(() => {
   vi.mocked(api.get).mockReset();
   vi.mocked(api.post).mockReset();
   vi.mocked(api.patch).mockReset();
+  vi.mocked(api.put).mockReset();
+  vi.mocked(api.del).mockReset();
 });
 afterEach(() => resetStores());
 
@@ -103,6 +105,71 @@ describe('Settings → profile', () => {
     renderAt('/settings/profile');
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByText('settings-page')).toBeInTheDocument();
+  });
+});
+
+describe('Settings → profile picture', () => {
+  const photo = () => new File([new Uint8Array(2000)], 'me.jpg', { type: 'image/jpeg' });
+
+  it('uploads the chosen photo, names it on /me/avatar and shows "Remove photo"', async () => {
+    signIn({ id: 'u1', role: 'dealer-owner', status: 'ACTIVE', name: 'Suresh' });
+    vi.mocked(api.post).mockResolvedValue({
+      uploadUrl: 'https://files.test/put',
+      storageKey: 'avatars/u1/a.jpg',
+      expiresIn: 900,
+    } as never);
+    vi.mocked(api.put).mockResolvedValue({
+      id: 'u1',
+      name: 'Suresh',
+      role: 'dealer-owner',
+      status: 'ACTIVE',
+      avatarKey: 'avatars/u1/a.jpg',
+    } as never);
+    vi.mocked(api.get).mockResolvedValue({ url: 'https://files.test/a.jpg' } as never);
+    const fetchMock = vi.fn().mockResolvedValue({ ok: true, status: 200 });
+    vi.stubGlobal('fetch', fetchMock);
+
+    renderAt('/settings/profile');
+    expect(screen.queryByText('Remove photo')).toBeNull();
+    expect(screen.getAllByText('Add photo').length).toBeGreaterThan(0);
+
+    fireEvent.change(screen.getByTestId('profile-photo-input'), { target: { files: [photo()] } });
+
+    await waitFor(() => expect(api.put).toHaveBeenCalledWith('/v1/me/avatar', { storageKey: 'avatars/u1/a.jpg' }));
+    expect(api.post).toHaveBeenCalledWith(
+      '/v1/uploads/sign',
+      expect.objectContaining({ scope: 'avatar', contentType: 'image/jpeg' }),
+    );
+    expect(fetchMock).toHaveBeenCalledWith('https://files.test/put', expect.objectContaining({ method: 'PUT' }));
+    expect(await screen.findByText('Remove photo')).toBeInTheDocument();
+    expect(useAuthStore.getState().user?.avatarKey).toBe('avatars/u1/a.jpg');
+    vi.unstubAllGlobals();
+  });
+
+  it('turns away a file that is not a photo, without calling the server', async () => {
+    signIn({ id: 'u1', role: 'dealer-owner', status: 'ACTIVE', name: 'Suresh' });
+    renderAt('/settings/profile');
+    const pdf = new File(['x'], 'a.pdf', { type: 'application/pdf' });
+    fireEvent.change(screen.getByTestId('profile-photo-input'), { target: { files: [pdf] } });
+    expect(await screen.findByText(/Choose a photo/)).toBeInTheDocument();
+    expect(api.post).not.toHaveBeenCalled();
+    expect(api.put).not.toHaveBeenCalled();
+  });
+
+  it('removes the photo', async () => {
+    signIn({ id: 'u1', role: 'dealer-owner', status: 'ACTIVE', name: 'Suresh', avatarKey: 'avatars/u1/a.jpg' });
+    vi.mocked(api.get).mockResolvedValue({ url: 'https://files.test/a.jpg' } as never);
+    vi.mocked(api.del).mockResolvedValue({
+      id: 'u1',
+      name: 'Suresh',
+      role: 'dealer-owner',
+      status: 'ACTIVE',
+      avatarKey: null,
+    } as never);
+    renderAt('/settings/profile');
+    await userEvent.click(screen.getByText('Remove photo'));
+    await waitFor(() => expect(api.del).toHaveBeenCalledWith('/v1/me/avatar'));
+    await waitFor(() => expect(screen.queryByText('Remove photo')).toBeNull());
   });
 });
 

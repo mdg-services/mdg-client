@@ -78,7 +78,7 @@ afterEach(() => resetStores());
 describe('ChatInfoPage — the support chat', () => {
   it('shows the chat\'s picture and name, and says who answers', async () => {
     const { container } = mount();
-    expect(await screen.findByRole('heading', { name: 'Support' })).toBeInTheDocument();
+    expect(await screen.findByRole('heading', { name: 'Owner chat' })).toBeInTheDocument();
     expect(screen.getByText('MDG team')).toBeInTheDocument();
     expect(screen.getByText('The MDG team answers your messages here.')).toBeInTheDocument();
     // A big round avatar, 96px.
@@ -90,7 +90,7 @@ describe('ChatInfoPage — the support chat', () => {
 
   it('has a title bar with a way back, and goes back to the chat when opened cold', async () => {
     mount();
-    await screen.findByRole('heading', { name: 'Support' });
+    await screen.findByRole('heading', { name: 'Owner chat' });
     expect(screen.getByText('Chat info')).toBeInTheDocument();
     fireEvent.click(screen.getByRole('button', { name: 'Back' }));
     expect(await screen.findByText('THE CHAT')).toBeInTheDocument();
@@ -151,7 +151,7 @@ describe('ChatInfoPage — media, links and docs', () => {
 
   it('shows a spinner, and no count, while it loads', async () => {
     const { container } = mount({ media: 'pending' });
-    await screen.findByRole('heading', { name: 'Support' });
+    await screen.findByRole('heading', { name: 'Owner chat' });
     const row = screen.getByRole('button', { name: /Media, links and docs/ });
     expect(within(row).queryByText(/^\d/)).toBeNull();
     expect(container.querySelector('.animate-spin')).toBeTruthy();

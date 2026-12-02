@@ -21,7 +21,8 @@ import { useNavigate } from 'react-router-dom';
 
 import { AppBar } from '@/components/AppBar';
 import { LANGUAGE_NAMES, LanguageSheet } from '@/components/LanguageSheet';
-import { Avatar, Button, EmptyState } from '@/components/ui';
+import { Button, EmptyState } from '@/components/ui';
+import { UserAvatar } from '@/components/UserAvatar';
 import { OutletSheet } from '@/features/outlets/OutletSheet';
 import { hasOtherOutlets, useOutlets } from '@/features/outlets/useOutlets';
 import { isPlannerUser } from '@/features/planner/isPlanner';
@@ -139,7 +140,7 @@ export function SettingsPage() {
           onClick={() => navigate('/settings/profile')}
           className="flex w-full items-center gap-4 border-b border-wa-divider px-4 py-4 text-start active:bg-wa-row-active"
         >
-          <Avatar name={user.name} size={64} />
+          <UserAvatar user={user} size={64} />
           <span className="min-w-0 flex-1">
             <span className="block truncate text-heading text-wa-bar-text">
               {user.name}

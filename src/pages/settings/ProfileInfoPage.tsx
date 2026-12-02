@@ -1,10 +1,14 @@
-import { MessageCircle } from 'lucide-react';
+import { Camera, MessageCircle } from 'lucide-react';
+import * as React from 'react';
 import type { ReactNode } from 'react';
 
 import { SubPageBar } from '@/components/SubPage';
-import { Avatar, EmptyState } from '@/components/ui';
+import { EmptyState, useToast } from '@/components/ui';
+import { UserAvatar } from '@/components/UserAvatar';
 import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
+import { AvatarFileError, useRemoveMyAvatar, useSetMyAvatar } from '@/hooks/api/useMyAvatar';
 import { useT } from '@/lib/i18n';
+import { cn } from '@/lib/cn';
 import { useAuthStore } from '@/store/auth';
 
 import { StatusDot, roleLabel } from './RoleBadge';
@@ -13,10 +17,10 @@ import { StatusDot, roleLabel } from './RoleBadge';
  * Settings → the profile row: who this login is, in the big-avatar layout
  * WhatsApp gives its own profile screen.
  *
- * READ-ONLY, and the page says so rather than showing fields that look
- * editable: a dealer cannot change their own name, email or phone from the app
- * (the account is MDG's record of who runs the pump), so the one thing on offer
- * is the way to ask — a message to the MDG team.
+ * The fields are read-only, and the page says so rather than showing fields that
+ * look editable: a dealer cannot change their own name, email or phone from the app
+ * (the account is MDG's record of who runs the pump), so the way to ask is a message
+ * to the MDG team. The one thing a person does change here is their own picture.
  */
 export function SettingsProfilePage() {
   const t = useT();
@@ -39,9 +43,7 @@ export function SettingsProfilePage() {
     <>
       <SubPageBar title={t('settings.profileTitle')} />
       <div className="flex flex-1 flex-col bg-wa-bar pb-6">
-        <div className="flex justify-center px-4 pb-6 pt-8">
-          <Avatar name={user.name} size={112} />
-        </div>
+        <PhotoEditor user={user} />
 
         <dl className="divide-y divide-wa-divider border-y border-wa-divider">
           <Field label={t('settings.fieldName')} value={user.name} />
@@ -80,6 +82,86 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
     <div className="px-5 py-3">
       <dt className="text-meta text-wa-meta">{label}</dt>
       <dd className="mt-0.5 break-words text-body text-wa-bar-text">{value}</dd>
+    </div>
+  );
+}
+
+/**
+ * The big picture at the top, tap it to choose a photo. "Add photo" / "Change photo"
+ * sits under it as words too, because a camera badge alone is easy to miss; "Remove
+ * photo" shows only once there is one to remove.
+ */
+function PhotoEditor({ user }: { user: { name: string; avatarKey?: string | null } }) {
+  const t = useT();
+  const toast = useToast();
+  const inputRef = React.useRef<HTMLInputElement>(null);
+  const set = useSetMyAvatar();
+  const remove = useRemoveMyAvatar();
+  const busy = set.isPending || remove.isPending;
+  const has = !!user.avatarKey;
+
+  const onPick = (files: FileList | null) => {
+    const file = files?.[0];
+    // Clear the field so choosing the same photo again still fires `change`.
+    if (inputRef.current) inputRef.current.value = '';
+    if (!file) return;
+    set.mutate(file, {
+      onSuccess: () => toast.success(t('profile.photoSaved')),
+      onError: (e) =>
+        toast.error(t(e instanceof AvatarFileError ? 'profile.photoBadType' : 'profile.photoFailed')),
+    });
+  };
+
+  return (
+    <div className="flex flex-col items-center px-4 pb-6 pt-8">
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/jpeg,image/png,image/webp,image/heic,image/heif"
+        className="hidden"
+        data-testid="profile-photo-input"
+        onChange={(e) => onPick(e.target.files)}
+      />
+      <button
+        type="button"
+        onClick={() => inputRef.current?.click()}
+        disabled={busy}
+        aria-label={t(has ? 'profile.photoChange' : 'profile.photoAdd')}
+        className={cn('relative rounded-full active:opacity-80', busy && 'opacity-60')}
+      >
+        <UserAvatar user={user} size={112} />
+        <span
+          aria-hidden
+          className="absolute bottom-0 end-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-wa-bar bg-wa-accent text-white"
+        >
+          <Camera width={18} strokeWidth={1.75} />
+        </span>
+      </button>
+      <div className="mt-3 flex items-center gap-4 text-meta font-medium">
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          disabled={busy}
+          className="text-wa-accent-strong active:opacity-70"
+        >
+          {t(has ? 'profile.photoChange' : 'profile.photoAdd')}
+        </button>
+        {has ? (
+          <button
+            type="button"
+            onClick={() =>
+              remove.mutate(undefined, {
+                onSuccess: () => toast.success(t('profile.photoRemoved')),
+                onError: () => toast.error(t('profile.photoFailed')),
+              })
+            }
+            disabled={busy}
+            className="text-wa-meta active:opacity-70"
+          >
+            {t('profile.photoRemove')}
+          </button>
+        ) : null}
+      </div>
     </div>
   );
 }

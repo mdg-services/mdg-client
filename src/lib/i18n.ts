@@ -347,7 +347,7 @@ export const messages = {
   'register.showHindi': { en: 'Read in Hindi', hi: 'हिंदी में पढ़िए' },
 
   /* ── chat ───────────────────────────────────────────────────────────── */
-  'chat.support': { en: 'Support', hi: 'सहायता' },
+  'chat.support': { en: 'Owner chat', hi: 'मालिक चैट' },
   'chat.supportName': { en: 'Support', hi: 'सहायता' },
   'chat.send': { en: 'Send', hi: 'भेजें' },
   'chat.takePhoto': {
@@ -1101,6 +1101,19 @@ export const messages = {
   'tabs.reports': { en: 'Reports', hi: 'रिपोर्ट' },
   'tabs.kavach': { en: 'Kavach', hi: 'कवच' },
   'settings.messageUs': { en: 'Message us', hi: 'हमें लिखें' },
+  'profile.photoAdd': { en: 'Add photo', hi: 'फ़ोटो लगाएँ' },
+  'profile.photoChange': { en: 'Change photo', hi: 'फ़ोटो बदलें' },
+  'profile.photoRemove': { en: 'Remove photo', hi: 'फ़ोटो हटाएँ' },
+  'profile.photoSaved': { en: 'Photo updated', hi: 'फ़ोटो बदल गई' },
+  'profile.photoRemoved': { en: 'Photo removed', hi: 'फ़ोटो हटा दी' },
+  'profile.photoFailed': {
+    en: 'Could not save the photo. Please try again.',
+    hi: 'फ़ोटो सेव नहीं हुई। कृपया दोबारा कोशिश करें।',
+  },
+  'profile.photoBadType': {
+    en: 'Choose a photo (JPEG, PNG or WebP, up to 5 MB).',
+    hi: 'कोई फ़ोटो चुनें (JPEG, PNG या WebP, 5 MB तक)।',
+  },
   'kavach.title': { en: 'Kavach', hi: 'कवच' },
   'kavach.page': { en: 'Your Kavach', hi: 'आपका कवच' },
   'kavach.ring': { en: '{pct} percent done', hi: '{pct} प्रतिशत हो गया' },

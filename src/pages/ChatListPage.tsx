@@ -1,9 +1,8 @@
-import { ArrowLeft, MessageCircle, RefreshCw, Search, Users, X } from 'lucide-react';
+import { ArrowLeft, MessageCircle, RefreshCw, Search, X } from 'lucide-react';
 import * as React from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AppBar, AppBarIconButton, type AppBarMenuItem } from '@/components/AppBar';
-import { BrandMark } from '@/components/BrandMark';
 import { Button, EmptyState, Spinner } from '@/components/ui';
 import {
   conversationPreview,
@@ -14,6 +13,7 @@ import {
   unreadState,
   type ChatChip,
 } from '@/features/chat/conversationLabel';
+import { ChatAvatar } from '@/features/chat/ChatAvatar';
 import { OutletChip } from '@/features/outlets/OutletChip';
 import { OutletSheet } from '@/features/outlets/OutletSheet';
 import { BatteryGuideCard } from '@/features/push/BatteryGuide';
@@ -360,7 +360,6 @@ function ChatRow({
 }) {
   const t = useT();
   const { unread, count } = unreadState(conv, myId);
-  const group = conv.kind === 'manager';
   return (
     <li>
       <button
@@ -368,21 +367,8 @@ function ChatRow({
         onClick={() => onOpen(conv.id)}
         className="flex h-[72px] w-full items-center ps-4 text-start active:bg-wa-row-active"
       >
-        {/* The MDG support chat wears the logo on a light tint; the manager group
-            wears a group icon — neither has a photo to show. */}
-        <span
-          className={cn(
-            'flex h-12 w-12 shrink-0 items-center justify-center rounded-full',
-            group ? 'bg-wa-row-active text-wa-bar-icon' : 'bg-wa-out text-wa-accent-strong',
-          )}
-          aria-hidden
-        >
-          {group ? (
-            <Users width={26} strokeWidth={1.75} />
-          ) : (
-            <BrandMark size={32} />
-          )}
-        </span>
+        {/* The owners' chat and the manager chat each have their own coloured picture. */}
+        <ChatAvatar kind={conv.kind} size={48} />
         <span className="ms-3 flex h-full min-w-0 flex-1 flex-col justify-center border-b border-wa-divider pe-4">
           <span className="flex items-baseline justify-between gap-2">
             <span className="truncate text-body font-medium text-wa-bar-text">
