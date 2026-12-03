@@ -27,6 +27,7 @@ import { type Attachment, type Message, type MessageReaction } from '@dk/shared/
 import type { AskPhase } from './askView';
 import { AttachmentStack, splitAttachments } from './AttachmentPreview';
 import { ComplaintBox } from './Complaints/ComplaintBox';
+import { DarpanEntryForm } from './DarpanEntryForm';
 import { DeclarationsBox } from './Declarations/DeclarationsBox';
 import { DuOtpAckBox } from './DuOtpAckBox';
 import { FuelOrderCardView } from './FuelOrderCardView';
@@ -90,9 +91,7 @@ function MessageTicks({ message }: { message: Message }) {
   if (seen) {
     return <CheckCheck width={15} strokeWidth={2} className="text-wa-tick-read" />;
   }
-  const delivered = (message.deliveredTo ?? []).some(
-    (id) => id !== message.senderId,
-  );
+  const delivered = (message.deliveredTo ?? []).some((id) => id !== message.senderId);
   if (delivered) {
     return <CheckCheck width={15} strokeWidth={2} />;
   }
@@ -201,7 +200,9 @@ function Tail({ mine }: { mine: boolean }) {
       height={10}
       className={cn(
         'pointer-events-none absolute top-0 fill-current',
-        mine ? '-end-[7px] scale-x-[-1] text-wa-out rtl:scale-x-100' : '-start-[7px] text-wa-in rtl:scale-x-[-1]',
+        mine
+          ? '-end-[7px] scale-x-[-1] text-wa-out rtl:scale-x-100'
+          : '-start-[7px] text-wa-in rtl:scale-x-[-1]',
       )}
     >
       <path d="M8 0H0q5 .5 8 10z" />
@@ -395,13 +396,21 @@ function ReportButtonInner({
       >
         <span
           className="flex size-8 shrink-0 items-center justify-center rounded-lg"
-          style={{ backgroundColor: familyVar(style.family, 'soft'), color: familyVar(style.family, 'ink') }}
+          style={{
+            backgroundColor: familyVar(style.family, 'soft'),
+            color: familyVar(style.family, 'ink'),
+          }}
           aria-hidden
         >
           <style.Icon width={18} strokeWidth={1.75} />
         </span>
         <span className="min-w-0 flex-1 break-words">{sayWords(style.button, lang)}</span>
-        <ChevronRight width={18} strokeWidth={1.75} className="shrink-0 text-text-subtle rtl:rotate-180" aria-hidden />
+        <ChevronRight
+          width={18}
+          strokeWidth={1.75}
+          className="shrink-0 text-text-subtle rtl:rotate-180"
+          aria-hidden
+        />
       </button>
       {modalOpen ? (
         <React.Suspense fallback={null}>
@@ -487,7 +496,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   /** This is the newest message in the chat, so its answer buttons (if any) can be tapped. */
   choicesLive?: boolean;
   /** A tap on an answer button: send its words as the dealer's own message. */
-  onChoice?: (text: string) => void;
+  onChoice?: (text: string, replyToMessageId?: string) => void;
   /** The answer button the reply that followed names (ADR 0059): drawn ticked under the question. */
   answeredWith?: string | null;
 }) {
@@ -620,6 +629,7 @@ export const MessageBubble = React.memo(function MessageBubble({
     hasMedia ||
     videos.length > 0 ||
     !!ask ||
+    !!message.darpanForm ||
     !!portalLogin ||
     !!wemmisLogin ||
     !!duOtpAck ||
@@ -648,6 +658,7 @@ export const MessageBubble = React.memo(function MessageBubble({
     (reportBubble ||
       !hasBody ||
       !!ask ||
+      !!message.darpanForm ||
       !!portalLogin ||
       !!wemmisLogin ||
       !!duOtpAck ||
@@ -744,16 +755,15 @@ export const MessageBubble = React.memo(function MessageBubble({
           ) : null}
 
           {ask ? (
-            <div
-              data-ask-ref={ask.ref}
-              className="mb-1 rounded-md bg-wa-row-active px-2.5 py-2"
-            >
+            <div data-ask-ref={ask.ref} className="mb-1 rounded-md bg-wa-row-active px-2.5 py-2">
               <p className="break-words text-meta font-medium leading-snug">
                 {ask.titleByLang ? sayIn(ask.titleByLang, lang) || ask.title : ask.title}
               </p>
               {ask.periodLabel ? (
                 <p className="text-meta leading-snug text-wa-meta">
-                  {ask.periodLabelByLang ? sayIn(ask.periodLabelByLang, lang) || ask.periodLabel : ask.periodLabel}
+                  {ask.periodLabelByLang
+                    ? sayIn(ask.periodLabelByLang, lang) || ask.periodLabel
+                    : ask.periodLabel}
                 </p>
               ) : null}
             </div>
@@ -810,7 +820,9 @@ export const MessageBubble = React.memo(function MessageBubble({
                   }}
                   className="-ms-1 mt-0.5 flex min-h-8 items-center rounded-md px-1 text-meta font-medium text-wa-meta active:bg-black/10"
                 >
-                  {showOriginal ? t('chat.originalSeeTranslation') : t('chat.translatedSeeOriginal')}
+                  {showOriginal
+                    ? t('chat.originalSeeTranslation')
+                    : t('chat.translatedSeeOriginal')}
                 </button>
               ) : null}
               {/* The trailing spacer: as wide as the time and ticks that sit in
@@ -820,13 +832,14 @@ export const MessageBubble = React.memo(function MessageBubble({
               {metaInFlow ? null : (
                 <span
                   aria-hidden
-                  className={cn(
-                    'inline-block h-px align-bottom',
-                    mine ? 'w-[72px]' : 'w-[54px]',
-                  )}
+                  className={cn('inline-block h-px align-bottom', mine ? 'w-[72px]' : 'w-[54px]')}
                 />
               )}
             </div>
+          ) : null}
+
+          {message.darpanForm && !mine && onChoice ? (
+            <DarpanEntryForm messageId={message.id} onSubmit={onChoice} />
           ) : null}
 
           {reportBubble ? <ReportButton message={message} onJumpTo={onJumpTo} /> : null}
@@ -871,12 +884,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           ) : null}
 
           {metaInFlow ? (
-            <div
-              className={cn(
-                'flex items-center justify-between gap-3 pb-0.5 pt-0.5',
-                'px-1.5',
-              )}
-            >
+            <div className={cn('flex items-center justify-between gap-3 pb-0.5 pt-0.5', 'px-1.5')}>
               <span />
               {meta(false)}
             </div>
@@ -913,9 +921,7 @@ export const MessageBubble = React.memo(function MessageBubble({
               >
                 <span>{g.emoji}</span>
                 {g.count > 1 ? (
-                  <span className="text-micro tabular-nums text-wa-meta">
-                    {g.count}
-                  </span>
+                  <span className="text-micro tabular-nums text-wa-meta">{g.count}</span>
                 ) : null}
               </span>
             ))}
