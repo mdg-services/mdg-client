@@ -82,6 +82,9 @@ const ChatInfoPage = lazyRoute(() =>
 const ServicesPage = lazyRoute(() =>
   import('@/pages/ServicesPage').then((m) => ({ default: m.ServicesPage })),
 );
+const DarpanReportsPage = lazyRoute(() =>
+  import('@/pages/DarpanReportsPage').then((m) => ({ default: m.DarpanReportsPage })),
+);
 const StaffPage = lazyRoute(() =>
   import('@/pages/StaffPage').then((m) => ({ default: m.StaffPage })),
 );
@@ -378,6 +381,7 @@ export function App() {
               <Route path="/profile" element={<SettingsPage />} />
               {/* Services — Settings → Your services. */}
               <Route path="/services" element={<ServicesPage />} />
+              <Route path="/darpan" element={<DarpanReportsPage />} />
               {/* Staff Points — owner/manager tool, Settings → Warriors & points. */}
               <Route path="/staff" element={<StaffPage />} />
               {/* Payments — what MDG has asked this pump to pay, and what it has

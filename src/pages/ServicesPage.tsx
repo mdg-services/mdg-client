@@ -1,6 +1,7 @@
 import { useQuery } from '@tanstack/react-query';
 import { CheckCircle2, Clock, Wrench, XCircle } from 'lucide-react';
 import * as React from 'react';
+import { Link } from 'react-router-dom';
 
 
 import { SubPage } from '@/components/SubPage';
@@ -123,6 +124,9 @@ export function ServicesPage() {
                   </div>
                   <StatusPill status={svc.status} t={t} />
                 </div>
+                {svc.serviceId === 'darpan' && <Link to="/darpan" className="mt-3 inline-block font-medium text-brand underline">
+                  {pick(lang, 'Darpan reports', 'दर्पण रिपोर्ट')}
+                </Link>}
                 <div className="mt-3 grid grid-cols-2 gap-2 text-meta text-text-muted">
                   <div className="flex items-center gap-1.5">
                     <Clock width={12} strokeWidth={1.75} />
