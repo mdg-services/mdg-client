@@ -114,6 +114,8 @@ describe('KavachPage — the top', () => {
     expect(screen.getByTestId('kavach-pct')).toHaveTextContent('62%');
     expect(screen.getByTestId('kavach-pct').className).toContain('text-display');
     expect(screen.getByTestId('kavach-sentence')).toHaveTextContent('2 to do today — 1 late');
+    // Read from its own side: an English line with a number must not flip in a right-to-left screen.
+    expect(screen.getByTestId('kavach-sentence')).toHaveAttribute('dir', 'auto');
     expect(screen.getByTestId('kavach-count-done')).toHaveTextContent('1');
     expect(screen.getByTestId('kavach-count-sent')).toHaveTextContent('1');
     expect(screen.getByTestId('kavach-count-todo')).toHaveTextContent('2');

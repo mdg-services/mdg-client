@@ -48,7 +48,7 @@ export function KavachSummary({ view }: { view: KavachDealerView }) {
             {pct === null ? '–' : `${pct}%`}
           </span>
         </div>
-        <p className="min-w-[10rem] flex-1 break-words text-heading text-text" data-testid="kavach-sentence">
+        <p dir="auto" className="min-w-[10rem] flex-1 break-words text-heading text-text" data-testid="kavach-sentence">
           {sentence}
         </p>
       </div>
