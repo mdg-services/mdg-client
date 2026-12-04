@@ -852,6 +852,9 @@ export function MessageList({
                     key={label}
                     type="button"
                     onClick={() => onQuickAction(label)}
+                    // Each chip reads in its own direction: an English chip in an Urdu chat is not
+                    // right-aligned with its full stop jumping to the wrong side.
+                    dir="auto"
                     className="rounded-full bg-wa-chip px-3.5 py-1.5 text-meta text-wa-chip-text shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] active:bg-wa-row-active"
                   >
                     {label}

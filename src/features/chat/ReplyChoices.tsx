@@ -33,6 +33,7 @@ export function ReplyChoices({
             key={o.value}
             type="button"
             disabled={sent !== null}
+            dir="auto"
             onClick={() => {
               if (sent !== null || !words) return;
               setSent(o.value);
@@ -72,7 +73,7 @@ export function ReplyChoices({
 export function AnsweredChoice({ words }: { words: string }) {
   return (
     <div data-testid="reply-choice-answered" className="mt-1.5 flex max-w-[330px]">
-      <span className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-wa-accent bg-wa-accent px-3 py-1 text-meta font-medium text-white">
+      <span dir="auto" className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-wa-accent bg-wa-accent px-3 py-1 text-meta font-medium text-white">
         <Check aria-hidden width={14} strokeWidth={3} />
         {words}
       </span>

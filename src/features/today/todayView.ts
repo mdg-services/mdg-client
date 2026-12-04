@@ -1,8 +1,10 @@
 import type { KindTile } from '@/features/reports/types';
 import type { TFunction } from '@/lib/i18n';
 import { localeOf } from '@/lib/i18n';
+import { momentWords } from '@/lib/dateText';
 import type { Lang } from '@/store/lang';
 import { OWNER_ONLY_REPORT_KINDS, reportDataOf } from '@dk/shared';
+import { isBaseLang } from '@dk/shared/types';
 import type {
   DsrSalesData,
   ReportData,
@@ -278,7 +280,11 @@ export function reportDayLabel(
     if (n === now) return t('today.dayToday');
     if (n === now - 1) return t('today.dayYesterday');
   }
-  return new Date(n * 86_400_000).toLocaleDateString(localeOf(lang), {
+  const at = new Date(n * 86_400_000);
+  // Every language but Hindi, Hinglish and English is spelled by hand with Latin digits:
+  // `Intl` would write Urdu, Bengali and Marathi dates in that script's own digits.
+  if (!isBaseLang(lang)) return momentWords(at, lang, { day: true, month: 'long', timeZone: 'UTC' });
+  return at.toLocaleDateString(localeOf(lang), {
     day: 'numeric',
     month: 'long',
     timeZone: 'UTC',
@@ -289,6 +295,14 @@ export function reportDayLabel(
 export function todayHeading(today: string | undefined, lang: Lang, now: Date = new Date()): string {
   const n = today ? dayNumber(today) : null;
   const date = n === null ? now : new Date(n * 86_400_000);
+  if (!isBaseLang(lang)) {
+    return momentWords(date, lang, {
+      weekday: true,
+      day: true,
+      month: 'long',
+      ...(n === null ? {} : { timeZone: 'UTC' }),
+    });
+  }
   return date.toLocaleDateString(localeOf(lang), {
     weekday: 'long',
     day: 'numeric',

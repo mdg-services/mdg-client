@@ -798,6 +798,8 @@ export const MessageBubble = React.memo(function MessageBubble({
 
           {hasBody && !announcement && !fuelCard ? (
             <div
+              // An English line in an Urdu chat (or the reverse) reads from its own side.
+              dir="auto"
               className={cn(
                 // NOT selectable: long-press selects the message (Copy lives in
                 // the bar above), so the browser's text-selection long-press

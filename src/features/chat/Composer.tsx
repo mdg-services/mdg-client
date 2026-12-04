@@ -1894,6 +1894,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
               // beside the box has already turned into Send by the time the
               // keyboard would have finished animating in.
               onClick={() => setText(label)}
+              dir="auto"
               className="shrink-0 rounded-full border border-wa-divider bg-wa-chip px-3.5 py-1.5 text-meta text-wa-bubble-text shadow-sm active:bg-wa-row-active"
             >
               {label}

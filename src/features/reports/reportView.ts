@@ -1,6 +1,8 @@
+import { momentWords } from '@/lib/dateText';
 import { localeOf, type TFunction } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 import { OWNER_ONLY_REPORT_KINDS } from '@dk/shared';
+import { isBaseLang } from '@dk/shared/types';
 import type { ReportData, ReportDetail, ReportKind } from '@dk/shared/types';
 
 import { timeWords } from './kinds/dsr_sales/fmt';
@@ -25,6 +27,10 @@ let istDayFormat: Intl.DateTimeFormat | undefined;
  */
 export function dayWords(day: string | undefined, lang: Lang): string {
   if (!day || !/^\d{4}-\d{2}-\d{2}$/.test(day)) return '';
+  // Latin digits in every language: `Intl` writes Urdu and Bengali days in their own digits.
+  if (!isBaseLang(lang)) {
+    return momentWords(new Date(`${day}T12:00:00+05:30`), lang, { weekday: true, day: true, month: 'short', timeZone: IST });
+  }
   let fmt = dayFormats.get(lang);
   if (!fmt) {
     fmt = new Intl.DateTimeFormat(localeOf(lang), { weekday: 'short', day: 'numeric', month: 'short', timeZone: IST });
@@ -66,9 +72,9 @@ export function asOfLabel(iso: string, now: Date, lang: Lang, t: TFunction): str
   const time = clockWords(iso, lang);
   if (!time) return '';
   if (istDayOf(iso) === istDayOf(now)) return t('report.asOf', { time });
-  const date = new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short', timeZone: IST }).format(
-    new Date(iso),
-  );
+  const date = isBaseLang(lang)
+    ? new Intl.DateTimeFormat(localeOf(lang), { day: 'numeric', month: 'short', timeZone: IST }).format(new Date(iso))
+    : momentWords(new Date(iso), lang, { day: true, month: 'short', timeZone: IST });
   return t('report.asOf', { time: `${date}, ${time}` });
 }
 

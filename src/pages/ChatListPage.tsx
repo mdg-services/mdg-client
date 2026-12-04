@@ -375,6 +375,8 @@ function ChatRow({
               {conversationTitle(conv, t)}
             </span>
             <span
+              // Its own direction: "6:45 pm" in an Urdu row must not read "pm 6:45".
+              dir="auto"
               className={cn(
                 'shrink-0 text-meta',
                 unread ? 'font-medium text-wa-badge' : 'text-wa-meta',
@@ -388,7 +390,7 @@ function ChatRow({
                 own prose — up to 280 characters of Hindi, about 35% longer than
                 English — and two lines for one thread would push the rest of the
                 list off a 360px screen. */}
-            <span className="truncate text-meta text-wa-meta">
+            <span dir="auto" className="truncate text-meta text-wa-meta">
               {conversationPreview(conv, myId, t)}
             </span>
             {unread ? <UnreadPill count={count} /> : null}

@@ -1,6 +1,8 @@
 import type { ReportStatusKey } from '@/features/reports/types';
+import { momentWords } from '@/lib/dateText';
 import { localeOf, pick, translate, type MessageKey } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
+import { isBaseLang } from '@dk/shared/types';
 import type { KavachDealerItem, KavachDealerView, KavachSendBackReason } from '@dk/shared/types';
 
 /**
@@ -12,6 +14,8 @@ const IST = 'Asia/Kolkata';
 
 /** "12 Mar" / "12 मार्च": the day, in the Indian calendar. */
 export function dayWords(iso: string, lang: Lang): string {
+  // Latin digits in every language: `Intl` writes Urdu and Bengali days in their own digits.
+  if (!isBaseLang(lang)) return momentWords(new Date(iso), lang, { day: true, month: 'short', timeZone: IST });
   return new Date(iso).toLocaleDateString(localeOf(lang), { day: 'numeric', month: 'short', timeZone: IST });
 }
 

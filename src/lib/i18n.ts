@@ -3438,21 +3438,29 @@ export function catalogOf(lang: Lang): PartialCatalog | undefined {
   return CATALOGS.get(lang);
 }
 
-/** The words for a key in `lang`: its own, else along the language's fallback to English. */
-function textFor(lang: Lang, key: MessageKey): string {
+/**
+ * The words for a key in `lang`: its own, else along the language's fallback to English.
+ * `own` is false when the line is a fallback to a language the reader does not read in.
+ */
+function textFor(lang: Lang, key: MessageKey): { text: string; own: boolean } {
   let at: Lang | null = lang;
   for (let i = 0; at && i < 8; i++) {
-    if (at === 'hi' || at === 'en') return messages[key][at];
+    if (at === 'hi' || at === 'en') return { text: messages[key][at], own: at === lang };
     const text = CATALOGS.get(at)?.[key];
-    if (text) return text;
+    if (text) return { text, own: at === lang };
     at = DEALER_LANGUAGES[at].fallback;
   }
-  return messages[key].en;
+  return { text: messages[key].en, own: false };
 }
 
 /** Translate a catalog key for an explicit language (use outside React). */
 export function translate(lang: Lang, key: MessageKey, vars?: TVars): string {
-  return interpolate(textFor(lang, key), vars, isRtl(lang));
+  const { text, own } = textFor(lang, key);
+  if (!isRtl(lang)) return interpolate(text, vars);
+  // A line that fell back to English inside a right-to-left screen is one left-to-right unit
+  // ("6 to do today" must not read "to do today 6"): isolate the whole sentence, not its values.
+  if (!own && !/[\u0590-\u08FF]/.test(text)) return `\u2066${interpolate(text, vars)}\u2069`;
+  return interpolate(text, vars, true);
 }
 
 /**
