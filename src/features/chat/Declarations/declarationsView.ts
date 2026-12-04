@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import type { MessageKey, TFunction } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import { ImageRejected } from '@/lib/squeezeImage';
 import {
   WASHROOM_PHOTO_SLOTS,
@@ -185,32 +186,6 @@ export function nextDueDay(view: DeclarationsView): string | null {
   return formatDmy(view.nextWashroomDueDay);
 }
 
-/**
- * What the server says, word for word, when it turns an owner's answer away, mapped to
- * the box's own words. The server answers these in English only; the box speaks Hindi
- * first, so each one has a line in both languages (`chat.decl*`). Matched on the
- * server's sentence with its spacing tidied, not on its status, because several quite
- * different refusals share one status.
- */
-const KNOWN_REFUSALS: ReadonlyArray<readonly [string, MessageKey]> = [
-  ['MDG is not waiting for washroom photos from this outlet right now.', 'chat.declNotWanted'],
-  ['The photos have already been sent. MDG is filing the declaration.', 'chat.declAlreadySent'],
-  [
-    'MDG could not file the last declaration and the team is looking into it. Nothing is needed from you yet.',
-    'chat.declFailed',
-  ],
-  [
-    'Send both photos first, one from outside and one from inside the washroom.',
-    'chat.declSendBoth',
-  ],
-  [
-    'Please confirm that the photos were taken today of your own washroom, then send them.',
-    'chat.declSayFresh',
-  ],
-  ['The declarations service is not switched on for this outlet.', 'chat.declOff'],
-  ['That just changed. Try again.', 'chat.declChanged'],
-];
-
 const tidy = (words: string) => words.replace(/\s+/g, ' ').trim();
 
 /** Words the server already wrote for this box's reader: Hindi first, with the English after. */
@@ -250,8 +225,9 @@ export function declarationsErrorText(
     if (err.status >= 400 && err.status < 500) {
       const words = tidy(err.message);
       if (words && hasHindi(words)) return words;
-      const known = KNOWN_REFUSALS.find(([english]) => english === words);
-      if (known) return t(known[1]);
+      // The server's English refusals each have a line in the reader's language (`refusals.ts`).
+      const known = refusalLine(err, t);
+      if (known) return known;
       if (err.status === 409) return t('chat.declChanged');
     }
   }

@@ -4,6 +4,7 @@ import * as React from 'react';
 import { Alert, Block, CardBox, CardPending, LinkButton, Note, SaveButton } from '@/features/setup/CardParts';
 import { ApiError } from '@/lib/api';
 import { useLang, useT } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import { sayIn, type DsrMonthTotalDoubt, type DsrMonthTotalView, type SomeDealerWords } from '@dk/shared/types';
 
 import { useDsrMonthTotal, useSaveDsrMonthTotal } from './useDsrMonthTotal';
@@ -214,9 +215,12 @@ function Box({ view }: { view: DsrMonthTotalView }) {
 
         {save.isError ? (
           <Alert>
-            {save.error instanceof ApiError && save.error.status >= 400 && save.error.status < 500 && save.error.message
-              ? save.error.message
-              : t('outletDetails.saveFailed')}
+            {refusalLine(save.error, t, (name, raw) =>
+              name === 'fuel' ? say(view.fuels.find((f) => f.label.en === raw)?.label) || raw : raw,
+            ) ??
+              (save.error instanceof ApiError && save.error.status >= 400 && save.error.status < 500 && save.error.message
+                ? save.error.message
+                : t('outletDetails.saveFailed'))}
           </Alert>
         ) : null}
 

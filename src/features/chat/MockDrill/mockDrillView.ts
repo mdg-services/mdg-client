@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import type { TFunction } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import type { Lang } from '@/store/lang';
 import { PhotoRejected } from '@/lib/uploadMockDrillPhoto';
 import type {
@@ -173,7 +174,12 @@ export function mockDrillErrorText(err: unknown, t: TFunction, what: 'answer' | 
   if (err instanceof ApiError) {
     if (err.status === 429) return t('chat.portalRateLimited');
     const words = err.message.trim();
-    if (err.status >= 400 && err.status < 500 && words) return words;
+    if (err.status >= 400 && err.status < 500) {
+      // A sentence the app knows is said in the reader's language; any other is shown as sent.
+      const known = refusalLine(err, t);
+      if (known) return known;
+      if (words) return words;
+    }
   }
   return what === 'photo' ? t('chat.duOtpFileFailed') : t('chat.portalSaveFailed');
 }

@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import type { TFunction } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import { PhotoRejected } from '@/lib/uploadMockDrillPhoto';
 import type { WorkPermitDealerView, WorkPermitsMeView } from '@dk/shared/types';
 
@@ -54,7 +55,12 @@ export function workPermitsErrorText(err: unknown, t: TFunction, what: 'answer' 
   if (err instanceof ApiError) {
     if (err.status === 429) return t('chat.portalRateLimited');
     const words = err.message.trim();
-    if (what !== 'file' && err.status >= 400 && err.status < 500 && err.status !== 409 && words) return words;
+    if (what !== 'file' && err.status >= 400 && err.status < 500 && err.status !== 409) {
+      // A sentence the app knows is said in the reader's language; any other is shown as sent.
+      const known = refusalLine(err, t);
+      if (known) return known;
+      if (words) return words;
+    }
   }
   if (what === 'file') return t('chat.workPermitFileFailed');
   return what === 'photo' ? t('chat.duOtpFileFailed') : t('chat.portalSaveFailed');

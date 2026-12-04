@@ -14,6 +14,7 @@ import {
 
 import { hl } from './i18n.hl';
 import { plannerMessages } from './i18n.planner';
+import { refusalMessages } from './i18n.refusals';
 
 /**
  * Tiny, framework-free i18n for the dealer app (ADR 0008).
@@ -3334,6 +3335,9 @@ export const messages = {
 
   /* ── New Pump Guide (ADR 0058): its own file, see i18n.planner.ts ───── */
   ...plannerMessages,
+
+  /* ── The server's plain-English refusals in seven flows: see i18n.refusals.ts ── */
+  ...refusalMessages,
 } satisfies Record<string, LangMessage>;
 
 /** Every catalog key. Passing anything else to `t()` is a compile error. */

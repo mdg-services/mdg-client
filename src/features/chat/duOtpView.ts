@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import type { MessageKey, TFunction } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import { PaperRejected } from '@/lib/uploadDuOtpPaper';
 import type {
   DuOtpEntryView,
@@ -193,7 +194,12 @@ export function duOtpErrorText(err: unknown, t: TFunction, what: 'answer' | 'pap
   if (err instanceof ApiError) {
     if (err.status === 429) return t('chat.portalRateLimited');
     const words = err.message.trim();
-    if (err.status >= 400 && err.status < 500 && words) return words;
+    if (err.status >= 400 && err.status < 500) {
+      // A sentence the app knows is said in the reader's language; any other is shown as sent.
+      const known = refusalLine(err, t);
+      if (known) return known;
+      if (words) return words;
+    }
   }
   return what === 'paper' ? t('chat.duOtpFileFailed') : t('chat.portalSaveFailed');
 }

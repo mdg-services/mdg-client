@@ -4,7 +4,8 @@ import * as React from 'react';
 import { Alert, Block, CardBox, CardPending, LinkButton, Note, SaveButton } from '@/features/setup/CardParts';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { useLang, useT } from '@/lib/i18n';
+import { useLang, useT, type TFunction } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import type { Lang } from '@/store/lang';
 import type {
   OutletDetailValue,
@@ -62,7 +63,16 @@ export function OutletDetailsCard() {
 }
 
 /** The server's words for a refused save when it gave plain ones; ours otherwise. */
-function saveErrorText(err: unknown, fallback: string): string {
+function saveErrorText(
+  err: unknown,
+  fallback: string,
+  t: TFunction,
+  labelOf: (englishLabel: string) => string,
+): string {
+  // A refusal the app knows is said in the reader's language, with the question named in the
+  // reader's words; any other plain sentence from the server is shown as sent.
+  const known = refusalLine(err, t, (name, raw) => (name === 'name' ? labelOf(raw) : raw));
+  if (known && err instanceof ApiError && err.status !== 401 && err.status !== 403) return known;
   if (
     err instanceof ApiError &&
     err.status >= 400 &&
@@ -197,7 +207,12 @@ function Form({ view }: { view: OutletDetailsView }) {
         })}
 
         {save.isError ? (
-          <Alert>{saveErrorText(save.error, t('outletDetails.saveFailed'))}</Alert>
+          <Alert>
+            {saveErrorText(save.error, t('outletDetails.saveFailed'), t, (en) => {
+              const q = view.questions.find((x) => x.label.en === en);
+              return q ? pickWords(q.label, lang) : en;
+            })}
+          </Alert>
         ) : null}
         {justSaved && !save.isError ? <SavedLine /> : null}
 

@@ -5,6 +5,7 @@
  */
 import type { MessageKey } from './i18n';
 import { plannerHl } from './i18n.planner';
+import { refusalHl } from './i18n.refusals';
 
 export const hl: Readonly<Record<MessageKey, string>> = {
   'common.loading': 'Load ho raha hai…',
@@ -1620,4 +1621,5 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'chat.workPermitMoreTime': 'Nahin, aur time chahiye',
   // New Pump Guide (ADR 0058): its own file, see i18n.planner.ts.
   ...plannerHl,
+  ...refusalHl,
 };

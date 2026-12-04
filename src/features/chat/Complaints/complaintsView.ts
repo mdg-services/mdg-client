@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import type { TFunction } from '@/lib/i18n';
+import { refusalLine } from '@/lib/refusals';
 import type { ComplaintDealerView, ComplaintsMeView, ComplaintStep } from '@dk/shared/types';
 
 /**
@@ -81,7 +82,12 @@ export function complaintsErrorText(err: unknown, t: TFunction): string {
   if (err instanceof ApiError) {
     if (err.status === 429) return t('chat.portalRateLimited');
     const words = err.message.trim();
-    if (err.status >= 400 && err.status < 500 && err.status !== 409 && words) return words;
+    if (err.status >= 400 && err.status < 500 && err.status !== 409) {
+      // A sentence the app knows is said in the reader's language; any other is shown as sent.
+      const known = refusalLine(err, t);
+      if (known) return known;
+      if (words) return words;
+    }
   }
   return t('chat.portalSaveFailed');
 }
