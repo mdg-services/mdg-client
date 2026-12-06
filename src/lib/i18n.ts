@@ -3333,6 +3333,27 @@ export const messages = {
   'chat.workPermitYesDone': { en: 'Yes, the work is done', hi: 'हाँ, काम हो गया' },
   'chat.workPermitMoreTime': { en: 'No, more time is needed', hi: 'नहीं, और समय चाहिए' },
 
+  /* ── Darpan: the form that collects consenting people's names and mobile numbers ── */
+  'common.loadingShort': { en: 'Loading', hi: 'लोड हो रहा है' },
+  'darpan.title': { en: 'Add consenting people', hi: 'सहमति देने वाले लोगों को जोड़िए' },
+  'darpan.uniqueMobile': {
+    en: 'A mobile number can be used only once for this outlet.',
+    hi: 'एक मोबाइल नंबर इस आउटलेट के लिए सिर्फ़ एक बार इस्तेमाल हो सकता है।',
+  },
+  'darpan.name': { en: 'Name', hi: 'नाम' },
+  'darpan.namePlaceholder': { en: 'Full name', hi: 'पूरा नाम' },
+  'darpan.nameN': { en: 'Name {n}', hi: 'नाम {n}' },
+  'darpan.mobile': { en: 'Mobile number', hi: 'मोबाइल नंबर' },
+  'darpan.mobilePlaceholder': { en: '10-digit number', hi: '10 अंकों का नंबर' },
+  'darpan.mobileN': { en: 'Mobile number {n}', hi: 'मोबाइल नंबर {n}' },
+  'darpan.removeN': { en: 'Remove person {n}', hi: 'व्यक्ति {n} को हटाइए' },
+  'darpan.addAnother': { en: 'Add another', hi: 'एक और जोड़िए' },
+  'darpan.send': { en: 'Send entries', hi: 'एंट्री भेजिए' },
+  'darpan.sent': {
+    en: 'Entries sent. MDG will submit up to today’s limit and carry the rest forward.',
+    hi: 'एंट्री भेज दी गई हैं। MDG आज की सीमा तक जमा करेगा और बाक़ी आगे बढ़ा देगा।',
+  },
+
   /* ── New Pump Guide (ADR 0058): its own file, see i18n.planner.ts ───── */
   ...plannerMessages,
 

@@ -2,6 +2,7 @@ import { Plus, Send, X } from 'lucide-react';
 import * as React from 'react';
 
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 
 interface DarpanEntryFormProps {
   messageId: string;
@@ -18,6 +19,7 @@ let nextRowId = 1;
 
 /** Repeatable name/mobile intake rows for the Darpan prompt. */
 export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
+  const t = useT();
   const [rows, setRows] = React.useState<EntryRow[]>([{ id: nextRowId++, name: '', phone: '' }]);
   const [submitted, setSubmitted] = React.useState(false);
 
@@ -37,7 +39,7 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
   if (submitted) {
     return (
       <div className="mt-2 rounded-lg border border-wa-divider bg-black/[0.03] px-3 py-2 text-meta text-wa-meta">
-        Entries sent. MDG will submit up to today’s limit and carry the rest forward.
+        {t('darpan.sent')}
       </div>
     );
   }
@@ -49,40 +51,40 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
       onPointerDown={(event) => event.stopPropagation()}
       className="mt-2 flex flex-col gap-2 rounded-lg border border-wa-divider bg-black/[0.03] p-2"
     >
-      <div className="text-meta font-medium text-text">Add consenting people</div>
+      <div className="text-meta font-medium text-text">{t('darpan.title')}</div>
       <div className="text-micro leading-snug text-wa-meta">
-        A mobile number can be used only once for this outlet.
+        {t('darpan.uniqueMobile')}
       </div>
       {rows.map((row, index) => (
         <div key={row.id} className="flex items-end gap-1.5">
           <label className="min-w-0 flex-1 text-micro text-wa-meta">
-            Name
+            {t('darpan.name')}
             <input
               data-no-swipe
-              aria-label={`Name ${index + 1}`}
+              aria-label={t('darpan.nameN', { n: index + 1 })}
               value={row.name}
               onChange={(event) => update(row.id, 'name', event.target.value)}
               className="mt-0.5 h-9 w-full rounded-md border border-wa-divider bg-wa-in px-2 text-body text-text outline-none focus:border-wa-accent"
-              placeholder="Full name"
+              placeholder={t('darpan.namePlaceholder')}
             />
           </label>
           <label className="min-w-0 flex-1 text-micro text-wa-meta">
-            Mobile number
+            {t('darpan.mobile')}
             <input
               data-no-swipe
-              aria-label={`Mobile number ${index + 1}`}
+              aria-label={t('darpan.mobileN', { n: index + 1 })}
               inputMode="tel"
               value={row.phone}
               onChange={(event) => update(row.id, 'phone', event.target.value)}
               className="mt-0.5 h-9 w-full rounded-md border border-wa-divider bg-wa-in px-2 text-body text-text outline-none focus:border-wa-accent"
-              placeholder="10-digit number"
+              placeholder={t('darpan.mobilePlaceholder')}
             />
           </label>
           {rows.length > 1 ? (
             <button
               type="button"
               data-no-swipe
-              aria-label={`Remove person ${index + 1}`}
+              aria-label={t('darpan.removeN', { n: index + 1 })}
               onClick={() => setRows((current) => current.filter((item) => item.id !== row.id))}
               className="mb-0.5 flex size-9 shrink-0 items-center justify-center rounded-md text-wa-meta hover:bg-black/[0.06]"
             >
@@ -101,7 +103,7 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
           className="flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md border border-wa-divider px-2 text-meta font-medium text-wa-accent-strong active:bg-black/[0.06]"
         >
           <Plus width={16} strokeWidth={2} />
-          Add another
+          {t('darpan.addAnother')}
         </button>
         <button
           type="submit"
@@ -115,7 +117,7 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
           )}
         >
           <Send width={15} strokeWidth={2} />
-          Send entries
+          {t('darpan.send')}
         </button>
       </div>
     </form>

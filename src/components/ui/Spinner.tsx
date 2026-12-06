@@ -1,6 +1,7 @@
 import { Loader2 } from 'lucide-react';
 
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 
 export function Spinner({
   size = 16,
@@ -9,13 +10,14 @@ export function Spinner({
   size?: number;
   className?: string;
 }) {
+  const t = useT();
   return (
     <Loader2
       width={size}
       height={size}
       strokeWidth={1.75}
       className={cn('animate-spin', className)}
-      aria-label="Loading"
+      aria-label={t('common.loadingShort')}
     />
   );
 }

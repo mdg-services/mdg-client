@@ -1,8 +1,11 @@
 import { cleanup, fireEvent, render, screen } from '@testing-library/react';
-import { afterEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+
+import { useLangStore } from '@/store/lang';
 
 import { DarpanEntryForm } from './DarpanEntryForm';
 
+beforeEach(() => useLangStore.setState({ lang: 'en' }));
 afterEach(cleanup);
 
 describe('Darpan entry form', () => {
@@ -31,5 +34,17 @@ describe('Darpan entry form', () => {
       'prompt-1',
     );
     expect(screen.getByText(/Entries sent/)).toBeInTheDocument();
+  });
+
+  it('reads in the dealer’s language, Hindi and Hinglish included', () => {
+    useLangStore.setState({ lang: 'hi' });
+    render(<DarpanEntryForm messageId="prompt-1" onSubmit={vi.fn()} />);
+    expect(screen.getByText('सहमति देने वाले लोगों को जोड़िए')).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'एक और जोड़िए' })).toBeInTheDocument();
+    cleanup();
+    useLangStore.setState({ lang: 'hl' });
+    render(<DarpanEntryForm messageId="prompt-1" onSubmit={vi.fn()} />);
+    expect(screen.getByText('Sahmati dene wale logon ko jodiye')).toBeInTheDocument();
+    expect(screen.getByRole('textbox', { name: 'Naam 1' })).toBeInTheDocument();
   });
 });
