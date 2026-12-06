@@ -531,19 +531,20 @@ describe('MessageBubble — the bubble itself', () => {
     expect(time.closest('.absolute')?.className).toContain('bottom-');
   });
 
-  it('puts the time where English words end, even on a right-to-left page', () => {
-    document.documentElement.dir = 'rtl';
-    try {
-      const english = renderBubble(makeMessage({ senderId: 'x', body: 'Please send the photo.' }), false);
-      const time = screen.getByText(/^12:0\d/);
-      expect(time.closest('.absolute')?.className).toContain('right-[8px]');
-      expect(english.container.querySelector('[dir="ltr"].whitespace-pre-wrap')).not.toBeNull();
-      english.unmount();
-      renderBubble(makeMessage({ senderId: 'x', body: 'براہ کرم فوٹو بھیجیں۔' }), false);
-      expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('end-[8px]');
-    } finally {
-      document.documentElement.dir = 'ltr';
-    }
+  it('puts the time where English words end on an Urdu page, and changes nothing on any other', () => {
+    // A left-to-right page: no direction attribute, the time at the end corner, exactly as always.
+    const plain = renderBubble(makeMessage({ senderId: 'x', body: 'Please send the photo.' }), false);
+    expect(plain.container.querySelector('.whitespace-pre-wrap')?.hasAttribute('dir')).toBe(false);
+    expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('end-[8px]');
+    plain.unmount();
+    // An Urdu page: English words read left to right and the time sits at their end; Urdu words keep the end corner.
+    useLangStore.setState({ lang: 'ur', explicit: false });
+    const english = renderBubble(makeMessage({ senderId: 'x', body: 'Please send the photo.' }), false);
+    expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('right-[8px]');
+    expect(english.container.querySelector('[dir="ltr"].whitespace-pre-wrap')).not.toBeNull();
+    english.unmount();
+    renderBubble(makeMessage({ senderId: 'x', body: 'براہ کرم فوٹو بھیجیں۔' }), false);
+    expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('end-[8px]');
   });
 
   it('keeps the words clear of the time with a trailing spacer, wider for mine (it holds ticks)', () => {

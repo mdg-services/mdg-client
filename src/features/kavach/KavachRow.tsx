@@ -5,6 +5,7 @@ import { PhotoThumb } from '@/components/PhotoViewer';
 import { Button, Spinner } from '@/components/ui';
 import { StatusBadge } from '@/features/reports/StatusBadge';
 import { useLang, useT } from '@/lib/i18n';
+import { useAutoDir } from '@/lib/useAutoDir';
 import type { KavachDealerItem } from '@dk/shared/types';
 
 import {
@@ -38,6 +39,7 @@ export interface KavachRowProps {
  */
 export function KavachRow({ item, section, send, onCamera, onChoose, onSheet, onRetry, onOpen }: KavachRowProps) {
   const t = useT();
+  const autoDir = useAutoDir();
   const lang = useLang();
   const title = titleOf(item, lang);
   const line = lineOf(item, section, lang);
@@ -148,9 +150,9 @@ export function KavachRow({ item, section, send, onCamera, onChoose, onSheet, on
           onClick={() => onOpen(item)}
           className="flex min-h-12 min-w-0 flex-1 flex-col items-start gap-1 text-start"
         >
-          <span dir="auto" className="break-words text-subheading text-text">{title}</span>
-          {line ? <span dir="auto" className="break-words text-body text-text-muted">{line}</span> : null}
-          {who ? <span dir="auto" className="break-words text-body font-medium text-text">{who}</span> : null}
+          <span dir={autoDir} className="break-words text-subheading text-text">{title}</span>
+          {line ? <span dir={autoDir} className="break-words text-body text-text-muted">{line}</span> : null}
+          {who ? <span dir={autoDir} className="break-words text-body font-medium text-text">{who}</span> : null}
           {tag ? <StatusBadge status={tag.status} lang={lang} word={tag.word} className="mt-0.5 w-fit" /> : null}
         </button>
         {section === 'waiting' && item.thumbUrl ? <PhotoThumb url={item.thumbUrl} label={t('kavach.photoAlt')} /> : null}

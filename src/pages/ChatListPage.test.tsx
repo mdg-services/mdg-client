@@ -238,8 +238,8 @@ describe('ChatListPage — a row', () => {
     h.result = loaded([support({ lastMessageAt: at(14, 9, 5) })]);
     renderList();
     expect(screen.getByText('9:05 am')).toBeInTheDocument();
-    // The time reads in its own direction, so "9:05 am" never turns into "am 9:05" in an Urdu row.
-    expect(screen.getByText('9:05 am')).toHaveAttribute('dir', 'auto');
+    // A left-to-right page draws no direction attribute at all (only Urdu gets them: see useAutoDir.test).
+    expect(screen.getByText('9:05 am')).not.toHaveAttribute('dir');
   });
 
   it('shows yesterday as a word, the last week as a weekday, older as day/month/year', () => {

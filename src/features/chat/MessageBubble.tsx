@@ -13,8 +13,8 @@ import { sayWords } from '@/features/reports/types';
 import { SetupCard, isRetiredSetupCard, setupCardHasBody } from '@/features/setup/SetupCard';
 import { YourVideosCard } from '@/features/yourVideos/YourVideosCard';
 import { cn } from '@/lib/cn';
-import { isRtlPage } from '@/lib/dir';
 import { textDirOf } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useAutoDir';
 import { dateLocale } from '@/lib/dateText';
 import type { AttachmentSource } from '@/lib/downloadAttachment';
 import { isEmbedded } from '@/lib/embedMode';
@@ -676,7 +676,9 @@ export const MessageBubble = React.memo(function MessageBubble({
       hasSetupBody);
 
   const time = formatTime(message.createdAt, lang);
-  const textDir = textDirOf(body ?? undefined);
+  // Only a right-to-left page gets the direction fixes: every other page draws the markup it always drew.
+  const rtlPage = useIsRtlLang();
+  const textDir = rtlPage ? textDirOf(body ?? undefined) : undefined;
   const meta = (overlay: boolean) => (
     <span
       className={cn(
@@ -899,12 +901,8 @@ export const MessageBubble = React.memo(function MessageBubble({
             <span
               className={cn(
                 'absolute bottom-[5px]',
-                // Only when the words read against the page's own direction (English in an Urdu chat).
-                hasBody && textDir && (textDir === 'rtl') !== isRtlPage()
-                  ? textDir === 'ltr'
-                    ? 'right-[8px]'
-                    : 'left-[8px]'
-                  : 'end-[8px]',
+                // Only on a right-to-left page, for words that read left to right (English in an Urdu chat).
+                hasBody && textDir === 'ltr' ? 'right-[8px]' : 'end-[8px]',
               )}
             >
               {meta(false)}

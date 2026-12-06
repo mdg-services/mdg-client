@@ -13,6 +13,7 @@ import { afterOverlayCloses } from '@/lib/afterOverlayCloses';
 import { cn } from '@/lib/cn';
 import { useAttachmentDownload } from '@/lib/downloadAttachment';
 import { useLang, useT } from '@/lib/i18n';
+import { useAutoDir } from '@/lib/useAutoDir';
 import { QUICK_REACTIONS, type Attachment, type Message, type OutletSetupView } from '@dk/shared/types';
 
 import { askViewOf } from './askView';
@@ -188,6 +189,7 @@ export function MessageList({
   onAskAnswer,
 }: MessageListProps) {
   const t = useT();
+  const autoDir = useAutoDir();
   const lang = useLang();
   const toast = useToast();
   const download = useAttachmentDownload();
@@ -854,7 +856,7 @@ export function MessageList({
                     onClick={() => onQuickAction(label)}
                     // Each chip reads in its own direction: an English chip in an Urdu chat is not
                     // right-aligned with its full stop jumping to the wrong side.
-                    dir="auto"
+                    dir={autoDir}
                     className="rounded-full bg-wa-chip px-3.5 py-1.5 text-meta text-wa-chip-text shadow-[0_1px_0.5px_rgba(11,20,26,0.13)] active:bg-wa-row-active"
                   >
                     {label}

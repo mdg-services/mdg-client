@@ -17,6 +17,7 @@ import { cn } from '@/lib/cn';
 import { dirSign } from '@/lib/dir';
 import { errorName } from '@/lib/errors';
 import { useT } from '@/lib/i18n';
+import { useAutoDir } from '@/lib/useAutoDir';
 import { imageAccept } from '@/lib/imageAccept';
 import { micDiagnostics } from '@/lib/micDiagnostics';
 import {
@@ -393,6 +394,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
   handleRef,
 ) {
   const t = useT();
+  const autoDir = useAutoDir();
   const toast = useToast();
   const [text, setText] = React.useState(initialText ?? '');
   // Documents waiting to go — a chip each, above the box. (Photos do not wait
@@ -1894,7 +1896,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
               // beside the box has already turned into Send by the time the
               // keyboard would have finished animating in.
               onClick={() => setText(label)}
-              dir="auto"
+              dir={autoDir}
               className="shrink-0 rounded-full border border-wa-divider bg-wa-chip px-3.5 py-1.5 text-meta text-wa-bubble-text shadow-sm active:bg-wa-row-active"
             >
               {label}

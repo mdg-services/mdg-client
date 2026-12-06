@@ -4,6 +4,7 @@ import { pctOf, todayOf } from '@/features/kavach/kavachView';
 import { StatusBadge } from '@/features/reports/StatusBadge';
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
+import { useAutoDir } from '@/lib/useAutoDir';
 import type { KavachDealerView } from '@dk/shared/types';
 
 import { TILE_RULE, tileValueStyle } from './PumpTile';
@@ -15,6 +16,7 @@ import { TILE_RULE, tileValueStyle } from './PumpTile';
  */
 export function KavachTile({ view, onOpen }: { view: KavachDealerView; onOpen: () => void }) {
   const t = useT();
+  const autoDir = useAutoDir();
   const lang = useLang();
   const pct = pctOf(view);
   // Today's jobs, the same count as the tab's badge and sentence (a late job is always today's).
@@ -48,7 +50,7 @@ export function KavachTile({ view, onOpen }: { view: KavachDealerView; onOpen: (
         >
           {value}
         </span>
-        <span dir="auto" className="mt-1 break-words text-meta text-text-muted">{sub}</span>
+        <span dir={autoDir} className="mt-1 break-words text-meta text-text-muted">{sub}</span>
         {late > 0 ? (
           <span className="mt-auto pt-2">
             <StatusBadge status="problem" lang={lang} word={t('kavach.tag.late')} />
