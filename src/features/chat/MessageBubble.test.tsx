@@ -531,6 +531,21 @@ describe('MessageBubble — the bubble itself', () => {
     expect(time.closest('.absolute')?.className).toContain('bottom-');
   });
 
+  it('puts the time where English words end, even on a right-to-left page', () => {
+    document.documentElement.dir = 'rtl';
+    try {
+      const english = renderBubble(makeMessage({ senderId: 'x', body: 'Please send the photo.' }), false);
+      const time = screen.getByText(/^12:0\d/);
+      expect(time.closest('.absolute')?.className).toContain('right-[8px]');
+      expect(english.container.querySelector('[dir="ltr"].whitespace-pre-wrap')).not.toBeNull();
+      english.unmount();
+      renderBubble(makeMessage({ senderId: 'x', body: 'براہ کرم فوٹو بھیجیں۔' }), false);
+      expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('end-[8px]');
+    } finally {
+      document.documentElement.dir = 'ltr';
+    }
+  });
+
   it('keeps the words clear of the time with a trailing spacer, wider for mine (it holds ticks)', () => {
     const theirs = renderBubble(makeMessage({ body: 'ok' }), false);
     expect(theirs.container.querySelector('span[aria-hidden].inline-block')!.className).toContain(

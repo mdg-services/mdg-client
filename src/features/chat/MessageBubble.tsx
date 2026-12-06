@@ -13,6 +13,8 @@ import { sayWords } from '@/features/reports/types';
 import { SetupCard, isRetiredSetupCard, setupCardHasBody } from '@/features/setup/SetupCard';
 import { YourVideosCard } from '@/features/yourVideos/YourVideosCard';
 import { cn } from '@/lib/cn';
+import { isRtlPage } from '@/lib/dir';
+import { textDirOf } from '@/lib/textDir';
 import { dateLocale } from '@/lib/dateText';
 import type { AttachmentSource } from '@/lib/downloadAttachment';
 import { isEmbedded } from '@/lib/embedMode';
@@ -674,6 +676,7 @@ export const MessageBubble = React.memo(function MessageBubble({
       hasSetupBody);
 
   const time = formatTime(message.createdAt, lang);
+  const textDir = textDirOf(body ?? undefined);
   const meta = (overlay: boolean) => (
     <span
       className={cn(
@@ -799,7 +802,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           {hasBody && !announcement && !fuelCard ? (
             <div
               // An English line in an Urdu chat (or the reverse) reads from its own side.
-              dir="auto"
+              dir={textDir}
               className={cn(
                 // NOT selectable: long-press selects the message (Copy lives in
                 // the bar above), so the browser's text-selection long-press
@@ -892,7 +895,20 @@ export const MessageBubble = React.memo(function MessageBubble({
             </div>
           ) : null}
           {!metaInFlow && !timeOnPicture ? (
-            <span className="absolute bottom-[5px] end-[8px]">{meta(false)}</span>
+            // The time sits where the last line of words ends: the right for English words, the left for Urdu.
+            <span
+              className={cn(
+                'absolute bottom-[5px]',
+                // Only when the words read against the page's own direction (English in an Urdu chat).
+                hasBody && textDir && (textDir === 'rtl') !== isRtlPage()
+                  ? textDir === 'ltr'
+                    ? 'right-[8px]'
+                    : 'left-[8px]'
+                  : 'end-[8px]',
+              )}
+            >
+              {meta(false)}
+            </span>
           ) : null}
         </div>
 

@@ -48,7 +48,7 @@ export function KavachTile({ view, onOpen }: { view: KavachDealerView; onOpen: (
         >
           {value}
         </span>
-        <span className="mt-1 break-words text-meta text-text-muted">{sub}</span>
+        <span dir="auto" className="mt-1 break-words text-meta text-text-muted">{sub}</span>
         {late > 0 ? (
           <span className="mt-auto pt-2">
             <StatusBadge status="problem" lang={lang} word={t('kavach.tag.late')} />
