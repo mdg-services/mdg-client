@@ -1705,4 +1705,14 @@ export const mr: Readonly<Partial<Record<MessageKey, string>>> = {
   'switch.notFinished':
     'बदल पूर्ण झाला नाही. तुमचा Kavach Shuruaat ऑटोपे आधीच बंद झाला आहे. एका मिनिटाने "आता बदला" पुन्हा दाबा.',
   'switch.alreadySwitched': 'हे खाते आधीच Dealer Kavach वर गेले आहे. ॲप बंद करा आणि पुन्हा उघडा.',
+  'profile.photoAdd': 'फोटो जोडा',
+  'profile.photoChange': 'फोटो बदला',
+  'profile.photoRemove': 'फोटो हटवा',
+  'profile.photoSaved': 'फोटो बदलला',
+  'profile.photoRemoved': 'फोटो हटवला',
+  'profile.photoFailed': 'फोटो सेव्ह करता आला नाही. कृपया पुन्हा प्रयत्न करा.',
+  'profile.photoBadType': 'फोटो निवडा (JPEG, PNG किंवा WebP, जास्तीत जास्त 5 MB).',
+  'chat.duOtpTitle': 'DU OTP पोचपावती',
+  'newPump.introFree':
+    'पेट्रोल पंप सुरू करण्याबद्दल काहीही विचारा: जमीन, अंतर, परवाने, डीलर कसे निवडले जातात, बांधकाम आणि सुरू करणे. उत्तरे अधिकृत नियमपुस्तिकांमधून मिळतात.',
 };
