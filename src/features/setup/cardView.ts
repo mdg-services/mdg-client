@@ -1,7 +1,7 @@
 import { collatorLocale, momentWords } from '@/lib/dateText';
 import { pick } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
-import { GST_STATES, GST_STATE_NAMES_OR, cleanGstin, isGstin } from '@dk/shared';
+import { GST_STATES, GST_STATE_NAMES_OR, cleanGstin, isGstin, overlayWord } from '@dk/shared';
 import { OIL_COMPANY_NAMES, type OilCompanyId, type SetupStage } from '@dk/shared/types';
 
 /**
@@ -103,7 +103,8 @@ export const GST_STATE_HI: Readonly<Record<string, string>> = {
  */
 export function stateLabel(code: string, lang: Lang): string {
   const en = GST_STATES[code] ?? code;
-  if (lang !== 'hi' && lang !== 'or') return en;
+  // Hinglish reads English; a language written through the words overlay reads the line for the English name.
+  if (lang !== 'hi' && lang !== 'or') return lang === 'hl' || lang === 'en' ? en : (overlayWord(lang, en) ?? en);
   const own = lang === 'or' ? GST_STATE_NAMES_OR[code] : GST_STATE_HI[code];
   return own ? `${own} (${en})` : en;
 }

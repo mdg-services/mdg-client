@@ -1,4 +1,5 @@
 import { ApiError } from '@/lib/api';
+import { overlayWord } from '@dk/shared';
 import type { TFunction } from '@/lib/i18n';
 import { refusalLine } from '@/lib/refusals';
 import type { Lang } from '@/store/lang';
@@ -80,14 +81,45 @@ const SCENARIO_GLOSS_OR: Readonly<Record<string, string>> = {
 };
 
 /**
+ * The same glosses as plain English sentences. English and Hinglish readers never see them (they
+ * read the portal's own English); they are the line a language written through the words overlay
+ * translates, so every language but Hindi and Odia has an English sentence to key on.
+ */
+const SCENARIO_GLOSS_EN: Readonly<Record<string, string>> = {
+  e1: 'Oil leaking from a flange, pipe or valve',
+  e2: 'Leak from a pinhole in a pipe',
+  e3: 'Leak because of a faulty gasket',
+  e4: 'Oil spilling from the storage tank while unloading',
+  e6: 'Damage caused by rust',
+  e8: 'Fault in the road tanker',
+  e9: 'A pipe bursting completely',
+  e12: 'Outside crowd creating a disturbance or forcing its way in',
+  e13: 'Natural disaster such as an earthquake or flood',
+  e14: 'Sabotage, bomb blast, threat',
+  e15: 'Fire while unloading from the tanker',
+  e16: 'Oil spill while unloading from the tanker',
+  e17: 'Electrical fire in the panel',
+  e18: 'Electrical fire in the DU',
+  e19: 'Electrical fire in the sales building',
+  e20: 'Electric shock to staff or a contract worker',
+  e21: 'Fire in a customer’s vehicle',
+  e22: 'Fall from a height',
+  e23: 'Vehicle hits the DU, leak only',
+  e24: 'Vehicle hits the DU, leak and fire',
+  e25: 'Vehicle hits a staff member',
+};
+
+/**
  * The gloss for a scenario id in the reader's language, or null where there is none
  * (and always for English and Hinglish, who read the portal's own English). Hindi is
- * the default: the function predates the other languages.
+ * the default: the function predates the other languages. A language written through the
+ * words overlay reads the line written for the English gloss, and nothing until one exists.
  */
 export function scenarioGloss(id: string, lang: Lang = 'hi'): string | null {
   if (lang === 'or') return SCENARIO_GLOSS_OR[id] ?? null;
   if (lang === 'hi') return SCENARIO_GLOSS_HI[id] ?? null;
-  return null;
+  if (lang === 'hl' || lang === 'en') return null;
+  return overlayWord(lang, SCENARIO_GLOSS_EN[id]) ?? null;
 }
 
 /**
