@@ -168,3 +168,30 @@ describe('a button named inside a refusal is the live name of that button, in ea
     expect(says('err.declOldPhoto', 'chat.declReuse')).toBe(true);
   });
 });
+
+describe('the declarations box keeps its translated generic line where a language has no line of its own', () => {
+  it('Tamil, with no Tamil line for the refusal, reads the generic line, not the raw English', async () => {
+    const { registerCatalog } = await import('@/lib/i18n');
+    registerCatalog('ta', { 'chat.portalSaveFailed': 'TA-GENERIC' });
+    useLangStore.setState({ lang: 'ta', explicit: true });
+    try {
+      const t = (key: MessageKey, vars?: Record<string, string | number>) => translate('ta', key, vars);
+      const err = new ApiError(400, 'BAD_REQUEST', 'There are no photos from last time to use. Please send new photos.');
+      expect(declarationsErrorText(err, t, 'answer')).toBe('TA-GENERIC');
+      // Once Tamil has its own line for it, that line is shown.
+      registerCatalog('ta', { 'chat.portalSaveFailed': 'TA-GENERIC', 'err.declNoLast': 'TA-NO-LAST' });
+      expect(declarationsErrorText(err, t, 'answer')).toBe('TA-NO-LAST');
+    } finally {
+      registerCatalog('ta', {});
+      useLangStore.setState({ lang: 'en', explicit: false });
+    }
+  });
+});
+
+describe('Hinglish grammar', () => {
+  it('"number" takes the masculine verb', () => {
+    expect(hl['err.odTooSmall']).toMatch(/number \{min\} se kam nahi ho sakta\.$/);
+    expect(hl['err.odTooBig']).toMatch(/number \{max\} se zyada nahi ho sakta\.$/);
+    expect(Object.values(hl).filter((line) => /\bnumber\b.*\bsakti\b/.test(line))).toEqual([]);
+  });
+});

@@ -1,5 +1,5 @@
 import { ApiError } from '@/lib/api';
-import { messages, type MessageKey, type TFunction } from '@/lib/i18n';
+import { hasOwnLine, messages, type MessageKey, type TFunction } from '@/lib/i18n';
 import { useLangStore } from '@/store/lang';
 
 /**
@@ -211,7 +211,7 @@ export function refusalLine(
   err: unknown,
   t: TFunction,
   value?: (name: string, raw: string) => string,
-  options?: { exceptEnglish?: boolean },
+  options?: { exceptEnglish?: boolean; ownLineOnly?: boolean },
 ): string | null {
   if (!(err instanceof ApiError)) return null;
   // A flow that showed English readers something other than the server's sentence (the declarations
@@ -219,6 +219,9 @@ export function refusalLine(
   if (options?.exceptEnglish && useLangStore.getState().lang === 'en') return null;
   const hit = refusalOf(err.message);
   if (!hit) return null;
+  // Where a flow showed a reader something better than the raw English (the declarations box showed its
+  // translated generic line), a language with no line of its own for this key does not get the English.
+  if (options?.ownLineOnly && !hasOwnLine(useLangStore.getState().lang, hit.key)) return null;
   if (!hit.vars) return t(hit.key);
   const vars: Record<string, string> = {};
   for (const [name, raw] of Object.entries(hit.vars)) vars[name] = value ? value(name, raw) : raw;

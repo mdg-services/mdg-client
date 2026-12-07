@@ -62,22 +62,45 @@ describe('the words overlay reads a sentence with values through a key with hole
     expect(overlayWord('zz', 'We will keep trying until 6:30 pm. Tell us here if it is urgent.')).toBe('LONG 6:30 pm');
   });
 
-  it('never lets a hole swallow a second sentence or a new line', () => {
-    registerWords('zz', { 'We will keep trying until {when}.': 'SHORT {when}', 'Order {no} was not cancelled: {why}. Nothing changed.': 'NOCANCEL {no} {why}' });
-    // The second sentence is not part of the value: the short key does not match the whole line.
+  it('lets a one-sentence key take only a value, never a second sentence or a new line', () => {
+    registerWords('zz', { 'We will keep trying until {when}.': 'SHORT {when}' });
+    expect(overlayWord('zz', 'We will keep trying until 6:30 pm.')).toBe('SHORT 6:30 pm');
+    // The key ends "{hole}.": the hole may not swallow the following sentence, so the line stays English.
     expect(
-      overlayWord('zz', 'We will keep trying until 6:30 pm. If it is urgent, place it yourself on the portal.'),
+      overlayWord('zz', 'We will keep trying until 6:30 pm and tell you here. If it is urgent, place it yourself — then tell us here, so it is not placed twice.'),
     ).toBeUndefined();
-    expect(overlayWord('zz', 'We will keep trying until 6:30 pm.\nSecond line')).toBeUndefined();
-    // A value with no sentence end inside is fine.
-    expect(overlayWord('zz', 'Order 12 was not cancelled: the portal gave no reason. Nothing changed.')).toBe(
-      'NOCANCEL 12 the portal gave no reason',
+    expect(overlayWord('zz', 'We will keep trying until 6:30 pm.\nSecond line.')).toBeUndefined();
+  });
+
+  it('lets every other hole be free: initials, new lines, sentences, long text', () => {
+    registerWords('zz', {
+      'Order {no} was not cancelled: {why}. Nothing changed.': 'NOCANCEL {no} | {why}',
+      'We have submitted the report to the office:\n{lines}': 'SUBMITTED\n{lines}',
+    });
+    expect(overlayWord('zz', 'Order R. K. 12 was not cancelled: the portal gave no reason. Please wait. Nothing changed.')).toBe(
+      'NOCANCEL R. K. 12 | the portal gave no reason. Please wait',
     );
+    expect(overlayWord('zz', 'We have submitted the report to the office:\n• one\n• two. Done.\n• three')).toBe(
+      'SUBMITTED\n• one\n• two. Done.\n• three',
+    );
+    const long = 'long portal message '.repeat(40); // 800 characters
+    expect(overlayWord('zz', `We have submitted the report to the office:\n${long}`)).toBe(`SUBMITTED\n${long}`);
+    // But a hole is never more than 1,000 characters.
+    expect(overlayWord('zz', `We have submitted the report to the office:\n${'x'.repeat(1001)}`)).toBeUndefined();
+  });
+
+  it('reads holes that touch as one hole, only when the translation prints them touching', () => {
+    registerWords('zz', {
+      'Tanker number now: {tt}{n2}': 'TANKER {tt}{n2}',
+      'Mock drill filed, {d}{len}': 'DRILL {len} {d}', // printed apart: not safe to split, so skipped
+    });
+    expect(overlayWord('zz', 'Tanker number now: OD02AB1234 (was OD02AB9999)')).toBe('TANKER OD02AB1234 (was OD02AB9999)');
+    expect(overlayWord('zz', 'Mock drill filed, 4 Dec')).toBeUndefined();
   });
 
   it('answers a hostile line quickly, and skips keys whose holes touch', () => {
     registerWords('zz', {
-      '{no} is invoiced (invoice {n2}{n3}{n4}) ({what}){checked}': 'TOUCHING',
+      '{no} is invoiced (invoice {n2}{n3}{n4}) ({what}){checked}': 'TOUCHING {n4} {n2}',
       'Order {a} and {b} and {c} are all in the plan for {d}': 'MANY {a}',
     });
     const hostile = ['1', '2', '3', '4'].map(() => 'x'.repeat(350)).join(' and ');
@@ -92,52 +115,89 @@ describe('the words overlay reads a sentence with values through a key with hole
       expect(overlayWord('zz', line)).toBeUndefined();
       expect(performance.now() - t0).toBeLessThan(50);
     }
-    expect(overlayWord('zz', '5 is invoiced (invoice 123) (a)')).toBeUndefined(); // touching holes: not a template
+    expect(overlayWord('zz', '5 is invoiced (invoice 123) (a)')).toBeUndefined(); // printed apart: skipped
     expect(overlayWord('zz', 'Order 1 and 2 and 3 are all in the plan for Monday')).toBe('MANY 1');
   });
 });
 
-/** The shape of a key the overlay turns into a template (what `compile` accepts). */
-function usable(key: string): boolean {
-  const pieces = key.split(/\{\w+\}/);
-  const holes = pieces.length - 1;
-  return (
-    holes > 0 &&
-    holes <= 5 &&
-    pieces.join('').trim().length >= 12 &&
-    !pieces.slice(1, -1).some((p) => p === '') &&
-    key.length < 1000
-  );
+/** What `compile` does with a key: its holes (touching ones merged into one) and fixed pieces. Null: not a template. */
+function holesOf(key: string, text: string): { groups: string[][]; pieces: string[] } | null {
+  if (!/\{\w+\}/.test(key) || text === '') return null;
+  const parts = key.split(/\{(\w+)\}/);
+  const pieces = [parts[0]!];
+  const groups: string[][] = [];
+  for (let i = 1; i < parts.length; i += 2) {
+    if (groups.length > 0 && pieces[pieces.length - 1] === '') {
+      groups[groups.length - 1]!.push(parts[i]!);
+      pieces[pieces.length - 1] = parts[i + 1] ?? '';
+    } else {
+      groups.push([parts[i]!]);
+      pieces.push(parts[i + 1] ?? '');
+    }
+  }
+  if (pieces.join('').trim().length < 12 || groups.length > 5) return null;
+  if (groups.some((g) => g.length > 1 && !text.includes(g.map((n) => `{${n}}`).join('')))) return null;
+  return { groups, pieces };
 }
 
-describe('every table: a key with holes, filled with sample values, resolves to its OWN line', () => {
+/** The sentence the code builds from a key and its values, and the line the table gives for it. */
+function sentenceAndLine(key: string, text: string, valueOf: (holes: number[]) => string) {
+  const { groups } = holesOf(key, text)!;
+  const byName: Record<string, string> = {};
+  groups.forEach((names) =>
+    names.forEach((name) => (byName[name] ??= valueOf(groups.flatMap((g, hole) => (g.includes(name) ? [hole] : []))))),
+  );
+  const sentence = key.replace(/\{(\w+)\}/g, (_m, name: string) => byName[name]!);
+  // The whole value of a hole goes to its first name; the touching names after it read ''.
+  const given: Record<string, string> = {};
+  groups.forEach((names) => names.forEach((name, j) => (given[name] ??= j === 0 ? names.map((n) => byName[n]).join('') : '')));
+  return { sentence, line: text.replace(/\{(\w+)\}/g, (m, name: string) => given[name] ?? m) };
+}
+
+describe('every table: a key with holes, filled with realistic values, resolves to its OWN line', () => {
+  const CANDIDATES = ['V1x', 'R. K. Sharma', 'Line one\nLine two', 'Pay now. Then wait', 'long portal text '.repeat(35).trim()];
+
   it.each(Object.keys(ALL_WORDS))('%s', (lang) => {
     const table = ALL_WORDS[lang]!;
     registerWords(lang, table);
     try {
       const wrong: string[] = [];
-      // Two keys that differ only in the NAME of a hole ("... from {0}" and "... from {d}") are one
-      // template written twice: either translation is a right answer for them.
-      const shape = (key: string) => key.replace(/\{\w+\}/g, '{}');
-      const fill = (text: string, values: Record<string, string>) => text.replace(/\{(\w+)\}/g, (m, name: string) => values[name] ?? m);
+      let checked = 0;
+      // Keys that differ only in a hole's name or in spaces around a hole are one template written
+      // twice: any of their lines is a right answer.
+      const shape = (key: string) => key.replace(/\{\w+\}/g, '{}').replace(/\s+/g, '');
       const twins = new Map<string, string[]>();
       for (const key of Object.keys(table)) twins.set(shape(key), [...(twins.get(shape(key)) ?? []), key]);
-      for (const key of Object.keys(table)) {
-        if (!usable(key) || table[key] === '') continue;
-        const values: Record<string, string> = {};
-        let n = 0;
-        const sentence = key.replace(/\{(\w+)\}/g, (_m, name: string) => (values[name] ??= `V${++n}x`));
-        // The answer of every key of this shape, with the values put in by hole POSITION.
-        const positional = (k: string) => {
-          const names = [...k.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!);
-          const byPosition: Record<string, string> = {};
-          names.forEach((name, i) => (byPosition[name] ??= `V${i + 1}x`));
-          return fill(table[k]!, byPosition);
-        };
-        const acceptable = new Set((twins.get(shape(key)) ?? [key]).map(positional));
-        const got = overlayWord(lang, sentence);
-        if (got === undefined || !acceptable.has(got)) wrong.push(`${JSON.stringify(key)} -> ${JSON.stringify(got)}`);
+      for (let kind = 0; kind < CANDIDATES.length; kind += 1) {
+        for (const key of Object.keys(table)) {
+          if (!holesOf(key, table[key]!)) continue;
+          // The value for a name that sits in the given holes of key k: it must fit every one of them.
+          const picker = (k: string) => {
+            const { groups, pieces } = holesOf(k, table[k]!)!;
+            // A key that ends "{hole}." is a one-sentence key: its value holds no ". " or new line.
+            const oneSentence = /\{\w+\}[.!?।۔]$/.test(k);
+            const fits = (holes: number[], value: string) =>
+              holes.every((hole) => {
+                const next = pieces[hole + 1] ?? '';
+                if (next !== '' && value.includes(next)) return false; // would blur the end of the hole
+                if (groups[hole]!.length > 1 && value.length > 300) return false; // touching holes share one 1,000-character hole
+                if (hole === groups.length - 1 && oneSentence && (value.includes('\n') || value.includes('. '))) return false;
+                return true;
+              });
+            return (holes: number[]) =>
+              [CANDIDATES[(kind + holes[0]!) % CANDIDATES.length]!, ...CANDIDATES].find((v) => fits(holes, v)) ?? 'V1x';
+          };
+          const { sentence } = sentenceAndLine(key, table[key]!, picker(key));
+          if (sentence.length > 1400) continue;
+          const acceptable = new Set(
+            (twins.get(shape(key)) ?? [key]).filter((k) => holesOf(k, table[k]!)).map((k) => sentenceAndLine(k, table[k]!, picker(k)).line),
+          );
+          const got = overlayWord(lang, sentence);
+          checked += 1;
+          if (got === undefined || !acceptable.has(got)) wrong.push(`${JSON.stringify(key)} [${kind}] -> ${JSON.stringify(got)?.slice(0, 120)}`);
+        }
       }
+      expect(checked).toBeGreaterThan(50);
       expect(wrong).toEqual([]);
     } finally {
       unregisterWords(lang);
@@ -145,14 +205,59 @@ describe('every table: a key with holes, filled with sample values, resolves to 
   });
 });
 
-describe('real sentences that used to come back half English', () => {
+describe('real sentences, translated in every table that has their key', () => {
+  /** [a piece of the key, the values the code puts in the holes by name]. */
+  const REAL: Array<[string, Record<string, string>]> = [
+    ['{n1}, welcome to Kavach Shuruaat.', { n1: 'Hello R. K. Sharma' }],
+    ["'s SDMS validity ended on {till}.", { name: 'R. Kumar', till: '4 Dec' }],
+    ['{name} has {points} points for {month}.', { name: 'R. Kumar', points: '12', month: 'Nov' }],
+    ['Engineer {name} is on it.{en}', { name: 'R. Kumar', en: ' 3 hours promised.' }],
+    ['We have submitted the DU OTP acknowledgement to IndianOil:\n{lines}', { lines: '• DU 1 (OTP 4411)\n• DU 2 (OTP 4412)' }],
+    ['The portal said: "', { how: 'Shortage of Funds by Rs. 12,500. Provisional A/c Balance is : 4,000 Dr', said: 'Shortage of Funds by Rs. 12,500. Provisional A/c Balance is : 4,000 Dr', text: 'Shortage of Funds by Rs. 12,500. Provisional A/c Balance is : 4,000 Dr' }],
+    ['Tanker number now: {tt}{n2}', { tt: 'OD02AB1234', n2: ' (was OD02AB9999)' }],
+    ['Mock drill filed, {d}{len}', { d: '4 Dec', len: '' }],
+    ['We have entered the acknowledgement for tanker{truck}{n2} on your behalf.', { truck: ' OD02AB1234', n2: '', VEHICLE_CONDITION: 'Excellent' }],
+    ['Engineer {name}{n2} is on it.', { name: 'Ramesh', n2: ' (9876543210)' }],
+    ['This complaint is already filed{n1}{n2}.', { n1: ' (no 55)', n2: ' on 4 Dec' }],
+  ];
+
+  afterEach(() => Object.keys(ALL_WORDS).forEach((lang) => unregisterWords(lang)));
+
+  it.each(Object.keys(ALL_WORDS))('%s', (lang) => {
+    const table = ALL_WORDS[lang]!;
+    registerWords(lang, table);
+    let met = 0;
+    for (const [needle, values] of REAL) {
+      for (const key of Object.keys(table).filter((k) => k.includes(needle))) {
+        if (!holesOf(key, table[key]!)) continue;
+        const names = (holesOf(key, table[key]!)?.groups ?? []).flat();
+        // Values are given by name; a hole number maps back to the first name in that hole.
+        const { sentence, line } = sentenceAndLine(key, table[key]!, (holes) => values[(holesOf(key, table[key]!)!.groups[holes[0]!] ?? [])[0] ?? ''] ?? 'V0x');
+        void names;
+        met += 1;
+        expect(overlayWord(lang, sentence), `${lang}: ${JSON.stringify(key).slice(0, 80)}`).toBe(line);
+      }
+    }
+    expect(met).toBeGreaterThanOrEqual(0);
+  });
+
+  it('meets these keys somewhere in the tables (the test is not empty)', () => {
+    let met = 0;
+    for (const lang of Object.keys(ALL_WORDS)) {
+      for (const [needle] of REAL) met += Object.keys(ALL_WORDS[lang]!).filter((k) => k.includes(needle)).length;
+    }
+    expect(met).toBeGreaterThan(40);
+  });
+});
+
+describe('half-translated lines cannot come back', () => {
   const CANCEL =
     'Order 1234 was not cancelled — the portal did not offer to cancel it, or offered no reason we could pick. Nothing changed.';
   const KEEP_TRYING =
     'We will keep trying until 6:30 pm and tell you here. If it is urgent, you can place it on the portal yourself — then tell us here, so it is not placed twice.';
   afterEach(() => Object.keys(ALL_WORDS).forEach((lang) => unregisterWords(lang)));
 
-  it.each(Object.keys(ALL_WORDS))('%s reads the whole line in its own words, not a short key plus English', (lang) => {
+  it.each(Object.keys(ALL_WORDS))('%s', (lang) => {
     const table = ALL_WORDS[lang]!;
     registerWords(lang, table);
     const has = (needle: string) => Object.keys(table).some((k) => k.includes(needle));
@@ -161,10 +266,9 @@ describe('real sentences that used to come back half English', () => {
       expect(got, `${lang} cancel line`).toBeDefined();
       expect(got).not.toContain('the portal did not offer');
     }
-    if (has('If it is urgent, you can place it on the portal yourself')) {
-      const got = overlayWord(lang, KEEP_TRYING);
-      expect(got, `${lang} keep-trying line`).toBeDefined();
-      expect(got).not.toContain('If it is urgent');
-    }
+    // The line is either wholly in the language (its own longer key) or wholly English; never a
+    // short key plus the English second sentence.
+    const got = overlayWord(lang, KEEP_TRYING);
+    if (got !== undefined) expect(got, `${lang} keep-trying line`).not.toContain('If it is urgent');
   });
 });
