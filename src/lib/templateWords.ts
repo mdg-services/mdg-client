@@ -12,6 +12,22 @@
  */
 import { MORE_DEALER_LANGS, fillTemplate, hasOwnWords, overlayWord, sayIn, tpl, type DealerLang, type DealerWords, type MoreDealerLang, type TemplateValues } from '@dk/shared';
 
+/**
+ * Does `lang` have its own line for this named template? True when its table holds the template as a key and the line
+ * uses the same holes (and the values cover them): the line's TEXT is not compared with the English, so a line that is
+ * the template itself ("{fuel}: *{kl} KL*") counts as written.
+ */
+export function hasTemplateLine(lang: DealerLang, template: string, values: TemplateValues): boolean {
+  const own = overlayWord(lang, template);
+  if (own === undefined) return false;
+  const holesOf = (t: string): string[] => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!))];
+  const need = holesOf(template);
+  const has = holesOf(own);
+  const given = (name: string): boolean =>
+    Array.isArray(values) ? /^\d+$/.test(name) && (values as readonly unknown[])[Number(name)] !== undefined : Object.prototype.hasOwnProperty.call(values, name);
+  return need.length === has.length && need.every((n) => has.includes(n)) && has.every(given);
+}
+
 /** Hindi, Hinglish and English for one line, plus any other language that has its own words. */
 export type LineWords = Readonly<Pick<DealerWords, 'hi' | 'hl' | 'en'>> & Partial<Record<MoreDealerLang, string>>;
 
@@ -35,9 +51,8 @@ export function templateWords(
     if (lang === 'or') continue;
     if (needs.some((n) => n.en !== '' && !hasOwnWords(n, lang))) continue;
     const values = valuesFor(lang);
-    const line = tpl(lang, template, values);
-    // The English template filled with this reader's values is the fallback, not a line written for the language.
-    if (line !== fillTemplate(template, values)) own[lang] = line;
+    // A line written for the language: the table holds this template (its text may equal the template).
+    if (hasTemplateLine(lang, template, values)) own[lang] = tpl(lang, template, values);
   }
   return { hi: base.hi, hl: base.hl, en, ...own };
 }
@@ -79,9 +94,8 @@ export function otherLanguageLines(
     const lines = englishLines.map((line, i) => {
       const named = templated.get(i);
       if (named) {
-        const own = tpl(lang, ...named);
-        if (own === fillTemplate(...named) && line !== '') every = false;
-        return own;
+        if (!hasTemplateLine(lang, ...named) && line !== '') every = false;
+        return tpl(lang, ...named);
       }
       const exact = overlayWord(lang, line);
       if (exact === undefined && line !== '') every = false;
