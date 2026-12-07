@@ -59,8 +59,7 @@ export function templateWords(
   const en = fillTemplate(template, valuesFor('en'));
   const own: Partial<Record<MoreDealerLang, string>> = {};
   for (const lang of MORE_DEALER_LANGS) {
-    // Odia reads what it read before this existed: its own hand-written lines, else the exact-text lookup.
-    if (lang === 'or') continue;
+    // Odia reads the table line like every other language, unless the caller writes an `or` by hand after the spread (it wins).
     if (needs.some((n) => n.en !== '' && !hasOwnWords(n, lang))) continue;
     const values = valuesFor(lang);
     // A line written for the language: the table holds this template (its text may equal the template).
