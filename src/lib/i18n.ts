@@ -3475,6 +3475,15 @@ function textFor(lang: Lang, key: MessageKey): string {
   return messages[key].en;
 }
 
+/**
+ * Whether `lang` has a line of its own for the key (its own catalog entry; Hindi, English and Hinglish
+ * always do), as opposed to reading the English by fallback.
+ */
+export function hasOwnLine(lang: Lang, key: MessageKey): boolean {
+  if (lang === 'hi' || lang === 'en') return true;
+  return Boolean(CATALOGS.get(lang)?.[key]);
+}
+
 /** Translate a catalog key for an explicit language (use outside React). */
 export function translate(lang: Lang, key: MessageKey, vars?: TVars): string {
   return interpolate(textFor(lang, key), vars, isRtl(lang));

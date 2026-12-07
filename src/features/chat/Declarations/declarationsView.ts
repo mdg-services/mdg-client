@@ -244,7 +244,7 @@ export function declarationsErrorText(
       if (words && hasHindi(words)) return words;
       // The server's English refusals each have a line in the reader's language (`refusals.ts`). An
       // English reader keeps what this box always showed them (the legacy list, else the generic line).
-      const known = refusalLine(err, t, undefined, { exceptEnglish: true });
+      const known = refusalLine(err, t, undefined, { exceptEnglish: true, ownLineOnly: true });
       if (known) return known;
       const legacy = LEGACY_REFUSALS.find(([english]) => english === words);
       if (legacy) return t(legacy[1]);

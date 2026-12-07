@@ -14,6 +14,23 @@ describe('textDirOf: the majority of the letters decides, not the first one', ()
     }
   });
 
+  it('sets links, codes and numbers aside: Urdu lines with a link or codes stay right to left', () => {
+    for (const line of [
+      'ادائیگی کا لنک:\nhttps://rzp.io/l/abc123',
+      'بل ادا کریں: https://pay.mdgservices.in/p/AbCdEf',
+      'آج کی سیل: HSD 4,500 L، MS 3,200 L، XP95 400 L',
+      'فلیٹ کارڈ (XTRAPOWER)',
+      'ای میل ravi@example.com پر بھیجیں',
+    ]) {
+      expect(textDirOf(line), line).toBe('rtl');
+    }
+  });
+
+  it('keeps really Latin text, even with one Urdu word, left to right', () => {
+    expect(textDirOf('Please send the photo of the forecourt today سیل')).toBe('ltr');
+    expect(textDirOf('Your bill is ready: https://pay.mdgservices.in/p/AbCdEf')).toBe('ltr');
+  });
+
   it('reads a pure Urdu line as right to left and a really English one as left to right', () => {
     expect(textDirOf('براہ کرم فوٹو بھیجیں۔')).toBe('rtl');
     expect(textDirOf('۶ کام باقی ہیں')).toBe('rtl');
@@ -23,6 +40,7 @@ describe('textDirOf: the majority of the letters decides, not the first one', ()
 
   it('has no opinion about text with no letter, or letters of another script', () => {
     expect(textDirOf('12:30')).toBeUndefined();
+    expect(textDirOf('4,500 123')).toBeUndefined();
     expect(textDirOf('👍')).toBeUndefined();
     expect(textDirOf('')).toBeUndefined();
     expect(textDirOf(undefined)).toBeUndefined();

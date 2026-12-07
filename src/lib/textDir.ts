@@ -1,20 +1,31 @@
 /**
- * Which way a piece of text reads, decided by what most of its LETTERS are: right to left when the
- * Arabic-script letters (Urdu) are at least as many as the Latin ones, left to right when Latin
- * letters are the majority. The first letter is not enough: "MDG ٹیم آپ کو کال کرے گی۔" starts with a
- * Latin brand name and is an Urdu line. Nothing for text with no letter (a number, an emoji), or
- * with letters of neither script (Hindi on an Urdu page): it inherits the page.
+ * Which way a piece of text reads. Links, e-mail addresses and any token with a digit in it (a code,
+ * an amount, a time) say nothing about the language of the line, so they are set aside first. Of the
+ * letters that are left, the line is right to left when the Arabic-script (Urdu) ones are at least a
+ * third of them, and left to right only when it is really Latin (a dealer's English message, an
+ * English sentence with one Urdu word). Counting the first letter was wrong ("MDG ٹیم آپ کو کال کرے گی۔"
+ * is Urdu) and so was counting every Latin letter ("ادائیگی کا لنک: https://..." is Urdu).
+ *
+ * Nothing for text with no letter (a number, an emoji) or with letters of neither script (Hindi on an
+ * Urdu page): it inherits the page.
  */
 export function textDirOf(text: string | undefined): 'rtl' | 'ltr' | undefined {
   if (!text) return undefined;
+  const kept = text
+    .replace(/(?:https?:\/\/|www\.)\S+/gi, ' ')
+    .replace(/\S+@\S+/g, ' ')
+    .split(/\s+/)
+    .filter((token) => !/\p{Nd}/u.test(token))
+    .join(' ');
   let arabic = 0;
   let latin = 0;
-  for (const ch of text) {
-    if (/\p{Script=Arabic}/u.test(ch) && /\p{L}/u.test(ch)) arabic += 1;
-    else if (/\p{Script=Latin}/u.test(ch) && /\p{L}/u.test(ch)) latin += 1;
+  for (const ch of kept) {
+    if (!/\p{L}/u.test(ch)) continue;
+    if (/\p{Script=Arabic}/u.test(ch)) arabic += 1;
+    else if (/\p{Script=Latin}/u.test(ch)) latin += 1;
   }
-  if (arabic > 0 && arabic >= latin) return 'rtl';
-  if (latin > arabic) return 'ltr';
+  if (arabic > 0 && arabic * 3 >= arabic + latin) return 'rtl';
+  if (latin > 0) return 'ltr';
   return undefined;
 }
 
