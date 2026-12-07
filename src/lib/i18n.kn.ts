@@ -1834,4 +1834,21 @@ export const kn: Readonly<Partial<Record<MessageKey, string>>> = {
   'err.odNotHere': '"{name}" ಗೆ ಇಲ್ಲಿ ಉತ್ತರಿಸಲು ಸಾಧ್ಯವಿಲ್ಲ.',
   'err.odGoneQuestion':
     'ಈ ಪ್ರಶ್ನೆಗಳಲ್ಲಿ ಒಂದು ಇನ್ನು ಫಾರ್ಮ್‌ನಲ್ಲಿ ಇಲ್ಲ. ದಯವಿಟ್ಟು ಫಾರ್ಮ್ ಅನ್ನು ಮತ್ತೆ ತೆರೆಯಿರಿ.',
+  'common.loadingShort': 'ಲೋಡ್ ಆಗುತ್ತಿದೆ',
+  'darpan.title': 'ಒಪ್ಪಿಗೆ ನೀಡುವ ಜನರನ್ನು ಸೇರಿಸಿ',
+  'darpan.uniqueMobile': 'ಈ ಪೆಟ್ರೋಲ್ ಬಂಕ್‌ಗೆ ಒಂದು ಮೊಬೈಲ್ ಸಂಖ್ಯೆಯನ್ನು ಒಮ್ಮೆ ಮಾತ್ರ ಬಳಸಬಹುದು.',
+  'darpan.name': 'ಹೆಸರು',
+  'darpan.namePlaceholder': 'ಪೂರ್ಣ ಹೆಸರು',
+  'darpan.nameN': 'ಹೆಸರು {n}',
+  'darpan.mobile': 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ',
+  'darpan.mobilePlaceholder': '10 ಅಂಕಿಗಳ ಸಂಖ್ಯೆ',
+  'darpan.mobileN': 'ಮೊಬೈಲ್ ಸಂಖ್ಯೆ {n}',
+  'darpan.removeN': 'ವ್ಯಕ್ತಿ {n} ಅವರನ್ನು ತೆಗೆದುಹಾಕಿ',
+  'darpan.addAnother': 'ಇನ್ನೊಂದನ್ನು ಸೇರಿಸಿ',
+  'darpan.send': 'ವಿವರಗಳನ್ನು ಕಳುಹಿಸಿ',
+  'darpan.sent':
+    'ಎಂಟ್ರಿಗಳನ್ನು ಕಳುಹಿಸಲಾಗಿದೆ. MDG ಇಂದಿನ ಮಿತಿಯವರೆಗೆ ಸಲ್ಲಿಸುತ್ತದೆ, ಉಳಿದದ್ದನ್ನು ಮುಂದಕ್ಕೆ ಒಯ್ಯುತ್ತದೆ.',
+  'err.duPressFirst': 'ಮೊದಲು “Do it for me” ಒತ್ತಿ.',
+  'err.cmNotYours': 'ಇದಕ್ಕೆ ಉತ್ತರಿಸುವುದು ನಿಮ್ಮ ಕೆಲಸವಲ್ಲ',
+  'err.cmNotChoice': 'ಅದು ಆಯ್ಕೆಗಳಲ್ಲಿ ಇಲ್ಲ',
 };
