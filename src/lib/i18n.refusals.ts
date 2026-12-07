@@ -129,7 +129,7 @@ export const refusalMessages = {
   },
   'err.mdFiling': {
     en: 'It is being filed on IndianOil’s portal right now. Wait a minute.',
-    hi: 'यह अभी IndianOil के पोर्टल पर भरा जा रहा है। एक मिनट रुकिए।',
+    hi: 'यह अभी IndianOil के पोर्टल पर भरी जा रही है। एक मिनट रुकिए।',
   },
   'err.mdAlreadySent': {
     en: 'That report has already been sent. It cannot be changed now.',

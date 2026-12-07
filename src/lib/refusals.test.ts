@@ -188,6 +188,29 @@ describe('the declarations box keeps its translated generic line where a languag
   });
 });
 
+describe('a captured value is swapped for the reader’s own word only where the reader has the line', () => {
+  it('Telugu, with no Telugu line for the refusal, reads the server’s sentence with the server’s value', () => {
+    useLangStore.setState({ lang: 'te', explicit: true });
+    try {
+      const err = new ApiError(400, 'OUTLET_DETAIL_INVALID', '"Licence date" — pick a real date.');
+      const line = refusalLine(
+        err,
+        (k, v) => translate('te', k, v),
+        (name, raw) => (name === 'name' ? 'TE-LABEL' : raw),
+      );
+      expect(line).toBe('"Licence date" — pick a real date.');
+    } finally {
+      useLangStore.setState({ lang: 'en', explicit: false });
+    }
+  });
+});
+
+describe('Hindi grammar', () => {
+  it('the mock drill report, a feminine word, is “भरी जा रही है”', () => {
+    expect(messages['err.mdFiling'].hi).toBe('यह अभी IndianOil के पोर्टल पर भरी जा रही है। एक मिनट रुकिए।');
+  });
+});
+
 describe('Hinglish grammar', () => {
   it('"number" takes the masculine verb', () => {
     expect(hl['err.odTooSmall']).toMatch(/number \{min\} se kam nahi ho sakta\.$/);

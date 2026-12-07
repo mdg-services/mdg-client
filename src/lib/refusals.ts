@@ -223,7 +223,11 @@ export function refusalLine(
   // translated generic line), a language with no line of its own for this key does not get the English.
   if (options?.ownLineOnly && !hasOwnLine(useLangStore.getState().lang, hit.key)) return null;
   if (!hit.vars) return t(hit.key);
+  // A reader whose language has no line of its own for this key reads the English frame: putting their
+  // own word for a fuel or a question into an English sentence would make a mixed line, so the value the
+  // server sent stays, and the sentence reads as it did before this file existed.
+  const swap = value && hasOwnLine(useLangStore.getState().lang, hit.key) ? value : undefined;
   const vars: Record<string, string> = {};
-  for (const [name, raw] of Object.entries(hit.vars)) vars[name] = value ? value(name, raw) : raw;
+  for (const [name, raw] of Object.entries(hit.vars)) vars[name] = swap ? swap(name, raw) : raw;
   return t(hit.key, vars);
 }
