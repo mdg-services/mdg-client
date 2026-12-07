@@ -5,6 +5,8 @@ import type { Lang } from '@/store/lang';
 import { isBaseLang } from '@dk/shared/types';
 import type { KavachDealerItem, KavachDealerView, KavachSendBackReason } from '@dk/shared/types';
 
+import { dataTplLine } from './dataTpl';
+
 /**
  * What the Kavach tab says, decided without drawing anything (ADR 0057 §5). Every sentence
  * is built here, in the reader's language, from the server's facts; the page only lays them out.
@@ -250,7 +252,7 @@ export function lineOf(item: KavachDealerItem, section: keyof KavachSections, la
       : translate(lang, 'kavach.line.doneToday');
   }
   if (item.how === 'data') {
-    const words = pick(lang, item.dataEn ?? '', item.dataHi ?? '').trim();
+    const words = (dataTplLine(item.dataTpl, lang) ?? pick(lang, item.dataEn ?? '', item.dataHi ?? '')).trim();
     return words || translate(lang, 'kavach.line.data');
   }
   if (!item.dueAt) return item.late ? translate(lang, 'kavach.line.lateNoTime') : '';
