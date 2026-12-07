@@ -189,7 +189,11 @@ describe('the declarations box keeps its translated generic line where a languag
 });
 
 describe('a captured value is swapped for the reader’s own word only where the reader has the line', () => {
-  it('Telugu, with no Telugu line for the refusal, reads the server’s sentence with the server’s value', () => {
+  it('Telugu, with no Telugu line for the refusal, reads the server’s sentence with the server’s value', async () => {
+    // Telugu now has every refusal line, so the test takes the catalog away for its own length and puts it back.
+    const { registerCatalog, catalogOf } = await import('@/lib/i18n');
+    const saved = catalogOf('te') ?? {};
+    registerCatalog('te', {});
     useLangStore.setState({ lang: 'te', explicit: true });
     try {
       const err = new ApiError(400, 'OUTLET_DETAIL_INVALID', '"Licence date" — pick a real date.');
@@ -200,6 +204,7 @@ describe('a captured value is swapped for the reader’s own word only where the
       );
       expect(line).toBe('"Licence date" — pick a real date.');
     } finally {
+      registerCatalog('te', saved);
       useLangStore.setState({ lang: 'en', explicit: false });
     }
   });
