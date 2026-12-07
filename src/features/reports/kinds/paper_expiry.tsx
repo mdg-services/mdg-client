@@ -6,7 +6,7 @@ import type { PaperExpiryData } from '@dk/shared/types';
 import { StatusBadge } from '../StatusBadge';
 import { sayWords, type KindAlert, type KindView, type OverlayProps, type ReportStatusKey, type Words } from '../types';
 
-import { GlyphBox, Lead, Line, fmtDay, fmtDays, lineHeight, words } from './_paperwork';
+import { GlyphBox, Lead, Line, fmtDay, fmtDays, lineHeight, words, tw } from './_paperwork';
 import { daysFromToday, istDay } from './dsr_sales/fmt';
 
 /**
@@ -259,7 +259,7 @@ function Overlay({ data: sent, lang }: OverlayProps<'paper_expiry'>): ReactEleme
       ) : null}
       {data.items.length > 0 ? <Line lang={lang}>{whatToDo(data, lang)}</Line> : null}
       <Line lang={lang} className="text-text-muted">
-        {sayWords(words(`दिनों की गिनती ${fmtDay(data.sentOn, 'hi')} से`, `Din ki ginti ${fmtDay(data.sentOn, 'hl')} se`, `Days counted from ${fmtDay(data.sentOn, 'en')}`), lang)}
+        {sayWords(tw(words(`दिनों की गिनती ${fmtDay(data.sentOn, 'hi')} से`, `Din ki ginti ${fmtDay(data.sentOn, 'hl')} se`, `Days counted from ${fmtDay(data.sentOn, 'en')}`), 'Days counted from {fmtDay}', (l) => ({ fmtDay: fmtDay(data.sentOn, l) })), lang)}
       </Line>
     </div>
   );
@@ -284,7 +284,7 @@ function headline(sent: Data, lang: Lang): string {
   if (!first) return sayWords(words('कागज़ खत्म होने वाले', 'Kagaz khatam hone wale', 'Papers running out'), lang);
   const more = data.items.length - 1 + Math.max(0, data.moreCount);
   const base = itemSentence(first, lang).replace(/[.।]$/, '');
-  return more > 0 ? `${base} (${sayWords(words(`और ${more}`, `aur ${more}`, `+${more} more`), lang)})` : base;
+  return more > 0 ? `${base} (${sayWords(tw(words(`और ${more}`, `aur ${more}`, `+${more} more`), '+{more} more', { more }), lang)})` : base;
 }
 
 /** Anything within 15 days (or already out) is worth a card; further than that is not. */
@@ -305,7 +305,7 @@ function alert(sent: Data, lang: Lang): KindAlert | null {
 function share(sent: Data, lang: Lang): string {
   const data = liveData(sent);
   const lines = [
-    sayWords(words(`कागज़ खत्म होने वाले (${fmtDay(data.sentOn, 'hi')} तक का हाल)`, `Kagaz khatam hone wale (${fmtDay(data.sentOn, 'hl')} tak ka haal)`, `Papers running out (as of ${fmtDay(data.sentOn, 'en')})`), lang),
+    sayWords(tw(words(`कागज़ खत्म होने वाले (${fmtDay(data.sentOn, 'hi')} तक का हाल)`, `Kagaz khatam hone wale (${fmtDay(data.sentOn, 'hl')} tak ka haal)`, `Papers running out (as of ${fmtDay(data.sentOn, 'en')})`), 'Papers running out (as of {fmtDay})', (l) => ({ fmtDay: fmtDay(data.sentOn, l) })), lang),
   ];
   for (const item of data.items) {
     const who = item.vehicleReg ? `${item.vehicleReg} · ` : '';

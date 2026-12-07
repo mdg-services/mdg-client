@@ -1,6 +1,7 @@
 import { Check, FileText, Minus, MessageSquareText, Pencil, Wrench } from 'lucide-react';
 import * as React from 'react';
 
+import { templateWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import type { DuOtpEvent, DuOtpSnapReason, ReportDataOf } from '@dk/shared/types';
 
@@ -89,12 +90,12 @@ const W = {
     en: n === 1 ? '1 dispenser' : `${n} dispensers`,
   }),
   duTitle: (name: string): Words => ({ hi: `DU ${name}`, hl: `DU ${name}`, en: `DU ${name}` }),
-  serial: (s: string): Words => ({ hi: `सीरियल ${s}`, hl: `Serial ${s}`, en: `Serial ${s}` }),
+  serial: (s: string): Words => ({ ...templateWords('Serial {s}', { s }, { hi: '', hl: '' }), hi: `सीरियल ${s}`, hl: `Serial ${s}`, en: `Serial ${s}` }),
   nozzlesAria: { hi: 'नोज़ल', hl: 'Nozzle', en: 'Nozzles' } satisfies Words,
   nozzle: (n: string): Words => ({ hi: `नोज़ल ${n}`, hl: `Nozzle ${n}`, en: `Nozzle ${n}` }),
-  otpDate: (d: string): Words => ({ hi: `तारीख़: ${d}`, hl: `Tareekh: ${d}`, en: `Date: ${d}` }),
+  otpDate: (d: string): Words => ({ ...templateWords('Date: {d}', { d }, { hi: '', hl: '' }), hi: `तारीख़: ${d}`, hl: `Tareekh: ${d}`, en: `Date: ${d}` }),
   onPortal: { hi: 'पोर्टल पर', hl: 'Portal par', en: 'On the portal' } satisfies Words,
-  moreDus: (n: number): Words => ({
+  moreDus: (n: number): Words => ({ ...(n === 1 ? {} : templateWords('and {n} more dispensers', { n }, { hi: '', hl: '' })),
     hi: `और ${n} डिस्पेंसर`,
     hl: `Aur ${n} dispenser`,
     en: n === 1 ? 'and 1 more dispenser' : `and ${n} more dispensers`,
@@ -119,19 +120,19 @@ const W = {
   notSent: { hi: 'नहीं भेजा', hl: 'Nahi bheja', en: 'Not sent' } satisfies Words,
   otherPaper: { hi: 'कोई और कागज़', hl: 'Koi aur kagaz', en: 'Another paper' } satisfies Words,
   reasonTitle: { hi: 'कारण', hl: 'Kaaran', en: 'Reason' } satisfies Words,
-  vc: (n: string): Words => ({ hi: `VC नंबर: ${n}`, hl: `VC number: ${n}`, en: `VC number: ${n}` }),
-  calibrated: (d: string): Words => ({
+  vc: (n: string): Words => ({ ...templateWords('VC number: {n}', { n }, { hi: '', hl: '' }), hi: `VC नंबर: ${n}`, hl: `VC number: ${n}`, en: `VC number: ${n}` }),
+  calibrated: (d: string): Words => ({ ...templateWords('Calibration date: {d}', { d }, { hi: '', hl: '' }),
     hi: `कैलिब्रेशन की तारीख़: ${d}`,
     hl: `Calibration ki tareekh: ${d}`,
     en: `Calibration date: ${d}`,
   }),
   moreTitle: { hi: 'इंडियन ऑयल के शब्द', hl: 'IndianOil ke shabd', en: "IndianOil's own words" } satisfies Words,
-  readAt: (when: string): Words => ({
+  readAt: (when: string): Words => ({ ...templateWords('Read from the portal {when}', { when }, { hi: '', hl: '' }),
     hi: `पोर्टल से पढ़ा: ${when}`,
     hl: `Portal se padha: ${when}`,
     en: `Read from the portal ${when}`,
   }),
-  submittedAt: (when: string): Words => ({
+  submittedAt: (when: string): Words => ({ ...templateWords('Submitted {when}', { when }, { hi: '', hl: '' }),
     hi: `जमा किया: ${when}`,
     hl: `Jama kiya: ${when}`,
     en: `Submitted ${when}`,

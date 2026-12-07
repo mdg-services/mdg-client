@@ -5,7 +5,7 @@ import type { CalibrationClaimData } from '@dk/shared/types';
 
 import { sayWords, type KindView, type OverlayProps, type Words } from '../types';
 
-import { FiledByLine, GlyphBox, Lead, Line, fmtDay, fmtNozzles, fmtNum, fmtRs, istOf, lineHeight, words } from './_paperwork';
+import { FiledByLine, GlyphBox, Lead, Line, fmtDay, fmtNozzles, fmtNum, fmtRs, istOf, lineHeight, words, tw } from './_paperwork';
 
 /**
  * Calibration subsidy claim (ADR 0056), for owners only: a CHEQUE STUB. A perforated left
@@ -28,11 +28,11 @@ const t = {
 function lead(data: Data, lang: Lang): string {
   const fy = data.financialYear;
   return sayWords(
-    words(
+    tw(words(
       `हमने आपका कैलिब्रेशन सब्सिडी का दावा ${fy} के लिए जमा कर दिया है।`,
       `Humne aapka calibration subsidy ka claim ${fy} ke liye jama kar diya hai.`,
       `We filed your calibration subsidy claim for ${fy}.`,
-    ),
+    ), 'We filed your calibration subsidy claim for {fy}.', { fy }),
     lang,
   );
 }
@@ -204,16 +204,16 @@ function share(data: Data, lang: Lang): string {
   const filed = istOf(data.filedAt)?.day;
   const lines = [
     sayWords(
-      words(
+      tw(words(
         `कैलिब्रेशन सब्सिडी दावा ${data.financialYear}: ${fmtRs(data.totalAmount, 'hi')}`,
         `Calibration subsidy claim ${data.financialYear}: ${fmtRs(data.totalAmount, 'hl')}`,
         `Calibration subsidy claim ${data.financialYear}: ${fmtRs(data.totalAmount, 'en')}`,
-      ),
+      ), 'Calibration subsidy claim {financialYear}: {fmtRs}', (l) => ({ financialYear: data.financialYear, fmtRs: fmtRs(data.totalAmount, l) })),
       lang,
     ),
     nozzleLine(data, lang),
   ];
-  if (filed) lines.push(sayWords(words(`जमा: ${fmtDay(filed, 'hi')}`, `Jama: ${fmtDay(filed, 'hl')}`, `Filed ${fmtDay(filed, 'en')}`), lang));
+  if (filed) lines.push(sayWords(tw(words(`जमा: ${fmtDay(filed, 'hi')}`, `Jama: ${fmtDay(filed, 'hl')}`, `Filed ${fmtDay(filed, 'en')}`), 'Filed {fmtDay}', (l) => ({ fmtDay: fmtDay(filed, l) })), lang));
   if (data.reference) lines.push(sayWords(t.reference(data.reference), lang));
   return lines.join('\n');
 }

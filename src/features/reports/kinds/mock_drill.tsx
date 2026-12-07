@@ -2,6 +2,7 @@ import { Bomb, Camera, Car, CloudLightning, Cross, Droplets, Flame, Fuel, Shield
 import type { ReactElement } from 'react';
 
 import type { Lang } from '@/store/lang';
+import type { TemplateValues } from '@dk/shared';
 import type { MockDrillData, MockDrillSnapFamily } from '@dk/shared/types';
 
 import { sayWords, type KindView, type OverlayProps, type ReportAction, type ReportActionContext, type Words } from '../types';
@@ -18,6 +19,7 @@ import {
   fmtDay,
   fmtMinutes,
   fmtSeconds,
+  tw,
   istOf,
   lineHeight,
   photoUrl,
@@ -84,7 +86,7 @@ function drillDay(data: Data): string | null {
 
 function stepName(step: number, lang: Lang): string {
   const w = STEP_NAMES[step];
-  return w ? sayWords(w, lang) : sayWords(words(`कदम ${step + 1}`, `Kadam ${step + 1}`, `Step ${step + 1}`), lang);
+  return w ? sayWords(w, lang) : sayWords(tw(words(`कदम ${step + 1}`, `Kadam ${step + 1}`, `Step ${step + 1}`), 'Step {n1}', { n1: step + 1 }), lang);
 }
 
 /** The response rows that were used (a row with both times 0 is a step the drill did not run). */
@@ -186,11 +188,11 @@ function ResponseBars({ rows, lang }: { rows: NonNullable<Data['response']>; lan
               <span className={`text-subheading text-text ${lineHeight(lang)}`}>{stepName(r.step, lang)}</span>
               <span className={`text-body text-text ${lineHeight(lang)}`}>
                 {sayWords(
-                  words(
+                  tw(words(
                     `${fmtSeconds(r.actualSec, 'hi')} में (तय समय: ${fmtSeconds(r.expectedSec, 'hi')})`,
                     `${fmtSeconds(r.actualSec, 'hl')} mein (tay samay: ${fmtSeconds(r.expectedSec, 'hl')})`,
                     `In ${fmtSeconds(r.actualSec, 'en')} (expected ${fmtSeconds(r.expectedSec, 'en')})`,
-                  ),
+                  ), 'In {fmtSeconds} (expected {fmtSeconds2})', (l) => ({ fmtSeconds: fmtSeconds(r.actualSec, l), fmtSeconds2: fmtSeconds(r.expectedSec, l) })),
                   lang,
                 )}
               </span>
@@ -234,13 +236,14 @@ export function progressSteps(data: Data, lang: Lang): Step[] {
   const filed = data.stage === 'filed';
   const day = fmtDay(istOf(data.filedAt)?.day ?? drillDay(data), lang);
   const say = (hi: string, hl: string, en: string): string => sayWords(words(hi, hl, en), lang);
+  const sayT = (hi: string, hl: string, en: string, template: string, values: TemplateValues): string => sayWords(tw(words(hi, hl, en), template, values), lang);
   let officer: Step;
   if (!filed) {
     officer = { state: 'next', text: say('IndianOil के अफसर की मंज़ूरी', 'IndianOil officer ki manzoori', "IndianOil's officer approves") };
   } else if (data.portalState === 'pending_approval') {
     officer = {
       state: 'now',
-      text: say(`IndianOil के अफसर का इंतज़ार (${day} तक का हाल)`, `IndianOil officer ka intezaar (${day} tak ka haal)`, `Waiting for IndianOil's officer (as of ${day})`),
+      text: sayT(`IndianOil के अफसर का इंतज़ार (${day} तक का हाल)`, `IndianOil officer ka intezaar (${day} tak ka haal)`, `Waiting for IndianOil's officer (as of ${day})`, "Waiting for IndianOil's officer (as of {day})", { day }),
     };
   } else if (data.portalState === 'returned') {
     officer = {
@@ -250,7 +253,7 @@ export function progressSteps(data: Data, lang: Lang): Step[] {
   } else {
     officer = {
       state: 'next',
-      text: say(`${day} को जमा हुई। मंज़ूरी IndianOil के हाथ में है।`, `${day} ko jama hui. Manzoori IndianOil ke haath mein hai.`, `Filed ${day}. The approval is IndianOil's.`),
+      text: sayT(`${day} को जमा हुई। मंज़ूरी IndianOil के हाथ में है।`, `${day} ko jama hui. Manzoori IndianOil ke haath mein hai.`, `Filed ${day}. The approval is IndianOil's.`, "Filed {day}. The approval is IndianOil's.", { day }),
     };
   }
   return [
@@ -332,8 +335,8 @@ function Overlay({ data, report, lang }: OverlayProps<'mock_drill'>): ReactEleme
         <div className="mx-auto flex flex-col items-center sm:mx-0">
           <Dial minutes={data.durationMinutes} lang={lang} />
           <ul className={`m-0 list-none p-0 text-center text-body text-text ${lineHeight(lang)}`}>
-            {start ? <li>{sayWords(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), lang)}</li> : null}
-            {clear ? <li>{sayWords(words(`सब ठीक: ${fmtClock(clear, lang)}`, `All clear: ${fmtClock(clear, lang)}`, `All clear ${fmtClock(clear, lang)}`), lang)}</li> : null}
+            {start ? <li>{sayWords(tw(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), 'Started {start}', { start }), lang)}</li> : null}
+            {clear ? <li>{sayWords(tw(words(`सब ठीक: ${fmtClock(clear, lang)}`, `All clear: ${fmtClock(clear, lang)}`, `All clear ${fmtClock(clear, lang)}`), 'All clear {fmtClock}', { fmtClock: fmtClock(clear, lang) }), lang)}</li> : null}
           </ul>
         </div>
         <Scenario data={data} lang={lang} />
@@ -349,7 +352,7 @@ function Overlay({ data, report, lang }: OverlayProps<'mock_drill'>): ReactEleme
           </Line>
         ) : null}
         <Line lang={lang} className="text-text-muted">
-          {sayWords(words(`ड्रिल का लेवल ${data.level}`, `Drill ka level ${data.level}`, `Level ${data.level} drill`), lang)}
+          {sayWords(tw(words(`ड्रिल का लेवल ${data.level}`, `Drill ka level ${data.level}`, `Level ${data.level} drill`), 'Level {level} drill', { level: data.level }), lang)}
         </Line>
       </div>
       {photos.length > 0 ? (
