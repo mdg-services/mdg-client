@@ -1824,4 +1824,20 @@ export const pa: Readonly<Partial<Record<MessageKey, string>>> = {
   'err.odNotHere': '"{name}" ਦਾ ਜਵਾਬ ਇੱਥੇ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ।',
   'err.odGoneQuestion':
     'ਇਹਨਾਂ ਵਿੱਚੋਂ ਇੱਕ ਸਵਾਲ ਹੁਣ ਫਾਰਮ ਵਿੱਚ ਨਹੀਂ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਫਾਰਮ ਦੁਬਾਰਾ ਖੋਲ੍ਹੋ।',
+  'common.loadingShort': 'ਲੋਡ ਹੋ ਰਿਹਾ ਹੈ',
+  'darpan.title': 'ਸਹਿਮਤੀ ਦੇਣ ਵਾਲੇ ਲੋਕ ਸ਼ਾਮਲ ਕਰੋ',
+  'darpan.uniqueMobile': 'ਇਸ ਪੈਟਰੋਲ ਪੰਪ ਲਈ ਇੱਕ ਮੋਬਾਈਲ ਨੰਬਰ ਸਿਰਫ਼ ਇੱਕ ਵਾਰ ਹੀ ਵਰਤਿਆ ਜਾ ਸਕਦਾ ਹੈ।',
+  'darpan.name': 'ਨਾਮ',
+  'darpan.namePlaceholder': 'ਪੂਰਾ ਨਾਮ',
+  'darpan.nameN': 'ਨਾਮ {n}',
+  'darpan.mobile': 'ਮੋਬਾਈਲ ਨੰਬਰ',
+  'darpan.mobilePlaceholder': '10 ਅੰਕਾਂ ਦਾ ਨੰਬਰ',
+  'darpan.mobileN': 'ਮੋਬਾਈਲ ਨੰਬਰ {n}',
+  'darpan.removeN': 'ਵਿਅਕਤੀ {n} ਨੂੰ ਹਟਾਓ',
+  'darpan.addAnother': 'ਇੱਕ ਹੋਰ ਜੋੜੋ',
+  'darpan.send': 'ਐਂਟਰੀਆਂ ਭੇਜੋ',
+  'darpan.sent':
+    'ਐਂਟਰੀਆਂ ਭੇਜ ਦਿੱਤੀਆਂ ਗਈਆਂ। MDG ਅੱਜ ਦੀ ਸੀਮਾ ਤੱਕ ਸਬਮਿਟ ਕਰੇਗਾ ਅਤੇ ਬਾਕੀ ਅੱਗੇ ਲੈ ਜਾਵੇਗਾ।',
+  'err.duPressFirst': 'ਪਹਿਲਾਂ “Do it for me” ਦਬਾਓ।',
+  'err.duNonePending': 'ਕੋਈ DU OTP ਐਕਨਾਲੇਜਮੈਂਟ ਬਾਕੀ ਨਹੀਂ ਹੈ।',
 };
