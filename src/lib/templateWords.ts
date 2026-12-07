@@ -84,7 +84,7 @@ export function joinLines(parts: readonly LineWords[], separator = '\n'): LineWo
  */
 export function otherLanguageLines(
   englishLines: readonly string[],
-  templated: ReadonlyMap<number, readonly [template: string, values: TemplateValues]>,
+  templated: ReadonlyMap<number, readonly [template: string, values: TemplateValues | ((lang: DealerLang) => TemplateValues | null)]>,
   separator = '\n',
 ): Partial<Record<MoreDealerLang, string>> {
   const out: Partial<Record<MoreDealerLang, string>> = {};
@@ -94,8 +94,14 @@ export function otherLanguageLines(
     const lines = englishLines.map((line, i) => {
       const named = templated.get(i);
       if (named) {
-        if (!hasTemplateLine(lang, ...named) && line !== '') every = false;
-        return tpl(lang, ...named);
+        // Values may be a function of the reader's language; null means a part of the line has no words there.
+        const values = typeof named[1] === 'function' ? named[1](lang) : named[1];
+        if (values === null) {
+          if (line !== '') every = false;
+          return line;
+        }
+        if (!hasTemplateLine(lang, named[0], values) && line !== '') every = false;
+        return tpl(lang, named[0], values);
       }
       const exact = overlayWord(lang, line);
       if (exact === undefined && line !== '') every = false;
