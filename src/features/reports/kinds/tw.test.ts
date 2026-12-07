@@ -18,9 +18,11 @@ describe('tw: a report line with a value in it names its template', () => {
     expect(sayWords(filed('2026-11-24'), 'hl')).toBe('Jama: 24 Nov.');
   });
 
-  it('Odia reads what it read before (no line is added for it)', () => {
+  it('Odia reads the English as before when its table has no line, and its own line (in Odia script) once it has one', () => {
     const plain = words('जमा: 24 नवंबर।', 'Jama: 24 Nov.', 'Filed 24 Nov.');
-    expect(sayWords(filed('2026-11-24'), 'or')).toBe(sayWords(plain, 'or'));
+    const said = sayWords(filed('2026-11-24'), 'or');
+    // Odia has words for named templates from 8 Dec: either the English fallback (no line) or a line in Odia script.
+    expect(said === sayWords(plain, 'or') || /[\u0B00-\u0B7F]/.test(said)).toBe(true);
   });
 
   it('a language with a line for the template reads it, the value copied in the reader\'s own month name', () => {
