@@ -13,11 +13,23 @@
 import { MORE_DEALER_LANGS, fillTemplate, hasOwnWords, overlayWord, sayIn, tpl, type DealerLang, type DealerWords, type MoreDealerLang, type TemplateValues } from '@dk/shared';
 
 /**
+ * A template with no words in it: after taking out the {holes}, only digits, spaces, punctuation or symbols (`* : . , ( ) - — + % ₹ / &`)
+ * and the unit letters KL and L. It reads the same in every language, so it needs no line in a table (the boot-time
+ * check would refuse a line with no native-script letters), and counts as written for every language.
+ */
+export function isWordlessTemplate(template: string): boolean {
+  const rest = template.replace(/\{\w+\}/g, '').replace(/\b(?:KL|L)\b/g, '');
+  return /^[\d\s\p{P}\p{S}]*$/u.test(rest);
+}
+
+/**
  * Does `lang` have its own line for this named template? True when its table holds the template as a key and the line
  * uses the same holes (and the values cover them): the line's TEXT is not compared with the English, so a line that is
  * the template itself ("{fuel}: *{kl} KL*") counts as written.
  */
 export function hasTemplateLine(lang: DealerLang, template: string, values: TemplateValues): boolean {
+  // A template with no words in it (only holes, digits, symbols and the unit letters) reads the same in every language.
+  if (isWordlessTemplate(template)) return true;
   const own = overlayWord(lang, template);
   if (own === undefined) return false;
   const holesOf = (t: string): string[] => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!))];
