@@ -1907,4 +1907,29 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
   'err.odNotHere': '"{name}" க்கு இங்கே பதில் அளிக்க முடியாது.',
   'err.odGoneQuestion':
     'இந்த கேள்விகளில் ஒன்று இனி படிவத்தில் இல்லை. தயவுசெய்து படிவத்தை மீண்டும் திறங்கள்.',
+  'chat.wemmisForgot': 'பாஸ்வேர்டை மறந்துவிட்டீர்களா?',
+  'common.loadingShort': 'ஏற்றுகிறது',
+  'darpan.title': 'ஒப்புதல் தரும் நபர்களைச் சேர்த்திடுங்கள்',
+  'darpan.uniqueMobile':
+    'ஒரு மொபைல் எண்ணை இந்த பெட்ரோல் பங்க்கிற்கு ஒரு முறை மட்டுமே பயன்படுத்த முடியும்.',
+  'darpan.name': 'பெயர்',
+  'darpan.namePlaceholder': 'முழு பெயர்',
+  'darpan.nameN': 'பெயர் {n}',
+  'darpan.mobile': 'மொபைல் எண்',
+  'darpan.mobilePlaceholder': '10 இலக்க எண்',
+  'darpan.mobileN': 'மொபைல் எண் {n}',
+  'darpan.removeN': 'நபர் {n} ஐ நீக்குங்கள்',
+  'darpan.addAnother': 'மற்றொன்றைச் சேர்க்கவும்',
+  'darpan.send': 'பதிவுகளை அனுப்புங்கள்',
+  'darpan.sent':
+    'என்ட்ரிகள் அனுப்பப்பட்டன. இன்றைய வரம்பு வரை MDG சமர்ப்பிக்கும், மீதியை முன்கொண்டு செல்லும்.',
+  'planner.priceWas': 'மாதத்திற்கு ₹199 + GST',
+  'planner.priceFree': 'இலவசம்',
+  'planner.freeLine':
+    'சிறப்பு விற்பனை: Kavach Shuruaat குறிப்பிட்ட காலத்துக்கு இலவசம். உங்கள் கேள்விகளை எப்போது வேண்டுமானாலும் கேளுங்கள்.',
+  'planner.feeRemoved': 'கட்டணம் நீக்கப்பட்டது. நீங்கள் எங்கள் சேவைகளைப் பயன்படுத்தலாம்.',
+  'newPump.offerNote': 'சிறப்பு விற்பனை: குறிப்பிட்ட காலத்துக்கு இலவசம்.',
+  'newPump.afterSubmitFree':
+    'பதில்கள் உடனே தொடங்கும். சிறப்பு விற்பனையாக, குறிப்பிட்ட காலத்துக்கு இது இலவசம்.',
+  'switch.guideStopsFree': 'Kavach Shuruaat நின்றுவிடும்.',
 };
