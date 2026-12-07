@@ -1,7 +1,13 @@
+import { existsSync, readFileSync, readdirSync } from 'node:fs';
+import { join } from 'node:path';
+
 import { describe, expect, it } from 'vitest';
 
 import { ApiError } from '@/lib/api';
+import { declarationsErrorText } from '@/features/chat/Declarations/declarationsView';
 import { messages, translate, type MessageKey } from '@/lib/i18n';
+import { hl } from '@/lib/i18n.hl';
+import { useLangStore } from '@/store/lang';
 import { REFUSAL_RULES, refusalLine, refusalOf } from '@/lib/refusals';
 
 const errKeys = (Object.keys(messages) as MessageKey[]).filter((k) => k.startsWith('err.'));
@@ -64,5 +70,101 @@ describe('refusal words', () => {
     const err = new ApiError(400, 'OUTLET_DETAIL_INVALID', '"Licence date" — pick a real date.');
     const line = refusalLine(err, (k, v) => translate('hl', k, v), (name, raw) => (name === 'name' ? 'Licence ki tareekh' : raw));
     expect(line).toBe('"Licence ki tareekh" — sahi tareekh chuniye.');
+  });
+});
+
+/** The decl-box lines use the box's own English: they are skipped for English readers (see below). */
+const BOX_OWN_KEYS = new Set<string>(['chat.declNotWanted', 'chat.declAlreadySent', 'chat.declFailed', 'chat.declSendBoth', 'chat.declSayFresh', 'chat.declOff', 'chat.declChanged', 'chat.declBadType']);
+
+describe('an English dealer reads exactly what the server sent, byte for byte', () => {
+  const BACKEND = join(process.cwd(), '..', 'mdg-backend', 'src');
+  const DIRS = ['services/maintenanceComplaints', 'services/workPermits', 'services/mockDrill', 'services/duOtpAck', 'services/declarations', 'services/outletDetails', 'services/dsr-report/monthTotal.ts', 'routes/v1'];
+
+  function files(path: string, out: string[] = []): string[] {
+    if (!existsSync(path)) return out;
+    for (const entry of path.endsWith('.ts') ? [] : readdirSync(path, { withFileTypes: true })) {
+      const full = join(path, entry.name);
+      if (entry.isDirectory()) {
+        if (entry.name !== '__testing__') files(full, out);
+      } else if (entry.name.endsWith('.ts') && !entry.name.endsWith('.test.ts')) out.push(full);
+    }
+    if (path.endsWith('.ts')) out.push(path);
+    return out;
+  }
+
+  it.skipIf(!existsSync(BACKEND))('every sentence in the server code that has a rule comes back the same in English', () => {
+    const changed: string[] = [];
+    let checked = 0;
+    for (const file of DIRS.flatMap((d) => files(join(BACKEND, d)))) {
+      const source = readFileSync(file, 'utf8');
+      const re = /(?:AppError\.\w+|new AppError\(\d+,\s*'[A-Z_]+',|\binvalid\(|reason:)\s*\(?\s*(["'`])((?:\\.|(?!\1).)*)\1/g;
+      let m: RegExpExecArray | null;
+      while ((m = re.exec(source))) {
+        const sentence = m[2]!.replace(/\\'/g, "'");
+        if (sentence.includes('${')) continue;
+        const hit = refusalOf(sentence);
+        if (!hit || BOX_OWN_KEYS.has(hit.key)) continue;
+        checked += 1;
+        const english = translate('en', hit.key, hit.vars);
+        if (english !== sentence) changed.push(`${JSON.stringify(sentence)} -> ${JSON.stringify(english)}`);
+      }
+    }
+    expect(checked).toBeGreaterThan(40);
+    expect(changed).toEqual([]);
+  });
+
+  it('the declarations box shows English readers what it always showed them', () => {
+    const t = (key: MessageKey, vars?: Record<string, string | number>) => translate('en', key, vars);
+    // Every declarations rule is skipped for English readers; the box's older list and generic line follow.
+    useLangStore.setState({ lang: 'en', explicit: true });
+    try {
+      for (const rule of REFUSAL_RULES) {
+        const sample = rule.exact?.[0] ?? (rule.match ? null : messages[rule.key].en);
+        if (!sample) continue;
+        expect(refusalLine(new ApiError(400, 'BAD_REQUEST', sample), t, undefined, { exceptEnglish: true })).toBeNull();
+      }
+      expect(declarationsErrorText(new ApiError(400, 'BAD_REQUEST', 'We are not waiting for washroom photos from this outlet right now.'), t, 'answer')).toBe(t('chat.portalSaveFailed'));
+      expect(declarationsErrorText(new ApiError(409, 'CONFLICT', 'Some new sentence.'), t, 'answer')).toBe(t('chat.declChanged'));
+      expect(declarationsErrorText(new ApiError(409, 'CONFLICT', 'That just changed. Try again.'), t, 'answer')).toBe(t('chat.declChanged'));
+      expect(declarationsErrorText(new ApiError(403, 'FORBIDDEN', 'Forbidden'), t, 'answer')).toBe(t('chat.portalSaveFailed'));
+    } finally {
+      useLangStore.setState({ lang: 'en', explicit: false });
+    }
+  });
+
+  it('keeps the bare technical refusals unmapped: they are shown as sent, in every language', () => {
+    for (const sentence of ['Forbidden', 'User has no dealerId', 'Outlet not found', 'Mock drill report not found', 'x is not a fuel this box asks about.']) {
+      expect(refusalOf(sentence), sentence).toBeNull();
+    }
+  });
+});
+
+describe('a button named inside a refusal is the live name of that button, in each language', () => {
+  const BUTTONS: Record<string, MessageKey> = {
+    'Do it for me': 'chat.duOtpStart',
+    'A new kind of drill': 'chat.mockDrillNew',
+    'Use the same photos': 'chat.declReuse',
+  };
+  const languages = ['en', 'hi', 'hl'] as const;
+
+  it('every quoted name is a real button label', () => {
+    for (const key of errKeys) {
+      for (const lang of languages) {
+        const text = lang === 'hl' ? hl[key] : messages[key][lang];
+        for (const [, quoted] of text.matchAll(/“([^”]+)”/g)) {
+          const live = Object.values(BUTTONS).map((b) => (lang === 'hl' ? hl[b] : messages[b][lang]));
+          expect(live, `${key} (${lang}) names “${quoted}”`).toContain(quoted);
+        }
+      }
+    }
+  });
+
+  it('and each button is named by the line that should name it', () => {
+    const says = (key: MessageKey, button: MessageKey) =>
+      languages.every((lang) => (lang === 'hl' ? hl[key] : messages[key][lang]).includes(lang === 'hl' ? hl[button] : messages[button][lang]));
+    expect(says('err.duPressFirst', 'chat.duOtpStart')).toBe(true);
+    expect(says('err.mdReusesDrill', 'chat.mockDrillNew')).toBe(true);
+    expect(says('err.mdReusesPhotos', 'chat.mockDrillNew')).toBe(true);
+    expect(says('err.declOldPhoto', 'chat.declReuse')).toBe(true);
   });
 });

@@ -238,7 +238,7 @@ describe('ChatListPage — a row', () => {
     h.result = loaded([support({ lastMessageAt: at(14, 9, 5) })]);
     renderList();
     expect(screen.getByText('9:05 am')).toBeInTheDocument();
-    // A left-to-right page draws no direction attribute at all (only Urdu gets them: see useAutoDir.test).
+    // A left-to-right page draws no direction attribute at all (only Urdu gets them: see textDir.test).
     expect(screen.getByText('9:05 am')).not.toHaveAttribute('dir');
   });
 

@@ -3,7 +3,8 @@ import * as React from 'react';
 
 import { OwnWords } from '@/features/flowCard/OwnWords';
 import type { Lang } from '@/store/lang';
-import { useAutoDir } from '@/lib/useAutoDir';
+import { dirFor } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import { sayIn, type MessageReplyChoices } from '@dk/shared/types';
 
 
@@ -24,7 +25,7 @@ export function ReplyChoices({
   lang: Lang;
   onChoice: (text: string) => void;
 }) {
-  const autoDir = useAutoDir();
+  const rtl = useIsRtlLang();
   const [sent, setSent] = React.useState<string | null>(null);
   return (
     <div data-testid="reply-choices" data-no-swipe className="mt-1.5 flex max-w-[330px] flex-wrap gap-1.5">
@@ -35,7 +36,7 @@ export function ReplyChoices({
             key={o.value}
             type="button"
             disabled={sent !== null}
-            dir={autoDir}
+            dir={dirFor(rtl, words ?? undefined)}
             onClick={() => {
               if (sent !== null || !words) return;
               setSent(o.value);
@@ -73,10 +74,10 @@ export function ReplyChoices({
  * chat shows what was chosen. The other buttons are gone: the question is answered.
  */
 export function AnsweredChoice({ words }: { words: string }) {
-  const autoDir = useAutoDir();
+  const rtl = useIsRtlLang();
   return (
     <div data-testid="reply-choice-answered" className="mt-1.5 flex max-w-[330px]">
-      <span dir={autoDir} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-wa-accent bg-wa-accent px-3 py-1 text-meta font-medium text-white">
+      <span dir={dirFor(rtl, words)} className="inline-flex min-h-9 items-center gap-1.5 rounded-full border border-wa-accent bg-wa-accent px-3 py-1 text-meta font-medium text-white">
         <Check aria-hidden width={14} strokeWidth={3} />
         {words}
       </span>

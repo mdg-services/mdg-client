@@ -186,6 +186,23 @@ export function nextDueDay(view: DeclarationsView): string | null {
   return formatDmy(view.nextWashroomDueDay);
 }
 
+/**
+ * The sentences this box matched before refusals had their own table. The server's English has since
+ * moved on from them, so they rarely match now, but an English reader's output is exactly what it was.
+ */
+const LEGACY_REFUSALS: ReadonlyArray<readonly [string, MessageKey]> = [
+  ['MDG is not waiting for washroom photos from this outlet right now.', 'chat.declNotWanted'],
+  ['The photos have already been sent. MDG is filing the declaration.', 'chat.declAlreadySent'],
+  [
+    'MDG could not file the last declaration and the team is looking into it. Nothing is needed from you yet.',
+    'chat.declFailed',
+  ],
+  ['Send both photos first, one from outside and one from inside the washroom.', 'chat.declSendBoth'],
+  ['Please confirm that the photos were taken today of your own washroom, then send them.', 'chat.declSayFresh'],
+  ['The declarations service is not switched on for this outlet.', 'chat.declOff'],
+  ['That just changed. Try again.', 'chat.declChanged'],
+];
+
 const tidy = (words: string) => words.replace(/\s+/g, ' ').trim();
 
 /** Words the server already wrote for this box's reader: Hindi first, with the English after. */
@@ -225,9 +242,12 @@ export function declarationsErrorText(
     if (err.status >= 400 && err.status < 500) {
       const words = tidy(err.message);
       if (words && hasHindi(words)) return words;
-      // The server's English refusals each have a line in the reader's language (`refusals.ts`).
-      const known = refusalLine(err, t);
+      // The server's English refusals each have a line in the reader's language (`refusals.ts`). An
+      // English reader keeps what this box always showed them (the legacy list, else the generic line).
+      const known = refusalLine(err, t, undefined, { exceptEnglish: true });
       if (known) return known;
+      const legacy = LEGACY_REFUSALS.find(([english]) => english === words);
+      if (legacy) return t(legacy[1]);
       if (err.status === 409) return t('chat.declChanged');
     }
   }

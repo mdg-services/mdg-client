@@ -1,5 +1,6 @@
 import { ApiError } from '@/lib/api';
 import { messages, type MessageKey, type TFunction } from '@/lib/i18n';
+import { useLangStore } from '@/store/lang';
 
 /**
  * The server refuses in plain English ("That report just changed. Try again."), and seven flows
@@ -9,7 +10,9 @@ import { messages, type MessageKey, type TFunction } from '@/lib/i18n';
  * shape are untouched: this is the app reading what it already gets.
  *
  * A sentence with no entry here is shown as before (the English), so a refusal added on the server
- * tomorrow is never hidden; `refusals.test.ts` keeps the English of every key equal to the
+ * tomorrow is never hidden. The bare technical ones ("Forbidden", "User has no dealerId", "Outlet not found")
+ * have no entry on purpose: a not-found must not tell the dealer to try again, and English readers keep
+ * reading what they always read; `refusals.test.ts` keeps the English of every key equal to the
  * server's sentence, so an English or Hindi dealer reads what they read before.
  */
 
@@ -32,7 +35,6 @@ export const REFUSAL_RULES: readonly Rule[] = [
   same('err.photoNotYours'),
   same('err.photoMissing'),
   same('err.reportChanged'),
-  { key: 'chat.portalSaveFailed', exact: ['User has no dealerId', 'Outlet not found', 'Forbidden', 'Mock drill report not found'] },
 
   // DSR month total
   same('err.dsrMonthChanged'),
@@ -42,7 +44,6 @@ export const REFUSAL_RULES: readonly Rule[] = [
     vars: ['fuel', 'days', 'max'],
   },
   same('err.dsrNotSaved'),
-  { key: 'chat.portalSaveFailed', match: /^.+ is not a fuel this box asks about\.$/ },
 
   // DU OTP
   same('err.duNothingPending'),
@@ -210,8 +211,12 @@ export function refusalLine(
   err: unknown,
   t: TFunction,
   value?: (name: string, raw: string) => string,
+  options?: { exceptEnglish?: boolean },
 ): string | null {
   if (!(err instanceof ApiError)) return null;
+  // A flow that showed English readers something other than the server's sentence (the declarations
+  // box showed its generic line) keeps doing so: English output stays exactly what it was.
+  if (options?.exceptEnglish && useLangStore.getState().lang === 'en') return null;
   const hit = refusalOf(err.message);
   if (!hit) return null;
   if (!hit.vars) return t(hit.key);

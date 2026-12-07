@@ -157,11 +157,11 @@ export const refusalMessages = {
   },
   'err.mdReusesDrill': {
     en: 'This report reuses the last drill. Choose “A new kind of drill” to pick another emergency.',
-    hi: 'यह रिपोर्ट पिछली ड्रिल को ही दोहरा रही है। दूसरी इमरजेंसी चुनने के लिए “नए तरह की ड्रिल” चुनिए।',
+    hi: 'यह रिपोर्ट पिछली ड्रिल को ही दोहरा रही है। दूसरी इमरजेंसी चुनने के लिए “नई तरह की ड्रिल” चुनिए।',
   },
   'err.mdReusesPhotos': {
     en: 'This report reuses the last drill’s photos. Choose “A new kind of drill” to send new ones.',
-    hi: 'यह रिपोर्ट पिछली ड्रिल की फ़ोटो ही लगा रही है। नई फ़ोटो भेजने के लिए “नए तरह की ड्रिल” चुनिए।',
+    hi: 'यह रिपोर्ट पिछली ड्रिल की फ़ोटो ही लगा रही है। नई फ़ोटो भेजने के लिए “नई तरह की ड्रिल” चुनिए।',
   },
   'err.mdPickEmergency': {
     en: 'Pick which emergency you practised first.',
@@ -342,7 +342,7 @@ export const refusalHl: Readonly<Record<RefusalKey, string>> = {
   'err.dsrMonthChanged':
     'Abhi bharne ke liye kuch nahi hai: mahina badal gaya hai aur total poore mahine ka hai.',
   'err.dsrLitres':
-    '{fuel}: 1 tareekh se {days} tareekh tak bechey gaye litre likhiye, 0 se {max} ke beech ki sankhya mein.',
+    '{fuel}: 1 tareekh se {days} tareekh tak ki bikri litre mein likhiye, 0 se {max} ke beech ke number mein.',
   'err.dsrNotSaved': 'Yeh aankda DSR ki setting mein save nahi ho saka.',
 
   'err.duNothingPending': 'Is DU par ab kuch baaki nahi hai.',
@@ -356,8 +356,8 @@ export const refusalHl: Readonly<Record<RefusalKey, string>> = {
     'Event {id} ki OTP tareekh portal se padhi nahi ja saki, isliye calibration ki tareekh pata nahi hai. MDG ki team ise dekhegi.',
   'err.duFileNotYours': 'Yeh file is outlet ke liye upload nahi hui thi. Ise dobara upload kijiye.',
   'err.duUploadMissing': 'Upload pahuncha nahi. File dobara upload kijiye.',
-  'err.duNotAttached': 'Is outlet par DU OTP pavati ki seva lagi hui nahi hai.',
-  'err.duPaused': 'Is outlet ke liye DU OTP pavati ki seva abhi ruki hui hai.',
+  'err.duNotAttached': 'Is outlet par DU OTP pavati ki service lagi hui nahi hai.',
+  'err.duPaused': 'Is outlet ke liye DU OTP pavati ki service abhi ruki hui hai.',
 
   'err.mdDayRange': 'Drill sirf aaj ya kal ki darj ho sakti hai. Din phir se chuniye.',
   'err.mdTooEarly':
@@ -373,14 +373,14 @@ export const refusalHl: Readonly<Record<RefusalKey, string>> = {
   'err.mdAlreadySent': 'Yeh report bheji ja chuki hai. Ab ise badla nahi ja sakta.',
   'err.mdBlocked':
     'IndianOil ke paas Field Officer ki manzoori ke intezaar mein ek mock drill report pehle se hai, isliye doosri abhi nahi bhari ja sakti. Hum phir dekh rahe hain; kuch minute baad koshish kijiye.',
-  'err.mdOff': 'Is outlet par mock drill ki seva chalu nahi hai.',
-  'err.mdNotAttached': 'Is outlet par mock drill ki seva lagi hui nahi hai.',
-  'err.mdPaused': 'Is outlet ke liye mock drill ki seva abhi ruki hui hai.',
+  'err.mdOff': 'Is outlet par mock drill ki service chalu nahi hai.',
+  'err.mdNotAttached': 'Is outlet par mock drill ki service lagi hui nahi hai.',
+  'err.mdPaused': 'Is outlet ke liye mock drill ki service abhi ruki hui hai.',
   'err.mdNoApproved': 'Is outlet ki koi mock drill abhi manzoor nahi hui hai. Nayi shuru kijiye.',
   'err.mdReusesDrill':
-    'Yeh report pichhli drill ko hi dohra rahi hai. Doosri emergency chunne ke liye “Naye tarah ki drill” chuniye.',
+    'Yeh report pichhli drill ko hi dohra rahi hai. Doosri emergency chunne ke liye “Nayi tarah ki drill” chuniye.',
   'err.mdReusesPhotos':
-    'Yeh report pichhli drill ki photo hi laga rahi hai. Nayi photo bhejne ke liye “Naye tarah ki drill” chuniye.',
+    'Yeh report pichhli drill ki photo hi laga rahi hai. Nayi photo bhejne ke liye “Nayi tarah ki drill” chuniye.',
   'err.mdPickEmergency': 'Pehle chuniye ki aapne kaun-si emergency ki drill ki.',
   'err.mdBothPhotos': 'Pehle drill ki dono photo bhejiye ({n} chahiye).',
   'err.mdSayDay': 'Pehle bataiye ki drill kis din ki thi (aaj ya kal).',
@@ -389,7 +389,7 @@ export const refusalHl: Readonly<Record<RefusalKey, string>> = {
   'err.noStepBefore': 'Isse pehle koi step nahi hai.',
 
   'err.declOldPhoto':
-    'Ek photo pichhle din ki hai. Kripya aaj dono photo phir se khinchkar bhejiye, ya “Wahi photo phir se lagaiye” dabaiye.',
+    'Ek photo pichhle din ki hai. Kripya aaj dono photo phir se khinchkar bhejiye, ya “Yahi photo phir se lagaiye” dabaiye.',
   'err.declNoLast': 'Pichhli baar ki photo nahi mili. Kripya nayi photo bhejiye.',
   'err.declLastGone': 'Pichhli baar ki photo ab hamare paas nahi hain. Kripya nayi photo bhejiye.',
   'err.declNotJpeg':
@@ -399,31 +399,31 @@ export const refusalHl: Readonly<Record<RefusalKey, string>> = {
 
   'err.wpGone': 'Yeh work permit yahan nahi hai.',
   'err.wpNotNow':
-    'MDG abhi is pump ke liye work permit nahi nikal sakta (seva ruki hai ya SDMS ka login nahi chal raha). Kripya SDMS par khud nikal lijiye, ya is chat mein MDG ki team se poochiye.',
+    'MDG abhi is pump ke liye work permit nahi nikal sakta (service ruki hai ya SDMS ka login nahi chal raha). Kripya SDMS par khud nikal lijiye, ya is chat mein MDG ki team se poochiye.',
   'err.wpAnotherOpen': 'Pehle woh permit poora kijiye jo aap pehle se bhar rahe hain.',
   'err.wpAnswerFailed': 'Yeh jawab nahi chala. Kripya phir se koshish kijiye.',
   'err.wpNoFile': 'Aisi koi file nahi hai.',
 
   'err.cmNone': 'Aisi koi shikayat nahi hai.',
   'err.cmNotYours': 'Iska jawab dena aapke haath mein nahi hai.',
-  'err.cmNotChoice': 'Yeh diye gaye vikalpon mein se nahi hai.',
+  'err.cmNotChoice': 'Yeh diye gaye options mein se nahi hai.',
   'err.cmTellWrong': 'Bataiye ki ab bhi kya kharab hai.',
   'err.cmPickOne': 'Ek chuniye.',
   'err.cmNoFit': 'Yeh jawab is sawal se mel nahi khata.',
   'err.cmPickButton': 'Buttons mein se ek chuniye.',
-  'err.cmNotInSummary': 'Yeh saransh mein nahi hai.',
+  'err.cmNotInSummary': 'Yeh summary mein nahi hai.',
   'err.cmNotOnPortal': 'Yeh abhi portal par nahi chadhi hai.',
   'err.cmDayUnread': 'Main woh tareekh padh nahi paaya.',
   'err.cmDayFuture': 'Woh tareekh abhi aayi nahi hai.',
 
   'err.odEmpty': '"{name}" khali nahi chhod sakte. Ek jawab chuniye.',
-  'err.odPickState': '"{name}" — list mein se rajya chuniye.',
-  'err.odPickChoice': '"{name}" — diye gaye vikalpon mein se ek chuniye.',
+  'err.odPickState': '"{name}" — list mein se state chuniye.',
+  'err.odPickChoice': '"{name}" — diye gaye options mein se ek chuniye.',
   'err.odWrite': '"{name}" — jawab likhiye.',
   'err.odTooLong': '"{name}" — kripya ise {max} akshar ya usse kam mein rakhiye.',
-  'err.odNumber': '"{name}" — sankhya likhiye.',
-  'err.odTooSmall': '"{name}" — sankhya {min} se kam nahi ho sakti.',
-  'err.odTooBig': '"{name}" — sankhya {max} se zyada nahi ho sakti.',
+  'err.odNumber': '"{name}" — number likhiye.',
+  'err.odTooSmall': '"{name}" — number {min} se kam nahi ho sakti.',
+  'err.odTooBig': '"{name}" — number {max} se zyada nahi ho sakti.',
   'err.odYesNo': '"{name}" — haan ya na mein jawab dijiye.',
   'err.odDate': '"{name}" — sahi tareekh chuniye.',
   'err.odNotHere': '"{name}" ka jawab yahan nahi diya ja sakta.',

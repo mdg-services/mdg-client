@@ -1,5 +1,6 @@
 import { useLang, useT } from '@/lib/i18n';
-import { useAutoDir } from '@/lib/useAutoDir';
+import { dirFor } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import type { KavachDealerView } from '@dk/shared/types';
 
 import { countsOf, pctOf, sentenceOf } from './kavachView';
@@ -15,7 +16,7 @@ const C = 2 * Math.PI * R;
  */
 export function KavachSummary({ view }: { view: KavachDealerView }) {
   const t = useT();
-  const autoDir = useAutoDir();
+  const rtl = useIsRtlLang();
   const lang = useLang();
   const pct = pctOf(view);
   const counts = countsOf(view);
@@ -50,7 +51,7 @@ export function KavachSummary({ view }: { view: KavachDealerView }) {
             {pct === null ? '–' : `${pct}%`}
           </span>
         </div>
-        <p dir={autoDir} className="min-w-[10rem] flex-1 break-words text-heading text-text" data-testid="kavach-sentence">
+        <p dir={dirFor(rtl, sentence)} className="min-w-[10rem] flex-1 break-words text-heading text-text" data-testid="kavach-sentence">
           {sentence}
         </p>
       </div>

@@ -14,7 +14,7 @@ import { SetupCard, isRetiredSetupCard, setupCardHasBody } from '@/features/setu
 import { YourVideosCard } from '@/features/yourVideos/YourVideosCard';
 import { cn } from '@/lib/cn';
 import { textDirOf } from '@/lib/textDir';
-import { useIsRtlLang } from '@/lib/useAutoDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import { dateLocale } from '@/lib/dateText';
 import type { AttachmentSource } from '@/lib/downloadAttachment';
 import { isEmbedded } from '@/lib/embedMode';
@@ -504,6 +504,9 @@ export const MessageBubble = React.memo(function MessageBubble({
 }) {
   const t = useT();
   const lang = useLang();
+  // Whether the page reads right to left (Urdu): only then do the direction fixes apply. Read here,
+  // with the other hooks, before the early return below.
+  const rtlPage = useIsRtlLang();
   const pending = message.id.startsWith('temp-');
   // Bound once per render: the attachment's own children only know the
   // attachment, and the viewer needs the message it hangs off.
@@ -677,7 +680,6 @@ export const MessageBubble = React.memo(function MessageBubble({
 
   const time = formatTime(message.createdAt, lang);
   // Only a right-to-left page gets the direction fixes: every other page draws the markup it always drew.
-  const rtlPage = useIsRtlLang();
   const textDir = rtlPage ? textDirOf(body ?? undefined) : undefined;
   const meta = (overlay: boolean) => (
     <span
@@ -804,7 +806,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           {hasBody && !announcement && !fuelCard ? (
             <div
               // An English line in an Urdu chat (or the reverse) reads from its own side.
-              dir={textDir}
+              dir={textDir === 'ltr' ? 'ltr' : undefined}
               className={cn(
                 // NOT selectable: long-press selects the message (Copy lives in
                 // the bar above), so the browser's text-selection long-press

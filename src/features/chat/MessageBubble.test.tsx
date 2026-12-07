@@ -545,6 +545,14 @@ describe('MessageBubble — the bubble itself', () => {
     english.unmount();
     renderBubble(makeMessage({ senderId: 'x', body: 'براہ کرم فوٹو بھیجیں۔' }), false);
     expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('end-[8px]');
+    cleanup();
+    // An Urdu line that STARTS with a Latin word is still an Urdu line: it keeps the page's direction.
+    for (const body of ['MDG ٹیم آپ کو کال کرے گی۔', 'WhatsApp پر کوڈ بھیجا جا رہا ہے…', 'Type A یا Type B منتخب کریں']) {
+      const { container, unmount } = renderBubble(makeMessage({ senderId: 'x', body }), false);
+      expect(container.querySelector('.whitespace-pre-wrap')?.hasAttribute('dir'), body).toBe(false);
+      expect(screen.getByText(/^12:0\d/).closest('.absolute')?.className).toContain('end-[8px]');
+      unmount();
+    }
   });
 
   it('keeps the words clear of the time with a trailing spacer, wider for mine (it holds ticks)', () => {

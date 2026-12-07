@@ -25,7 +25,8 @@ import { useMyConversations } from '@/hooks/api/useMyConversations';
 import { afterOverlayCloses } from '@/lib/afterOverlayCloses';
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
-import { useAutoDir } from '@/lib/useAutoDir';
+import { dirFor } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import { markFirstScreen } from '@/lib/perfReport';
 import { useBackToClose } from '@/lib/useBackToClose';
 import { useAuthStore } from '@/store/auth';
@@ -360,7 +361,9 @@ function ChatRow({
   onOpen: (id: string) => void;
 }) {
   const t = useT();
-  const autoDir = useAutoDir();
+  const rtl = useIsRtlLang();
+  const listTime = formatListTime(conv.lastMessageAt, lang, t);
+  const preview = conversationPreview(conv, myId, t);
   const { unread, count } = unreadState(conv, myId);
   return (
     <li>
@@ -378,13 +381,13 @@ function ChatRow({
             </span>
             <span
               // Its own direction: "6:45 pm" in an Urdu row must not read "pm 6:45".
-              dir={autoDir}
+              dir={dirFor(rtl, listTime)}
               className={cn(
                 'shrink-0 text-meta',
                 unread ? 'font-medium text-wa-badge' : 'text-wa-meta',
               )}
             >
-              {formatListTime(conv.lastMessageAt, lang, t)}
+              {listTime}
             </span>
           </span>
           <span className="mt-0.5 flex items-center justify-between gap-2">
@@ -392,8 +395,8 @@ function ChatRow({
                 own prose — up to 280 characters of Hindi, about 35% longer than
                 English — and two lines for one thread would push the rest of the
                 list off a 360px screen. */}
-            <span dir={autoDir} className="truncate text-meta text-wa-meta">
-              {conversationPreview(conv, myId, t)}
+            <span dir={dirFor(rtl, preview)} className="truncate text-meta text-wa-meta">
+              {preview}
             </span>
             {unread ? <UnreadPill count={count} /> : null}
           </span>
