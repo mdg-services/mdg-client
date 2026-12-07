@@ -13,11 +13,23 @@
 import { MORE_DEALER_LANGS, fillTemplate, hasOwnWords, overlayWord, sayIn, tpl, type DealerLang, type DealerWords, type MoreDealerLang, type TemplateValues } from '@dk/shared';
 
 /**
+ * A template with no words in it: after taking out the {holes}, only digits, spaces, punctuation or symbols (`* : . , ( ) - — + % ₹ / &`)
+ * and the unit letters KL and L. It reads the same in every language, so it needs no line in a table (the boot-time
+ * check would refuse a line with no native-script letters), and counts as written for every language.
+ */
+export function isWordlessTemplate(template: string): boolean {
+  const rest = template.replace(/\{\w+\}/g, '').replace(/\b(?:KL|L)\b/g, '');
+  return /^[\d\s\p{P}\p{S}]*$/u.test(rest);
+}
+
+/**
  * Does `lang` have its own line for this named template? True when its table holds the template as a key and the line
  * uses the same holes (and the values cover them): the line's TEXT is not compared with the English, so a line that is
  * the template itself ("{fuel}: *{kl} KL*") counts as written.
  */
 export function hasTemplateLine(lang: DealerLang, template: string, values: TemplateValues): boolean {
+  // A template with no words in it (only holes, digits, symbols and the unit letters) reads the same in every language.
+  if (isWordlessTemplate(template)) return true;
   const own = overlayWord(lang, template);
   if (own === undefined) return false;
   const holesOf = (t: string): string[] => [...new Set([...t.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!))];
@@ -47,8 +59,7 @@ export function templateWords(
   const en = fillTemplate(template, valuesFor('en'));
   const own: Partial<Record<MoreDealerLang, string>> = {};
   for (const lang of MORE_DEALER_LANGS) {
-    // Odia reads what it read before this existed: its own hand-written lines, else the exact-text lookup.
-    if (lang === 'or') continue;
+    // Odia reads the table line like every other language, unless the caller writes an `or` by hand after the spread (it wins).
     if (needs.some((n) => n.en !== '' && !hasOwnWords(n, lang))) continue;
     const values = valuesFor(lang);
     // A line written for the language: the table holds this template (its text may equal the template).
@@ -84,7 +95,7 @@ export function joinLines(parts: readonly LineWords[], separator = '\n'): LineWo
  */
 export function otherLanguageLines(
   englishLines: readonly string[],
-  templated: ReadonlyMap<number, readonly [template: string, values: TemplateValues]>,
+  templated: ReadonlyMap<number, readonly [template: string, values: TemplateValues | ((lang: DealerLang) => TemplateValues | null)]>,
   separator = '\n',
 ): Partial<Record<MoreDealerLang, string>> {
   const out: Partial<Record<MoreDealerLang, string>> = {};
@@ -94,8 +105,14 @@ export function otherLanguageLines(
     const lines = englishLines.map((line, i) => {
       const named = templated.get(i);
       if (named) {
-        if (!hasTemplateLine(lang, ...named) && line !== '') every = false;
-        return tpl(lang, ...named);
+        // Values may be a function of the reader's language; null means a part of the line has no words there.
+        const values = typeof named[1] === 'function' ? named[1](lang) : named[1];
+        if (values === null) {
+          if (line !== '') every = false;
+          return line;
+        }
+        if (!hasTemplateLine(lang, named[0], values) && line !== '') every = false;
+        return tpl(lang, named[0], values);
       }
       const exact = overlayWord(lang, line);
       if (exact === undefined && line !== '') every = false;
