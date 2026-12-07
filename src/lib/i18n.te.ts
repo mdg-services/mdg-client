@@ -1810,4 +1810,32 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'err.odDate': '"{name}" — సరైన తేదీని ఎంచుకోండి.',
   'err.odNotHere': '"{name}" కి ఇక్కడ సమాధానం ఇవ్వలేరు.',
   'err.odGoneQuestion': 'ఈ ప్రశ్నలలో ఒకటి ఇప్పుడు ఫారమ్ లో లేదు. దయచేసి ఫారమ్ ను మళ్ళీ తెరవండి.',
+  'common.loadingShort': 'లోడ్ అవుతోంది',
+  'darpan.title': 'అంగీకరించిన వ్యక్తులను చేర్చండి',
+  'darpan.uniqueMobile': 'ఈ పెట్రోల్ బంక్ కోసం ఒక మొబైల్ నంబర్‌ను ఒక్కసారి మాత్రమే వాడవచ్చు.',
+  'darpan.name': 'పేరు',
+  'darpan.namePlaceholder': 'పూర్తి పేరు',
+  'darpan.nameN': 'పేరు {n}',
+  'darpan.mobile': 'మొబైల్ నంబర్',
+  'darpan.mobilePlaceholder': '10 అంకెల నంబర్',
+  'darpan.mobileN': 'మొబైల్ నంబర్ {n}',
+  'darpan.removeN': '{n}వ వ్యక్తిని తీసివేయండి',
+  'darpan.addAnother': 'మరొకరిని చేర్చండి',
+  'darpan.send': 'వివరాలు పంపండి',
+  'darpan.sent':
+    'ఎంట్రీలు పంపాము. MDG ఈ రోజు పరిమితి వరకు సమర్పిస్తుంది, మిగిలినవి తరువాతికి తీసుకెళ్తుంది.',
+  'planner.priceWas': 'నెలకు ₹199 + GST',
+  'planner.priceFree': 'ఉచితం',
+  'planner.freeLine':
+    'ప్రత్యేక సేల్: Kavach Shuruaat కొంతకాలం ఉచితం. మీ ప్రశ్నలు ఎప్పుడైనా అడగండి.',
+  'planner.feeRemoved': 'ఫీజు తీసివేశాము. మీరు మా సేవలను వాడుకోవచ్చు.',
+  'newPump.offerNote': 'ప్రత్యేక సేల్: కొంతకాలం ఉచితం.',
+  'newPump.afterSubmitFree': 'జవాబులు వెంటనే మొదలవుతాయి. ప్రత్యేక సేల్ గా కొంతకాలం ఉచితం.',
+  'switch.guideStopsFree': 'Kavach Shuruaat ఆగిపోతుంది.',
+  'err.duPressFirst': 'ముందుగా “Do it for me” నొక్కండి.',
+  'err.mdPhotoBig':
+    'ఆ ఫోటో 5 MB కంటే పెద్దగా ఉంది, IndianOil పేజీ దాన్ని తీసుకోదు. చిన్న ఫోటో పంపండి.',
+  'err.declPhotoBig':
+    'ఆ ఫోటో 500 KB కంటే పెద్దగా ఉంది, IndianOil పేజీ దాన్ని తీసుకోదు. చిన్న ఫోటో పంపండి, లేదా కెమెరాతో మళ్లీ తీయండి.',
+  'err.cmNoFit': 'అది ప్రశ్నకు సరిపోవడం లేదు',
 };
