@@ -1,6 +1,7 @@
 import { Clock, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
 
+import { templateWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import type { ReportDataOf, RoSupplyCond, TodayTaskKind } from '@dk/shared/types';
 
@@ -218,13 +219,13 @@ const W = {
     en: 'Any one of these left undone is enough for IndianOil to stop your fuel.',
   } satisfies Words,
   conditions: { hi: 'सभी शर्तें', hl: 'Saari shartein', en: 'Every condition' } satisfies Words,
-  whoFixes: (who: string): Words => ({
+  whoFixes: (who: string): Words => ({ ...templateWords('Who fixes it: {who}', { who }, { hi: '', hl: '' }),
     hi: `कौन ठीक करेगा: ${who}`,
     hl: `Kaun theek karega: ${who}`,
     en: `Who fixes it: ${who}`,
   }),
   whatToDo: { hi: 'क्या करें', hl: 'Kya karein', en: 'What to do' } satisfies Words,
-  portalTerm: (term: string): Words => ({
+  portalTerm: (term: string): Words => ({ ...templateWords('On the portal: {term}', { term }, { hi: '', hl: '' }),
     hi: `पोर्टल पर: ${term}`,
     hl: `Portal par: ${term}`,
     en: `On the portal: ${term}`,
@@ -257,7 +258,7 @@ const W = {
     hl: `Pichhli jaanch poori nahi ho paayi. Yeh list aakhri sahi jaanch ki hai${when ? ` (${when})` : ''}.`,
     en: `The last check could not finish. This list is from the last good check${when ? ` (${when})` : ''}.`,
   }),
-  checkedAt: (when: string): Words => ({
+  checkedAt: (when: string): Words => ({ ...templateWords('Checked {when}', { when }, { hi: '', hl: '' }),
     hi: `जाँच का समय: ${when}`,
     hl: `Jaanch ka time: ${when}`,
     en: `Checked ${when}`,

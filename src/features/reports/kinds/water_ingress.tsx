@@ -1,6 +1,7 @@
 import { Clock, Info, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
 
+import { templateWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import type { ReportDataOf } from '@dk/shared/types';
 
@@ -45,17 +46,17 @@ const SLOT_WORD: Record<Slot['state'], Words> = {
 };
 
 const W = {
-  allDone: (n: number): Words => ({
+  allDone: (n: number): Words => ({ ...templateWords('All {n} water checks are done.', { n }, { hi: '', hl: '' }),
     hi: `पानी की जाँच सभी ${n} बार हो गई।`,
     hl: `Paani ki jaanch saare ${n} baar ho gayi.`,
     en: `All ${n} water checks are done.`,
   }),
-  someDone: (done: number, total: number): Words => ({
+  someDone: (done: number, total: number): Words => ({ ...templateWords('Water was checked in {done} of {total} windows.', { done, total }, { hi: '', hl: '' }),
     hi: `पानी की जाँच ${total} में से ${done} बार हुई।`,
     hl: `Paani ki jaanch ${total} mein se ${done} baar hui.`,
     en: `Water was checked in ${done} of ${total} windows.`,
   }),
-  running: (done: number, total: number): Words => ({
+  running: (done: number, total: number): Words => ({ ...templateWords('So far {done} of {total}. The day is not over.', { done, total }, { hi: '', hl: '' }),
     hi: `अभी तक ${total} में से ${done} जाँच हुई हैं। दिन अभी पूरा नहीं हुआ।`,
     hl: `Ab tak ${total} mein se ${done} jaanch hui hain. Din abhi poora nahi hua.`,
     en: `So far ${done} of ${total}. The day is not over.`,
@@ -90,12 +91,12 @@ const W = {
     hl: `${n} jaanch aapke staff ne record ki hain, baaki hamari seva ne.`,
     en: `${n} ${n === 1 ? 'window was' : 'windows were'} recorded by your own staff, the rest by our service.`,
   }),
-  lastChecked: (when: string): Words => ({
+  lastChecked: (when: string): Words => ({ ...templateWords('Last checked {when}', { when }, { hi: '', hl: '' }),
     hi: `आख़िरी जाँच: ${when}`,
     hl: `Aakhri jaanch: ${when}`,
     en: `Last checked ${when}`,
   }),
-  pumpHours: (from: string, to: string): Words => ({
+  pumpHours: (from: string, to: string): Words => ({ ...templateWords('Pump hours {from} to {to}', { from, to }, { hi: '', hl: '' }),
     hi: `पंप का समय: ${from} से ${to}`,
     hl: `Pump ka time: ${from} se ${to}`,
     en: `Pump hours ${from} to ${to}`,
@@ -123,7 +124,7 @@ const W = {
   } satisfies Words,
   winSoFar: { hi: 'अभी तक', hl: 'Ab tak', en: 'so far' } satisfies Words,
   tileDone: { hi: 'हुईं', hl: 'hui', en: 'done' } satisfies Words,
-  tileMissed: (n: number): Words => ({
+  tileMissed: (n: number): Words => ({ ...templateWords('done, {n} missed', { n }, { hi: '', hl: '' }),
     hi: `हुईं, ${n} छूटीं`,
     hl: `hui, ${n} chhoot gayi`,
     en: `done, ${n} missed`,

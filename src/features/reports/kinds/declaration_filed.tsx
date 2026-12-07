@@ -20,6 +20,7 @@ import {
   lineHeight,
   monthName,
   photoUrl,
+  tw,
   usePhotoViewer,
   words,
 } from './_paperwork';
@@ -73,16 +74,16 @@ function lead(data: Data, lang: Lang): string {
   }
   return sayWords(
     safety
-      ? words(
+      ? tw(words(
           `${d} की सेफ्टी डिक्लेरेशन IndianOil के पोर्टल पर जमा हो गई है।`,
           `${d} ka safety declaration IndianOil ke portal par jama ho gaya hai.`,
           `The safety declaration for ${d} is filed on IndianOil's portal.`,
-        )
-      : words(
+        ), "The safety declaration for {d} is filed on IndianOil's portal.", (l) => ({ d: fmtDay(data.day, l) }))
+      : tw(words(
           `${d} की वॉशरूम डिक्लेरेशन IndianOil के पोर्टल पर जमा हो गई है।`,
           `${d} ka washroom declaration IndianOil ke portal par jama ho gaya hai.`,
           `The washroom declaration for ${d} is filed on IndianOil's portal.`,
-        ),
+        ), "The washroom declaration for {d} is filed on IndianOil's portal.", (l) => ({ d: fmtDay(data.day, l) })),
     lang,
   );
 }
@@ -92,7 +93,7 @@ function lateLine(data: Data, lang: Lang): string | null {
   const forDay = fmtDay(data.day, lang);
   const filed = fmtDay(filedDay(data), lang);
   return sayWords(
-    words(`यह ${forDay} की थी। जमा हुई ${filed} को।`, `Yeh ${forDay} ki thi. Jama hua ${filed} ko.`, `It was for ${forDay}. It went in on ${filed}.`),
+    tw(words(`यह ${forDay} की थी। जमा हुई ${filed} को।`, `Yeh ${forDay} ki thi. Jama hua ${filed} ko.`, `It was for ${forDay}. It went in on ${filed}.`), 'It was for {forDay}. It went in on {filed}.', (l) => ({ forDay: fmtDay(data.day, l), filed: fmtDay(filedDay(data), l) })),
     lang,
   );
 }
@@ -101,7 +102,7 @@ function everyLine(days: number, lang: Lang): string {
   return sayWords(
     days === 1
       ? words('हर दिन जमा होती है।', 'Roz jama hoti hai.', 'Filed every day.')
-      : words(`हर ${days} दिन में जमा होती है।`, `Har ${days} din mein jama hoti hai.`, `Filed every ${days} days.`),
+      : tw(words(`हर ${days} दिन में जमा होती है।`, `Har ${days} din mein jama hoti hai.`, `Filed every ${days} days.`), 'Filed every {days} days.', { days }),
     lang,
   );
 }
@@ -111,8 +112,8 @@ function filedNextLine(data: Data, lang: Lang): string {
   const next = data.nextDueDay ? fmtDay(data.nextDueDay, lang) : null;
   return sayWords(
     next
-      ? words(`जमा: ${filed}। अगली: ${next}।`, `Jama: ${filed}. Agla: ${next}.`, `Filed ${filed}. Next ${next}.`)
-      : words(`जमा: ${filed}।`, `Jama: ${filed}.`, `Filed ${filed}.`),
+      ? tw(words(`जमा: ${filed}। अगली: ${next}।`, `Jama: ${filed}. Agla: ${next}.`, `Filed ${filed}. Next ${next}.`), 'Filed {filed}. Next {next}.', (l) => ({ filed: fmtDay(filedDay(data), l), next: fmtDay(data.nextDueDay, l) }))
+      : tw(words(`जमा: ${filed}।`, `Jama: ${filed}.`, `Filed ${filed}.`), 'Filed {filed}.', (l) => ({ filed: fmtDay(filedDay(data), l) })),
     lang,
   );
 }
@@ -135,8 +136,8 @@ function Seal({ data, lang, size = 148 }: { data: Data; lang: Lang; size?: numbe
   const month = m ? monthName(Number(m[1]), lang) : '';
   const label = sayWords(
     onPortal
-      ? words(`पहले से थी, ${fmtDay(data.day, 'hi')}`, `Pahle se thi, ${fmtDay(data.day, 'hl')}`, `Already on the portal, ${fmtDay(data.day, 'en')}`)
-      : words(`जमा हुआ, ${fmtDay(data.day, 'hi')}`, `Jama hua, ${fmtDay(data.day, 'hl')}`, `Filed, ${fmtDay(data.day, 'en')}`),
+      ? tw(words(`पहले से थी, ${fmtDay(data.day, 'hi')}`, `Pahle se thi, ${fmtDay(data.day, 'hl')}`, `Already on the portal, ${fmtDay(data.day, 'en')}`), 'Already on the portal, {fmtDay}', (l) => ({ fmtDay: fmtDay(data.day, l) }))
+      : tw(words(`जमा हुआ, ${fmtDay(data.day, 'hi')}`, `Jama hua, ${fmtDay(data.day, 'hl')}`, `Filed, ${fmtDay(data.day, 'en')}`), 'Filed, {fmtDay}', (l) => ({ fmtDay: fmtDay(data.day, l) })),
     lang,
   );
   const ink = onPortal ? 'text-status-info-ink' : 'text-kind-paperwork-ink';
@@ -308,7 +309,7 @@ function Overlay(props: OverlayProps<'declaration_filed'>): ReactElement {
         {data.declaration === 'washroom' && data.previousDay ? (
           <Line lang={lang} className="text-text-muted">
             {sayWords(
-              words(`इससे पहले: ${fmtDay(data.previousDay, 'hi')}`, `Isse pehle: ${fmtDay(data.previousDay, 'hl')}`, `Before this: ${fmtDay(data.previousDay, 'en')}`),
+              tw(words(`इससे पहले: ${fmtDay(data.previousDay, 'hi')}`, `Isse pehle: ${fmtDay(data.previousDay, 'hl')}`, `Before this: ${fmtDay(data.previousDay, 'en')}`), 'Before this: {fmtDay}', (l) => ({ fmtDay: fmtDay(data.previousDay, l) })),
               lang,
             )}
           </Line>
@@ -334,9 +335,9 @@ function headline(data: Data, lang: Lang): string {
   const n = name(data, lang);
   const d = fmtDay(data.day, lang);
   if (data.how === 'already_on_portal') {
-    return sayWords(words(`${n}: पहले से पोर्टल पर थी, ${d}`, `${n}: pehle se portal par thi, ${d}`, `${n} was already on the portal, ${d}`), lang);
+    return sayWords(tw(words(`${n}: पहले से पोर्टल पर थी, ${d}`, `${n}: pehle se portal par thi, ${d}`, `${n} was already on the portal, ${d}`), '{n} was already on the portal, {d}', (l) => ({ n: name(data, l), d: fmtDay(data.day, l) })), lang);
   }
-  return sayWords(words(`${n} जमा, ${d}`, `${n} jama, ${d}`, `${n} filed, ${d}`), lang);
+  return sayWords(tw(words(`${n} जमा, ${d}`, `${n} jama, ${d}`, `${n} filed, ${d}`), '{n} filed, {d}', (l) => ({ n: name(data, l), d: fmtDay(data.day, l) })), lang);
 }
 
 function share(data: Data, lang: Lang): string {

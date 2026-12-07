@@ -4,6 +4,7 @@ import { createPortal } from 'react-dom';
 
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { richText } from '@/lib/linkify';
+import { templateWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import { serviceLabel } from '@dk/shared';
 import type { ReportDataOf } from '@dk/shared/types';
@@ -43,17 +44,17 @@ const W = {
   openLink: { hi: 'लिंक खोलें', hl: 'Link kholein', en: 'Open the link' } satisfies Words,
   opensInBrowser: { hi: 'ब्राउज़र में खुलेगा', hl: 'Browser mein khulega', en: 'opens in the browser' } satisfies Words,
   watch: { hi: 'वीडियो देखें', hl: 'Video dekhein', en: 'Watch the video' } satisfies Words,
-  videoFor: (title: string): Words => ({
+  videoFor: (title: string): Words => ({ ...templateWords('Play the video: {title}', { title }, { hi: '', hl: '' }),
     hi: `वीडियो चलाएँ: ${title}`,
     hl: `Video chalayein: ${title}`,
     en: `Play the video: ${title}`,
   }),
-  forService: (name: string): Words => ({
+  forService: (name: string): Words => ({ ...templateWords('For outlets with {name}', { name }, { hi: '', hl: '' }),
     hi: `उन पंपों के लिए जिन पर “${name}” चालू है`,
     hl: `Un pumps ke liye jin par “${name}” chalu hai`,
     en: `For outlets with ${name}`,
   }),
-  sentOn: (when: string): Words => ({ hi: `भेजा: ${when}`, hl: `Bheja: ${when}`, en: `Sent ${when}` }),
+  sentOn: (when: string): Words => ({ ...templateWords('Sent {when}', { when }, { hi: '', hl: '' }), hi: `भेजा: ${when}`, hl: `Bheja: ${when}`, en: `Sent ${when}` }),
   noTitle: { hi: 'MDG की सूचना', hl: 'MDG ki soochna', en: 'News from MDG' } satisfies Words,
   alertLine: {
     hi: 'MDG की ज़रूरी सूचना है। कृपया पढ़ लें।',

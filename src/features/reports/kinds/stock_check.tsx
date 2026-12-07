@@ -1,6 +1,7 @@
 import { RefreshCw } from 'lucide-react';
 import { useId, type ReactElement } from 'react';
 
+import { templateWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import type { StockCheckData, StockTankReading } from '@dk/shared/types';
 
@@ -492,7 +493,7 @@ function share(data: StockCheckData, lang: Lang): string {
   return lines.join('\n');
 }
 
-const newestAt = (clock: string): Words => ({
+const newestAt = (clock: string): Words => ({ ...templateWords('Newest reading possible at {clock}', { clock }, { hi: '', hl: '' }),
   hi: `नई रीडिंग ${clock} के बाद मिल सकती है`,
   hl: `Nayi reading ${clock} ke baad mil sakti hai`,
   en: `Newest reading possible at ${clock}`,

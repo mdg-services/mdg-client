@@ -4,8 +4,10 @@ import { useCallback, useMemo, useState, type ReactElement, type ReactNode } fro
 import { MediaViewer, type MediaViewerItem } from '@/features/chat/MediaViewer';
 import { useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
-import { monthNames } from '@dk/shared';
+import { monthNames, type DealerLang, type TemplateValues } from '@dk/shared';
 import type { ReportDetail } from '@dk/shared/types';
+
+import { templateWords } from '@/lib/templateWords';
 
 import { sayWords, type Words } from '../types';
 
@@ -19,6 +21,16 @@ import { sayWords, type Words } from '../types';
 
 /** Three languages in one call: hi (Devanagari), hl (Hinglish, Latin letters), en. */
 export const words = (hi: string, hl: string, en: string): Words => ({ hi, hl, en });
+
+/**
+ * A line with a value in it: Hindi, Hinglish and English as written, every other language from its line for
+ * the NAMED template (the English sentence with {holes}, exactly a key of the words tables); a language with
+ * no line reads the English. `values` may be a function of the reader's language (a date in its own month names).
+ */
+export const tw = (base: Words, template: string, values: TemplateValues | ((lang: DealerLang) => TemplateValues)): Words => ({
+  ...templateWords(template, values, base),
+  ...base,
+});
 
 // ── dates and times ─────────────────────────────────────────────────────────
 

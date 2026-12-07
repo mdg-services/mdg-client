@@ -5,7 +5,7 @@ import type { ElectricalAuditData } from '@dk/shared/types';
 
 import { sayWords, type KindAlert, type KindView, type OverlayProps, type Words } from '../types';
 
-import { FiledByLine, GlyphBox, Lead, Line, TickPath, fmtPoints, lineHeight, words } from './_paperwork';
+import { FiledByLine, GlyphBox, Lead, Line, TickPath, fmtPoints, lineHeight, words, tw } from './_paperwork';
 
 /**
  * Electrical audit (ADR 0056): a CLIPBOARD CHECKLIST. A metal clip on top, then one line per
@@ -37,7 +37,7 @@ const STATE_WORD: Record<AuditLineState, Words> = {
 };
 
 const t = {
-  audit: (no: string): Words => words(`ऑडिट ${no}`, `Audit ${no}`, `Audit ${no}`),
+  audit: (no: string): Words => tw(words(`ऑडिट ${no}`, `Audit ${no}`, `Audit ${no}`), 'Audit {no}', { no }),
   nothingOpen: words('अभी कोई ऑडिट खुला नहीं है।', 'Abhi koi audit khula nahi hai.', 'No audit is open right now.'),
   sheetLabel: words('ऑडिट की सूची', 'Audit ki list', 'Audit checklist'),
 };
