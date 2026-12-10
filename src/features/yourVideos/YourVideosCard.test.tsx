@@ -319,15 +319,15 @@ describe('the "your videos" list, by the reader’s language', () => {
     expect((await noteOf('svc_dsr'))?.textContent).toBe('In বাংলা');
     expect((await noteOf('svc_stock_check'))?.textContent).toBe('In বাংলা');
     // The one with no Bengali cut is narrated in Hindi, and a Bengali reader is told.
-    expect((await noteOf('svc_fuel_orders'))?.textContent).toBe('Narrated in Hindi');
+    expect((await noteOf('svc_fuel_orders'))?.textContent).toBe('হিন্দিতে বলা');
   });
 
   it('tells a Marathi reader which videos are only in Hindi, and "In मराठी" on the one with a Marathi cut', async () => {
     serve(BN_CUT);
     list('mr');
     expect((await noteOf('svc_stock_check'))?.textContent).toBe('In मराठी');
-    expect((await noteOf('svc_dsr'))?.textContent).toBe('Narrated in Hindi');
-    expect((await noteOf('svc_fuel_orders'))?.textContent).toBe('Narrated in Hindi');
+    expect((await noteOf('svc_dsr'))?.textContent).toBe('हिंदीमध्ये सांगितलेले');
+    expect((await noteOf('svc_fuel_orders'))?.textContent).toBe('हिंदीमध्ये सांगितलेले');
     expect(within(await rowOf('svc_dsr')).getByText('svc_dsr मराठी')).toBeTruthy();
   });
 
