@@ -2,6 +2,8 @@ import * as React from 'react';
 
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
+import { dirFor } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import type { ReportKind } from '@dk/shared/types';
 
 import { familyVar } from './familyVar';
@@ -54,6 +56,8 @@ export function ReportHistoryRow({ row, onOpen }: { row: HistoryRow; onOpen: (ro
   const headline = rowHeadline(report, lang);
   const status = rowStatus(report, lang);
   const time = clockWords(report.sentAt, lang);
+  // On an Urdu page "4:00 pm" and an English summary keep their own order; other pages draw no attribute.
+  const rtl = useIsRtlLang();
   const showStatus = !row.replaced && status !== 'info';
   return (
     <li>
@@ -77,10 +81,10 @@ export function ReportHistoryRow({ row, onOpen }: { row: HistoryRow; onOpen: (ro
             >
               {sayWords(style.names, lang)}
             </span>
-            {time ? <span className="shrink-0 text-meta tabular-nums text-text-muted">{time}</span> : null}
+            {time ? <span dir={dirFor(rtl, time)} className="shrink-0 text-meta tabular-nums text-text-muted">{time}</span> : null}
           </span>
           {headline ? (
-            <span className="block whitespace-pre-line break-words text-body leading-normal text-text-muted">
+            <span dir={dirFor(rtl, headline)} className="block whitespace-pre-line break-words text-body leading-normal text-text-muted">
               {keepPiecesTogether(headline)}
             </span>
           ) : null}
