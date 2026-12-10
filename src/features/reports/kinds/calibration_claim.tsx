@@ -21,7 +21,7 @@ type Unit = Data['units'][number];
 const t = {
   notInClaim: words('इस दावे में नहीं', 'Is claim mein nahi', 'Not in this claim'),
   dispensers: words('डिस्पेंसर', 'Dispenser', 'Dispensers'),
-  reference: (ref: string): Words => words(`IndianOil रेफरेंस: ${ref}`, `IndianOil reference: ${ref}`, `IndianOil reference ${ref}`),
+  reference: (ref: string): Words => tw(words(`IndianOil रेफरेंस: ${ref}`, `IndianOil reference: ${ref}`, `IndianOil reference ${ref}`), 'IndianOil reference {ref}', { ref }),
   noReference: words('पोर्टल ने कोई रेफरेंस नहीं दिखाया।', 'Portal ne koi reference nahi dikhaya.', 'No reference shown by the portal.'),
   stubYear: words('साल', 'Saal', 'Year'),
 };

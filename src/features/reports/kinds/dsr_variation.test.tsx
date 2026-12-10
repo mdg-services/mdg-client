@@ -6,7 +6,7 @@ import { CONSEQUENCE_WORDS, positionWords, view } from './dsr_variation';
 
 const M = '−';
 
-function open(data = variationData(), lang: 'hi' | 'hl' | 'en' = 'en') {
+function open(data = variationData(), lang: 'hi' | 'hl' | 'en' | 'ur' = 'en') {
   const Overlay = view.Overlay;
   return render(<Overlay data={data} report={fakeReport('dsr_variation')} lang={lang} />);
 }
@@ -343,6 +343,15 @@ describe('dsr_variation: overlay', () => {
     expect(container.textContent).toContain('डीज़ल कम है');
     expect(container.textContent).toContain('आपसे लिखित स्पष्टीकरण माँगा जा सकता है');
     expect(container.textContent).toContain('क्या करना है');
+  });
+});
+
+describe('dsr_variation: the guideline label in the reader\'s language', () => {
+  it('reads the English as before, and Urdu from its own line', () => {
+    open(bothOut());
+    expect(screen.getAllByText('MDG guideline 5.1.11').length).toBeGreaterThan(0);
+    open(bothOut(), 'ur');
+    expect(screen.getAllByText('MDG گائیڈ لائن 5.1.11').length).toBeGreaterThan(0);
   });
 });
 

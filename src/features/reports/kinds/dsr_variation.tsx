@@ -20,6 +20,7 @@ import {
   signedLitres,
 } from './dsr_sales/fmt';
 import { Callout, FuelBand, Lead, More } from './dsr_sales/ui';
+import { tw } from './_paperwork';
 
 /**
  * Stock variation, ADR 0056 §2: the zero-centred balance bar with an arrow pointer. A green
@@ -81,12 +82,18 @@ const W = {
   howDipSales: { hi: 'डिप से बिक्री', hl: 'Dip se bikri', en: 'Sales by dip' },
   revised: { hi: 'यह सुधारी हुई कॉपी है।', hl: 'Yeh sudhari hui copy hai.', en: 'This is a corrected copy.' },
   salesHeading: { hi: 'रोज़ की बिक्री शीट', hl: 'Roz ki bikri sheet', en: 'Daily sales sheet' },
-  guidelineLabel: {
-    hi: `MDG दिशा-निर्देश ${GUIDELINE_REF}`,
-    hl: `MDG guideline ${GUIDELINE_REF}`,
-    en: `MDG guideline ${GUIDELINE_REF}`,
-  },
 } satisfies Record<string, Words>;
+
+/**
+ * "MDG guideline 5.1.11", every other language from its line for the named template. Built when drawn, not
+ * when the module loads: the word tables are installed after this file is read.
+ */
+const guidelineLabel = (): Words =>
+  tw(
+    { hi: `MDG दिशा-निर्देश ${GUIDELINE_REF}`, hl: `MDG guideline ${GUIDELINE_REF}`, en: `MDG guideline ${GUIDELINE_REF}` },
+    'MDG guideline {GUIDELINE_REF}',
+    { GUIDELINE_REF },
+  );
 
 /**
  * What the MDG guideline does about a variation outside the limit, in the reader's language.
@@ -435,7 +442,7 @@ function FuelVariation({
       </table>
       <WhatToDo v={v} lang={lang} />
       {tone !== 'ok' ? (
-        <More label={`${t(W.guidelineLabel, lang)}`}>
+        <More label={`${t(guidelineLabel(), lang)}`}>
           <p>{t(CONSEQUENCE_WORDS[tone], lang)}</p>
         </More>
       ) : null}

@@ -117,6 +117,8 @@ describe('calibration_claim', () => {
       'Filed 24 Nov',
       'IndianOil reference 99120',
     ]);
+    // The reference line reads in a language that has its own words for it.
+    expect(view.share(claim, 'ur').split('\n')).toContain('IndianOil ریفرنس 99120');
     expect(view.tile(claim, 'en')).toBeNull();
     expect(view.alert(claim, 'en')).toBeNull();
   });
