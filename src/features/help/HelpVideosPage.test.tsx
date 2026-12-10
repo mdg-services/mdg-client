@@ -210,8 +210,8 @@ describe('HelpVideosPage — the words and the voice in the reader\u2019s langua
     serve([dsr()]);
     renderPage('mr');
     expect(await screen.findByText('रोजचा विक्री अहवाल')).toBeInTheDocument();
-    // Marathi has no screen words of its own yet: the line reads English, the reader's fallback.
-    expect(note()).toHaveTextContent('Narrated in Hindi');
+    // Marathi has its own words for the line now: the reader is told in Marathi that the voice is Hindi.
+    expect(note()).toHaveTextContent('हिंदीमध्ये सांगितलेले');
     expect(note()).toHaveAttribute('data-narration', 'hindi');
   });
 
@@ -234,7 +234,7 @@ describe('HelpVideosPage — the words and the voice in the reader\u2019s langua
     // Bengali cut on the first two; the third is Hindi only, so a Bengali reader is told so.
     expect(within(rows[0]!).getByTestId('video-narration')).toHaveTextContent('In বাংলা');
     expect(within(rows[1]!).getByTestId('video-narration')).toHaveTextContent('In বাংলা');
-    expect(within(rows[2]!).getByTestId('video-narration')).toHaveTextContent('Narrated in Hindi');
+    expect(within(rows[2]!).getByTestId('video-narration')).toHaveTextContent('হিন্দিতে বলা');
     expect(screen.getAllByTestId('video-narration')).toHaveLength(3);
   });
 
@@ -243,7 +243,7 @@ describe('HelpVideosPage — the words and the voice in the reader\u2019s langua
     renderPage('mr');
     expect(await screen.findByText('The daily sales report')).toBeInTheDocument();
     expect(screen.getByText('Every day of sales')).toBeInTheDocument();
-    expect(note()).toHaveTextContent('Narrated in Hindi');
+    expect(note()).toHaveTextContent('हिंदीमध्ये सांगितलेले');
   });
 });
 
@@ -270,7 +270,7 @@ describe('HelpVideosPage — the chapters of the cut being played', () => {
       }),
     );
     renderPage('bn');
-    fireEvent.click(await screen.findByRole('button', { name: /^Play / }));
+    fireEvent.click(await screen.findByRole('button', { name: /^প্লে করুন / }));
     const strip = await screen.findByTestId('guide-video-chapters');
     expect(within(strip).getAllByRole('button').map((b) => b.textContent)).toEqual(['শুরু', 'পরে', 'শেষ']);
     expect(within(strip).getByRole('button', { name: 'শুরু' })).toHaveAttribute('aria-current', 'true');
