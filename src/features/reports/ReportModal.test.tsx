@@ -1,4 +1,4 @@
-import { act, cleanup, fireEvent, screen } from '@testing-library/react';
+import { act, cleanup, fireEvent, screen, waitFor } from '@testing-library/react';
 import * as React from 'react';
 import { Route, Routes, useLocation } from 'react-router-dom';
 import { afterEach, describe, expect, it, vi } from 'vitest';
@@ -96,11 +96,11 @@ describe('the report inside the thread (the extension\'s panel)', () => {
     const before = window.history.length;
     renderHost();
     expect(window.history.length).toBe(before + 1);
-    await act(async () => {
+    act(() => {
       window.history.back();
-      await new Promise((r) => setTimeout(r, 20));
     });
-    expect(screen.getByTestId('state')).toHaveTextContent('closed');
+    // The browser answers Back on its own time; wait for it rather than a fixed 20 ms.
+    await waitFor(() => expect(screen.getByTestId('state')).toHaveTextContent('closed'));
   });
 
   it('"See newer" swaps the content in place, with no navigation and no stale first frame', () => {
