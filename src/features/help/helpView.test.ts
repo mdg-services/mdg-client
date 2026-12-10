@@ -73,11 +73,11 @@ describe('playableSrc', () => {
 
 describe('words in a language the library has written', () => {
   it('read the reader’s own line, and English where the video has none for them', () => {
-    const v = item({ title: { hi: 'हिंदी', en: 'English', bn: 'বাংলা শিরোনাম' }, summary: { hi: 'सार', en: 'Summary', bn: 'সারাংশ' } });
+    const v = item({ title: { hi: 'हिंदी', en: 'Words only in English', bn: 'বাংলা শিরোনাম' }, summary: { hi: 'सार', en: 'Summary', bn: 'সারাংশ' } });
     expect(videoTitle(v, 'bn')).toBe('বাংলা শিরোনাম');
     expect(videoSummary(v, 'bn')).toBe('সারাংশ');
-    // Marathi has no line: its fallback is English.
-    expect(videoTitle(v, 'mr')).toBe('English');
+    // Marathi has no line: its fallback is the English one.
+    expect(videoTitle(v, 'mr')).toBe('Words only in English');
     expect(videoTitle(v, 'hi')).toBe('हिंदी');
   });
 });
