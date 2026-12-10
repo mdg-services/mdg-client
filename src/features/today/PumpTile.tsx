@@ -6,6 +6,8 @@ import { getKindView } from '@/features/reports/registry';
 import { sayWords, type KindTile, type TileRow } from '@/features/reports/types';
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
+import { dirFor, figureDir } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import type { ReportKind, TodayReport } from '@dk/shared/types';
 
 import { familyVar } from './familyColor';
@@ -66,6 +68,7 @@ export function PumpTile({
 }) {
   const t = useT();
   const lang = useLang();
+  const rtl = useIsRtlLang();
   const style = kindStyle(item.kind);
   const { Glyph } = getKindView(item.kind as ReportKind);
   const name = sayWords(style.names, lang);
@@ -137,7 +140,7 @@ export function PumpTile({
           <span data-tile-lines className="mt-2 flex flex-col gap-0.5">
             {lines.map((line) => (
               <span key={line} className="break-words text-meta text-text-muted">
-                {line}
+                <Run dir={dirFor(rtl, line)}>{line}</Run>
               </span>
             ))}
             {when ? (
@@ -158,17 +161,31 @@ export function PumpTile({
 }
 
 /**
+ * A run of text in its own order inside a line that keeps the tile's alignment and spacing: on an
+ * Urdu page an English fact or a figure ("−520 L") is read left to right where it stands. With no
+ * direction it is the bare text, so every other page draws the markup it always drew.
+ */
+function Run({ dir, children }: { dir: 'ltr' | undefined; children: string }) {
+  return dir ? <bdi dir={dir}>{children}</bdi> : <>{children}</>;
+}
+
+/**
  * A ledger of figures: the name on the left, the number on the right, a hairline between rows, so
  * the eye runs down one column of numbers. Spans only, because a button may hold nothing else.
  */
 function TileLedger({ rows }: { rows: TileRow[] }) {
+  const rtl = useIsRtlLang();
   return (
     <span data-tile-rows className="mt-1.5 flex flex-col divide-y divide-border">
       {rows.map((row) => (
         <span key={row.label} data-tile-row className="flex items-baseline gap-2 py-1.5 first:pt-0.5">
           <span className="min-w-0 flex-1 break-words text-body text-text">
             {row.label}
-            {row.hint ? <span className="ms-1.5 text-meta text-text-muted">{row.hint}</span> : null}
+            {row.hint ? (
+              <span className="ms-1.5 text-meta text-text-muted">
+                <Run dir={figureDir(rtl, row.hint)}>{row.hint}</Run>
+              </span>
+            ) : null}
           </span>
           <span
             data-tile-row-value
@@ -177,7 +194,7 @@ function TileLedger({ rows }: { rows: TileRow[] }) {
               row.quiet ? 'text-meta text-text-muted' : 'text-subheading text-text',
             )}
           >
-            {row.value}
+            <Run dir={figureDir(rtl, row.value)}>{row.value}</Run>
           </span>
         </span>
       ))}
@@ -187,6 +204,7 @@ function TileLedger({ rows }: { rows: TileRow[] }) {
 
 /** One figure with its name small above it: "Diesel · over" over "+908 L". */
 function TileFigure({ row }: { row: TileRow }) {
+  const rtl = useIsRtlLang();
   const value = tileValueStyle(row.value);
   return (
     <span data-tile-rows className="mt-2 flex flex-col">
@@ -202,7 +220,7 @@ function TileFigure({ row }: { row: TileRow }) {
           value.unbroken && 'whitespace-nowrap',
         )}
       >
-        {row.value}
+        <Run dir={figureDir(rtl, row.value)}>{row.value}</Run>
       </span>
     </span>
   );

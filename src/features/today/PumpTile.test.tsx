@@ -86,6 +86,46 @@ describe('PumpTile', () => {
     expect(container.querySelector('li')!.className).not.toContain('col-span-full');
   });
 
+  it('on an Urdu page keeps each figure and English line in its own order, and draws no direction anywhere else', () => {
+    const ledger: KindTile = {
+      value: 'x',
+      status: 'attention',
+      rows: [
+        { label: 'ڈیزل', value: '10,430 L', hint: '+6%' },
+        { label: 'پیٹرول', value: '4,210 L', hint: '−4%' },
+      ],
+      lines: ['1 tank not reading', 'آج پڑھا گیا'],
+    };
+    const figure: KindTile = { value: 'x', status: 'problem', rows: [{ label: 'ڈیزل', value: '−520 L', hint: 'کم' }] };
+    const draw = () => {
+      const a = renderWithProviders(<ul><PumpTile item={item('stock', 'stock_check', ledger)} today="2026-11-26" onOpen={() => {}} /></ul>);
+      const b = renderWithProviders(<ul><PumpTile item={item('variation', 'dsr_variation', figure)} today="2026-11-26" onOpen={() => {}} /></ul>);
+      return { a: a.container, b: b.container, done: () => { a.unmount(); b.unmount(); } };
+    };
+
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    let { a, b, done } = draw();
+    // Each figure, hint and English line is an inner left-to-right run; the boxes keep the tile's alignment.
+    const ltr = (el: Element) => el.querySelector('bdi')?.getAttribute('dir') ?? null;
+    expect([...a.querySelectorAll('[data-tile-row-value]')].map(ltr)).toEqual(['ltr', 'ltr']);
+    expect(within(a.querySelectorAll('[data-tile-row]')[0] as HTMLElement).getByText('+6%').tagName).toBe('BDI');
+    const lines = [...a.querySelector('[data-tile-lines]')!.children];
+    expect(lines.map(ltr)).toEqual(['ltr', null]);
+    expect(a.querySelectorAll('[dir]:not(bdi)')).toHaveLength(0);
+    expect(b.querySelector('[data-tile-value]')!.getAttribute('dir')).toBeNull();
+    expect(ltr(b.querySelector('[data-tile-value]')!)).toBe('ltr');
+    expect(b.querySelector('[data-tile-value]')!.textContent).toBe('−520 L');
+    done();
+
+    for (const lang of ['en', 'hi'] as const) {
+      useLangStore.setState({ lang, explicit: true });
+      ({ a, b, done } = draw());
+      expect(a.querySelectorAll('[dir], bdi')).toHaveLength(0);
+      expect(b.querySelectorAll('[dir], bdi')).toHaveLength(0);
+      done();
+    }
+  });
+
   it('puts the facts of a plain tile on separate lines and keeps its spoken label whole', () => {
     const tile: KindTile = { value: '₹23,46,861.82', sub: 'by 30 Nov · 3 days left', status: 'attention' };
     const { container } = renderWithProviders(<ul><PumpTile item={item('dues', 'credit_dod', tile)} today="2026-11-26" onOpen={() => {}} /></ul>);

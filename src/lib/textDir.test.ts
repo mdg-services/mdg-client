@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dirFor, textDirOf } from './textDir';
+import { dirFor, figureDir, textDirOf } from './textDir';
 
 describe('textDirOf: the majority of the letters decides, not the first one', () => {
   it('reads Urdu lines that start with a Latin word as right to left', () => {
@@ -58,5 +58,23 @@ describe('dirFor: only an Urdu page, and only for really Latin text', () => {
     expect(dirFor(true, '6:45 pm')).toBe('ltr'); // a clock in an Urdu row keeps its own order
     expect(dirFor(true, 'MDG ٹیم آپ کو کال کرے گی۔')).toBeUndefined();
     expect(dirFor(true, 'براہ کرم فوٹو بھیجیں۔')).toBeUndefined();
+  });
+});
+
+describe('figureDir: a figure keeps its sign and unit in order on an Urdu page', () => {
+  it('draws no attribute on any other page', () => {
+    expect(figureDir(false, '−520 L')).toBeUndefined();
+    expect(figureDir(false, '+6%')).toBeUndefined();
+  });
+  it('sets a figure with no Urdu letter left to right, even one with no letter at all', () => {
+    expect(figureDir(true, '−520 L')).toBe('ltr');
+    expect(figureDir(true, '+6%')).toBe('ltr');
+    expect(figureDir(true, '10,430 L')).toBe('ltr');
+    expect(figureDir(true, '12 / 12')).toBe('ltr');
+  });
+  it('leaves Urdu words, and figures written with them, to the page', () => {
+    expect(figureDir(true, '14 دن')).toBeUndefined();
+    expect(figureDir(true, 'کم')).toBeUndefined();
+    expect(figureDir(true, undefined)).toBeUndefined();
   });
 });

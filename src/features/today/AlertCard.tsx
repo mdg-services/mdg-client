@@ -4,6 +4,8 @@ import { kindStyle } from '@/features/reports/kindStyle';
 import { StatusShape, statusWord } from '@/features/reports/StatusBadge';
 import { sayWords } from '@/features/reports/types';
 import { useLang, useT } from '@/lib/i18n';
+import { dirFor } from '@/lib/textDir';
+import { useIsRtlLang } from '@/lib/useTextDir';
 import type { TodayReport } from '@dk/shared/types';
 
 import type { AlertItem } from './todayModel';
@@ -22,6 +24,7 @@ export function AlertCard({
 }) {
   const t = useT();
   const lang = useLang();
+  const rtl = useIsRtlLang();
   const name = sayWords(kindStyle(item.report.kind).names, lang);
   return (
     <li
@@ -46,9 +49,15 @@ export function AlertCard({
             </>
           ) : null}
         </p>
-        <p className="mt-1.5 break-words text-heading text-text">{item.headline}</p>
+        {/* On an Urdu page an English headline or line reads left to right where it stands, so its
+            full stop stays at its end; the card keeps its alignment. */}
+        <p className="mt-1.5 break-words text-heading text-text">
+          {dirFor(rtl, item.headline) ? <bdi dir="ltr">{item.headline}</bdi> : item.headline}
+        </p>
         {item.line ? (
-          <p className="mt-1 break-words text-body text-text-muted">{item.line}</p>
+          <p className="mt-1 break-words text-body text-text-muted">
+            {dirFor(rtl, item.line) ? <bdi dir="ltr">{item.line}</bdi> : item.line}
+          </p>
         ) : null}
       </div>
       <button

@@ -37,3 +37,14 @@ export function textDirOf(text: string | undefined): 'rtl' | 'ltr' | undefined {
 export function dirFor(rtlPage: boolean, text: string | undefined): 'ltr' | undefined {
   return rtlPage && textDirOf(text) === 'ltr' ? 'ltr' : undefined;
 }
+
+/**
+ * The `dir` for a figure on a tile ("−520 L", "+6%", "10,430 L"). On a right-to-left page a figure with
+ * no Urdu letter in it is set left to right, so its sign and its unit stay on their own side ("−520 L",
+ * never "L 520−"); a figure written in Urdu words, and any other text, follows `dirFor`. On every other
+ * page there is no attribute at all.
+ */
+export function figureDir(rtlPage: boolean, text: string | undefined): 'ltr' | undefined {
+  if (rtlPage && text && /\p{Nd}/u.test(text) && !/\p{Script=Arabic}/u.test(text)) return 'ltr';
+  return dirFor(rtlPage, text);
+}
