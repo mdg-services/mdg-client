@@ -165,8 +165,10 @@ function Dial({ minutes, lang }: { minutes: number | null; lang: Lang }): ReactE
 
 function Scenario({ data, lang }: { data: Data; lang: Lang }): ReactElement {
   const f = FAMILY[data.scenario.family];
+  // At least 8rem beside the stopwatch: when the stopwatch's lines are long (Malayalam, Telugu, Punjabi at
+  // 360 px) the box goes under it at full width instead of being squeezed to one word a line.
   return (
-    <div className="min-w-0 flex-1 space-y-2">
+    <div className="min-w-[8rem] flex-1 space-y-2">
       <div className="flex items-center gap-2">
         <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-kind-paperwork text-white">
           <f.Icon aria-hidden="true" className="h-6 w-6" />
