@@ -1,4 +1,4 @@
-import { useRef, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
 import { Check, Copy, ShoppingCart } from 'lucide-react';
 
 import { copyText } from '@/lib/clipboard';
@@ -470,10 +470,23 @@ function Strip({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElement
     if (await copyText(text)) flash(key);
   };
   const anyOrder = data.projection.some((c) => !c.depotClosed && c.tankers > 0);
+  // Four days to a row while every day's words fit whole. When one does not (Tamil "செவ்வாய்", Telugu
+  // "మంగళవారం", Malayalam "പകർത്തുക" in a 79 px card), the cards go two to a row. Checked once per language.
+  const listRef = useRef<HTMLUListElement>(null);
+  const [twoFor, setTwoFor] = useState<Lang | null>(null);
+  const two = twoFor === lang;
+  useLayoutEffect(() => {
+    const ul = listRef.current;
+    if (!ul || two) return;
+    const tight = Array.from(ul.querySelectorAll<HTMLElement>(':scope > li > div, :scope > li > button')).some(
+      (el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1,
+    );
+    if (tight) setTwoFor(lang);
+  }, [lang, two, data.projection]);
   return (
     <div className="space-y-2">
       <h3 className="text-subheading leading-relaxed text-text">{t(W.next4, lang)}</h3>
-      <ul className="grid grid-cols-[repeat(auto-fit,minmax(76px,1fr))] gap-2">
+      <ul ref={listRef} data-two={two ? 'true' : undefined} className={two ? 'grid grid-cols-2 gap-2' : 'grid grid-cols-[repeat(auto-fit,minmax(76px,1fr))] gap-2'}>
         {data.projection.map((c) => {
           const byProduct = c.litresByProduct ?? {};
           const keys = sortedFuels(Object.keys(byProduct));
