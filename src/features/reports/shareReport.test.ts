@@ -23,6 +23,28 @@ describe('shareReportText', () => {
     expect(copyText).not.toHaveBeenCalled();
   });
 
+  it('takes the invisible isolate marks of an Urdu page out of the text and the title before they leave the app', async () => {
+    const share = vi.fn().mockResolvedValue(undefined);
+    setShare(share);
+    const marked = 'ڈیزل \u2066\u2212520 L\u2069 کم\n\u2066Limit: \u2066\u20b960,00,000\u2069\u2069';
+    expect(await shareReportText(marked, '\u2066Stock variation\u2069')).toBe('shared');
+    expect(share).toHaveBeenCalledWith({ text: 'ڈیزل \u2212520 L کم\nLimit: \u20b960,00,000', title: 'Stock variation' });
+  });
+
+  it('copies the same clean text, and a title that was only marks is left out', async () => {
+    copyText.mockResolvedValue(true);
+    expect(await shareReportText('\u2066Diesel 412 L short\u2069')).toBe('copied');
+    expect(copyText).toHaveBeenCalledWith('Diesel 412 L short');
+    const share = vi.fn().mockResolvedValue(undefined);
+    setShare(share);
+    await shareReportText('hello', '\u2066\u2069');
+    expect(share).toHaveBeenCalledWith({ text: 'hello' });
+  });
+
+  it('says nothing to share for a text that was only marks', async () => {
+    expect(await shareReportText('\u2066\u2069 ')).toBe('failed');
+  });
+
   it('says nothing when the dealer closes the sheet', async () => {
     setShare(vi.fn().mockRejectedValue(Object.assign(new Error('x'), { name: 'AbortError' })));
     expect(await shareReportText('hello')).toBe('cancelled');

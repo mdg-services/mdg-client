@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dirFor, figureDir, rtlReady, textDirOf } from './textDir';
+import { dirFor, figureDir, rtlReady, stripIsolates, textDirOf } from './textDir';
 
 describe('textDirOf: the majority of the letters decides, not the first one', () => {
   it('reads Urdu lines that start with a Latin word as right to left', () => {
@@ -115,5 +115,17 @@ describe('rtlReady: an Urdu line keeps every figure and every English line in it
   it('changes nothing in a line with no figure and no English', () => {
     expect(rtlReady('سب ٹھیک ہے')).toBe('سب ٹھیک ہے');
     expect(rtlReady('')).toBe('');
+  });
+});
+
+describe('stripIsolates: the text a reader gets outside the app', () => {
+  it('takes every mark rtlReady puts in back out, whatever the line', () => {
+    for (const line of ['24 نومبر, 3:16 pm کے مطابق', 'ڈیزل −520 L (کم)', 'We submitted this to IndianOil. Nothing to do.', '4 nozzles', 'میعاد 22-OCT-26 تک', 'ٹینک T-2 میں پانی']) {
+      expect(stripIsolates(rtlReady(line))).toBe(line);
+    }
+  });
+  it('leaves a text with no mark as it is', () => {
+    expect(stripIsolates('Diesel 412 L short')).toBe('Diesel 412 L short');
+    expect(stripIsolates('')).toBe('');
   });
 });

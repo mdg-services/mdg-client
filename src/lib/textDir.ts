@@ -91,3 +91,12 @@ export function rtlReady(text: string): string {
   const figures = text.replace(FIGURE_OR_CODE, (m: string, _date: string | undefined, code: string | undefined) => (code !== undefined ? m : `${LRI}${m}${PDI}`));
   return textDirOf(text) === 'ltr' ? `${LRI}${figures}${PDI}` : figures;
 }
+
+/**
+ * A text with the invisible isolate marks (U+2066 to U+2069) taken out. For text that leaves the app (a share,
+ * a copy, a message sent for the dealer): the person who reads it there has no use for them, and an e-mail
+ * subject, a spreadsheet cell or an inspector's portal would carry them along. On screen the marks stay.
+ */
+export function stripIsolates(text: string): string {
+  return text.replace(/[\u2066-\u2069]/g, '');
+}
