@@ -5,7 +5,7 @@ import { useLangStore } from '@/store/lang';
 import type { FuelOrderData } from '@dk/shared/types';
 
 import { fuelOrderData, reportOf } from './_tankerMoney.fixtures';
-import { eventLook, railOf, stageWords, view } from './fuel_order';
+import { Rail, eventLook, railOf, stageWords, view } from './fuel_order';
 
 function open(data: FuelOrderData, lang: 'hi' | 'hl' | 'en' = 'en') {
   const Overlay = view.Overlay;
@@ -49,6 +49,20 @@ describe('fuel_order: the rail', () => {
     expect(rail.querySelectorAll('[data-marker="done"]')).toHaveLength(2);
     expect(rail.querySelectorAll('[data-marker="current"] svg.lucide-truck')).toHaveLength(1);
     expect(rail.querySelectorAll('[data-marker="todo"]')).toHaveLength(1);
+  });
+
+  it('keeps the heading size on every stop label in every language; the small size for the tall scripts comes from the stylesheet', () => {
+    for (const lang of ['hi', 'hl', 'en', 'mr', 'ml', 'ta', 'ur'] as const) {
+      const { container, unmount } = render(<Rail state={{ current: 1, stopped: null }} dates={[null, '24 Nov', null, null]} lang={lang} />);
+      const labels = container.querySelectorAll('li > span.rail-stop-label');
+      expect(labels, lang).toHaveLength(4);
+      for (const label of labels) {
+        expect(label.classList.contains('text-subheading'), lang).toBe(true);
+        expect(label.classList.contains('text-meta'), lang).toBe(false);
+        expect(label.classList.contains('font-medium'), lang).toBe(false);
+      }
+      unmount();
+    }
   });
 
   it('announces the step, current or done, in words', () => {

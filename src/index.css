@@ -490,6 +490,15 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
   font-size: 12px;
 }
 
+/* Sizes that change for these nine languages only, so Hindi, Hinglish, English and Marathi draw exactly what they
+   always drew. The fuel order's four stops get a quarter of the card each (about 60 px at 360): at the heading size
+   a stop's word ("Delivered", "assigned") breaks in the middle in these scripts, so their labels take the small size. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .rail-stop-label {
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+
 /* RIGHT TO LEFT (Urdu). <html dir="rtl"> is set with the language (store/lang.ts); logical
    Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) follow it by themselves.
    What does not mirror by itself is handled with `rtl:` variants at the component: arrows
