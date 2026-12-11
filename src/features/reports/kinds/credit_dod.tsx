@@ -343,6 +343,7 @@ export function LimitRing({ pct, locked, lang }: { pct: number | null; locked: b
   const arc = (RING_C * rounded) / 100;
   const heavy = !locked && rounded >= 85;
   const aria = locked ? say(T.ringLockedAria, lang) : fill(T.ringAria, lang, { p: String(rounded) });
+  const usedWord = say(T.pctUsed, lang);
   return (
     <div role="img" aria-label={aria} data-testid="limit-ring" data-locked={locked ? 'true' : 'false'} data-pct={locked ? '' : String(rounded)} className="relative mx-auto h-[176px] w-[176px]">
       <svg viewBox="0 0 176 176" width="176" height="176" aria-hidden="true" focusable="false">
@@ -391,7 +392,12 @@ export function LimitRing({ pct, locked, lang }: { pct: number | null; locked: b
         ) : (
           <>
             <span className="text-[36px] font-semibold leading-none text-text">{rounded}%</span>
-            <span className="text-body text-text-muted">{say(T.pctUsed, lang)}</span>
+            {/* The hole is about 108 px wide at this line. A long word ("ഉപയോഗിച്ചത്", 109 px at body size)
+                takes the small size; a longer one (Tamil "பயன்படுத்தியது") stays out, because the line under
+                the ring already says "used ₹…" in every language. */}
+            {usedWord.length <= 12 ? (
+              <span className={usedWord.length > 8 ? 'text-meta text-text-muted' : 'text-body text-text-muted'}>{usedWord}</span>
+            ) : null}
           </>
         )}
       </div>
@@ -467,7 +473,7 @@ function LockBand({ data, lang }: { data: CreditDodData; lang: Lang }): ReactEle
 
 function FigureTile({ label, value, lang }: { label: string; value: string; lang: Lang }): ReactElement {
   return (
-    <div className="min-w-0 rounded-xl border border-border bg-surface px-2 py-2 text-center">
+    <div className="min-w-max flex-[1_1_0] rounded-xl border border-border bg-surface px-2 py-2 text-center">
       <p className="text-body text-text-muted">{label}</p>
       <p className="text-subheading leading-tight text-text [overflow-wrap:anywhere]">{figure(value, lang)}</p>
     </div>
@@ -573,7 +579,9 @@ export function Overlay({ data: sent, lang }: OverlayProps<'credit_dod'>): React
         </section>
       ) : null}
 
-      <div data-testid="limit-figures" className="grid grid-cols-3 gap-2">
+      {/* Three equal tiles in a row while each label fits whole; a long label (Malayalam "ഉപയോഗിച്ചത്",
+          Tamil "பயன்படுத்தியது") moves the last tile to a row of its own instead of being cut. */}
+      <div data-testid="limit-figures" className="flex flex-wrap gap-2">
         <FigureTile label={say(T.limit, lang)} value={rupeesShort(lim.current)} lang={lang} />
         <FigureTile label={say(T.used, lang)} value={rupeesShort(lim.availed)} lang={lang} />
         <FigureTile label={say(T.left, lang)} value={rupeesShort(lim.available)} lang={lang} />
