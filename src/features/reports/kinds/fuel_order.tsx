@@ -618,7 +618,9 @@ export function Rail({ state, dates, lang }: { state: RailState; dates?: Array<s
                 <StopMarker kind={kind} stopped={stopHere ? state.stopped : null} />
               </span>
             </span>
-            <span className={cn('mt-1 text-center text-subheading text-text [overflow-wrap:anywhere]', leadingFor(lang), kind === 'todo' && !stopHere && 'text-text-muted')}>
+            {/* A quarter of the box each (about 60 px at 360): at the small size a stop's words fit whole
+                ("Delivered", "assigned"); the heading size broke them mid-word in every language. */}
+            <span className={cn('mt-1 text-center text-meta font-medium text-text [overflow-wrap:anywhere]', leadingFor(lang), kind === 'todo' && !stopHere && 'text-text-muted')}>
               {say(stopWord, lang)}
             </span>
             {date ? <span className="text-center text-body text-text-muted">{figure(date, lang)}</span> : null}

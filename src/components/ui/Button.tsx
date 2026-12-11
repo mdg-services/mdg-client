@@ -18,10 +18,12 @@ const VARIANTS: Record<Variant, string> = {
   danger: 'bg-danger text-white hover:bg-danger/90 active:bg-danger/90',
 };
 
+// A minimum height, not a fixed one: a label that needs two lines (a long Malayalam or Kannada word pair at
+// 360 px) grows the button instead of spilling over its edges. One line is exactly as tall as before.
 const SIZES: Record<Size, string> = {
-  sm: 'h-8 px-3 text-meta font-semibold gap-1.5',
-  md: 'h-10 px-4 text-cta gap-2',
-  lg: 'h-12 px-5 text-cta gap-2',
+  sm: 'min-h-8 py-1 px-3 text-meta font-semibold gap-1.5',
+  md: 'min-h-10 py-1.5 px-4 text-cta gap-2',
+  lg: 'min-h-12 py-2 px-5 text-cta gap-2',
   icon: 'h-10 w-10 p-0',
 };
 
