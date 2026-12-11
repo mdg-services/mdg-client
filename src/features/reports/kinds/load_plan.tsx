@@ -1,7 +1,8 @@
-import { useLayoutEffect, useRef, useState, type ReactElement } from 'react';
+import { useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
 import { Check, Copy, ShoppingCart } from 'lucide-react';
 
 import { copyText } from '@/lib/clipboard';
+import { isTallScript } from '@/lib/tallScript';
 import { figureDir, rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type LoadPlanData, type LoadPlanSnapTruck } from '@dk/shared/types';
@@ -457,9 +458,34 @@ function StockTable({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactEl
   );
 }
 
+/**
+ * For the nine tall scripts only (Hindi, Hinglish, English and Marathi never measure anything): whether the next-days
+ * cards must go two to a row. Four days to a row while every day's words fit whole. When one does not (Tamil
+ * "செவ்வாய்", Telugu "మంగళవారం", Malayalam "പകർത്തുക" in a 79 px card), the cards go two to a row. Checked once per
+ * language. For any other language the hook is called (the rules of hooks) and does nothing: no reading of the page,
+ * no state change, no second render.
+ */
+function useTwoToARow(lang: Lang, projection: LoadPlanData['projection']): { listRef: RefObject<HTMLUListElement>; two: boolean } {
+  const listRef = useRef<HTMLUListElement>(null);
+  const [twoFor, setTwoFor] = useState<Lang | null>(null);
+  const tall = isTallScript(lang);
+  const two = tall && twoFor === lang;
+  useLayoutEffect(() => {
+    if (!tall || two) return;
+    const ul = listRef.current;
+    if (!ul) return;
+    const tight = Array.from(ul.querySelectorAll<HTMLElement>(':scope > li > div, :scope > li > button')).some(
+      (el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1,
+    );
+    if (tight) setTwoFor(lang);
+  }, [tall, lang, two, projection]);
+  return { listRef, two };
+}
+
 function Strip({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElement | null {
   const [copied, setCopied] = useState<string | null>(null);
   const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const { listRef, two } = useTwoToARow(lang, data.projection);
   if (data.projection.length === 0) return null;
   const flash = (key: string): void => {
     setCopied(key);
@@ -470,19 +496,6 @@ function Strip({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElement
     if (await copyText(text)) flash(key);
   };
   const anyOrder = data.projection.some((c) => !c.depotClosed && c.tankers > 0);
-  // Four days to a row while every day's words fit whole. When one does not (Tamil "செவ்வாய்", Telugu
-  // "మంగళవారం", Malayalam "പകർത്തുക" in a 79 px card), the cards go two to a row. Checked once per language.
-  const listRef = useRef<HTMLUListElement>(null);
-  const [twoFor, setTwoFor] = useState<Lang | null>(null);
-  const two = twoFor === lang;
-  useLayoutEffect(() => {
-    const ul = listRef.current;
-    if (!ul || two) return;
-    const tight = Array.from(ul.querySelectorAll<HTMLElement>(':scope > li > div, :scope > li > button')).some(
-      (el) => el.clientWidth > 0 && el.scrollWidth > el.clientWidth + 1,
-    );
-    if (tight) setTwoFor(lang);
-  }, [lang, two, data.projection]);
   return (
     <div className="space-y-2">
       <h3 className="text-subheading leading-relaxed text-text">{t(W.next4, lang)}</h3>

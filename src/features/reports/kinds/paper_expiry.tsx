@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { isTallScript } from '@/lib/tallScript';
 import type { Lang } from '@/store/lang';
 import type { PaperExpiryData } from '@dk/shared/types';
 
@@ -144,6 +145,7 @@ function Leaf({ item, lang, big = false }: { item: Item; lang: Lang; big?: boole
   const lapsed = item.daysLeft < 0;
   const n = Math.abs(item.daysLeft);
   const name = docName(item, lang);
+  const tall = isTallScript(lang);
   const spoken = `${name}, ${lapsed ? timing(item.daysLeft, lang) : item.daysLeft === 0 ? sayWords(t.lastDay, lang) : `${n} ${sayWords(n === 1 ? t.dayLeft : t.daysLeft, lang)}`}`;
   const fill = lapsed ? 0 : Math.min(Math.max(item.daysLeft, 0), 30) / 30;
   const caption = lapsed
@@ -161,14 +163,14 @@ function Leaf({ item, lang, big = false }: { item: Item; lang: Lang; big?: boole
       <LeafShape torn={lapsed} />
       <span className="sr-only">{spoken}</span>
       <div className="relative flex flex-1 flex-col overflow-hidden rounded-[6px]" aria-hidden="true">
-        {/* The name stays beside the badge while its longest word fits there, else takes the line under
-            it (Malayalam "ഇൻഷുറൻസ്" broke mid-word in the 148 px leaf). */}
-        <div className="relative flex flex-wrap items-start gap-1.5 px-1.5 pb-1.5 pt-3" style={{ backgroundColor: `var(--status-${status})` }}>
+        {/* In the nine tall scripts only (index.css), the name stays beside the badge while its longest word fits
+            there, else takes the line under it (Malayalam "ഇൻഷുറൻസ്" broke mid-word in the 148 px leaf). */}
+        <div className={`relative flex items-start gap-1.5 px-1.5 pb-1.5 pt-3${tall ? ' leaf-head' : ''}`} style={{ backgroundColor: `var(--status-${status})` }}>
           {/* the two holes a tear-off calendar hangs from */}
           <span className="absolute left-3 top-1 h-1.5 w-1.5 rounded-full bg-surface" />
           <span className="absolute right-3 top-1 h-1.5 w-1.5 rounded-full bg-surface" />
           <StatusBadge status={status} lang={lang} showWord={false} className="!h-6 !w-6 shrink-0" />
-          <span className={`flex-[1_1_0%] text-subheading text-white ${lineHeight(lang)}`} style={{ overflowWrap: 'break-word', hyphens: 'auto' }}>
+          <span className={`min-w-0 text-subheading text-white ${lineHeight(lang)}${tall ? ' leaf-name' : ''}`} style={{ overflowWrap: 'break-word', hyphens: 'auto' }}>
             {name}
           </span>
         </div>

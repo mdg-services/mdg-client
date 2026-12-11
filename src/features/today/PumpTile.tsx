@@ -6,6 +6,7 @@ import { getKindView } from '@/features/reports/registry';
 import { sayWords, type KindTile, type TileRow } from '@/features/reports/types';
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
+import { isTallScript } from '@/lib/tallScript';
 import { dirFor, figureDir } from '@/lib/textDir';
 import { useIsRtlLang } from '@/lib/useTextDir';
 import type { ReportKind, TodayReport } from '@dk/shared/types';
@@ -72,6 +73,7 @@ export function PumpTile({
   const style = kindStyle(item.kind);
   const { Glyph } = getKindView(item.kind as ReportKind);
   const name = sayWords(style.names, lang);
+  const tall = isTallScript(lang);
   const { tile } = item;
   // A tile is data, not news: only a state the dealer should act on or wait for earns a badge.
   const showBadge = !!tile.status && tile.status !== 'ok' && tile.status !== 'info';
@@ -109,13 +111,14 @@ export function PumpTile({
         )}
       >
         {/* Who it is: the report's own signature in miniature, in its family ink, beside its name. */}
-        {/* The name stays beside the glyph while its longest word fits there; a longer word (Tamil
-            "சரிபார்ப்புகள்", Malayalam) takes the line under the glyph instead of breaking mid-word. */}
-        <span className="flex flex-wrap items-center gap-2">
+        {/* In the nine tall scripts only (index.css), the name stays beside the glyph while its longest word fits
+            there; a longer word (Tamil "சரிபார்ப்புகள்", Malayalam) takes the line under the glyph instead of
+            breaking mid-word. */}
+        <span className={cn('flex items-center gap-2', tall && 'today-tile-head')}>
           <span className="flex h-6 shrink-0 items-center" style={{ color: familyVar(item.kind, '-ink') }} aria-hidden>
             <Glyph size={20} />
           </span>
-          <span className="flex-[1_1_0%] break-words text-meta font-medium text-text-muted">{name}</span>
+          <span className={cn('min-w-0 break-words text-meta font-medium text-text-muted', tall && 'today-tile-name')}>{name}</span>
         </span>
         {/* What it says. */}
         {rows.length > 1 ? (

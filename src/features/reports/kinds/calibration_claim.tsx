@@ -1,5 +1,6 @@
 import type { ReactElement } from 'react';
 
+import { isTallScript } from '@/lib/tallScript';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type CalibrationClaimData } from '@dk/shared/types';
@@ -81,8 +82,9 @@ function Perforation(): ReactElement {
 function Stub({ data, lang }: { data: Data; lang: Lang }): ReactElement {
   return (
     <div data-cheque-stub className="relative flex overflow-hidden rounded-xl border border-kind-claim bg-kind-claim-soft">
-      {/* 64 px, wider only for a longer word (Telugu "సంవత్సరం" was cut at both edges). */}
-      <div className="flex min-w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white">
+      {/* 64 px. In the nine tall scripts only (index.css) it is at least 64 px and widens for a longer word (Telugu
+          "సంవత్సరం" was cut at both edges). */}
+      <div className={`flex w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white${isTallScript(lang) ? ' claim-stub-year' : ''}`}>
         <span aria-hidden="true" className="text-subheading leading-tight">{sayWords(t.stubYear, lang)}</span>
         <span aria-hidden="true" className="text-subheading leading-tight">{data.financialYear}</span>
       </div>

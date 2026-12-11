@@ -16,7 +16,9 @@ import {
 import { UserAvatar } from '@/components/UserAvatar';
 import { toMobile } from '@/features/register/enroll';
 import { ApiError, api } from '@/lib/api';
-import { useT } from '@/lib/i18n';
+import { cn } from '@/lib/cn';
+import { useLang, useT } from '@/lib/i18n';
+import { isTallScript } from '@/lib/tallScript';
 import { useAuthStore } from '@/store/auth';
 import type { User } from '@dk/shared/types';
 
@@ -27,9 +29,12 @@ type InviteValues = { name: string; mobile: string; email: string; password: str
 type InviteRole = 'dealer-staff' | 'dealer-owner';
 
 
-/** An email may break after its "@" first ("owner@" / "904s.test"), not at any letter. */
-function splitAtSign(contact: string | undefined): React.ReactNode {
-  const at = contact ? contact.indexOf('@') : -1;
+/**
+ * For the nine tall scripts only: an email may break after its "@" first ("owner@" / "904s.test"), not at any
+ * letter. Every other language gets the contact as plain text, as it always did.
+ */
+function contactText(contact: string | undefined, tall: boolean): React.ReactNode {
+  const at = tall && contact ? contact.indexOf('@') : -1;
   if (!contact || at < 0) return contact;
   return (
     <>
@@ -43,6 +48,7 @@ function splitAtSign(contact: string | undefined): React.ReactNode {
 export function TeamSection() {
   const toast = useToast();
   const t = useT();
+  const tall = isTallScript(useLang());
   const qc = useQueryClient();
   const user = useAuthStore((s) => s.user);
   const dealerId = user?.dealerId;
@@ -287,15 +293,15 @@ export function TeamSection() {
                 <UserAvatar user={member} size={36} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    {/* Whole names and emails, on a second line if need be: a long role or "Suspend" word
-                        (Tamil) left "Ramesh Sh…" and "manager@90…". */}
-                    <p className="min-w-0 break-words text-meta font-medium text-text">
+                    {/* In the nine tall scripts only (index.css), whole names and emails, on a second line if need
+                        be: a long role or "Suspend" word (Tamil) left "Ramesh Sh…" and "manager@90…". */}
+                    <p className={cn('truncate text-meta font-medium text-text', tall && 'team-member-name')}>
                       {member.name}
                     </p>
                     <StatusDot status={member.status} />
                   </div>
-                  <p className="text-meta text-text-muted [overflow-wrap:anywhere]">
-                    {splitAtSign(member.email || member.phone)}
+                  <p className={cn('truncate text-meta text-text-muted', tall && 'team-member-contact')}>
+                    {contactText(member.email || member.phone, tall)}
                   </p>
                 </div>
                 {/* Hindi, Hinglish and English draw exactly this. For the nine tall scripts index.css caps the column at
