@@ -27,6 +27,19 @@ type InviteValues = { name: string; mobile: string; email: string; password: str
 type InviteRole = 'dealer-staff' | 'dealer-owner';
 
 
+/** An email may break after its "@" first ("owner@" / "904s.test"), not at any letter. */
+function splitAtSign(contact: string | undefined): React.ReactNode {
+  const at = contact ? contact.indexOf('@') : -1;
+  if (!contact || at < 0) return contact;
+  return (
+    <>
+      {contact.slice(0, at + 1)}
+      <wbr />
+      {contact.slice(at + 1)}
+    </>
+  );
+}
+
 export function TeamSection() {
   const toast = useToast();
   const t = useT();
@@ -274,13 +287,15 @@ export function TeamSection() {
                 <UserAvatar user={member} size={36} />
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
-                    <p className="truncate text-meta font-medium text-text">
+                    {/* Whole names and emails, on a second line if need be: a long role or "Suspend" word
+                        (Tamil) left "Ramesh Sh…" and "manager@90…". */}
+                    <p className="min-w-0 break-words text-meta font-medium text-text">
                       {member.name}
                     </p>
                     <StatusDot status={member.status} />
                   </div>
-                  <p className="truncate text-meta text-text-muted">
-                    {member.email || member.phone}
+                  <p className="text-meta text-text-muted [overflow-wrap:anywhere]">
+                    {splitAtSign(member.email || member.phone)}
                   </p>
                 </div>
                 {/* Hindi, Hinglish and English draw exactly this. For the nine tall scripts index.css caps the column at
