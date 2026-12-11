@@ -523,6 +523,26 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
   padding-block: 0.5rem;
 }
 
+/* Team page: the role column (the role tag and Suspend/Activate) takes at most 45% of the row, so a long label
+   (Malayalam, Tamil) wraps under the role instead of squeezing the manager's name to one letter. `anywhere`, not
+   `break-word`: only it lets a column narrower than its longest word shrink. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .team-role-col {
+  max-width: 45%;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .team-role-act {
+  overflow-wrap: anywhere;
+  text-align: end;
+}
+
+/* Mock drill report: the "IndianOil says" box keeps at least 8rem beside the stopwatch and otherwise goes under it,
+   so a long script no longer squeezes it to one word a line. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .mock-drill-scenario {
+  min-width: 8rem;
+}
+
 /* RIGHT TO LEFT (Urdu). <html dir="rtl"> is set with the language (store/lang.ts); logical
    Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) follow it by themselves.
    What does not mirror by itself is handled with `rtl:` variants at the component: arrows

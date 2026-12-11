@@ -35,6 +35,14 @@ describe('rules that change a size for the tall scripts only', () => {
     expect(css).not.toMatch(/[,}]\s*\.btn-grow/);
   });
 
+  it('the Team role column cap and the mock drill box minimum are for the same nine languages only', () => {
+    for (const rule of ['.team-role-col', '.team-role-act', '.mock-drill-scenario']) {
+      const languages = languagesBefore(rule);
+      expect([...languages].sort(), rule).toEqual([...TALL_SCRIPTS].sort());
+      for (const main of ['hi', 'hl', 'en', 'mr']) expect(languages, rule).not.toContain(main);
+    }
+  });
+
   it('the existing tall-script line-height rule lists the same nine languages', () => {
     expect([...languagesBefore(':is(.leading-none, .leading-tight, .leading-snug, .leading-\\[1\\.35\\], .leading-\\[1\\.4\\])')].sort()).toEqual([...TALL_SCRIPTS].sort());
   });

@@ -310,6 +310,16 @@ describe('Settings → your team', () => {
     expect(screen.getAllByRole('button', { name: 'Suspend' })).toHaveLength(1);
   });
 
+  it('draws the role column with the classes it always had; the 45% cap for long scripts is a stylesheet rule', async () => {
+    signIn(owner);
+    vi.mocked(api.get).mockResolvedValue([member({})] as never);
+    renderAt('/settings/team');
+    const suspend = await screen.findByRole('button', { name: 'Suspend' });
+    const column = suspend.parentElement!;
+    expect([...column.classList].sort()).toEqual(['flex', 'flex-col', 'gap-1', 'items-end', 'team-role-col']);
+    expect([...suspend.classList].sort()).toEqual(['font-medium', 'hover:underline', 'team-role-act', 'text-meta', 'text-text-muted', 'underline-offset-2']);
+  });
+
   // The failure must not read as "No teammates yet": the obvious next move is to
   // invite the manager again, which then fails on a duplicate email.
   it('shows a retry — not "No teammates yet" — when the list fails to load', async () => {

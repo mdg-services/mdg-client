@@ -283,9 +283,10 @@ export function TeamSection() {
                     {member.email || member.phone}
                   </p>
                 </div>
-                {/* At most 45% of the row, so a long "Suspend" (Malayalam, Tamil) wraps onto a second line
-                    instead of squeezing the name to one letter. Short words take no more room than before. */}
-                <div className="flex max-w-[45%] flex-col items-end gap-1">
+                {/* Hindi, Hinglish and English draw exactly this. For the nine tall scripts index.css caps the column at
+                    45% of the row, so a long "Suspend" (Malayalam, Tamil) wraps onto a second line instead of
+                    squeezing the name to one letter. */}
+                <div className="team-role-col flex flex-col items-end gap-1">
                   <RoleBadge role={member.role} />
                   {/* Only the MANAGER can be paused from here: a co-owner is
                       MDG's to change, and the server refuses it. */}
@@ -293,7 +294,7 @@ export function TeamSection() {
                     <button
                       type="button"
                       onClick={() => toggle.mutate(member)}
-                      className="break-words text-end text-meta font-medium text-text-muted underline-offset-2 hover:underline"
+                      className="team-role-act text-meta font-medium text-text-muted underline-offset-2 hover:underline"
                     >
                       {member.status === 'ACTIVE'
                         ? t('profile.suspend')
