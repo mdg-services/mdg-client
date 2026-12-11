@@ -7,6 +7,7 @@ import { useSendMessage } from '@/hooks/api/useSendMessage';
 import { fetchTodayFeed, todayFeedKey } from '@/hooks/api/useTodayFeed';
 import { copyText } from '@/lib/clipboard';
 import { useLang } from '@/lib/i18n';
+import { stripIsolates } from '@/lib/textDir';
 import { useAuthStore } from '@/store/auth';
 import type { Message, TodayFeed, TodayTaskKind } from '@dk/shared/types';
 
@@ -98,14 +99,15 @@ export function useReportActionContext(args: BuildActionContextArgs): ReportActi
         }
         void feedNow(qc).then((feed) => go(taskInFeed(feed, kind) ?? here()));
       },
-      draftInChat: (text) => live.current.onOpenChat({ conversationId: live.current.conversationId, draft: text }),
-      copy: copyText,
+      // Text that leaves the screen carries none of an Urdu page's invisible direction marks.
+      draftInChat: (text) => live.current.onOpenChat({ conversationId: live.current.conversationId, draft: stripIsolates(text) }),
+      copy: (text) => copyText(stripIsolates(text)),
       toast: {
         success: (m) => void live.current.toast.success(m),
         error: (m) => void live.current.toast.error(m),
       },
       sendChat: async (text) => {
-        await live.current.sendMessage({ conversationId: live.current.conversationId, body: text });
+        await live.current.sendMessage({ conversationId: live.current.conversationId, body: stripIsolates(text) });
       },
     };
   }, [qc, lang, isOwner]);

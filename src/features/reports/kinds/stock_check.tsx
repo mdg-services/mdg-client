@@ -8,6 +8,7 @@ import { isRtl, type StockCheckData, type StockTankReading } from '@dk/shared/ty
 
 import { StatusBadge } from '../StatusBadge';
 import {
+  plainWords,
   sayWords,
   type KindAlert,
   type KindTile,
@@ -538,7 +539,7 @@ function actions(data: StockCheckData, _report: unknown, ctx: ReportActionContex
         : {}),
       // A send that fails rejects: the overlay says it did not go through and leaves the button usable.
       run: async () => {
-        await ctx.sendChat(sayWords(W.askSentence, ctx.lang));
+        await ctx.sendChat(plainWords(W.askSentence, ctx.lang));
         ctx.toast.success(sayWords(W.asked, ctx.lang));
       },
     },

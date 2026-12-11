@@ -135,6 +135,18 @@ describe('what a report\'s buttons can do', () => {
     expect(apiPost.mock.calls[0]![1]).toMatchObject({ body: 'stock kitna hai' });
   });
 
+  it('takes the invisible isolate marks of an Urdu page out of a draft, a sent message and a copy', async () => {
+    apiPost.mockResolvedValue({ id: 'sent', conversationId: 'c-rep', body: 'x', attachments: [] });
+    copyText.mockResolvedValue(true);
+    const { result, onOpenChat } = setup();
+    result.current.draftInChat('\u2066Please place an order for Diesel \u20668,000 L\u2069\u2069');
+    expect(onOpenChat).toHaveBeenCalledWith({ conversationId: 'c-rep', draft: 'Please place an order for Diesel 8,000 L' });
+    await act(async () => result.current.sendChat('\u2066How much stock is there now?\u2069'));
+    expect(apiPost.mock.calls[0]![1]).toMatchObject({ body: 'How much stock is there now?' });
+    await result.current.copy('\u20660.8\u2069');
+    expect(copyText).toHaveBeenCalledWith('0.8');
+  });
+
   it('says a failed send failed (the caller\'s button then says it did not go through)', async () => {
     apiPost.mockRejectedValue(new Error('offline'));
     const { result } = setup();

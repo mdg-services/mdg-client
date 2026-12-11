@@ -2,6 +2,7 @@ import { cleanup, fireEvent, render, screen } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
 import type { Lang } from '@/store/lang';
+import { DEALER_LANGS } from '@dk/shared/types';
 
 import { ReportActionsProvider } from '../reportActions';
 import type { ReportAction, ReportActionContext } from '../types';
@@ -118,6 +119,16 @@ describe('stock_check: Ask again, locked for 30 minutes from the reading', () =>
       await stockView.actions!(stockData(), report('stock_check'), ctx)[0]!.run(ctx);
       expect(ctx.sendChat).toHaveBeenCalledWith(sentence);
       expect(ctx.toast.success).toHaveBeenCalledTimes(1);
+    }
+  });
+
+  it('sends the sentence with none of an Urdu page\'s invisible direction marks, in every language', async () => {
+    for (const lang of DEALER_LANGS) {
+      const ctx = ctxOf({ now: () => NOW + 3_600_000 }, lang);
+      await stockView.actions!(stockData(), report('stock_check'), ctx)[0]!.run(ctx);
+      const sent = vi.mocked(ctx.sendChat).mock.calls[0]![0];
+      expect(sent, lang).not.toMatch(/[\u2066-\u2069]/);
+      expect(sent.length, lang).toBeGreaterThan(0);
     }
   });
 

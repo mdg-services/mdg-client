@@ -24,10 +24,18 @@ import { isRtl, sayIn, type DealerWords, type ReportDataOf, type ReportDetail, t
  */
 export type Words = DealerWords;
 
-/** The words in `lang`: its own, else the overlay line for the English text, else down its fallback chain. */
+/**
+ * The words in `lang` as plain text: its own, else the overlay line for the English text, else down its fallback
+ * chain. For text that leaves the screen (a message sent for the dealer), where Urdu's invisible direction marks
+ * would be stored and read as characters.
+ */
+export function plainWords(w: Words, lang: Lang): string {
+  return sayIn(w, lang) || w.hl || w.en;
+}
+
+/** The words in `lang`, for drawing: Urdu figures keep their order inside the sentence, and a line still in English reads as English. */
 export function sayWords(w: Words, lang: Lang): string {
-  const text = sayIn(w, lang) || w.hl || w.en;
-  // Urdu: figures keep their order inside the sentence, and a line still in English reads as English.
+  const text = plainWords(w, lang);
   return isRtl(lang) ? rtlReady(text) : text;
 }
 
