@@ -4,10 +4,10 @@ import { useCallback, useMemo, useState, type ReactElement, type ReactNode } fro
 import { MediaViewer, type MediaViewerItem } from '@/features/chat/MediaViewer';
 import { useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
-import { monthNames, type DealerLang, type TemplateValues } from '@dk/shared';
+import { monthNames, tpl, type DealerLang, type TemplateValues } from '@dk/shared';
 import type { ReportDetail } from '@dk/shared/types';
 
-import { templateWords } from '@/lib/templateWords';
+import { hasTemplateLine, templateWords } from '@/lib/templateWords';
 
 import { sayWords, type Words } from '../types';
 
@@ -71,7 +71,11 @@ export function istOf(instant: string | null | undefined): { day: string; time: 
   return { day: iso.slice(0, 10), time: iso.slice(11, 16) };
 }
 
-/** `HH:mm` as the reader says it: "11:00 am" (en, hl) or "सुबह 11:00" (hi). */
+/**
+ * `HH:mm` as the reader says it: "11:00 am" (en, hl) or "सुबह 11:00" (hi). Every other language says the part of the
+ * day in its own word ("morning {time}" … "night {time}", the same split as Hindi) when its table has the line, and
+ * reads "11:00 am" as before when it has none.
+ */
 export function fmtClock(hhmm: string | null | undefined, lang: Lang): string {
   const m = /^(\d{1,2}):(\d{2})/.exec(hhmm ?? '');
   if (!m) return hhmm ?? '';
@@ -81,6 +85,11 @@ export function fmtClock(hhmm: string | null | undefined, lang: Lang): string {
   if (lang === 'hi') {
     const part = h < 4 ? 'रात' : h < 12 ? 'सुबह' : h < 16 ? 'दोपहर' : h < 19 ? 'शाम' : 'रात';
     return `${part} ${clock}`;
+  }
+  if (lang !== 'en' && lang !== 'hl') {
+    const part = h < 4 ? 'night' : h < 12 ? 'morning' : h < 16 ? 'afternoon' : h < 19 ? 'evening' : 'night';
+    const template = `${part} {time}`;
+    if (hasTemplateLine(lang, template, { time: clock })) return tpl(lang, template, { time: clock });
   }
   return `${clock} ${h < 12 ? 'am' : 'pm'}`;
 }
@@ -104,41 +113,59 @@ export function fmtRs(n: number, lang: Lang): string {
   return `₹${fmtNum(n)}`;
 }
 
-/** "30 min" / "30 मिनट". */
-export function fmtMinutes(min: number, lang: Lang): string {
-  return lang === 'hi' ? `${fmtNum(min)} मिनट` : `${fmtNum(min)} min`;
+/**
+ * The language a sentence FRAME is written in when the sentence is not asked for by template: Hindi and Hinglish have
+ * their own frames, every other language reads the English one. A unit or a clock put into such a frame is written in
+ * that same language, so a share line or a headline never mixes a native unit into an English sentence.
+ */
+export function frameLang(lang: Lang): Lang {
+  return lang === 'hi' || lang === 'hl' ? lang : 'en';
 }
 
-/** Seconds as the reader says them: "45 s", "1 min 15 s" (hi: "45 सेकंड", "1 मिनट 15 सेकंड"). */
+/**
+ * A unit written in the reader's language. Hindi and Hinglish are written by the helpers below; English is the template
+ * filled; every other language reads its line for that named template (a key of the words tables, with `{n}`), and a
+ * language with no such line reads the English, exactly what was printed before.
+ */
+function unit(lang: Lang, template: string, n: number | string): string {
+  return tpl(lang, template, { n });
+}
+
+/** "30 min" / "30 मिनट" / the reader's word for minutes. */
+export function fmtMinutes(min: number, lang: Lang): string {
+  return lang === 'hi' ? `${fmtNum(min)} मिनट` : unit(lang, '{n} min', fmtNum(min));
+}
+
+/** Seconds as the reader says them: "45 s", "1 min 15 s" (hi: "45 सेकंड", "1 मिनट 15 सेकंड"; other languages: their words). */
 export function fmtSeconds(sec: number, lang: Lang): string {
   const s = Math.max(0, Math.round(sec));
   const minutes = Math.floor(s / 60);
   const rest = s % 60;
-  const sUnit = lang === 'hi' ? 'सेकंड' : 's';
-  const mUnit = lang === 'hi' ? 'मिनट' : 'min';
-  if (minutes === 0) return `${rest} ${sUnit}`;
-  return rest === 0 ? `${minutes} ${mUnit}` : `${minutes} ${mUnit} ${rest} ${sUnit}`;
+  const sayS = (n: number): string => (lang === 'hi' ? `${n} सेकंड` : unit(lang, '{n} s', n));
+  const sayMin = (n: number): string => (lang === 'hi' ? `${n} मिनट` : unit(lang, '{n} min', n));
+  if (minutes === 0) return sayS(rest);
+  return rest === 0 ? sayMin(minutes) : `${sayMin(minutes)} ${sayS(rest)}`;
 }
 
-/** "1 day" / "3 days" / "3 din" / "3 दिन". */
+/** "1 day" / "3 days" / "3 din" / "3 दिन" / the reader's word for days. */
 export function fmtDays(n: number, lang: Lang): string {
   if (lang === 'hi') return `${n} दिन`;
   if (lang === 'hl') return `${n} din`;
-  return `${n} ${n === 1 ? 'day' : 'days'}`;
+  return unit(lang, n === 1 ? '{n} day' : '{n} days', n);
 }
 
-/** "1 point" / "6 points" / "6 point" / "6 पॉइंट". */
+/** "1 point" / "6 points" / "6 point" / "6 पॉइंट" / the reader's word for points. */
 export function fmtPoints(n: number, lang: Lang): string {
   if (lang === 'hi') return `${fmtNum(n)} पॉइंट`;
   if (lang === 'hl') return `${fmtNum(n)} point`;
-  return `${fmtNum(n)} ${n === 1 ? 'point' : 'points'}`;
+  return unit(lang, n === 1 ? '{n} point' : '{n} points', fmtNum(n));
 }
 
-/** "1 nozzle" / "12 nozzles" / "12 nozzle" / "12 नोज़ल". */
+/** "1 nozzle" / "12 nozzles" / "12 nozzle" / "12 नोज़ल" / the reader's word for nozzles. */
 export function fmtNozzles(n: number, lang: Lang): string {
   if (lang === 'hi') return `${fmtNum(n)} नोज़ल`;
   if (lang === 'hl') return `${fmtNum(n)} nozzle`;
-  return `${fmtNum(n)} ${n === 1 ? 'nozzle' : 'nozzles'}`;
+  return unit(lang, n === 1 ? '{n} nozzle' : '{n} nozzles', fmtNum(n));
 }
 
 // ── type ────────────────────────────────────────────────────────────────────

@@ -53,7 +53,11 @@ export function nozzleLine(data: Data, lang: Lang): string {
     );
   }
   return sayWords(
-    words(`${fmtNozzles(data.nozzlesIncluded, 'hi')} के लिए (हर नोज़ल ${each})`, `${fmtNozzles(data.nozzlesIncluded, 'hl')} ke liye (har nozzle ${each})`, `for ${fmtNozzles(data.nozzlesIncluded, 'en')} (${each} each)`),
+    tw(
+      words(`${fmtNozzles(data.nozzlesIncluded, 'hi')} के लिए (हर नोज़ल ${each})`, `${fmtNozzles(data.nozzlesIncluded, 'hl')} ke liye (har nozzle ${each})`, `for ${fmtNozzles(data.nozzlesIncluded, 'en')} (${each} each)`),
+      'for {fmtNozzles} ({each} each)',
+      (l) => ({ fmtNozzles: fmtNozzles(data.nozzlesIncluded, l), each }),
+    ),
     lang,
   );
 }
@@ -192,10 +196,14 @@ function Glyph({ size = 28 }: { size?: number }): ReactElement {
 
 function headline(data: Data, lang: Lang): string {
   return sayWords(
-    words(
-      `सब्सिडी दावा जमा ${fmtRs(data.totalAmount, 'hi')}, ${fmtNozzles(data.nozzlesIncluded, 'hi')}`,
-      `Subsidy claim jama ${fmtRs(data.totalAmount, 'hl')}, ${fmtNozzles(data.nozzlesIncluded, 'hl')}`,
-      `Subsidy claim filed ${fmtRs(data.totalAmount, 'en')}, ${fmtNozzles(data.nozzlesIncluded, 'en')}`,
+    tw(
+      words(
+        `सब्सिडी दावा जमा ${fmtRs(data.totalAmount, 'hi')}, ${fmtNozzles(data.nozzlesIncluded, 'hi')}`,
+        `Subsidy claim jama ${fmtRs(data.totalAmount, 'hl')}, ${fmtNozzles(data.nozzlesIncluded, 'hl')}`,
+        `Subsidy claim filed ${fmtRs(data.totalAmount, 'en')}, ${fmtNozzles(data.nozzlesIncluded, 'en')}`,
+      ),
+      'Subsidy claim filed {fmtRs}, {fmtNozzles}',
+      (l) => ({ fmtRs: fmtRs(data.totalAmount, l), fmtNozzles: fmtNozzles(data.nozzlesIncluded, l) }),
     ),
     lang,
   );

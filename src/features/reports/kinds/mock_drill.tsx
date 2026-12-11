@@ -20,6 +20,7 @@ import {
   fmtDay,
   fmtMinutes,
   fmtSeconds,
+  frameLang,
   tw,
   istOf,
   lineHeight,
@@ -406,15 +407,15 @@ function headline(data: Data, lang: Lang): string {
     return sayWords(words('मॉक ड्रिल मिली, फोटो जाँच रहे हैं', 'Mock drill mili, photo jaanch rahe hain', 'Mock drill received, checking the photos'), lang);
   }
   const d = fmtDay(drillDay(data), lang);
-  const len = data.durationMinutes !== null ? `, ${fmtMinutes(data.durationMinutes, lang)}` : '';
+  const len = data.durationMinutes !== null ? `, ${fmtMinutes(data.durationMinutes, frameLang(lang))}` : '';
   return sayWords(words(`मॉक ड्रिल जमा, ${d}${len}`, `Mock drill jama, ${d}${len}`, `Mock drill filed, ${d}${len}`), lang);
 }
 
 function share(data: Data, lang: Lang): string {
   const lines = [headline(data, lang)];
-  const start = data.startTime ? fmtClock(data.startTime, lang) : null;
+  const start = data.startTime ? fmtClock(data.startTime, frameLang(lang)) : null;
   const clear = clockOf(data.allClear);
-  if (start) lines.push(sayWords(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), lang) + (clear ? ` · ${sayWords(words(`सब ठीक: ${fmtClock(clear, lang)}`, `All clear: ${fmtClock(clear, lang)}`, `All clear ${fmtClock(clear, lang)}`), lang)}` : ''));
+  if (start) lines.push(sayWords(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), lang) + (clear ? ` · ${sayWords(words(`सब ठीक: ${fmtClock(clear, frameLang(lang))}`, `All clear: ${fmtClock(clear, frameLang(lang))}`, `All clear ${fmtClock(clear, frameLang(lang))}`), lang)}` : ''));
   if (data.personsPresent !== undefined) {
     lines.push(sayWords(words(`मौजूद लोग: ${data.personsPresent}`, `Maujood log: ${data.personsPresent}`, `People present ${data.personsPresent}`), lang));
   }

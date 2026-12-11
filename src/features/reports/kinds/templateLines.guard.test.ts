@@ -14,6 +14,12 @@ const TEMPLATES: Array<{ template: string; languages: string[] }> = [
   { template: 'IndianOil reference {ref}', languages: ['bn', 'gu', 'kn', 'mr', 'ta', 'te', 'ur'] },
   { template: 'Started {start}', languages: [...MORE_DEALER_LANGS] },
   { template: 'All clear {fmtClock}', languages: [...MORE_DEALER_LANGS] },
+  // The unit words and day parts the paperwork helpers ask for (fmtDays, fmtNozzles, fmtPoints, fmtMinutes, fmtSeconds, fmtClock).
+  ...['{n} day', '{n} days', '{n} nozzle', '{n} nozzles', '{n} point', '{n} points', '{n} min', '{n} s', 'morning {time}', 'afternoon {time}', 'evening {time}', 'night {time}'].map(
+    (template) => ({ template, languages: [...MORE_DEALER_LANGS] }),
+  ),
+  { template: 'for {fmtNozzles} ({each} each)', languages: [...MORE_DEALER_LANGS] },
+  { template: 'Subsidy claim filed {fmtRs}, {fmtNozzles}', languages: [...MORE_DEALER_LANGS] },
 ];
 
 const holesOf = (text: string): string[] => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!))].sort();

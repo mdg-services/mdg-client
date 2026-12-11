@@ -1,5 +1,7 @@
 import { fireEvent, render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
+
+import { registerWords, unregisterWords } from '@dk/shared';
 
 import {
   PhotoFrame,
@@ -7,13 +9,95 @@ import {
   fmtClock,
   fmtDay,
   fmtDayTime,
+  fmtDays,
+  fmtMinutes,
+  fmtNozzles,
   fmtNum,
+  fmtPoints,
   fmtRs,
   fmtSeconds,
   istOf,
   photoUrl,
 } from './_paperwork';
 import { signedPhoto } from './_paperwork.fixtures';
+
+/** The lines the Urdu and Tamil tables hold for the unit and day-part templates (as written in shared/src/words). */
+const UR: Record<string, string> = {
+  '{n} day': '{n} دن',
+  '{n} days': '{n} دن',
+  '{n} nozzle': '{n} نوزل',
+  '{n} nozzles': '{n} نوزل',
+  '{n} point': '{n} پوائنٹ',
+  '{n} points': '{n} پوائنٹ',
+  '{n} min': '{n} منٹ',
+  '{n} s': '{n} سیکنڈ',
+  'morning {time}': 'صبح {time}',
+  'afternoon {time}': 'دوپہر {time}',
+  'evening {time}': 'شام {time}',
+  'night {time}': 'رات {time}',
+};
+
+describe('the unit and day-part words, in the reader’s own language', () => {
+  afterEach(() => {
+    unregisterWords('ur');
+    unregisterWords('ta');
+  });
+
+  it('English, Hindi and Hinglish read exactly as before', () => {
+    expect(fmtDays(1, 'en')).toBe('1 day');
+    expect(fmtDays(3, 'en')).toBe('3 days');
+    expect(fmtDays(3, 'hi')).toBe('3 दिन');
+    expect(fmtDays(3, 'hl')).toBe('3 din');
+    expect(fmtNozzles(1, 'en')).toBe('1 nozzle');
+    expect(fmtNozzles(12, 'en')).toBe('12 nozzles');
+    expect(fmtNozzles(12, 'hi')).toBe('12 नोज़ल');
+    expect(fmtNozzles(12, 'hl')).toBe('12 nozzle');
+    expect(fmtPoints(1, 'en')).toBe('1 point');
+    expect(fmtPoints(1234, 'en')).toBe('1,234 points');
+    expect(fmtPoints(6, 'hi')).toBe('6 पॉइंट');
+    expect(fmtMinutes(30, 'en')).toBe('30 min');
+    expect(fmtMinutes(30, 'hi')).toBe('30 मिनट');
+    expect(fmtSeconds(75, 'en')).toBe('1 min 15 s');
+    expect(fmtSeconds(75, 'hi')).toBe('1 मिनट 15 सेकंड');
+    expect(fmtClock('14:05', 'en')).toBe('2:05 pm');
+    expect(fmtClock('14:05', 'hl')).toBe('2:05 pm');
+    expect(fmtClock('17:30', 'hi')).toBe('शाम 5:30');
+  });
+
+  it('a language with the lines reads its own words, with the figures as given', () => {
+    registerWords('ur', UR);
+    expect(fmtDays(1, 'ur')).toBe('1 دن');
+    expect(fmtDays(14, 'ur')).toBe('14 دن');
+    expect(fmtNozzles(1234, 'ur')).toBe('1,234 نوزل');
+    expect(fmtPoints(6, 'ur')).toBe('6 پوائنٹ');
+    expect(fmtMinutes(30, 'ur')).toBe('30 منٹ');
+    expect(fmtSeconds(45, 'ur')).toBe('45 سیکنڈ');
+    expect(fmtSeconds(75, 'ur')).toBe('1 منٹ 15 سیکنڈ');
+    expect(fmtSeconds(120, 'ur')).toBe('2 منٹ');
+    expect(fmtClock('06:45', 'ur')).toBe('صبح 6:45');
+    expect(fmtClock('13:05', 'ur')).toBe('دوپہر 1:05');
+    expect(fmtClock('17:30', 'ur')).toBe('شام 5:30');
+    expect(fmtClock('21:10', 'ur')).toBe('رات 9:10');
+    expect(fmtClock('02:00', 'ur')).toBe('رات 2:00');
+  });
+
+  it('a language with no lines reads the English it read before, and other languages are not touched', () => {
+    registerWords('ur', UR);
+    expect(fmtDays(3, 'ta')).toBe('3 days');
+    expect(fmtNozzles(12, 'ta')).toBe('12 nozzles');
+    expect(fmtMinutes(30, 'ta')).toBe('30 min');
+    expect(fmtSeconds(75, 'ta')).toBe('1 min 15 s');
+    expect(fmtClock('14:05', 'ta')).toBe('2:05 pm');
+    expect(fmtDays(3, 'en')).toBe('3 days');
+    expect(fmtClock('14:05', 'en')).toBe('2:05 pm');
+  });
+
+  it('a table with only one of the two lines (day, not days) reads English for the other, never a half sentence', () => {
+    registerWords('ta', { '{n} day': '{n} நாள்' });
+    expect(fmtDays(1, 'ta')).toBe('1 நாள்');
+    expect(fmtDays(3, 'ta')).toBe('3 days');
+  });
+});
 
 describe('paperwork helpers: dates, times, money', () => {
   it('writes a day in the reader’s language', () => {
