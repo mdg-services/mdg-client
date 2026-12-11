@@ -499,6 +499,30 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
   font-weight: 500;
 }
 
+/* A button grows for a label of two lines instead of spilling over its edges (Malayalam "Delete my account" at 360 px).
+   The fixed height (h-8, h-10, h-12) becomes a minimum, with a little padding above and below for the second line.
+   One line is as tall as before: the taller of its text line (20 px) and its icon (24 px at most: lucide gives an icon
+   24 px of height when only a width is passed), plus this padding and the border (0 px, or 2 px on a secondary button).
+   That is at most 30 px for sm (minimum 32), 38 for md (40) and 42 for lg (48), so the minimum always decides. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .btn-grow-sm {
+  height: auto;
+  min-height: 2rem;
+  padding-block: 0.125rem;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .btn-grow-md {
+  height: auto;
+  min-height: 2.5rem;
+  padding-block: 0.375rem;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .btn-grow-lg {
+  height: auto;
+  min-height: 3rem;
+  padding-block: 0.5rem;
+}
+
 /* RIGHT TO LEFT (Urdu). <html dir="rtl"> is set with the language (store/lang.ts); logical
    Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) follow it by themselves.
    What does not mirror by itself is handled with `rtl:` variants at the component: arrows

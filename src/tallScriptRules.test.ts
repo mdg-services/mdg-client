@@ -24,6 +24,17 @@ describe('rules that change a size for the tall scripts only', () => {
     for (const main of ['hi', 'hl', 'en', 'mr']) expect(languages).not.toContain(main);
   });
 
+  it('a button grows for a second line in the same nine languages only: the fixed height stays everywhere else', () => {
+    for (const size of ['sm', 'md', 'lg']) {
+      const languages = languagesBefore(`.btn-grow-${size}`);
+      expect([...languages].sort(), size).toEqual([...TALL_SCRIPTS].sort());
+      for (const main of ['hi', 'hl', 'en', 'mr']) expect(languages, size).not.toContain(main);
+    }
+    // No rule of the marker outside the language list.
+    expect(css).not.toMatch(/^\.btn-grow/m);
+    expect(css).not.toMatch(/[,}]\s*\.btn-grow/);
+  });
+
   it('the existing tall-script line-height rule lists the same nine languages', () => {
     expect([...languagesBefore(':is(.leading-none, .leading-tight, .leading-snug, .leading-\\[1\\.35\\], .leading-\\[1\\.4\\])')].sort()).toEqual([...TALL_SCRIPTS].sort());
   });
