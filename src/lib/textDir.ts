@@ -48,3 +48,29 @@ export function figureDir(rtlPage: boolean, text: string | undefined): 'ltr' | u
   if (rtlPage && text && /\p{Nd}/u.test(text) && !/\p{Script=Arabic}/u.test(text)) return 'ltr';
   return dirFor(rtlPage, text);
 }
+
+const LRI = '\u2066';
+const PDI = '\u2069';
+
+/**
+ * A figure as it is written in a line: an optional sign or rupee sign, the digits with their separators
+ * (1,25,000 · 12.75 · 3:16 · 25/11/2026 · 8–6), and the unit or am/pm right after it ("−520 L", "₹12.75 L",
+ * "+6%", "3:16 pm", "8–6 am"). Digits inside a code ("BR01GA1234", "904S", "E-04") are not a figure: a letter
+ * or digit touching either end rules the match out, and a code is a left-to-right run on its own anyway.
+ */
+const FIGURE = /(?<![\p{L}\p{Nd}])[+\-−₹]*\p{Nd}(?:[\p{Nd},.:/–-]*\p{Nd})?(?:\s?(?:am|pm|KL|kL|L|%))?(?![\p{L}\p{Nd}])/gu;
+
+/**
+ * A line made ready for a right-to-left page (Urdu), as text, so it works wherever the line is drawn or shared:
+ * - each figure is wrapped in Unicode isolates (LRI ... PDI), so "3:16 pm" never reads "pm 3:16" and
+ *   "−520 L" never "L 520−", inside an Urdu sentence or an English one;
+ * - a line that is really English (`textDirOf` says left to right: a line with no Urdu words yet) is wrapped
+ *   whole, so it keeps its own word order and its full stop at its end while the block stays right-aligned.
+ * The characters are invisible; WhatsApp and every browser honour them. Only for a right-to-left language:
+ * every other language's text is never passed here.
+ */
+export function rtlReady(text: string): string {
+  if (!text) return text;
+  const figures = text.replace(FIGURE, (m) => `${LRI}${m}${PDI}`);
+  return textDirOf(text) === 'ltr' ? `${LRI}${figures}${PDI}` : figures;
+}

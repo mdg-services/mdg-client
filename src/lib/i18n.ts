@@ -15,6 +15,7 @@ import {
 import { hl } from './i18n.hl';
 import { plannerMessages } from './i18n.planner';
 import { refusalMessages } from './i18n.refusals';
+import { rtlReady } from './textDir';
 
 /**
  * Tiny, framework-free i18n for the dealer app (ADR 0008).
@@ -3377,7 +3378,8 @@ function interpolate(template: string, vars?: TVars, isolate = false): string {
     if (value === undefined) return match;
     // In a right-to-left sentence (Urdu) a value such as an outlet code "15E", an amount or a date is wrapped in
     // Unicode isolates (FSI ... PDI) so it keeps its own order and cannot shuffle the words around it.
-    return isolate ? `\u2068${String(value)}\u2069` : String(value);
+    // A figure inside the value ("24 نومبر, 3:16 pm") is isolated again, left to right, by `rtlReady`.
+    return isolate ? `\u2068${rtlReady(String(value))}\u2069` : String(value);
   });
 }
 

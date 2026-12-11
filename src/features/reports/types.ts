@@ -1,8 +1,9 @@
 import type { LucideIcon } from 'lucide-react';
 import type { ComponentType } from 'react';
 
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import { sayIn, type DealerWords, type ReportDataOf, type ReportDetail, type ReportKind, type TodayTaskKind } from '@dk/shared/types';
+import { isRtl, sayIn, type DealerWords, type ReportDataOf, type ReportDetail, type ReportKind, type TodayTaskKind } from '@dk/shared/types';
 
 
 /**
@@ -25,7 +26,9 @@ export type Words = DealerWords;
 
 /** The words in `lang`: its own, else the overlay line for the English text, else down its fallback chain. */
 export function sayWords(w: Words, lang: Lang): string {
-  return sayIn(w, lang) || w.hl || w.en;
+  const text = sayIn(w, lang) || w.hl || w.en;
+  // Urdu: figures keep their order inside the sentence, and a line still in English reads as English.
+  return isRtl(lang) ? rtlReady(text) : text;
 }
 
 /**

@@ -2,7 +2,7 @@ import * as React from 'react';
 
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
-import { dirFor } from '@/lib/textDir';
+import { dirFor, rtlReady } from '@/lib/textDir';
 import { useIsRtlLang } from '@/lib/useTextDir';
 import type { ReportKind } from '@dk/shared/types';
 
@@ -56,7 +56,8 @@ export function ReportHistoryRow({ row, onOpen }: { row: HistoryRow; onOpen: (ro
   const headline = rowHeadline(report, lang);
   const status = rowStatus(report, lang);
   const time = clockWords(report.sentAt, lang);
-  // On an Urdu page "4:00 pm" and an English summary keep their own order; other pages draw no attribute.
+  // On an Urdu page "4:00 pm", an English summary and each figure in an Urdu one ("−520 L") keep their own
+  // order; other pages draw no attribute and the same words.
   const rtl = useIsRtlLang();
   const showStatus = !row.replaced && status !== 'info';
   return (
@@ -85,7 +86,7 @@ export function ReportHistoryRow({ row, onOpen }: { row: HistoryRow; onOpen: (ro
           </span>
           {headline ? (
             <span dir={dirFor(rtl, headline)} className="block whitespace-pre-line break-words text-body leading-normal text-text-muted">
-              {keepPiecesTogether(headline)}
+              {keepPiecesTogether(rtl ? rtlReady(headline) : headline)}
             </span>
           ) : null}
           {/* How it stands, then any note about the row. "Info" says nothing on a list. */}

@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import { dirFor, figureDir, textDirOf } from './textDir';
+import { dirFor, figureDir, rtlReady, textDirOf } from './textDir';
 
 describe('textDirOf: the majority of the letters decides, not the first one', () => {
   it('reads Urdu lines that start with a Latin word as right to left', () => {
@@ -76,5 +76,29 @@ describe('figureDir: a figure keeps its sign and unit in order on an Urdu page',
     expect(figureDir(true, '14 دن')).toBeUndefined();
     expect(figureDir(true, 'کم')).toBeUndefined();
     expect(figureDir(true, undefined)).toBeUndefined();
+  });
+});
+
+describe('rtlReady: an Urdu line keeps every figure and every English line in its own order', () => {
+  const L = '⁦';
+  const P = '⁩';
+  it('isolates figures with their sign, unit or am/pm, inside an Urdu sentence', () => {
+    expect(rtlReady('24 نومبر, 3:16 pm کے مطابق')).toBe(`${L}24${P} نومبر, ${L}3:16 pm${P} کے مطابق`);
+    expect(rtlReady('ڈیزل −520 L (کم)')).toBe(`ڈیزل ${L}−520 L${P} (کم)`);
+    expect(rtlReady('₹12.75 L باقی')).toBe(`${L}₹12.75 L${P} باقی`);
+    expect(rtlReady('ڈیزل +6%')).toBe(`ڈیزل ${L}+6%${P}`);
+    expect(rtlReady('ہو گیا 8–6 am')).toBe(`ہو گیا ${L}8–6 am${P}`);
+    expect(rtlReady('1,25,000 روپے')).toBe(`${L}1,25,000${P} روپے`);
+  });
+  it('leaves codes alone: their digits are not a figure', () => {
+    expect(rtlReady('ٹینکر BR01GA1234 اور پمپ 904S')).toBe('ٹینکر BR01GA1234 اور پمپ 904S');
+  });
+  it('wraps a line that is still English whole, with its figures', () => {
+    expect(rtlReady('We submitted this to IndianOil. Nothing to do.')).toBe(`${L}We submitted this to IndianOil. Nothing to do.${P}`);
+    expect(rtlReady('4 nozzles')).toBe(`${L}${L}4${P} nozzles${P}`);
+  });
+  it('changes nothing in a line with no figure and no English', () => {
+    expect(rtlReady('سب ٹھیک ہے')).toBe('سب ٹھیک ہے');
+    expect(rtlReady('')).toBe('');
   });
 });
