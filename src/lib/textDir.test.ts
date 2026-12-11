@@ -93,6 +93,21 @@ describe('rtlReady: an Urdu line keeps every figure and every English line in it
   it('leaves codes alone: their digits are not a figure', () => {
     expect(rtlReady('ٹینکر BR01GA1234 اور پمپ 904S')).toBe('ٹینکر BR01GA1234 اور پمپ 904S');
   });
+  it('leaves a code with a hyphen or slash whole, inside an Urdu sentence: E-04, T-2, TT-2026-11, 12E/04', () => {
+    for (const line of ['ٹینک T-2 میں پانی', 'پمپ P-3 بند ہے', 'کوڈ 12E/04 ہے', 'انوائس TT-2026-11 ملا', 'الرٹ E-04 آیا', 'کوڈ (E-04), دیکھیں']) {
+      expect(rtlReady(line)).toBe(line);
+    }
+  });
+  it('still isolates the figures around such a code', () => {
+    expect(rtlReady('ٹینک T-2 میں 520 L پانی')).toBe(`ٹینک T-2 میں ${L}520 L${P} پانی`);
+    expect(rtlReady('E-04 کے 3:16 pm پر')).toBe(`E-04 کے ${L}3:16 pm${P} پر`);
+  });
+  it('sets a 22-OCT-26 date whole as one run, so it does not read OCT-26-22', () => {
+    expect(rtlReady('میعاد 22-OCT-26 تک')).toBe(`میعاد ${L}22-OCT-26${P} تک`);
+    expect(rtlReady('میعاد 1-Nov-2026 تک')).toBe(`میعاد ${L}1-Nov-2026${P} تک`);
+    // A numeric date is still one figure, as before.
+    expect(rtlReady('میعاد 25/11/2026 تک')).toBe(`میعاد ${L}25/11/2026${P} تک`);
+  });
   it('wraps a line that is still English whole, with its figures', () => {
     expect(rtlReady('We submitted this to IndianOil. Nothing to do.')).toBe(`${L}We submitted this to IndianOil. Nothing to do.${P}`);
     expect(rtlReady('4 nozzles')).toBe(`${L}${L}4${P} nozzles${P}`);

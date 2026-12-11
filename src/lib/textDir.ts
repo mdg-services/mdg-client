@@ -55,22 +55,39 @@ const PDI = '\u2069';
 /**
  * A figure as it is written in a line: an optional sign or rupee sign, the digits with their separators
  * (1,25,000 · 12.75 · 3:16 · 25/11/2026 · 8–6), and the unit or am/pm right after it ("−520 L", "₹12.75 L",
- * "+6%", "3:16 pm", "8–6 am"). Digits inside a code ("BR01GA1234", "904S", "E-04") are not a figure: a letter
+ * "+6%", "3:16 pm", "8–6 am"). Digits inside a code ("BR01GA1234", "904S") are not a figure: a letter
  * or digit touching either end rules the match out, and a code is a left-to-right run on its own anyway.
  */
 const FIGURE = /(?<![\p{L}\p{Nd}])[+\-−₹]*\p{Nd}(?:[\p{Nd},.:/–-]*\p{Nd})?(?:\s?(?:am|pm|KL|kL|L|%))?(?![\p{L}\p{Nd}])/gu;
 
 /**
+ * A date written "22-OCT-26": set whole as one left-to-right run. Left alone its three parts reverse inside an
+ * Urdu sentence ("OCT-26-22"), because the first number belongs to the sentence and the rest to the month.
+ */
+const NAMED_DATE = /(?<![\p{L}\p{Nd}])\p{Nd}{1,2}-[A-Za-z]{3}-\p{Nd}{2,4}(?![\p{L}\p{Nd}])/;
+
+/**
+ * A code with a hyphen or slash between a Latin letter and a digit, taken whole from the space before it to the
+ * space after it ("E-04", "T-2", "TT-2026-11", "12E/04", "(P-3),"). It already reads in its own order after Urdu words,
+ * because its digits touch a Latin letter, so nothing is added inside it: wrapping just its digits would turn
+ * "E-04" into "04-E".
+ */
+const JOINED_CODE = /(?<!\S)\S*(?:[A-Za-z][-/]\p{Nd}|\p{Nd}[-/][A-Za-z])\S*/u;
+
+const FIGURE_OR_CODE = new RegExp(`(${NAMED_DATE.source})|(${JOINED_CODE.source})|${FIGURE.source}`, 'gu');
+
+/**
  * A line made ready for a right-to-left page (Urdu), as text, so it works wherever the line is drawn or shared:
  * - each figure is wrapped in Unicode isolates (LRI ... PDI), so "3:16 pm" never reads "pm 3:16" and
- *   "−520 L" never "L 520−", inside an Urdu sentence or an English one;
+ *   "−520 L" never "L 520−", inside an Urdu sentence or an English one; a "22-OCT-26" date is wrapped whole and
+ *   a joined code ("E-04", "12E/04") is left as it is;
  * - a line that is really English (`textDirOf` says left to right: a line with no Urdu words yet) is wrapped
  *   whole, so it keeps its own word order and its full stop at its end while the block stays right-aligned.
- * The characters are invisible; WhatsApp and every browser honour them. Only for a right-to-left language:
- * every other language's text is never passed here.
+ * The marks are invisible on screen; a text that leaves the app (a share, a copy) goes through `withoutIsolates`
+ * first. Only for a right-to-left language: every other language's text is never passed here.
  */
 export function rtlReady(text: string): string {
   if (!text) return text;
-  const figures = text.replace(FIGURE, (m) => `${LRI}${m}${PDI}`);
+  const figures = text.replace(FIGURE_OR_CODE, (m: string, _date: string | undefined, code: string | undefined) => (code !== undefined ? m : `${LRI}${m}${PDI}`));
   return textDirOf(text) === 'ltr' ? `${LRI}${figures}${PDI}` : figures;
 }
