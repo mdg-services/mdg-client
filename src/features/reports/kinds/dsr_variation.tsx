@@ -7,6 +7,7 @@ import { CONSEQUENCE, GUIDELINE_REF } from '@dk/shared';
 
 import { StatusBadge } from '../StatusBadge';
 import { sayWords, type KindAlert, type KindTile, type KindView, type OverlayProps, type ReportStatusKey, type Words } from '../types';
+import { tw } from './_paperwork';
 import { SalesSheet, salesShareLines, type SalesProduct } from './dsr_sales';
 import {
   dayWords,
@@ -20,7 +21,6 @@ import {
   signedLitres,
 } from './dsr_sales/fmt';
 import { Callout, FuelBand, Lead, More } from './dsr_sales/ui';
-import { tw } from './_paperwork';
 
 /**
  * Stock variation, ADR 0056 §2: the zero-centred balance bar with an arrow pointer. A green
