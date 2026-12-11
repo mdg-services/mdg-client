@@ -129,6 +129,25 @@ describe('load_plan: alert', () => {
   });
 });
 
+describe('load_plan: the closing full stop of a banner or reason is dropped on an Urdu page too', () => {
+  const endsInStop = /[.\u0964\u06d4][\u2069]*$/;
+
+  it('on an Urdu page, whether its line is Urdu or still English, the banner and the headline reason carry no closing stop', () => {
+    expect(view.alert(urgent(), 'ur')!.headline).not.toMatch(endsInStop);
+    expect(view.alert(loadPlanData(), 'ur')!.headline).not.toMatch(endsInStop);
+    const headline = view.headline(urgent(), 'ur').replace(/[\u2066-\u2069]/g, '');
+    expect(headline).not.toMatch(/\.:/);
+    expect(headline).not.toMatch(/\u06d4:/);
+  });
+
+  it('Hindi, Hinglish and English read as before', () => {
+    expect(view.alert(urgent(), 'hi')!.headline).not.toMatch(endsInStop);
+    expect(view.alert(urgent(), 'hl')!.headline).not.toMatch(endsInStop);
+    expect(view.alert(urgent(), 'en')!.headline).toBe('Order a tanker now');
+    expect(view.headline(urgent(), 'en')).toBe('Order now: Petrol is running out');
+  });
+});
+
 describe('load_plan: headline and share', () => {
   it('gives a history line for each severity', () => {
     expect(view.headline(urgent(), 'en')).toBe('Order now: Petrol is running out');

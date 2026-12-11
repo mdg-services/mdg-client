@@ -91,6 +91,15 @@ function t(w: Words, lang: Lang): string {
 }
 
 /**
+ * A sentence without its closing full stop (Hindi's "।", Urdu's "۔" or ".") so it can lead into a colon or a
+ * heading. On an Urdu page an English sentence ends in an invisible isolate mark (U+2069): the stop is found just
+ * before it and the mark is kept. Other pages end in the stop itself, as before.
+ */
+function withoutStop(text: string): string {
+  return text.replace(/[.।۔](\u2069*)$/, '$1');
+}
+
+/**
  * A figure, a date or a line built here rather than from the word table ("4,000 L", "Plan of 24 Nov").
  * On a right-to-left page (Urdu) each figure keeps its own order ("4,000 L", never "L 4,000") and a line
  * still in English keeps its word order and its full stop at its end; every other page gets the text as it was.
@@ -711,11 +720,11 @@ function tile(data: LoadPlanData, lang: Lang): KindTile | null {
 function alert(data: LoadPlanData, lang: Lang): KindAlert | null {
   if (data.severity === 'calm' || planIsOld(data)) return null;
   if (data.severity === 'urgent') {
-    return { headline: t(W.bannerNow, lang).replace(/[।.]$/, ''), line: urgentReason(data, lang) || planLine(data, lang), severity: 'problem' };
+    return { headline: withoutStop(t(W.bannerNow, lang)), line: urgentReason(data, lang) || planLine(data, lang), severity: 'problem' };
   }
   const load = orderLoad(data);
   return {
-    headline: t(W.bannerToday, lang).replace(/[।.]$/, ''),
+    headline: withoutStop(t(W.bannerToday, lang)),
     line: load ? `${tankersWords(load.trucks, lang)}: ${loadWords(load, lang)}` : planLine(data, lang),
     severity: 'attention',
   };
@@ -724,7 +733,7 @@ function alert(data: LoadPlanData, lang: Lang): KindAlert | null {
 function headline(data: LoadPlanData, lang: Lang): string {
   const load = orderLoad(data);
   if (data.severity === 'urgent') {
-    const reason = urgentReason(data, lang).replace(/[।.]$/, '');
+    const reason = withoutStop(urgentReason(data, lang));
     return `${t(W.orderNow, lang)}${reason ? `: ${reason}` : ''}`;
   }
   if (data.severity === 'order_today') {
