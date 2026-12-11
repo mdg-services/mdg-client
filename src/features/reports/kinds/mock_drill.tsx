@@ -2,7 +2,6 @@ import { Bomb, Camera, Car, CloudLightning, Cross, Droplets, Flame, Fuel, Shield
 import type { ReactElement } from 'react';
 
 import { rtlReady } from '@/lib/textDir';
-import { joinLines } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import type { TemplateValues } from '@dk/shared';
 import { isRtl, type MockDrillData, type MockDrillSnapFamily } from '@dk/shared/types';
@@ -414,14 +413,7 @@ function share(data: Data, lang: Lang): string {
   const lines = [headline(data, lang)];
   const start = data.startTime ? fmtClock(data.startTime, lang) : null;
   const clear = clockOf(data.allClear);
-  if (start) {
-    // The same lines the screen asks for; joined, a language is written only when both halves have words there.
-    const started = tw(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), 'Started {start}', { start });
-    const allClear = clear
-      ? tw(words(`सब ठीक: ${fmtClock(clear, lang)}`, `All clear: ${fmtClock(clear, lang)}`, `All clear ${fmtClock(clear, lang)}`), 'All clear {fmtClock}', { fmtClock: fmtClock(clear, lang) })
-      : null;
-    lines.push(sayWords(allClear ? joinLines([started, allClear], ' · ') : started, lang));
-  }
+  if (start) lines.push(sayWords(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), lang) + (clear ? ` · ${sayWords(words(`सब ठीक: ${fmtClock(clear, lang)}`, `All clear: ${fmtClock(clear, lang)}`, `All clear ${fmtClock(clear, lang)}`), lang)}` : ''));
   if (data.personsPresent !== undefined) {
     lines.push(sayWords(words(`मौजूद लोग: ${data.personsPresent}`, `Maujood log: ${data.personsPresent}`, `People present ${data.personsPresent}`), lang));
   }
