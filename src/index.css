@@ -543,6 +543,76 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
   min-width: 8rem;
 }
 
+/* Words that were cut or broke in the middle of a letter group in these scripts (Tamil, Telugu, Malayalam). Each marker
+   class below is put on its element by the component only while the reader's language is one of the nine, and each
+   rule applies only while <html lang> is one of them as well: Hindi, Hinglish, English and Marathi draw the original
+   elements with the original classes and none of this. The rules win over the Tailwind class of the same element by
+   their selector alone (no !important). */
+
+/* Credit & DOD: Limit / Used / Left stay three equal tiles in a row while each label fits whole; a long label
+   (Malayalam "ഉപയോഗിച്ചത്", Tamil "பயன்படுத்தியது") moves the last tile to a row of its own instead of being cut. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .credit-figures-row {
+  display: flex;
+  flex-wrap: wrap;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .credit-figure-tile {
+  min-width: max-content;
+  flex: 1 1 0;
+}
+
+/* Today tile: the report's name stays beside its glyph while its longest word fits there; a longer word (Tamil
+   "சரிபார்ப்புகள்", Malayalam) takes the line under the glyph instead of breaking mid-word. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .today-tile-head {
+  flex-wrap: wrap;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .today-tile-name {
+  min-width: auto;
+  flex: 1 1 0%;
+}
+
+/* Papers running out: the same for a paper's name beside its status badge (Malayalam "ഇൻഷുറൻസ്" broke mid-word in the
+   148 px leaf). */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .leaf-head {
+  flex-wrap: wrap;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .leaf-name {
+  min-width: auto;
+  flex: 1 1 0%;
+}
+
+/* Calibration claim: the year strip is 64 px at least and widens for a longer word (Telugu "సంవత్సరం" was cut at both
+   edges, and "2026-27" broke after the dash). */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .claim-stub-year {
+  width: auto;
+  min-width: 4rem;
+}
+
+/* Team list: a name and a contact show whole, on a second line when a long role or Suspend word (Tamil) takes the
+   room, instead of ending in an ellipsis ("Ramesh Sh…", "manager@90…"). `truncate` is overridden here, line by line.
+   The e-mail's break after its @ is a <wbr> the component adds for these languages only. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .team-member-name {
+  min-width: 0;
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: break-word;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .team-member-contact {
+  overflow: visible;
+  text-overflow: clip;
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
 /* RIGHT TO LEFT (Urdu). <html dir="rtl"> is set with the language (store/lang.ts); logical
    Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) follow it by themselves.
    What does not mirror by itself is handled with `rtl:` variants at the component: arrows

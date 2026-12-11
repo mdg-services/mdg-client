@@ -4,10 +4,16 @@ import { fileURLToPath } from 'node:url';
 
 import { describe, expect, it } from 'vitest';
 
+import { TALL_SCRIPT_LANGS, isTallScript } from '@/lib/tallScript';
+import { DEALER_LANGS } from '@dk/shared/types';
+
 const css = readFileSync(join(dirname(fileURLToPath(import.meta.url)), 'index.css'), 'utf8');
 
 /** The nine languages the stylesheet's "indian scripts need more room" rules are for (ADR 0062). */
 const TALL_SCRIPTS = ['or', 'bn', 'te', 'ta', 'gu', 'kn', 'ml', 'pa', 'ur'];
+
+/** Hindi, Hinglish, English and Marathi: what these readers see never changes (the owner's rule). */
+const MAIN_LANGS = ['hi', 'hl', 'en', 'mr'];
 
 /** The languages in the `:is(html:lang(..), ...)` list written just before a selector's last part. */
 function languagesBefore(selectorTail: string): string[] {
@@ -45,5 +51,70 @@ describe('rules that change a size for the tall scripts only', () => {
 
   it('the existing tall-script line-height rule lists the same nine languages', () => {
     expect([...languagesBefore(':is(.leading-none, .leading-tight, .leading-snug, .leading-\\[1\\.35\\], .leading-\\[1\\.4\\])')].sort()).toEqual([...TALL_SCRIPTS].sort());
+  });
+});
+
+/**
+ * The marker classes that fix a cut or broken word for the nine scripts. Each is put on its element by the component
+ * only while `isTallScript(lang)`, and its rule below applies only under the nine-language `:is(html:lang(..))` list.
+ */
+const WORD_FIX_MARKERS = [
+  '.credit-figures-row',
+  '.credit-figure-tile',
+  '.today-tile-head',
+  '.today-tile-name',
+  '.leaf-head',
+  '.leaf-name',
+  '.claim-stub-year',
+  '.team-member-name',
+  '.team-member-contact',
+];
+
+/** Every selector in the stylesheet (comments left out) that names `marker` as a class. */
+function selectorsNaming(marker: string): string[] {
+  const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+  const namesIt = new RegExp(`\\${marker}(?![\\w-])`);
+  return bare
+    .split('}')
+    .map((rule) => rule.slice(0, Math.max(rule.indexOf('{'), 0)).trim())
+    .filter((selector) => selector !== '' && namesIt.test(selector));
+}
+
+describe('rules that stop a word being cut or broken, for the nine tall scripts only', () => {
+  it('the helper the components ask and the stylesheet rules name the same nine languages', () => {
+    expect([...TALL_SCRIPT_LANGS].sort()).toEqual([...TALL_SCRIPTS].sort());
+    expect([...languagesBefore('.rail-stop-label')].sort()).toEqual([...TALL_SCRIPT_LANGS].sort());
+    for (const lang of TALL_SCRIPTS) expect(isTallScript(lang), lang).toBe(true);
+    for (const lang of MAIN_LANGS) expect(isTallScript(lang), lang).toBe(false);
+    for (const odd of ['', 'ur-PK', 'OR', 'zz', null, undefined]) expect(isTallScript(odd), String(odd)).toBe(false);
+  });
+
+  it('every language a dealer can pick is one of the nine or one of the four that never change', () => {
+    for (const lang of DEALER_LANGS) {
+      expect(isTallScript(lang) || MAIN_LANGS.includes(lang), lang).toBe(true);
+    }
+    expect(DEALER_LANGS.filter((l) => isTallScript(l)).sort()).toEqual([...TALL_SCRIPTS].sort());
+  });
+
+  it.each(WORD_FIX_MARKERS)('%s has a rule, only inside the list of the nine languages, never Hindi, Hinglish, English or Marathi', (marker) => {
+    const selectors = selectorsNaming(marker);
+    expect(selectors.length, `${marker} is in index.css`).toBeGreaterThan(0);
+    for (const selector of selectors) {
+      expect(selector.startsWith(':is(html:lang('), `${marker}: ${selector}`).toBe(true);
+    }
+    const languages = languagesBefore(marker);
+    expect([...languages].sort(), marker).toEqual([...TALL_SCRIPTS].sort());
+    for (const main of MAIN_LANGS) expect(languages, marker).not.toContain(main);
+  });
+
+  it('no stylesheet rule outside the nine-language list names these marker classes', () => {
+    const all = WORD_FIX_MARKERS.flatMap((m) => selectorsNaming(m));
+    expect(all.length).toBeGreaterThanOrEqual(WORD_FIX_MARKERS.length);
+    for (const selector of all) {
+      // Exactly one `:is(...)` of the nine, then the marker: no other selector in a comma list.
+      expect(selector, selector).not.toContain(',\n');
+      expect(selector.match(/:is\(html:lang/g)?.length, selector).toBe(1);
+      expect(selector).not.toMatch(/html:lang\((hi|hl|en|mr)\)/);
+    }
   });
 });
