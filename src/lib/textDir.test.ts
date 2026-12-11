@@ -90,6 +90,12 @@ describe('rtlReady: an Urdu line keeps every figure and every English line in it
     expect(rtlReady('ہو گیا 8–6 am')).toBe(`ہو گیا ${L}8–6 am${P}`);
     expect(rtlReady('1,25,000 روپے')).toBe(`${L}1,25,000${P} روپے`);
   });
+  it('keeps a time with PM or Am in capitals together with its figure, like pm', () => {
+    expect(rtlReady('ہو گیا 3:16 PM')).toBe(`ہو گیا ${L}3:16 PM${P}`);
+    expect(rtlReady('ہو گیا 8–6 Am')).toBe(`ہو گیا ${L}8–6 Am${P}`);
+    // A word that only starts with them is not a unit.
+    expect(rtlReady('ہو گیا 5 AMBER')).toBe(`ہو گیا ${L}5${P} AMBER`);
+  });
   it('leaves codes alone: their digits are not a figure', () => {
     expect(rtlReady('ٹینکر BR01GA1234 اور پمپ 904S')).toBe('ٹینکر BR01GA1234 اور پمپ 904S');
   });

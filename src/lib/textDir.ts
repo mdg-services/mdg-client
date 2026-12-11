@@ -58,7 +58,7 @@ const PDI = '\u2069';
  * "+6%", "3:16 pm", "8–6 am"). Digits inside a code ("BR01GA1234", "904S") are not a figure: a letter
  * or digit touching either end rules the match out, and a code is a left-to-right run on its own anyway.
  */
-const FIGURE = /(?<![\p{L}\p{Nd}])[+\-−₹]*\p{Nd}(?:[\p{Nd},.:/–-]*\p{Nd})?(?:\s?(?:am|pm|KL|kL|L|%))?(?![\p{L}\p{Nd}])/gu;
+const FIGURE = /(?<![\p{L}\p{Nd}])[+\-−₹]*\p{Nd}(?:[\p{Nd},.:/–-]*\p{Nd})?(?:\s?(?:[aApP][mM]|KL|kL|L|%))?(?![\p{L}\p{Nd}])/gu;
 
 /**
  * A date written "22-OCT-26": set whole as one left-to-right run. Left alone its three parts reverse inside an

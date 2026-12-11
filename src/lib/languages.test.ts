@@ -273,6 +273,27 @@ describe('the screen catalogs', () => {
     }
   });
 
+  it('on an Urdu page keeps a figure in a value in order, an English value whole, and an e-mail address or link as typed', () => {
+    const before = catalogOf('ur') ?? {};
+    registerCatalog('ur', { 'logins.savedLine': 'محفوظ {when}' });
+    try {
+      const wrap = (v: string): string => `محفوظ \u2068${v}\u2069`;
+      // A figure in the value is isolated inside the value's own isolate.
+      expect(translate('ur', 'logins.savedLine', { when: '24 نومبر, 3:16 pm' })).toBe(wrap('\u206624\u2069 نومبر, \u20663:16 pm\u2069'));
+      // A value that is all English is wrapped whole, its figure inside it.
+      expect(translate('ur', 'logins.savedLine', { when: 'Sharma Fuels 12' })).toBe(wrap('\u2066Sharma Fuels \u206612\u2069\u2069'));
+      // An e-mail address or a link keeps no mark inside it, so a copy of it is clean.
+      expect(translate('ur', 'logins.savedLine', { when: 'owner.12@x.in' })).toBe(wrap('owner.12@x.in'));
+      expect(translate('ur', 'logins.savedLine', { when: 'https://client.mdgservices.in/pay/123' })).toBe(wrap('https://client.mdgservices.in/pay/123'));
+      // No other language gets a mark of any kind.
+      for (const lang of ['hi', 'hl', 'en', 'bn', 'mr', 'ml'] as const) {
+        expect(translate(lang, 'logins.savedLine', { when: '24 Nov, 3:16 pm' }), lang).not.toMatch(/[\u2066-\u2069]/);
+      }
+    } finally {
+      registerCatalog('ur', before);
+    }
+  });
+
   it('exports useT for components', () => {
     expect(typeof useT).toBe('function');
   });
