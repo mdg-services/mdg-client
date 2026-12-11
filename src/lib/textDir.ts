@@ -64,7 +64,7 @@ const FIGURE = /(?<![\p{L}\p{Nd}])[+\-−₹]*\p{Nd}(?:[\p{Nd},.:/–-]*\p{Nd})?
  * A date written "22-OCT-26": set whole as one left-to-right run. Left alone its three parts reverse inside an
  * Urdu sentence ("OCT-26-22"), because the first number belongs to the sentence and the rest to the month.
  */
-const NAMED_DATE = /(?<![\p{L}\p{Nd}])\p{Nd}{1,2}-[A-Za-z]{3}-\p{Nd}{2,4}(?![\p{L}\p{Nd}])/;
+const NAMED_DATE = /(?<![\p{L}\p{Nd}])\p{Nd}{1,2}-[A-Za-z]{3}-\p{Nd}{2,4}(?![\p{L}\p{Nd}])/u;
 
 /**
  * A code with a hyphen or slash between a Latin letter and a digit, taken whole from the space before it to the
