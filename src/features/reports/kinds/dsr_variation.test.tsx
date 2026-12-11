@@ -1,12 +1,15 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import type { Lang } from '@/store/lang';
+import { withoutIsolates } from '@/test/text';
+
 import { OVER_BLOCK, SHORT_BLOCK, fakeReport, salesBlock, variationBlock, variationData } from './dsr_sales/fixtures';
 import { CONSEQUENCE_WORDS, positionWords, view } from './dsr_variation';
 
 const M = '−';
 
-function open(data = variationData(), lang: 'hi' | 'hl' | 'en' | 'ur' = 'en') {
+function open(data = variationData(), lang: Lang = 'en') {
   const Overlay = view.Overlay;
   return render(<Overlay data={data} report={fakeReport('dsr_variation')} lang={lang} />);
 }
@@ -347,11 +350,25 @@ describe('dsr_variation: overlay', () => {
 });
 
 describe('dsr_variation: the guideline label in the reader\'s language', () => {
-  it('reads the English as before, and Urdu from its own line', () => {
+  const labelShown = (label: string): boolean => screen.queryAllByText((own) => withoutIsolates(own) === label).length > 0;
+
+  it('reads as before in English', () => {
     open(bothOut());
-    expect(screen.getAllByText('MDG guideline 5.1.11').length).toBeGreaterThan(0);
+    expect(labelShown('MDG guideline 5.1.11')).toBe(true);
+  });
+
+  it('reads the Hindi and Hinglish labels as before', () => {
+    open(bothOut(), 'hi');
+    expect(labelShown('MDG दिशा-निर्देश 5.1.11')).toBe(true);
+    open(bothOut(), 'hl');
+    expect(labelShown('MDG guideline 5.1.11')).toBe(true);
+  });
+
+  it('reads Urdu from its own line, and a language with no line (Bengali) in English', () => {
     open(bothOut(), 'ur');
-    expect(screen.getAllByText('MDG گائیڈ لائن 5.1.11').length).toBeGreaterThan(0);
+    expect(labelShown('MDG گائیڈ لائن 5.1.11')).toBe(true);
+    open(bothOut(), 'bn');
+    expect(labelShown('MDG guideline 5.1.11')).toBe(true);
   });
 });
 

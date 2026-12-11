@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import type { Lang } from '@/store/lang';
+import { withoutIsolates } from '@/test/text';
 import type { CalibrationClaimData } from '@dk/shared/types';
 
 import { reportOf } from './_paperwork.fixtures';
@@ -117,10 +119,18 @@ describe('calibration_claim', () => {
       'Filed 24 Nov',
       'IndianOil reference 99120',
     ]);
-    // The reference line reads in a language that has its own words for it.
-    expect(view.share(claim, 'ur').split('\n')).toContain('IndianOil ریفرنس 99120');
     expect(view.tile(claim, 'en')).toBeNull();
     expect(view.alert(claim, 'en')).toBeNull();
+  });
+
+  it('writes the reference line in the reader\'s language where the word table has one, and in English where it has none', () => {
+    const referenceLine = (lang: Lang): string | undefined => withoutIsolates(view.share(claim, lang)).split('\n').pop();
+    expect(referenceLine('en')).toBe('IndianOil reference 99120');
+    expect(referenceLine('hi')).toBe('IndianOil रेफरेंस: 99120');
+    expect(referenceLine('hl')).toBe('IndianOil reference: 99120');
+    expect(referenceLine('ur')).toBe('IndianOil ریفرنس 99120');
+    // Malayalam, Odia and Punjabi have no line for it: the English, as before.
+    for (const lang of ['ml', 'or', 'pa'] as const) expect(referenceLine(lang)).toBe('IndianOil reference 99120');
   });
 
   it('draws a 40 x 28 cheque-stub glyph', () => {
