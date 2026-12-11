@@ -185,16 +185,18 @@ function isolates(text: string): string[] {
 describe('mock_drill on an Urdu page', () => {
   const noPhotos: MockDrillData = { ...filed, photos: [] };
 
-  it('keeps each length of time in its own order: "30 min" on the dial, "45 s" and "1 min" in a step line', () => {
+  it('keeps each length of time in its own order: "30 منٹ" on the dial, "45 سیکنڈ" and "1 منٹ" in a step line', () => {
     useLangStore.setState({ lang: 'ur', explicit: true });
     try {
       const { container } = render(<view.Overlay data={noPhotos} report={reportOf('mock_drill')} lang="ur" />);
       const dial = container.querySelector('svg[role="img"] text')!;
-      expect(dial.textContent).toBe('\u2066\u206630\u2069 min\u2069');
+      expect(dial.textContent).toBe('\u206630\u2069 منٹ');
       const siren = container.querySelector('li[data-step="0"] span:nth-child(2)')!;
-      expect(isolates(siren.textContent!)).toEqual(expect.arrayContaining(['45 s', '1 min']));
+      expect(siren.textContent!.replace(/[\u2066\u2069]/g, '')).toBe('45 سیکنڈ میں (متوقع 1 منٹ)');
+      expect(isolates(siren.textContent!)).toEqual(expect.arrayContaining(['45', '1']));
       const fire = container.querySelector('li[data-step="3"] span:nth-child(2)')!;
-      expect(isolates(fire.textContent!)).toEqual(expect.arrayContaining(['1 min 15 s', '1 min 30 s']));
+      expect(fire.textContent!.replace(/[\u2066\u2069]/g, '')).toBe('1 منٹ 15 سیکنڈ میں (متوقع 1 منٹ 30 سیکنڈ)');
+      expect(isolates(fire.textContent!)).toEqual(expect.arrayContaining(['1', '15', '30']));
     } finally {
       useLangStore.setState({ lang: 'en', explicit: true });
     }

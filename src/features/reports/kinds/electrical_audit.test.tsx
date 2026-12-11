@@ -141,7 +141,7 @@ describe('electrical_audit on an Urdu page', () => {
   const PDI = '\u2069';
   const rowLine = (c: HTMLElement) => c.querySelector('[data-clipboard] li p:nth-of-type(2)')!;
 
-  it('keeps the portal date and the count in their own order ("24-Nov-2026", "4 points"), not "Nov-2026 · 4 points-24"', () => {
+  it('keeps the portal date and the count in their own order ("24-Nov-2026", "4 پوائنٹ"), not "Nov-2026 · 4 points-24"', () => {
     useLangStore.setState({ lang: 'ur', explicit: true });
     try {
       const { container } = render(<view.Overlay data={submitted} report={reportOf('electrical_audit')} lang="ur" />);
@@ -149,7 +149,7 @@ describe('electrical_audit on an Urdu page', () => {
       expect(line.getAttribute('dir')).toBeNull(); // the row keeps its alignment
       expect(line.querySelector('bdi')!.getAttribute('dir')).toBe('ltr');
       expect(line.querySelector('bdi')!.textContent).toBe('24-Nov-2026');
-      expect(line.textContent).toBe(`24-Nov-2026 · ${LRI}${LRI}4${PDI} points${PDI}`);
+      expect(line.textContent).toBe(`24-Nov-2026 · ${LRI}4${PDI} پوائنٹ`);
     } finally {
       useLangStore.setState({ lang: 'en', explicit: true });
     }

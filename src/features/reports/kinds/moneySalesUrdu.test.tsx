@@ -117,10 +117,10 @@ describe('calibration_claim in Urdu', () => {
     units: [{ serial: 'DU-101', make: 'Gilbarco', nozzles: 4, included: true }],
   };
 
-  it('keeps a dispenser\'s nozzle count in its own order: "4 nozzles", never "nozzles 4"', () => {
+  it('keeps a dispenser\'s nozzle count in its own order: "4 نوزل", never "نوزل 4"', () => {
     const { container } = draw(calibration.Overlay, claim, paperReportOf('calibration_claim'), 'ur');
     const card = container.querySelector('li[data-included]')!;
-    expect(card.textContent).toContain(`${LRI}${LRI}4${PDI} nozzles${PDI}`);
+    expect(card.textContent).toContain(`${LRI}4${PDI} نوزل`);
   });
 
   it('an English page draws the markup and text it always drew', () => {
