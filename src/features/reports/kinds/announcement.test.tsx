@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
+
 import { DEVANAGARI, announcement, renderOverlay } from './_supplyTestKit';
 import { linksIn, view } from './announcement';
 
@@ -151,5 +153,41 @@ describe('announcement: tile, alert, headline, share', () => {
     expect(text.split('\n')[0]).toBe('TT Acknowledgement ab raat ko hum karenge');
     expect(text).toContain('*hamari team*');
     expect(text).toContain('https://mdgservices.in/guide/tt-ack');
+  });
+});
+
+describe('announcement: an English letter on an Urdu page', () => {
+  const english = announcement({
+    title: 'Our team now files the tanker acknowledgement at night',
+    body: 'From today *our team* files the tanker acknowledgement each night after the tanker arrives. Nothing for you to do.',
+  });
+  afterEach(() => useLangStore.setState({ lang: 'en', explicit: true }));
+
+  it('reads the English title and text left to right where they stand, so each full stop stays at its end', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    renderOverlay(view, english, 'ur');
+    const title = screen.getByTestId('announcement-title');
+    const body = screen.getByTestId('announcement-body');
+    // The letter keeps its alignment: no direction on the blocks themselves.
+    expect(title.getAttribute('dir')).toBeNull();
+    expect(body.getAttribute('dir')).toBeNull();
+    expect(title.querySelector('bdi')!.getAttribute('dir')).toBe('ltr');
+    expect(title.querySelector('bdi')!.textContent).toBe('Our team now files the tanker acknowledgement at night');
+    const run = body.querySelector('bdi')!;
+    expect(run.getAttribute('dir')).toBe('ltr');
+    expect(run.textContent).toBe('From today our team files the tanker acknowledgement each night after the tanker arrives. Nothing for you to do.');
+    expect(within(run).getByText('our team').tagName).toBe('STRONG');
+  });
+
+  it('leaves an Urdu title and text to the page', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    renderOverlay(view, announcement({ title: 'رات کو ٹیم رسید بھرے گی', body: 'آج سے ہماری ٹیم رات کو رسید بھرے گی۔' }), 'ur');
+    expect(screen.getByTestId('announcement-letter').querySelectorAll('[dir], bdi')).toHaveLength(0);
+  });
+
+  it('draws no direction on any other page', () => {
+    renderOverlay(view, english, 'en');
+    expect(screen.getByTestId('announcement-letter').querySelectorAll('[dir], bdi')).toHaveLength(0);
+    expect(screen.getByTestId('announcement-title')).toHaveTextContent('Our team now files the tanker acknowledgement at night');
   });
 });

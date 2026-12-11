@@ -2,8 +2,9 @@ import { RefreshCw } from 'lucide-react';
 import { useId, type ReactElement } from 'react';
 
 import { templateWords } from '@/lib/templateWords';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { StockCheckData, StockTankReading } from '@dk/shared/types';
+import { isRtl, type StockCheckData, type StockTankReading } from '@dk/shared/types';
 
 import { StatusBadge } from '../StatusBadge';
 import {
@@ -84,6 +85,15 @@ const W = {
 
 function t(w: Words, lang: Lang): string {
   return sayWords(w, lang);
+}
+
+/**
+ * A figure, a time or a line built here rather than from the word table ("6,200 L", "11 Dec, 5:12 am").
+ * On a right-to-left page (Urdu) each figure keeps its own order ("6,200 L", never "L 6,200") and a line
+ * still in English keeps its word order and its full stop at its end; every other page gets the text as it was.
+ */
+function ltr(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
 }
 
 // ── pure helpers ────────────────────────────────────────────────────────────
@@ -274,7 +284,7 @@ function TankCard({
         <Cylinder fuelKey={fuel.fuelKey} tank={tank} uid={uid} lang={lang} />
       </div>
       <div className="mt-1 text-title tabular-nums leading-tight text-text">
-        {dead ? <span className="text-body">{t(W.noReading, lang)}</span> : litres(tank.litres as number)}
+        {dead ? <span className="text-body">{t(W.noReading, lang)}</span> : ltr(litres(tank.litres as number), lang)}
       </div>
       <div className="mt-1">
         <span className="inline-flex min-h-[28px] items-center rounded-full border border-border-strong bg-surface px-2.5 text-cta text-text">
@@ -297,7 +307,7 @@ function TankCard({
             </svg>
           ) : null}
           <span className={tank.waterL > 0 ? 'font-semibold text-text' : ''}>
-            {t(W.water, lang)} {indian(tank.waterL, 1)} L
+            {t(W.water, lang)} {ltr(`${indian(tank.waterL, 1)} L`, lang)}
           </span>
         </p>
       ) : null}
@@ -307,7 +317,7 @@ function TankCard({
       ) : null}
       {ownTime ? (
         <p className="mt-1 text-body leading-snug text-text-muted">
-          {t(W.reading, lang)} {ownTime}
+          {t(W.reading, lang)} {ltr(ownTime, lang)}
         </p>
       ) : null}
     </li>
@@ -334,9 +344,9 @@ function Overlay({ data, lang }: OverlayProps<'stock_check'>): ReactElement {
   return (
     <div className="space-y-5 p-4" data-kind="stock_check">
       <div className="space-y-1">
-        <Lead>{leadLine(data, lang)}</Lead>
+        <Lead>{ltr(leadLine(data, lang), lang)}</Lead>
         <p className="text-body leading-relaxed text-text-muted">
-          {t(W.reading, lang)}: {readingStamp(data, lang)}
+          {t(W.reading, lang)}: {ltr(readingStamp(data, lang), lang)}
         </p>
       </div>
       {data.stale ? (
@@ -349,7 +359,7 @@ function Overlay({ data, lang }: OverlayProps<'stock_check'>): ReactElement {
           <FuelBand
             fuelKey={f.fuelKey}
             lang={lang}
-            trailing={<span className="basis-full text-subheading tabular-nums text-text sm:basis-auto">{totalWords(f, lang)}</span>}
+            trailing={<span className="basis-full text-subheading tabular-nums text-text sm:basis-auto">{ltr(totalWords(f, lang), lang)}</span>}
           />
           <ul className="grid grid-cols-[repeat(auto-fill,minmax(96px,1fr))] gap-x-3 gap-y-5">
             {f.tanks.map((tk) => (
@@ -362,7 +372,7 @@ function Overlay({ data, lang }: OverlayProps<'stock_check'>): ReactElement {
         <div className="space-y-2 rounded-md border border-border bg-surface p-3" data-testid="cover">
           {cover.map((c) => (
             <p key={c.fuelKey} className="text-body leading-relaxed text-text">
-              {coverSentence(c, data.cover!.planDay, lang)}
+              {ltr(coverSentence(c, data.cover!.planDay, lang), lang)}
             </p>
           ))}
         </div>

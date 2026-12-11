@@ -2,12 +2,13 @@ import { Check, Clock, EyeOff, Octagon, Phone, UserCheck } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { cn } from '@/lib/cn';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { TtAckData, TtAckRow } from '@dk/shared/types';
+import { isRtl, type TtAckData, type TtAckRow } from '@dk/shared/types';
 
 import type { KindAlert, KindView, OverlayProps, Words } from '../types';
 
-import { dayWords, fill, fuelName, instantWords, leadingFor, litres, say, shareLines } from './_fmtTankerMoney';
+import { dayWords, fill as fillWords, fuelName, instantWords, leadingFor, litres, say, shareLines } from './_fmtTankerMoney';
 import { FuelSwatch, IconNote, Lead } from './_partsTankerMoney';
 
 /**
@@ -148,6 +149,23 @@ const T = {
 } satisfies Record<string, Words>;
 
 /**
+ * A day or a time drawn here ("23 Nov", "24 Nov, 7:05 pm"). On a right-to-left page (Urdu) it reads left to
+ * right where it stands, never "Nov 23" or "Nov, 7:05 pm 24"; every other page gets the same text.
+ */
+function ltrSpan(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
+
+/**
+ * A sentence with its `{name}` holes filled. On a right-to-left page each filled-in value ("520 L") keeps its
+ * own order inside the Urdu sentence ("520 L", never "L 520"); every other page gets the same text.
+ */
+function fill(w: Words, lang: Lang, vars: Record<string, string>): string {
+  if (!isRtl(lang)) return fillWords(w, lang, vars);
+  return fillWords(w, lang, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, rtlReady(v)])));
+}
+
+/**
  * The litres short on one row, as the portal's card says it: the row's total when it is above
  * zero, else the claim figure (a row can read "total short 0 L, claim short 35 L"), else what its
  * fuels add up to (total first, then claim), else unknown. A zero is never a figure: a short row
@@ -216,7 +234,7 @@ function InvoiceRow({ row, lang }: { row: TtAckRow; lang: Lang }): ReactElement 
       <p className="flex flex-wrap items-baseline gap-x-2 text-body" style={{ color: '#18181b' }}>
         <span style={{ color: '#57534e' }}>{say(T.invoice, lang)}</span>
         <span className="select-all break-all font-mono font-semibold">{row.invoiceNo}</span>
-        <span style={{ color: '#57534e' }}>{dayWords(row.invoiceDate, lang)}</span>
+        <span style={{ color: '#57534e' }}>{ltrSpan(dayWords(row.invoiceDate, lang), lang)}</span>
       </p>
       {row.products.length > 0 ? (
         <p className="mt-1 flex flex-wrap gap-x-3 gap-y-1">
@@ -329,7 +347,7 @@ export function Overlay({ data, lang }: OverlayProps<'tt_ack'>): ReactElement {
             {entered ? (
               <p className={cn('text-body', leadingFor(lang))}>
                 <span style={{ color: '#57534e' }}>{say(T.entered, lang)}: </span>
-                {entered}
+                {ltrSpan(entered, lang)}
               </p>
             ) : null}
             {data.rows.length > 0 ? (

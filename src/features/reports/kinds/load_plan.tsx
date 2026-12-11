@@ -2,8 +2,9 @@ import { useRef, useState, type ReactElement } from 'react';
 import { Check, Copy, ShoppingCart } from 'lucide-react';
 
 import { copyText } from '@/lib/clipboard';
+import { figureDir, rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { LoadPlanData, LoadPlanSnapTruck } from '@dk/shared/types';
+import { isRtl, type LoadPlanData, type LoadPlanSnapTruck } from '@dk/shared/types';
 
 import {
   sayWords,
@@ -87,6 +88,15 @@ const W = {
 
 function t(w: Words, lang: Lang): string {
   return sayWords(w, lang);
+}
+
+/**
+ * A figure, a date or a line built here rather than from the word table ("4,000 L", "Plan of 24 Nov").
+ * On a right-to-left page (Urdu) each figure keeps its own order ("4,000 L", never "L 4,000") and a line
+ * still in English keeps its word order and its full stop at its end; every other page gets the text as it was.
+ */
+function ltr(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
 }
 
 // ── pure helpers ────────────────────────────────────────────────────────────
@@ -359,7 +369,7 @@ function ChamberList({ data, truck, label, lang }: { data: LoadPlanData; truck: 
                   <span className="text-text-muted">{t(W.empty, lang)}</span>
                 )}
               </td>
-              <td className="py-1.5 text-end font-semibold tabular-nums">{c.product ? `${about}${litres(c.litres)}` : '–'}</td>
+              <td className="py-1.5 text-end font-semibold tabular-nums">{c.product ? ltr(`${about}${litres(c.litres)}`, lang) : '–'}</td>
             </tr>
           );
         })}
@@ -399,21 +409,21 @@ function StockTable({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactEl
                     <span className="text-body font-normal text-text-muted">{tanks}</span>
                   </span>
                 </th>
-                <td className="whitespace-nowrap py-2 pe-2 text-end font-semibold tabular-nums">{litres(p.stockL)}</td>
+                <td className="whitespace-nowrap py-2 pe-2 text-end font-semibold tabular-nums">{ltr(litres(p.stockL), lang)}</td>
                 <td className="py-2">
                   {p.daysLeft === null ? (
                     <span className="text-body leading-snug text-text-muted">{t(W.noDays, lang)}</span>
                   ) : (
                     <div>
                       <div className="font-semibold tabular-nums">
-                        {indian(p.daysLeft, 1)} {lang === 'hi' ? 'दिन' : lang === 'hl' ? 'din' : 'days'}
+                        {ltr(`${indian(p.daysLeft, 1)} ${lang === 'hi' ? 'दिन' : lang === 'hl' ? 'din' : 'days'}`, lang)}
                       </div>
                       <div aria-hidden="true" className="mt-1 h-2 w-full min-w-[56px] overflow-hidden rounded-full border border-border-strong">
                         <div className="h-full" style={{ width: `${Math.max(4, frac * 100)}%`, background: 'var(--kind-tanker-ink)' }} />
                       </div>
                       {p.runOutOn ? (
                         <div className="mt-0.5 text-body font-normal text-text-muted">
-                          {lang === 'hi' ? `खत्म: ${dayWords(p.runOutOn, lang)}` : lang === 'hl' ? `Khatam: ${dayWords(p.runOutOn, lang)}` : `Runs out ${dayWords(p.runOutOn, lang)}`}
+                          {lang === 'hi' ? `खत्म: ${dayWords(p.runOutOn, lang)}` : lang === 'hl' ? `Khatam: ${dayWords(p.runOutOn, lang)}` : ltr(`Runs out ${dayWords(p.runOutOn, lang)}`, lang)}
                         </div>
                       ) : null}
                     </div>
@@ -482,7 +492,7 @@ function Strip({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElement
                   <>
                     <div className="flex items-center gap-1">
                       <MiniLorry />
-                      <span className="text-subheading tabular-nums text-text">×{c.tankers}</span>
+                      <span className="text-subheading tabular-nums text-text" dir={figureDir(isRtl(lang), `×${c.tankers}`)}>×{c.tankers}</span>
                     </div>
                     {keys.map((k) => (
                       <div key={k} className="text-subheading leading-snug tabular-nums text-text">
@@ -536,12 +546,18 @@ function OnTheWay({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElem
             <li key={`${x.product}${i}`} className="flex flex-wrap items-center gap-x-1.5">
               <FuelSwatch fuelKey={x.product} />
               <span className="font-semibold tabular-nums">
-                {about}
-                {litres(x.litres)}
+                {isRtl(lang) ? (
+                  ltr(`${about}${litres(x.litres)}`, lang)
+                ) : (
+                  <>
+                    {about}
+                    {litres(x.litres)}
+                  </>
+                )}
               </span>
               <span>{fuelName(x.product, lang)},</span>
               <span className="text-text-muted">
-                {inv}
+                {ltr(inv, lang)}
                 {x.vehicleNo ? (
                   <>
                     , <bdi dir="ltr">{x.vehicleNo}</bdi>
@@ -578,8 +594,8 @@ function CreditLine({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactEl
       : null;
   return (
     <Callout status={short ? 'attention' : 'ok'} testId="credit-line">
-      <p className="font-semibold">{text}</p>
-      {avail ? <p className="text-body text-text-muted">{avail}</p> : null}
+      <p className="font-semibold">{ltr(text, lang)}</p>
+      {avail ? <p className="text-body text-text-muted">{ltr(avail, lang)}</p> : null}
     </Callout>
   );
 }
@@ -592,9 +608,9 @@ function Overlay({ data, lang }: OverlayProps<'load_plan'>): ReactElement {
     <div className="space-y-5 p-4" data-kind="load_plan" data-severity={data.severity}>
       <div className="space-y-1">
         <Callout status={status} testId="severity-banner">
-          <p className="text-heading leading-relaxed">{bannerWords(data, lang)}</p>
+          <p className="text-heading leading-relaxed">{ltr(bannerWords(data, lang), lang)}</p>
         </Callout>
-        <p className="pt-1 text-body leading-relaxed text-text-muted">{planLine(data, lang)}</p>
+        <p className="pt-1 text-body leading-relaxed text-text-muted">{ltr(planLine(data, lang), lang)}</p>
       </div>
       {old ? (
         <Callout status="waiting" testId="old-plan">
@@ -603,7 +619,7 @@ function Overlay({ data, lang }: OverlayProps<'load_plan'>): ReactElement {
               ? `यह ${dayWords(data.planDay, lang)} का प्लान है। ऑर्डर देने से पहले तारीख़ देख लें।`
               : lang === 'hl'
                 ? `Yeh ${dayWords(data.planDay, lang)} ka plan hai. Order dene se pehle tareekh dekh lein.`
-                : `This is the plan of ${dayWords(data.planDay, lang)}. Check the date before you order.`}
+                : ltr(`This is the plan of ${dayWords(data.planDay, lang)}. Check the date before you order.`, lang)}
           </p>
         </Callout>
       ) : null}
@@ -625,7 +641,7 @@ function Overlay({ data, lang }: OverlayProps<'load_plan'>): ReactElement {
                   : 'Tanker';
             return (
               <div key={i} className="space-y-2 rounded-lg border border-border bg-surface p-3" data-truck={i + 1}>
-                {trucks.length > 1 ? <div className="text-subheading text-text">{label}</div> : null}
+                {trucks.length > 1 ? <div className="text-subheading text-text">{ltr(label, lang)}</div> : null}
                 <div className="rounded-md bg-kind-tanker-soft p-2">
                   <Lorry
                     truck={truck}
@@ -640,7 +656,7 @@ function Overlay({ data, lang }: OverlayProps<'load_plan'>): ReactElement {
             );
           })
         )}
-        {timingLine(data, lang) ? <p className="text-body leading-relaxed text-text">{timingLine(data, lang)}</p> : null}
+        {timingLine(data, lang) ? <p className="text-body leading-relaxed text-text">{ltr(timingLine(data, lang), lang)}</p> : null}
       </section>
       <StockTable data={data} lang={lang} />
       <Strip data={data} lang={lang} />

@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import type { FuelOrderData } from '@dk/shared/types';
 
 import { fuelOrderData, reportOf } from './_tankerMoney.fixtures';
@@ -394,5 +395,89 @@ describe('fuel_order: tile, alert, headline and share', () => {
     const { container } = render(<G size={28} />);
     expect(container.querySelector('svg')).toHaveAttribute('height', '28');
     expect(view.kind).toBe('fuel_order');
+  });
+});
+
+describe('fuel_order: Urdu keeps figures, dates and times in their own order', () => {
+  const LRI = '\u2066';
+  const PDI = '\u2069';
+  const twoFuels = fuelOrderData({
+    stage: 'invoiced',
+    loadAt: '2026-11-24 18:00:00',
+    lines: [
+      { product: 'HSD', material: 'HIGH SPEED DIESEL', kl: 12 },
+      { product: 'MS', material: 'MOTOR SPIRIT', kl: 4.5 },
+    ],
+    totalKl: 16.5,
+  });
+  const refused = fuelOrderData({
+    event: 'refused',
+    stage: 'refused',
+    ttNo: null,
+    reasonCode: 'shortage_of_funds',
+    shortByRs: 40000,
+    credit: {
+      capturedAt: '2026-11-24T08:00:00.000Z',
+      availableLimit: 85000,
+      dueAmount: 124000,
+      dueDate: '2026-11-27',
+      overdueAmount: null,
+      side: 'due',
+      advanceAmount: null,
+      cashAndCarry: false,
+      reviewLapsed: false,
+    },
+  });
+
+  function openIn(data: FuelOrderData, lang: 'ur' | 'en') {
+    useLangStore.setState({ lang, explicit: true });
+    return render(<view.Overlay data={data} report={reportOf('fuel_order')} lang={lang} />);
+  }
+  afterEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('on an Urdu page each size, date and time is isolated, so "12 KL" never reads "KL 12"', () => {
+    const { container } = openIn(twoFuels, 'ur');
+    const sizes = within(screen.getByTestId('compartments')).getAllByText(/KL/);
+    expect(sizes.map((el) => el.textContent)).toEqual([
+      `${LRI}${LRI}12 KL${PDI}${PDI}`,
+      `${LRI}${LRI}4.5 KL${PDI}${PDI}`,
+      expect.stringContaining(`${LRI}${LRI}16.5 KL${PDI}${PDI}`),
+    ]);
+    // The date under the lit stop ("24 Nov", drawn "Nov 24" before).
+    const lit = container.querySelector('[data-state="current"]')!;
+    expect(lit.textContent).toContain(`${LRI}${LRI}24${PDI} Nov${PDI}`);
+    // The facts: the delivery day, and the shipment and loading times ("3:20 pm", never "pm 3:20").
+    const facts = within(screen.getByTestId('order-facts'));
+    expect(facts.getByText(`${LRI}Wed ${LRI}25${PDI} Nov${PDI}`)).toBeInTheDocument();
+    expect(facts.getByText(`${LRI}${LRI}24${PDI} Nov, ${LRI}3:20 pm${PDI}${PDI}`)).toBeInTheDocument();
+    expect(facts.getByText(`${LRI}${LRI}24${PDI} Nov, ${LRI}6:00 pm${PDI}${PDI}`)).toBeInTheDocument();
+  });
+
+  it('on an Urdu page an amount filled into a sentence keeps its own order', () => {
+    openIn(refused, 'ur');
+    expect(screen.getByTestId('short-by').textContent).toContain(`${LRI}₹40,000${PDI}`);
+    const credit = screen.getByTestId('credit-position').textContent ?? '';
+    expect(credit).toContain(`${LRI}₹85,000${PDI}`);
+    expect(credit).toContain(`${LRI}₹1,24,000${PDI}`);
+    expect(credit).toContain(`${LRI}${LRI}27${PDI} Nov${PDI}`);
+  });
+
+  it('an English page draws the same text with no isolates and no new direction marks', () => {
+    for (const [data, marked] of [
+      [twoFuels, ['BR01GA1234', '4500012345']],
+      [refused, ['4500012345']],
+    ] as const) {
+      const { container, unmount } = openIn(data, 'en');
+      expect(container.textContent).not.toMatch(/[\u2066-\u2069]/);
+      expect(container.querySelectorAll('bdi')).toHaveLength(0);
+      // The only direction marks are the ones it always had: the tanker plate and the order number.
+      expect([...container.querySelectorAll('[dir]')].map((el) => el.textContent)).toEqual(marked);
+      unmount();
+    }
+    openIn(twoFuels, 'en');
+    expect(within(screen.getByTestId('compartments')).getByText('12 KL')).toBeInTheDocument();
+    expect(within(screen.getByTestId('order-facts')).getByText('24 Nov, 3:20 pm')).toBeInTheDocument();
   });
 });

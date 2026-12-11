@@ -2,9 +2,10 @@ import { Check, Info, Lock, TriangleAlert } from 'lucide-react';
 import { useId, type ReactElement } from 'react';
 
 import { cn } from '@/lib/cn';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { findFestival } from '@dk/shared';
-import type { CreditDodData } from '@dk/shared/types';
+import { isRtl, type CreditDodData } from '@dk/shared/types';
 
 import { StatusBadge } from '../StatusBadge';
 import type { KindAlert, KindTile, KindView, OverlayProps, ReportStatusKey, Words } from '../types';
@@ -12,7 +13,7 @@ import type { KindAlert, KindTile, KindView, OverlayProps, ReportStatusKey, Word
 import {
   dayWords,
   daysWords,
-  fill,
+  fill as fillWords,
   instantWords,
   leadingFor,
   num,
@@ -160,6 +161,24 @@ const T = {
     en: 'From the IndianOil portal, via MDG.',
   },
 } satisfies Record<string, Words>;
+
+/**
+ * A figure or a line drawn or built here ("₹12.75 L", "₹1,24,000", "Limit: ₹60,00,000"). On a right-to-left
+ * page (Urdu) it keeps its own order ("₹12.75 L", never "L 12.75₹"), and a line still in English keeps its
+ * word order and full stop; every other page gets the text as it was.
+ */
+function figure(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
+
+/**
+ * A sentence with its `{name}` holes filled. On a right-to-left page each filled-in value (an amount, a day,
+ * "14 days") keeps its own order inside the Urdu sentence; every other page gets the same text.
+ */
+function fill(w: Words, lang: Lang, vars: Record<string, string>): string {
+  if (!isRtl(lang)) return fillWords(w, lang, vars);
+  return fillWords(w, lang, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, rtlReady(v)])));
+}
 
 // ── what the verdict means ──────────────────────────────────────────────────
 
@@ -414,7 +433,7 @@ function Hero({ data, lang }: { data: CreditDodData; lang: Lang }): ReactElement
   return (
     <section data-testid="credit-hero" data-verdict={v} className="rounded-xl bg-kind-credit-soft p-4">
       <p className={cn('text-subheading text-kind-credit-ink', leadingFor(lang))}>{eyebrow(data, lang)}</p>
-      {v === 'settled' ? <Amount>{say(T.noDues, lang)}</Amount> : <Amount tone={tone}>{rupees(m.amount)}</Amount>}
+      {v === 'settled' ? <Amount>{say(T.noDues, lang)}</Amount> : <Amount tone={tone}>{figure(rupees(m.amount), lang)}</Amount>}
       <div className="mt-2 flex flex-wrap items-center gap-x-3 gap-y-2">
         <StatusBadge status={status} lang={lang} word={say(statusWord(data), lang)} />
         {dateLine ? <span className="text-subheading text-text">{dateLine}</span> : null}
@@ -446,11 +465,11 @@ function LockBand({ data, lang }: { data: CreditDodData; lang: Lang }): ReactEle
   );
 }
 
-function FigureTile({ label, value }: { label: string; value: string }): ReactElement {
+function FigureTile({ label, value, lang }: { label: string; value: string; lang: Lang }): ReactElement {
   return (
     <div className="min-w-0 rounded-xl border border-border bg-surface px-2 py-2 text-center">
       <p className="text-body text-text-muted">{label}</p>
-      <p className="text-subheading leading-tight text-text [overflow-wrap:anywhere]">{value}</p>
+      <p className="text-subheading leading-tight text-text [overflow-wrap:anywhere]">{figure(value, lang)}</p>
     </div>
   );
 }
@@ -494,7 +513,7 @@ function Purchases({ data, lang }: { data: CreditDodData; lang: Lang }): ReactEl
       <ul className="mt-2 space-y-2">
         {lots.map((lot, i) => (
           <li key={`${lot.boughtOn}-${i}`} className="rounded-xl border border-border bg-surface px-4 py-2">
-            <p className="text-subheading text-text">{rupees(lot.amount)}</p>
+            <p className="text-subheading text-text">{figure(rupees(lot.amount), lang)}</p>
             <p className={cn('text-body text-text-muted', leadingFor(lang))}>
               {fill(T.bought, lang, { day: dayOf(data, lot.boughtOn, lang) })} · {fill(T.depositBy, lang, { day: dayOf(data, lot.deadline, lang) })}
             </p>
@@ -555,9 +574,9 @@ export function Overlay({ data: sent, lang }: OverlayProps<'credit_dod'>): React
       ) : null}
 
       <div data-testid="limit-figures" className="grid grid-cols-3 gap-2">
-        <FigureTile label={say(T.limit, lang)} value={rupeesShort(lim.current)} />
-        <FigureTile label={say(T.used, lang)} value={rupeesShort(lim.availed)} />
-        <FigureTile label={say(T.left, lang)} value={rupeesShort(lim.available)} />
+        <FigureTile label={say(T.limit, lang)} value={rupeesShort(lim.current)} lang={lang} />
+        <FigureTile label={say(T.used, lang)} value={rupeesShort(lim.availed)} lang={lang} />
+        <FigureTile label={say(T.left, lang)} value={rupeesShort(lim.available)} lang={lang} />
       </div>
 
       <FormChips form={lim.form} lang={lang} />
@@ -581,7 +600,7 @@ export function Overlay({ data: sent, lang }: OverlayProps<'credit_dod'>): React
             <div key={label.en} className="flex justify-between gap-4">
               <dt className="text-text-muted">{say(label, lang)}</dt>
               <dd data-testid={`exact-${label.en.toLowerCase()}`} className="font-semibold">
-                {rupees(amount)}
+                {figure(rupees(amount), lang)}
               </dd>
             </div>
           ))}
@@ -692,7 +711,7 @@ function share(sent: CreditDodData, lang: Lang): string {
     (data.verdict === 'overdue' || data.verdict === 'overdue_lag') && data.money.dueAmount > 0 && data.money.dueAmount < data.money.amount
       ? fill(T.partOfThis, lang, { n: rupees(data.money.dueAmount) })
       : '';
-  return shareLines([
+  const lines = shareLines([
     say(T.shareTitle, lang),
     fill(T.shareAsOf, lang, { when }),
     data.backdated && fill(T.backdated, lang, { day: dayOf(data, data.asOf, lang) }),
@@ -707,6 +726,8 @@ function share(sent: CreditDodData, lang: Lang): string {
     reviewLine(data, lang),
     say(T.shareFooter, lang),
   ]);
+  // Urdu: each line built here keeps its figures and an English line its order ("Limit: ₹60,00,000").
+  return isRtl(lang) ? lines.split('\n').map(rtlReady).join('\n') : lines;
 }
 
 export const view: KindView<'credit_dod'> = {

@@ -1,6 +1,8 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
+
 import { fakeReport, stockData } from './dsr_sales/fixtures';
 import { fillOf, hasNoReading, readingIsOld, view } from './stock_check';
 
@@ -300,5 +302,37 @@ describe('stock_check: glyph', () => {
     expect(idA).not.toBe(idB);
     expect(a.container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(view.kind).toBe('stock_check');
+  });
+});
+
+describe('stock_check: Urdu keeps litres and times in their own order', () => {
+  const LRI = '⁦';
+  const PDI = '⁩';
+  function openIn(lang: 'ur' | 'en') {
+    useLangStore.setState({ lang, explicit: true });
+    return render(<view.Overlay data={stockData()} report={fakeReport('stock_check')} lang={lang} />);
+  }
+  afterEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('on an Urdu page each tank reads "6,200 L", the reading time "10:14 am", the lead keeps its stops', () => {
+    const { container } = openIn('ur');
+    const tank4 = container.querySelector('[data-tank="4"]')!;
+    expect(tank4.querySelector('.text-title')!.textContent).toBe(`${LRI}${LRI}6,200 L${PDI}${PDI}`);
+    expect(tank4.textContent).toContain(`${LRI}${LRI}0.4 L${PDI}${PDI}`);
+    expect(container.textContent).toContain(`${LRI}16,200 L${PDI}.`);
+    expect(container.textContent).toContain(`${LRI}10:14 am${PDI}`);
+    // The total still in English ("Total of 2 of 3 tanks: 16,200 L") keeps its own order.
+    expect(screen.getByText(`${LRI}Total of ${LRI}2${PDI} of ${LRI}3${PDI} tanks: ${LRI}16,200 L${PDI}${PDI}`)).toBeInTheDocument();
+    // The litres stay centred under the tank: no direction is set on the block.
+    expect(tank4.querySelectorAll('[dir], bdi')).toHaveLength(0);
+  });
+
+  it('an English page draws the same text with no isolates and no direction marks', () => {
+    const { container } = openIn('en');
+    expect(container.textContent).not.toMatch(/[⁦-⁩]/);
+    expect(container.querySelectorAll('[dir], bdi')).toHaveLength(0);
+    expect(container.querySelector('[data-tank="4"] .text-title')!.textContent).toBe('6,200 L');
   });
 });

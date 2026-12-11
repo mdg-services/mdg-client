@@ -283,7 +283,10 @@ function headline(sent: Data, lang: Lang): string {
   const first = data.items[0];
   if (!first) return sayWords(words('कागज़ खत्म होने वाले', 'Kagaz khatam hone wale', 'Papers running out'), lang);
   const more = data.items.length - 1 + Math.max(0, data.moreCount);
-  const base = itemSentence(first, lang).replace(/[.।]$/, '');
+  // The sentence's own full stop goes before the count. On an Urdu page the stop may be Urdu's (۔), and an
+  // English sentence ends in an invisible isolate mark (U+2069), so the stop is found just before it; other
+  // pages end in the stop itself.
+  const base = itemSentence(first, lang).replace(/[.।۔](\u2069*)$/, '$1');
   return more > 0 ? `${base} (${sayWords(tw(words(`और ${more}`, `aur ${more}`, `+${more} more`), '+{more} more', { more }), lang)})` : base;
 }
 

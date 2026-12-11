@@ -1,6 +1,8 @@
 import { cleanup, fireEvent, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
+
 import { DEVANAGARI, renderOverlay, supply } from './_supplyTestKit';
 import { verdictOf, view } from './ro_supply';
 
@@ -173,5 +175,36 @@ describe('supply status: tile, alert, headline, share', () => {
     expect(text).toContain('The quarterly mock drill has not been done');
     expect(text).not.toContain('Automation data is reaching');
     expect(text).toContain('Checked 24 Nov, 10:14 am');
+  });
+});
+
+describe('supply status: Urdu keeps the portal\'s own English in its own order', () => {
+  const LRI = '⁦';
+  const PDI = '⁩';
+  const odd = supply({
+    rows: [
+      { cond: 'other', mark: 'NO', portalText: 'Fire NOC renewal pending since 12 days.' },
+      { cond: 'pending_otp', mark: 'NO', portalText: 'Pending OTP' },
+    ],
+  });
+  afterEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('on an Urdu page a condition we do not know reads as English, full stop at its end, still right-aligned', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    renderOverlay(view, odd, 'ur');
+    const row = screen.getAllByTestId('supply-row')[0]!;
+    const line = row.querySelector('p')!;
+    expect(line.textContent).toBe(`${LRI}Fire NOC renewal pending since ${LRI}12${PDI} days.${PDI}`);
+    expect(line).not.toHaveAttribute('dir');
+  });
+
+  it('an English page draws the portal words exactly as before', () => {
+    renderOverlay(view, odd, 'en');
+    const row = screen.getAllByTestId('supply-row')[0]!;
+    expect(row.querySelector('p')!.textContent).toBe('Fire NOC renewal pending since 12 days.');
+    expect(row.textContent).not.toMatch(/[⁦-⁩]/);
+    expect(row.querySelectorAll('[dir], bdi')).toHaveLength(0);
   });
 });

@@ -1,6 +1,8 @@
 import { fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
+
 import { fakeReport, loadPlanData } from './dsr_sales/fixtures';
 import { bannerWords, orderLinesText, orderLoad, planIsOld, view } from './load_plan';
 
@@ -366,5 +368,49 @@ describe('load_plan: glyph', () => {
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('svg')).toHaveAttribute('width', '40');
     expect(view.kind).toBe('load_plan');
+  });
+});
+
+describe('load_plan: Urdu keeps litres, days and code-built lines in their own order', () => {
+  const LRI = '⁦';
+  const PDI = '⁩';
+  const withCredit = loadPlanData({
+    credit: { availableRs: 90_000, shortByRs: 12_000 },
+    inTransit: [{ product: 'HSD', litres: 6_000, estimated: true, invoiceDate: '2026-11-22', vehicleNo: 'BR01GA1234' }],
+  });
+
+  function openIn(data: ReturnType<typeof loadPlanData>, lang: 'ur' | 'en') {
+    useLangStore.setState({ lang, explicit: true });
+    return render(<view.Overlay data={data} report={fakeReport('load_plan')} lang={lang} />);
+  }
+  afterEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('on an Urdu page each chamber, stock and stretch of days reads "4,000 L", never "L 4,000"', () => {
+    const { container } = openIn(withCredit, 'ur');
+    const chambers = [...container.querySelectorAll('table')[0]!.querySelectorAll('tbody td.text-end')].map((td) => td.textContent);
+    expect(chambers).toEqual([`${LRI}about ${LRI}4,000 L${PDI}${PDI}`, `${LRI}${LRI}4,000 L${PDI}${PDI}`, `${LRI}${LRI}2,000 L${PDI}${PDI}`, '–']);
+    const stock = container.querySelector('[data-pool="MS-1"]')!;
+    expect(stock.textContent).toContain(`${LRI}${LRI}8,130 L${PDI}${PDI}`);
+    expect(stock.textContent).toContain(`${LRI}${LRI}9.2${PDI} days${PDI}`);
+    // "×1" on a strip day is set left to right, so the sign stays before the figure.
+    const count = container.querySelector('[data-cell="order"]')!.querySelector('[dir]')!;
+    expect(count).toHaveAttribute('dir', 'ltr');
+    expect(count.textContent).toBe('×1');
+    // A line still in English keeps its own order and its full stop at its end.
+    expect(screen.getByText(`${LRI}Deposit about ${LRI}₹12,000${PDI} before ordering${PDI}`)).toBeInTheDocument();
+    expect(screen.getByText(`${LRI}about ${LRI}6,000 L${PDI}${PDI}`)).toBeInTheDocument();
+    expect(container.textContent).toContain(`${LRI}4:00 pm${PDI}`);
+  });
+
+  it('an English page draws the same text with no isolates and no new direction marks', () => {
+    const { container } = openIn(withCredit, 'en');
+    expect(container.textContent).not.toMatch(/[⁦-⁩]/);
+    // The only direction marks are the ones it always had: the lorry picture and the tanker plate number.
+    expect([...container.querySelectorAll('[dir]')].map((el) => el.tagName)).toEqual(['DIV', 'BDI']);
+    expect(container.querySelector('[data-cell="order"] [dir]')).toBeNull();
+    expect(screen.getByText('Deposit about ₹12,000 before ordering')).toBeInTheDocument();
+    expect(screen.getAllByText('about 4,000 L')).toHaveLength(1);
   });
 });

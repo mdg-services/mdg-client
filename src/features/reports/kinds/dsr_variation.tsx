@@ -1,7 +1,8 @@
 import { useId, type ReactElement } from 'react';
 
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { DsrVariationBlock, DsrVariationData } from '@dk/shared/types';
+import { isRtl, type DsrVariationBlock, type DsrVariationData } from '@dk/shared/types';
 import { CONSEQUENCE, GUIDELINE_REF } from '@dk/shared';
 
 import { StatusBadge } from '../StatusBadge';
@@ -107,6 +108,15 @@ export const CONSEQUENCE_WORDS: Record<'low' | 'high', Words> = {
 
 function t(w: Words, lang: Lang): string {
   return sayWords(w, lang);
+}
+
+/**
+ * A figure or a line built here ("4,000 L", "520 L short of zero. Allowed range: ..."). On a right-to-left
+ * page (Urdu) a figure keeps its own order ("520 L", never "L 520") and a line still in English keeps its
+ * word order and full stop; every other page gets the text as it was.
+ */
+function figure(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
 }
 
 // ── pure helpers ────────────────────────────────────────────────────────────
@@ -341,8 +351,8 @@ function PermissibleParts({ v, lang }: { v: DsrVariationBlock; lang: Lang }): Re
     : null;
   return (
     <div className="space-y-0.5 text-body leading-relaxed text-text-muted">
-      <div>{stockLine}</div>
-      {leakLine ? <div>+ {leakLine}</div> : <div>{t(W.leakOnlyShort, lang)}</div>}
+      <div>{figure(stockLine, lang)}</div>
+      {leakLine ? <div>{isRtl(lang) ? rtlReady(`+ ${leakLine}`) : <>+ {leakLine}</>}</div> : <div>{t(W.leakOnlyShort, lang)}</div>}
     </div>
   );
 }
@@ -366,7 +376,7 @@ function WhatToDo({ v, lang }: { v: DsrVariationBlock; lang: Lang }): ReactEleme
   return (
     <Callout status="info" testId="what-to-do">
       <div className="font-semibold">{t(W.whatToDo, lang)}</div>
-      <div>{body}</div>
+      <div>{figure(body, lang)}</div>
     </Callout>
   );
 }
@@ -392,11 +402,11 @@ function FuelVariation({
   return (
     <article className="space-y-3 rounded-lg border border-border bg-surface p-3" data-fuel={product.key} data-tone={tone}>
       <FuelBand fuelKey={product.key} tankNos={product.tankNos} lang={lang} />
-      {revisionLine ? <p className="text-body leading-relaxed text-text-muted">{revisionLine}</p> : null}
+      {revisionLine ? <p className="text-body leading-relaxed text-text-muted">{figure(revisionLine, lang)}</p> : null}
       <div className="rounded-md bg-kind-dsr-soft p-2">
         <BalanceBar v={v} label={`${name} (${fuelLetters(product.key)})`} lang={lang} />
       </div>
-      <p className="text-body leading-relaxed text-text-muted">{positionWords(v, lang)}</p>
+      <p className="text-body leading-relaxed text-text-muted">{figure(positionWords(v, lang), lang)}</p>
       <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
         <span className={`text-[40px] font-semibold tabular-nums leading-tight ${numberColor}`} data-testid="big-number">
           <bdi dir="ltr">{signed(v.variationL)} L</bdi>
@@ -452,8 +462,8 @@ function SinceLines({ v, lang }: { v: DsrVariationBlock; lang: Lang }): ReactEle
         : `Total testing since the inspection on ${d}: ${litres(v.testSinceL)}`;
   return (
     <div className="space-y-1 text-body leading-relaxed text-text-muted">
-      <p>{recv}</p>
-      <p>{test}</p>
+      <p>{figure(recv, lang)}</p>
+      <p>{figure(test, lang)}</p>
     </div>
   );
 }
@@ -477,18 +487,18 @@ function HowLines({ v, lang }: { v: DsrVariationBlock; lang: Lang }): ReactEleme
           {rows.map(([label, n]) => (
             <div key={label.en} className="flex justify-between gap-3">
               <dt>{t(label, lang)}</dt>
-              <dd className="font-semibold tabular-nums text-text">{litres(n)}</dd>
+              <dd className="font-semibold tabular-nums text-text">{figure(litres(n), lang)}</dd>
             </div>
           ))}
         </dl>
       ) : null}
       {tiers ? (
         <p>
-          {lang === 'hi'
+          {figure(lang === 'hi'
             ? `वाष्पन छूट: बिक्री के पहले ${indian(tiers.thresholdL)} L पर ${pct(tiers.firstPct)}, उसके बाद ${pct(tiers.restPct)} (${tiers.days} दिन)।`
             : lang === 'hl'
               ? `Evaporation chhoot: bikri ke pehle ${indian(tiers.thresholdL)} L par ${pct(tiers.firstPct)}, uske baad ${pct(tiers.restPct)} (${tiers.days} din).`
-              : `Evaporation allowance: ${pct(tiers.firstPct)} on the first ${indian(tiers.thresholdL)} L of sales, ${pct(tiers.restPct)} after that (${tiers.days} days).`}
+              : `Evaporation allowance: ${pct(tiers.firstPct)} on the first ${indian(tiers.thresholdL)} L of sales, ${pct(tiers.restPct)} after that (${tiers.days} days).`, lang)}
         </p>
       ) : null}
     </More>
@@ -523,7 +533,7 @@ function Overlay({ data, lang }: OverlayProps<'dsr_variation'>): ReactElement {
   const revisedWithoutLines = data.revised && !(data.revision && data.revision.changed.length > 0);
   return (
     <div className="space-y-5 p-4" data-kind="dsr_variation">
-      <Lead>{summarySentence(data, lang)}</Lead>
+      <Lead>{figure(summarySentence(data, lang), lang)}</Lead>
       {revisedWithoutLines ? (
         <p className="rounded-md border border-border bg-surface-2 p-3 text-body leading-relaxed text-text">{t(W.revised, lang)}</p>
       ) : null}
@@ -708,7 +718,8 @@ function share(data: DsrVariationData, lang: Lang): string {
   }
   const sales = salesProductsOf(data);
   if (sales.length > 0) lines.push('', ...salesShareLines(sales, lang));
-  return lines.join('\n');
+  // Urdu: each line built here keeps its figures and an English line its order.
+  return lines.map((line) => figure(line, lang)).join('\n');
 }
 
 export const view: KindView<'dsr_variation'> = {

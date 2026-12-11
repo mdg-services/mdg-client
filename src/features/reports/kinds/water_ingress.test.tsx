@@ -1,6 +1,8 @@
 import { cleanup, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
+
 import { DEVANAGARI, renderOverlay, water, waterSlots } from './_supplyTestKit';
 import { view, slotRange } from './water_ingress';
 
@@ -168,5 +170,35 @@ describe('water checks: tile, alert, headline, share', () => {
     const { container } = renderOverlay({ ...view, Overlay: () => <G size={20} /> }, water());
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(container.querySelector('svg')).toHaveAttribute('height', '20');
+  });
+});
+
+describe('water checks: Urdu keeps each window\'s hours in their own order', () => {
+  const LRI = '⁦';
+  const PDI = '⁩';
+  afterEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('on an Urdu page a window reads "8–10 am", never "am 8–10", and keeps its centring', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    renderOverlay(view, water(), 'ur');
+    const blocks = screen.getAllByTestId('water-slot');
+    const hours = (b: HTMLElement) => b.querySelectorAll('span.relative')[1]!;
+    expect(hours(blocks[4]!).textContent).toBe(`${LRI}${LRI}8–10 am${PDI}${PDI}`);
+    // Across noon each end is isolated and the whole window reads left to right.
+    expect(hours(blocks[5]!).textContent).toBe(`${LRI}${LRI}10 am${PDI}–${LRI}12 pm${PDI}${PDI}`);
+    // No direction is set on the block itself, so it stays centred.
+    expect(blocks[4]!.querySelectorAll('[dir], bdi')).toHaveLength(0);
+  });
+
+  it('an English page draws the same hours with no isolates and no direction marks', () => {
+    renderOverlay(view, water(), 'en');
+    const blocks = screen.getAllByTestId('water-slot');
+    expect(blocks[4]!.querySelectorAll('span.relative')[1]!.textContent).toBe('8–10 am');
+    for (const b of blocks) {
+      expect(b.textContent).not.toMatch(/[⁦-⁩]/);
+      expect(b.querySelectorAll('[dir], bdi')).toHaveLength(0);
+    }
   });
 });

@@ -1,6 +1,7 @@
 import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import type { MockDrillData } from '@dk/shared/types';
 
 import { reportOf, signedPhoto } from './_paperwork.fixtures';
@@ -166,5 +167,44 @@ describe('mock_drill', () => {
     const Glyph = view.Glyph;
     const { container } = render(<Glyph />);
     expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 40 28');
+  });
+});
+
+/** Every left-to-right isolate (LRI ... PDI) in a text, at any depth, with the marks taken out. */
+function isolates(text: string): string[] {
+  const out: string[] = [];
+  const open: number[] = [];
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] === '\u2066') open.push(i);
+    else if (text[i] === '\u2069' && open.length > 0) out.push(text.slice(open.pop()! + 1, i).replace(/[\u2066\u2069]/g, ''));
+  }
+  return out;
+}
+
+describe('mock_drill on an Urdu page', () => {
+  const noPhotos: MockDrillData = { ...filed, photos: [] };
+
+  it('keeps each length of time in its own order: "30 min" on the dial, "45 s" and "1 min" in a step line', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    try {
+      const { container } = render(<view.Overlay data={noPhotos} report={reportOf('mock_drill')} lang="ur" />);
+      const dial = container.querySelector('svg[role="img"] text')!;
+      expect(dial.textContent).toBe('\u2066\u206630\u2069 min\u2069');
+      const siren = container.querySelector('li[data-step="0"] span:nth-child(2)')!;
+      expect(isolates(siren.textContent!)).toEqual(expect.arrayContaining(['45 s', '1 min']));
+      const fire = container.querySelector('li[data-step="3"] span:nth-child(2)')!;
+      expect(isolates(fire.textContent!)).toEqual(expect.arrayContaining(['1 min 15 s', '1 min 30 s']));
+    } finally {
+      useLangStore.setState({ lang: 'en', explicit: true });
+    }
+  });
+
+  it('draws the same text on any other page', () => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+    const { container } = open(noPhotos);
+    expect(container.querySelector('svg[role="img"] text')!.textContent).toBe('30 min');
+    expect(container.querySelector('li[data-step="0"] span:nth-child(2)')!.textContent).toBe('In 45 s (expected 1 min)');
+    expect(container.textContent).not.toMatch(/[\u2066-\u2069]/);
+    expect(container.querySelectorAll('bdi')).toHaveLength(0);
   });
 });

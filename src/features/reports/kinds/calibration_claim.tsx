@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { CalibrationClaimData } from '@dk/shared/types';
+import { isRtl, type CalibrationClaimData } from '@dk/shared/types';
 
 import { sayWords, type KindView, type OverlayProps, type Words } from '../types';
 
@@ -126,7 +127,7 @@ function UnitCard({ unit, lang }: { unit: Unit; lang: Lang }): ReactElement {
     >
       <div className="flex flex-wrap items-baseline justify-between gap-x-2">
         <p className={`text-subheading text-text ${lineHeight(lang)}`}>{label}</p>
-        <p className={`text-body text-text ${lineHeight(lang)}`}>{fmtNozzles(unit.nozzles, lang)}</p>
+        <p className={`text-body text-text ${lineHeight(lang)}`}>{isRtl(lang) ? rtlReady(fmtNozzles(unit.nozzles, lang)) : fmtNozzles(unit.nozzles, lang)}</p>
       </div>
       <div className="mt-1 flex flex-wrap gap-1" aria-hidden="true">
         {Array.from({ length: count }, (_, i) => (

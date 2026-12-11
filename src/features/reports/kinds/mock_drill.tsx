@@ -1,9 +1,10 @@
 import { Bomb, Camera, Car, CloudLightning, Cross, Droplets, Flame, Fuel, ShieldAlert, Zap, type LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import type { TemplateValues } from '@dk/shared';
-import type { MockDrillData, MockDrillSnapFamily } from '@dk/shared/types';
+import { isRtl, type MockDrillData, type MockDrillSnapFamily } from '@dk/shared/types';
 
 import { sayWords, type KindView, type OverlayProps, type ReportAction, type ReportActionContext, type Words } from '../types';
 
@@ -73,6 +74,14 @@ const t = {
   stNext: words('आगे', 'Aage', 'Next'),
   stLook: words('ध्यान दें', 'Dhyan dein', 'Needs a look'),
 };
+
+/**
+ * A length of time drawn here or filled into a sentence ("30 min", "1 min 15 s"). On a right-to-left page
+ * (Urdu) it reads left to right where it stands, never "min 30" or "s 45"; every other page gets the same text.
+ */
+function ltrSpan(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
 
 /** The time part of the portal's `YYYY-MM-DD HH:mm`. */
 function clockOf(stamp: string | undefined): string | null {
@@ -148,7 +157,7 @@ function Dial({ minutes, lang }: { minutes: number | null; lang: Lang }): ReactE
       {hand}
       <circle cx={CX} cy={CY} r="4.5" fill="currentColor" />
       <text x={CX} y={CY + 36} textAnchor="middle" fontSize="16" fontWeight="800" fill="currentColor">
-        {minutes === null ? '—' : fmtMinutes(minutes, lang)}
+        {minutes === null ? '—' : ltrSpan(fmtMinutes(minutes, lang), lang)}
       </text>
     </svg>
   );
@@ -192,7 +201,7 @@ function ResponseBars({ rows, lang }: { rows: NonNullable<Data['response']>; lan
                     `${fmtSeconds(r.actualSec, 'hi')} में (तय समय: ${fmtSeconds(r.expectedSec, 'hi')})`,
                     `${fmtSeconds(r.actualSec, 'hl')} mein (tay samay: ${fmtSeconds(r.expectedSec, 'hl')})`,
                     `In ${fmtSeconds(r.actualSec, 'en')} (expected ${fmtSeconds(r.expectedSec, 'en')})`,
-                  ), 'In {fmtSeconds} (expected {fmtSeconds2})', (l) => ({ fmtSeconds: fmtSeconds(r.actualSec, l), fmtSeconds2: fmtSeconds(r.expectedSec, l) })),
+                  ), 'In {fmtSeconds} (expected {fmtSeconds2})', (l) => ({ fmtSeconds: ltrSpan(fmtSeconds(r.actualSec, l), l), fmtSeconds2: ltrSpan(fmtSeconds(r.expectedSec, l), l) })),
                   lang,
                 )}
               </span>

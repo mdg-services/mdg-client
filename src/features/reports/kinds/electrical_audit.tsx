@@ -1,7 +1,8 @@
 import type { ReactElement } from 'react';
 
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { ElectricalAuditData } from '@dk/shared/types';
+import { isRtl, type ElectricalAuditData } from '@dk/shared/types';
 
 import { sayWords, type KindAlert, type KindView, type OverlayProps, type Words } from '../types';
 
@@ -110,6 +111,9 @@ function StateIcon({ state }: { state: AuditLineState }): ReactElement {
 }
 
 function Clipboard({ data, lang }: { data: Data; lang: Lang }): ReactElement {
+  // On an Urdu page the portal's date ("24-Nov-2026") and the count ("4 points") each read left to right
+  // where they stand, so neither is turned into "Nov-2026 · 4 points-24". Other pages draw the same text.
+  const rtl = isRtl(lang);
   return (
     <div className="relative mx-auto w-full max-w-[320px] pt-5" data-clipboard>
       {/* the board, then the paper on it, then the clip across the top edge */}
@@ -130,8 +134,22 @@ function Clipboard({ data, lang }: { data: Data; lang: Lang }): ReactElement {
                         {sayWords(t.audit(a.auditNo), lang)}
                       </p>
                       <p className={`text-body text-text-muted ${lineHeight(lang)}`}>
-                        {a.auditDate ? `${a.auditDate} · ` : ''}
-                        {fmtPoints(a.points, lang)}
+                        {rtl ? (
+                          <>
+                            {a.auditDate ? (
+                              <>
+                                <bdi dir="ltr">{a.auditDate}</bdi>
+                                {' · '}
+                              </>
+                            ) : null}
+                            {rtlReady(fmtPoints(a.points, lang))}
+                          </>
+                        ) : (
+                          <>
+                            {a.auditDate ? `${a.auditDate} · ` : ''}
+                            {fmtPoints(a.points, lang)}
+                          </>
+                        )}
                       </p>
                       <p className={`text-subheading text-kind-paperwork-ink ${lineHeight(lang)}`} aria-hidden="true">
                         {sayWords(STATE_WORD[state], lang)}

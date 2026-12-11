@@ -5,9 +5,10 @@ import { createPortal } from 'react-dom';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { richText } from '@/lib/linkify';
 import { templateWords } from '@/lib/templateWords';
+import { dirFor } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { serviceLabel } from '@dk/shared';
-import type { ReportDataOf } from '@dk/shared/types';
+import { isRtl, type ReportDataOf } from '@dk/shared/types';
 
 import { sayWords, type KindAlert, type KindTile, type KindView, type OverlayProps, type Words } from '../types';
 
@@ -191,6 +192,10 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
   const body = data.body ?? '';
   const service = data.serviceId ? serviceLabel(data.serviceId) : null;
   const serviceName = service ? (lang === 'hi' ? service.hi : service.en) : '';
+  // On an Urdu page a title or text the admin wrote in English reads left to right where it stands, so
+  // its full stops stay at the ends of its sentences; the letter keeps its alignment. Other pages draw
+  // the markup they always drew.
+  const rtl = isRtl(lang);
   return (
     <div data-kind="announcement" data-tone={tone} className="flex flex-col gap-4 p-4">
       <article
@@ -209,13 +214,13 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
             <span>{sayWords(TONE_WORD[tone], lang)}</span>
           </p>
           <h2 data-testid="announcement-title" className={`break-words text-title text-text ${leading(lang)}`}>
-            {data.title}
+            {dirFor(rtl, data.title) ? <bdi dir="ltr">{data.title}</bdi> : data.title}
           </h2>
           <div
             data-testid="announcement-body"
             className={`whitespace-pre-line break-words text-body text-text ${lang === 'hi' ? 'leading-[1.75]' : 'leading-[1.6]'}`}
           >
-            {richText(body)}
+            {dirFor(rtl, body) ? <bdi dir="ltr">{richText(body)}</bdi> : richText(body)}
           </div>
           {sentOn ? <p className="text-body text-text-muted">{sayWords(W.sentOn(sentOn), lang)}</p> : null}
         </div>

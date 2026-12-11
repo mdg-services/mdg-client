@@ -13,13 +13,14 @@ import {
 import type { ReactElement } from 'react';
 
 import { cn } from '@/lib/cn';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { LedgerClass, LedgerWatchData } from '@dk/shared/types';
+import { isRtl, type LedgerClass, type LedgerWatchData } from '@dk/shared/types';
 
 import { StatusBadge } from '../StatusBadge';
 import type { KindAlert, KindView, OverlayProps, Words } from '../types';
 
-import { dayWords, fill, instantWords, leadingFor, rupees, say, shareLines } from './_fmtTankerMoney';
+import { dayWords, fill as fillWords, instantWords, leadingFor, rupees, say, shareLines } from './_fmtTankerMoney';
 import { Lead } from './_partsTankerMoney';
 
 /**
@@ -85,6 +86,24 @@ const T = {
   headLineOne: { hi: '1 दूसरी एंट्री: {money}', hl: '1 dusri entry: {money}', en: '1 other entry: {money}' },
   shareOutlet: { hi: 'आउटलेट {code}', hl: 'Outlet {code}', en: 'Outlet {code}' },
 } satisfies Record<string, Words>;
+
+/**
+ * A day, an entry's title or a line built here ("14 Nov", "Interest charged on the outstanding."). On a
+ * right-to-left page (Urdu) a figure keeps its own order and a line still in English keeps its word order
+ * and full stop; every other page gets the text as it was.
+ */
+function figure(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
+
+/**
+ * A sentence with its `{name}` holes filled. On a right-to-left page each filled-in value (an amount, a day,
+ * a count) keeps its own order inside the Urdu sentence; every other page gets the same text.
+ */
+function fill(w: Words, lang: Lang, vars: Record<string, string>): string {
+  if (!isRtl(lang)) return fillWords(w, lang, vars);
+  return fillWords(w, lang, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, rtlReady(v)])));
+}
 
 // Fixed passbook colours: paper does not turn dark in dark mode.
 const PAPER = '#fbf7ee';
@@ -163,14 +182,14 @@ function Row({ m, data, lang }: { m: Movement; data: LedgerWatchData; lang: Lang
   return (
     <tr data-testid="ledger-row" data-direction={m.direction} data-class={m.class} data-severity={m.severity} className="border-t align-top" style={{ borderColor: RULE }}>
       <th scope="row" className="min-h-[56px] py-3 pe-2 text-start align-top text-cta" style={{ color: INK }}>
-        {dayWords(m.date, lang, { refYear: refYear(data) })}
+        {figure(dayWords(m.date, lang, { refYear: refYear(data) }), lang)}
       </th>
       <td className="py-3 pe-2">
         <span className="flex items-start gap-2">
           <Icon aria-hidden="true" className={cn('mt-0.5 h-7 w-7 shrink-0', m.class === 'REVERSAL' && 'rtl:-scale-x-100')} style={{ color: INK_MUTED }} strokeWidth={2} />
           <span className="min-w-0">
             <span className={cn('block break-words text-subheading', leadingFor(lang))} style={{ color: INK }}>
-              {titleOf(m, lang)}
+              {figure(titleOf(m, lang), lang)}
             </span>
             {unknown ? (
               <span className={cn('block text-body', leadingFor(lang))} style={{ color: INK_MUTED }}>
@@ -297,7 +316,7 @@ function alert(data: LedgerWatchData, lang: Lang): KindAlert | null {
   if (data.topSeverity !== 'ALERT') return null;
   return {
     headline: countText(data, lang, T.alertHead, T.alertHeadOne),
-    line: `${moneyLine(data, lang)}.`,
+    line: figure(`${moneyLine(data, lang)}.`, lang),
     severity: 'attention',
   };
 }
@@ -309,7 +328,7 @@ function headline(data: LedgerWatchData, lang: Lang): string {
 function share(data: LedgerWatchData, lang: Lang): string {
   const win = windowText(data, lang);
   const read = instantWords(data.generatedAt, lang);
-  return shareLines([
+  const lines = shareLines([
     say(T.title, lang),
     data.outletCode && fill(T.shareOutlet, lang, { code: data.outletCode }),
     win,
@@ -326,6 +345,8 @@ function share(data: LedgerWatchData, lang: Lang): string {
     say(T.notDod, lang),
     read && fill(T.readAt, lang, { when: read }),
   ]);
+  // Urdu: each line built here keeps its figures and an English line its order ("14 Nov: Interest ..., ₹1,062").
+  return isRtl(lang) ? lines.split('\n').map(rtlReady).join('\n') : lines;
 }
 
 export const view: KindView<'ledger_watch'> = {

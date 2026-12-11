@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import type { TtAckData } from '@dk/shared/types';
 
 import { reportOf, ttAckData } from './_tankerMoney.fixtures';
@@ -217,5 +218,49 @@ describe('tt_ack: the rest of the contract', () => {
     const { container } = render(<G />);
     expect(container.querySelector('svg')).toHaveAttribute('aria-hidden', 'true');
     expect(view.kind).toBe('tt_ack');
+  });
+});
+
+describe('tt_ack on an Urdu page', () => {
+  const LRI = '\u2066';
+  const PDI = '\u2069';
+  const ur = (data: TtAckData) => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    return render(<view.Overlay data={data} report={reportOf('tt_ack')} lang="ur" />);
+  };
+
+  it('keeps the invoice date and the time entered in their own order ("23 Nov", "24 Nov, 7:05 pm")', () => {
+    try {
+      ur(clean);
+      const slip = screen.getByTestId('slip');
+      const invoiceLine = within(slip).getByText('7010045406').parentElement!;
+      expect(invoiceLine.lastElementChild!.textContent).toBe(`${LRI}${LRI}23${PDI} Nov${PDI}`);
+      const entered = slip.querySelectorAll('p')[2]!;
+      expect(entered.lastChild!.textContent).toBe(`${LRI}${LRI}24${PDI} Nov, ${LRI}7:05 pm${PDI}${PDI}`);
+    } finally {
+      useLangStore.setState({ lang: 'en', explicit: true });
+    }
+  });
+
+  it('keeps the litres short in their own order on the stamp, the row and the lead ("120 L", never "L 120")', () => {
+    try {
+      ur(short);
+      expect(screen.getByTestId('slip-stamp').textContent).toContain(`${LRI}120 L${PDI}`);
+      expect(screen.getByTestId('slip-row').textContent).toContain(`${LRI}120 L${PDI}`);
+      expect(screen.getByTestId('slip-row').textContent).toContain(`${LRI}80 L${PDI}`);
+      expect(screen.getByTestId('report-lead').textContent).toContain(`${LRI}120 L${PDI}`);
+      expect(view.alert(short, 'ur')!.headline).toContain(`${LRI}120 L${PDI}`);
+    } finally {
+      useLangStore.setState({ lang: 'en', explicit: true });
+    }
+  });
+
+  it('draws the same text and no marks on any other page', () => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+    const { container } = open(short);
+    expect(container.textContent).not.toMatch(/[\u2066-\u2069]/);
+    expect(container.querySelectorAll('bdi')).toHaveLength(0);
+    expect(screen.getByTestId('slip-stamp')).toHaveTextContent('SHORT 120 L');
+    expect(view.alert(short, 'en')!.headline).toBe('Tanker came short by 120 L');
   });
 });

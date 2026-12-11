@@ -2,15 +2,16 @@ import { Ban, Check, CircleX, Octagon, Truck } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 
 import { cn } from '@/lib/cn';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { FuelOrderData, FuelOrderSnapStage } from '@dk/shared/types';
+import { isRtl, type FuelOrderData, type FuelOrderSnapStage } from '@dk/shared/types';
 
 import { StatusBadge } from '../StatusBadge';
 import type { KindAlert, KindTile, KindView, OverlayProps, ReportStatusKey, Words } from '../types';
 
 import {
   dayWords,
-  fill,
+  fill as fillWords,
   fuelName,
   instantWords,
   kl,
@@ -21,6 +22,23 @@ import {
   clockWords,
 } from './_fmtTankerMoney';
 import { FuelSwatch, IndianOilSays, Lead, NumberPlate } from './_partsTankerMoney';
+
+/**
+ * A figure, a time or a date drawn on its own ("12 KL", "24 Nov", "24 Nov, 3:10 pm"). On a right-to-left
+ * page (Urdu) it keeps its own order ("12 KL", never "KL 12"); every other page gets the text as it was.
+ */
+function figure(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
+
+/**
+ * A sentence with its `{name}` holes filled. On a right-to-left page each filled-in value (an amount, a
+ * size, a day, a time) keeps its own order inside the Urdu sentence; every other page gets the same text.
+ */
+function fill(w: Words, lang: Lang, vars: Record<string, string>): string {
+  if (!isRtl(lang)) return fillWords(w, lang, vars);
+  return fillWords(w, lang, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, rtlReady(v)])));
+}
 
 /**
  * Fuel order (ADR 0056): a 4-stop horizontal rail (Placed, Tanker assigned, Loaded,
@@ -603,7 +621,7 @@ export function Rail({ state, dates, lang }: { state: RailState; dates?: Array<s
             <span className={cn('mt-1 text-center text-subheading text-text [overflow-wrap:anywhere]', leadingFor(lang), kind === 'todo' && !stopHere && 'text-text-muted')}>
               {say(stopWord, lang)}
             </span>
-            {date ? <span className="text-center text-body text-text-muted">{date}</span> : null}
+            {date ? <span className="text-center text-body text-text-muted">{figure(date, lang)}</span> : null}
             <span className="sr-only">
               {fill(T.stepOf, lang, { i: String(i + 1) })}, {say(stopHere ? T.stepTodo : stepState, lang)}
             </span>
@@ -653,7 +671,7 @@ function Compartments({ data, lang }: { data: FuelOrderData; lang: Lang }): Reac
               {line.product ? <FuelSwatch productKey={line.product} className="me-2" /> : null}
               {line.product ? fuelName(line.product, lang) : line.material}
             </p>
-            <p className="text-title leading-tight text-text">{line.kl === null ? say(T.klUnknown, lang) : kl(line.kl)}</p>
+            <p className="text-title leading-tight text-text">{line.kl === null ? say(T.klUnknown, lang) : figure(kl(line.kl), lang)}</p>
           </li>
         ))}
       </ul>
@@ -779,7 +797,7 @@ function OrdersList({ data, lang }: { data: FuelOrderData; lang: Lang }): ReactE
           <li key={`${o.orderNo ?? 'x'}-${i}`} className="rounded-xl border border-border bg-surface px-4 py-3">
             <p className="flex flex-wrap items-baseline justify-between gap-x-3">
               <span dir="ltr" className="select-all break-all font-mono text-subheading text-text">{o.orderNo ?? '—'}</span>
-              {day ? <span className="text-body text-text-muted">{day}</span> : null}
+              {day ? <span className="text-body text-text-muted">{figure(day, lang)}</span> : null}
             </p>
             <p className="mt-1 flex flex-wrap items-center gap-x-3 gap-y-1">
               <MiniRail state={state} />
@@ -865,9 +883,9 @@ export function Overlay({ data, lang }: OverlayProps<'fuel_order'>): ReactElemen
 
       {hasFacts ? (
         <dl data-testid="order-facts" className="rounded-xl border border-border bg-surface px-4 py-1">
-          {day ? <FactRow label={say(T.deliveryDay, lang)}>{day}</FactRow> : null}
-          {ship ? <FactRow label={say(T.shipment, lang)}>{ship}</FactRow> : null}
-          {load ? <FactRow label={say(T.loadedAt, lang)}>{load}</FactRow> : null}
+          {day ? <FactRow label={say(T.deliveryDay, lang)}>{figure(day, lang)}</FactRow> : null}
+          {ship ? <FactRow label={say(T.shipment, lang)}>{figure(ship, lang)}</FactRow> : null}
+          {load ? <FactRow label={say(T.loadedAt, lang)}>{figure(load, lang)}</FactRow> : null}
           {data.orderNo ? (
             <FactRow label={say(T.orderNo, lang)}>
               <span dir="ltr" className="select-all break-all font-mono">{data.orderNo}</span>

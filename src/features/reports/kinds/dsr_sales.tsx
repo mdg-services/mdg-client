@@ -1,8 +1,9 @@
 import { useId, type ReactElement } from 'react';
 import { ArrowDown, ArrowLeftRight, ArrowUp, Minus } from 'lucide-react';
 
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { DsrLedgerRow, DsrSalesBlock, DsrSalesData, DsrSnapReceiptSource } from '@dk/shared/types';
+import { isRtl, type DsrLedgerRow, type DsrSalesBlock, type DsrSalesData, type DsrSnapReceiptSource } from '@dk/shared/types';
 
 import { sayWords, type KindTile, type KindView, type OverlayProps, type Words } from '../types';
 import {
@@ -95,6 +96,15 @@ function t(w: Words, lang: Lang): string {
   return sayWords(w, lang);
 }
 
+/**
+ * A figure or a line built here ("10,430 L", "+6% vs last Monday", a remark). On a right-to-left page
+ * (Urdu) a figure keeps its own order ("10,430 L", never "L 10,430") and a line still in English keeps its
+ * word order and full stop; every other page gets the text as it was.
+ */
+function figure(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
+
 // ── pure helpers (also used by the variation view) ──────────────────────────
 
 export interface SalesProduct {
@@ -169,7 +179,7 @@ function leadSentences(products: readonly SalesProduct[], lang: Lang): string[] 
           : `Sales for ${names} are not worked out yet. We are fixing it.`,
     );
   }
-  return out;
+  return out.map((line) => figure(line, lang));
 }
 
 /** The one plain sentence an overlay opens with. */
@@ -236,23 +246,25 @@ function Glance({
   value,
   note,
   noteIcon,
+  lang,
 }: {
   label: string;
   value: string;
   note?: string | null;
   noteIcon?: ReactElement;
+  lang: Lang;
 }): ReactElement {
   return (
     <div className="min-w-0 bg-surface px-3.5 py-3">
-      <div className="text-meta font-medium leading-snug text-text-muted">{label}</div>
+      <div className="text-meta font-medium leading-snug text-text-muted">{figure(label, lang)}</div>
       {/* The unit stays with its number ("10,430 L" never leaves the "L" on a line of its own). */}
       <div className="mt-1 break-words text-title tabular-nums leading-tight text-text">
-        {value.replace(/ (?=\S+$)/, ' ')}
+        {figure(value.replace(/ (?=\S+$)/, ' '), lang)}
       </div>
       {note ? (
         <div className="mt-1 flex items-start gap-1 text-meta leading-snug text-text-muted">
           {noteIcon}
-          <span className="min-w-0">{note}</span>
+          <span className="min-w-0">{figure(note, lang)}</span>
         </div>
       ) : null}
     </div>
@@ -470,7 +482,7 @@ function LedgerRow({
       <td className={`${cell} font-semibold`}>{row.open || row.soldL === null ? '—' : num(row.soldL)}</td>
       <td className={cell}>{row.open || row.monthToDateL === null ? '—' : num(row.monthToDateL)}</td>
       <td className={`min-w-[10rem] max-w-[16rem] whitespace-normal border-s border-border px-3 py-2.5 text-start align-top ${rule}`}>
-        {row.remarks ?? ''}
+        {figure(row.remarks ?? '', lang)}
       </td>
     </tr>
   );
@@ -499,12 +511,13 @@ function FuelSales({ product, lang }: { product: SalesProduct; lang: Lang }): Re
     <div className="space-y-3">
       <FuelBand fuelKey={product.key} tankNos={product.tankNos} lang={lang} />
       <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border [&>*:last-child:nth-child(odd)]:col-span-2">
-        <Glance label={soldLabel} value={sold ? litres(s.soldL) : '—'} note={note} noteIcon={arrow} />
-        <Glance label={t(W.stockMorning, lang)} value={s.stockNowL !== null ? litres(s.stockNowL) : '—'} />
+        <Glance label={soldLabel} value={sold ? litres(s.soldL) : '—'} note={note} noteIcon={arrow} lang={lang} />
+        <Glance label={t(W.stockMorning, lang)} value={s.stockNowL !== null ? litres(s.stockNowL) : '—'} lang={lang} />
         <Glance
           label={recvLabel}
           value={s.receiptL !== null ? litres(s.receiptL) : '—'}
           note={s.receiptL !== null ? receiptSourceWords(s.receiptSource, lang) : null}
+          lang={lang}
         />
       </div>
       <Ledger product={product} lang={lang} />
@@ -565,7 +578,8 @@ export function SalesSheet({
           {hasRemarks ? <p>{t(W.legendRemarks, lang)}</p> : null}
           {retired.map((p) => (
             <p key={p.key}>
-              {t(W.retired, lang)}: {fuelName(p.key, lang)} {p.retiredNozzles!.join(', ')}
+              {t(W.retired, lang)}: {fuelName(p.key, lang)}{' '}
+              {isRtl(lang) ? <bdi dir="ltr">{p.retiredNozzles!.join(', ')}</bdi> : p.retiredNozzles!.join(', ')}
             </p>
           ))}
         </More>
@@ -675,7 +689,8 @@ function share(data: DsrSalesData, lang: Lang): string {
   const title = lang === 'hi' ? 'रोज़ की बिक्री (DSR)' : lang === 'hl' ? 'Roz ki bikri (DSR)' : 'Daily sales (DSR)';
   const first = data.products.find((p) => p.sales.closedDay)?.sales.closedDay ?? data.businessDate;
   const head = `${title} · ${data.outletCode} · ${dayWords(first, lang)}`;
-  return [head, ...salesShareLines(productsOf(data), lang)].join('\n');
+  // Urdu: each line built here keeps its figures and an English line its order.
+  return [head, ...salesShareLines(productsOf(data), lang)].map((line) => figure(line, lang)).join('\n');
 }
 
 export const view: KindView<'dsr_sales'> = {

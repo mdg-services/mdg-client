@@ -2,8 +2,9 @@ import { Clock, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
 
 import { templateWords } from '@/lib/templateWords';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { ReportDataOf, RoSupplyCond, TodayTaskKind } from '@dk/shared/types';
+import { isRtl, type ReportDataOf, type RoSupplyCond, type TodayTaskKind } from '@dk/shared/types';
 
 import { StatusBadge } from '../StatusBadge';
 import { sayWords, type KindAlert, type KindTile, type KindView, type OverlayProps, type ReportStatusKey, type Words } from '../types';
@@ -494,7 +495,8 @@ function ConditionRow({
     >
       <RowLamp mark={row.mark} />
       <div className={`min-w-0 flex-1 text-body text-text ${leading(lang)}`}>
-        <p className="break-words font-semibold">{rowText(row, lang)}</p>
+        {/* A condition we do not know is the portal's own English: on an Urdu page it keeps its word order and full stop. */}
+        <p className="break-words font-semibold">{isRtl(lang) && !copy ? rtlReady(row.portalText) : rowText(row, lang)}</p>
         {copy ? (
           <p className="break-words text-body text-text-muted">{sayWords(W.portalTerm(row.portalText || copy.portal), lang)}</p>
         ) : (

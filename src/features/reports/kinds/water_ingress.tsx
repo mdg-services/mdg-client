@@ -2,8 +2,9 @@ import { Clock, Info, TriangleAlert } from 'lucide-react';
 import * as React from 'react';
 
 import { templateWords } from '@/lib/templateWords';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { ReportDataOf } from '@dk/shared/types';
+import { isRtl, type ReportDataOf } from '@dk/shared/types';
 
 import { sayWords, type KindAlert, type KindTile, type KindView, type OverlayProps, type Words } from '../types';
 
@@ -288,7 +289,8 @@ function SlotBlock({ slot, lang }: { slot: Slot; lang: Lang }): React.ReactEleme
       <span className="relative">
         <SlotMark state={slot.state} />
       </span>
-      <span className={`relative text-subheading text-text ${leading(lang)}`}>{range}</span>
+      {/* Urdu: the hours keep their order ("8–6 am", never "am 8–6"); every other page draws the text as it was. */}
+      <span className={`relative text-subheading text-text ${leading(lang)}`}>{isRtl(lang) ? rtlReady(range) : range}</span>
       <span className={`relative text-body text-text ${leading(lang)}`}>{word}</span>
     </li>
   );

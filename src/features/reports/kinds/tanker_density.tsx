@@ -2,8 +2,9 @@ import { Copy } from 'lucide-react';
 import type { ReactElement } from 'react';
 
 import { cn } from '@/lib/cn';
+import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import type { TankerDensityData } from '@dk/shared/types';
+import { isRtl, type TankerDensityData } from '@dk/shared/types';
 
 import type { KindView, OverlayProps, ReportAction, ReportActionContext, Words } from '../types';
 
@@ -76,6 +77,14 @@ const T = {
 
 const QTY_UNIT_FALLBACK = 'KL';
 
+/**
+ * A figure or a time drawn inside a line ("6 KL", "23 Nov, 4:15 pm"). On a right-to-left page (Urdu) it
+ * keeps its own order ("6 KL", never "KL 6"); every other page gets the text as it was.
+ */
+function figure(text: string, lang: Lang): string {
+  return isRtl(lang) ? rtlReady(text) : text;
+}
+
 /** The lines that have a readable density: a line with none is never drawn. */
 export function readableLines(data: TankerDensityData): TankerDensityData['lines'] {
   return data.lines.filter((l) => (l.density15Raw ?? '').trim() !== '');
@@ -123,7 +132,7 @@ function DensityBlock({ line, lang }: { line: TankerDensityData['lines'][number]
         <div className="mt-2 flex flex-wrap gap-2">
           {qty ? (
             <FactPill>
-              {say(T.quantity, lang)} {qty}
+              {say(T.quantity, lang)} {figure(qty, lang)}
             </FactPill>
           ) : null}
           {line.tankNo ? (
@@ -187,7 +196,7 @@ export function Overlay({ data, lang }: OverlayProps<'tanker_density'>): ReactEl
       <ul className="space-y-2 border-t border-border pt-3">
         <IconNote lang={lang} icon={<span className="inline-block h-4 w-6 rounded-sm border-2" style={{ backgroundColor: PLATE_YELLOW, borderColor: PLATE_INK }} />}>
           {say(T.invoice, lang)}
-          {stamp ? `: ${stamp}` : ''}
+          {stamp ? `: ${figure(stamp, lang)}` : ''}
           {data.invoiceNo ? (
             <>
               <br />

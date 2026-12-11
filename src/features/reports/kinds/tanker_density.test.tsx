@@ -1,6 +1,7 @@
 import { act, fireEvent, render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import type { TankerDensityData } from '@dk/shared/types';
 
 import { densityData, reportOf } from './_tankerMoney.fixtures';
@@ -187,5 +188,32 @@ describe('tanker_density: the rest of the contract', () => {
 
   it('names its kind', () => {
     expect(view.kind).toBe('tanker_density');
+  });
+});
+
+describe('tanker_density: Urdu keeps the quantity and the invoice time in their own order', () => {
+  const LRI = '⁦';
+  const PDI = '⁩';
+  function openIn(lang: 'ur' | 'en') {
+    useLangStore.setState({ lang, explicit: true });
+    return render(<view.Overlay data={densityData()} report={reportOf('tanker_density')} lang={lang} />);
+  }
+  afterEach(() => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('on an Urdu page the quantity reads "6 KL", never "KL 6", and the invoice time "4:10 pm"', () => {
+    const { container } = openIn('ur');
+    const block = screen.getByTestId('density-block');
+    expect(block.textContent).toContain(`${LRI}${LRI}6 KL${PDI}${PDI}`);
+    expect(container.textContent).toContain(`${LRI}${LRI}23${PDI} Nov, ${LRI}4:10 pm${PDI}${PDI}`);
+  });
+
+  it('an English page draws the same text with no isolates and no new direction marks', () => {
+    const { container } = openIn('en');
+    expect(container.textContent).not.toMatch(/[⁦-⁩]/);
+    expect(within(screen.getByTestId('density-block')).getByText('Quantity 6 KL')).toBeInTheDocument();
+    // The only direction mark is the number plate's, as before.
+    expect([...container.querySelectorAll('[dir], bdi')].map((el) => el.textContent)).toEqual(['BR09GC8009']);
   });
 });

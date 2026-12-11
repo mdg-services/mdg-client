@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import type { ElectricalAuditData } from '@dk/shared/types';
 
 import { reportOf } from './_paperwork.fixtures';
@@ -132,5 +133,33 @@ describe('electrical_audit', () => {
     const { container } = render(<Glyph size={40} />);
     expect(container.querySelector('svg')).toHaveAttribute('viewBox', '0 0 40 28');
     expect(container.querySelector('svg')).toHaveAttribute('height', '40');
+  });
+});
+
+describe('electrical_audit on an Urdu page', () => {
+  const LRI = '\u2066';
+  const PDI = '\u2069';
+  const rowLine = (c: HTMLElement) => c.querySelector('[data-clipboard] li p:nth-of-type(2)')!;
+
+  it('keeps the portal date and the count in their own order ("24-Nov-2026", "4 points"), not "Nov-2026 · 4 points-24"', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    try {
+      const { container } = render(<view.Overlay data={submitted} report={reportOf('electrical_audit')} lang="ur" />);
+      const line = rowLine(container);
+      expect(line.getAttribute('dir')).toBeNull(); // the row keeps its alignment
+      expect(line.querySelector('bdi')!.getAttribute('dir')).toBe('ltr');
+      expect(line.querySelector('bdi')!.textContent).toBe('24-Nov-2026');
+      expect(line.textContent).toBe(`24-Nov-2026 · ${LRI}${LRI}4${PDI} points${PDI}`);
+    } finally {
+      useLangStore.setState({ lang: 'en', explicit: true });
+    }
+  });
+
+  it('draws the same text and no direction on any other page', () => {
+    useLangStore.setState({ lang: 'en', explicit: true });
+    const { container } = open(submitted);
+    const line = rowLine(container);
+    expect(line.textContent).toBe('24-Nov-2026 · 4 points');
+    expect(container.querySelectorAll('[data-clipboard] [dir], [data-clipboard] bdi')).toHaveLength(0);
   });
 });

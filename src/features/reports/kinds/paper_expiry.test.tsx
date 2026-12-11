@@ -1,6 +1,7 @@
 import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { useLangStore } from '@/store/lang';
 import type { PaperExpiryData } from '@dk/shared/types';
 
 import { reportOf } from './_paperwork.fixtures';
@@ -220,5 +221,31 @@ describe('paper_expiry: days counted again from the end date', () => {
     const gone = liveData(outlet);
     expect(gone.items[0]!.daysLeft).toBeLessThan(0);
     expect(gone.allLapsed).toBe(true);
+  });
+});
+
+describe('paper_expiry on an Urdu page', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-24T06:00:00.000Z'));
+  });
+  afterEach(() => {
+    vi.useRealTimers();
+    useLangStore.setState({ lang: 'en', explicit: true });
+  });
+
+  it('drops the sentence\'s full stop before the count, as on every other page ("... 2 days ago (+3 more)", not "... ago. (+3 more)")', () => {
+    useLangStore.setState({ lang: 'ur', explicit: true });
+    // The insurance that ran out comes first: its sentence is mostly English, so it is closed off as a whole.
+    const h = view.headline({ ...tanker, items: [tanker.items[1]!, ...tanker.items.filter((_, i) => i !== 1)] }, 'ur');
+    const sentence = h.slice(0, h.lastIndexOf(' ('));
+    expect(sentence).not.toMatch(/[.۔।][\u2069]*$/);
+    expect(sentence).toMatch(/\u2069$/); // the English sentence is still closed off as a whole
+    expect(h).toContain('BR01GA1234');
+  });
+
+  it('reads the same headline on any other page', () => {
+    expect(view.headline(tanker, 'en')).toBe('Road permit of BR01GA1234 ends in 3 days (+3 more)');
+    expect(view.headline(tanker, 'hl')).not.toMatch(/\. \(/);
   });
 });
