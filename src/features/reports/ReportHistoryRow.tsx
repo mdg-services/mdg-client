@@ -85,7 +85,7 @@ export function ReportHistoryRow({ row, onOpen }: { row: HistoryRow; onOpen: (ro
             {time ? <span dir={dirFor(rtl, time)} className="shrink-0 text-meta tabular-nums text-text-muted">{time}</span> : null}
           </span>
           {headline ? (
-            <span dir={dirFor(rtl, headline)} className="block whitespace-pre-line break-words text-body leading-normal text-text-muted">
+            <span className="block whitespace-pre-line break-words text-body leading-normal text-text-muted">
               {keepPiecesTogether(rtl ? rtlReady(headline) : headline)}
             </span>
           ) : null}
