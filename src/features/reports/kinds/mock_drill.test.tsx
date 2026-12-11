@@ -2,6 +2,7 @@ import { fireEvent, render, screen, within } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 
 import { useLangStore } from '@/store/lang';
+import type { Lang } from '@/store/lang';
 import type { MockDrillData } from '@dk/shared/types';
 
 import { reportOf, signedPhoto } from './_paperwork.fixtures';
@@ -35,7 +36,7 @@ const filed: MockDrillData = {
   portalState: 'pending_approval',
 };
 
-function open(data: MockDrillData, lang: 'hi' | 'hl' | 'en' = 'en') {
+function open(data: MockDrillData, lang: Lang = 'en') {
   const Overlay = view.Overlay;
   return render(
     <Overlay data={data} report={reportOf('mock_drill', [signedPhoto('k/p1.jpg', 'https://signed/1')])} lang={lang} />,
@@ -206,5 +207,14 @@ describe('mock_drill on an Urdu page', () => {
     expect(container.querySelector('li[data-step="0"] span:nth-child(2)')!.textContent).toBe('In 45 s (expected 1 min)');
     expect(container.textContent).not.toMatch(/[\u2066-\u2069]/);
     expect(container.querySelectorAll('bdi')).toHaveLength(0);
+describe('mock_drill: the share text in the reader\'s language', () => {
+  it('the share text\'s start and all-clear line: English and Hindi as before, Urdu from its own two lines', () => {
+    expect(view.share(filed, 'en').split('\n')[1]).toBe('Started 11:00 am · All clear 11:30 am');
+    expect(view.share(filed, 'hi').split('\n')[1]).toBe('शुरू: सुबह 11:00 · सब ठीक: सुबह 11:30');
+    expect(view.share(filed, 'hl').split('\n')[1]).toBe('Shuru: 11:00 am · All clear: 11:30 am');
+    expect(view.share(filed, 'ur').split('\n')[1]).toBe('شروع ہوا 11:00 am · سب ٹھیک ہے 11:30 am');
+    // With no all-clear time only the start half is written.
+    expect(view.share({ ...filed, allClear: undefined }, 'ur').split('\n')[1]).toBe('شروع ہوا 11:00 am');
+    expect(view.share({ ...filed, allClear: undefined }, 'en').split('\n')[1]).toBe('Started 11:00 am');
   });
 });
