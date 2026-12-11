@@ -50,6 +50,28 @@ describe('the order of "Do now"', () => {
     expect(orderNow([later, soon, late, back]).map((i) => i.checkId)).toEqual(['back', 'late', 'soon', 'later']);
   });
 
+  it('puts the longest cadence first, then the shorter ones, and the rest of the order inside each', () => {
+    const daily = kItem({ checkId: 'daily', everyDays: 1 });
+    const weekly = kItem({ checkId: 'weekly', everyDays: 7 });
+    const monthly = kItem({ checkId: 'monthly', everyDays: 30 });
+    const yearly = kItem({ checkId: 'yearly', everyDays: 365, dueAt: '2026-11-25T17:00:00.000Z' });
+    const yearlyLate = kItem({ checkId: 'yearlyLate', everyDays: 365, late: true, dueAt: '2026-11-25T18:00:00.000Z' });
+    const dailyBack = kItem({
+      checkId: 'dailyBack',
+      everyDays: 1,
+      state: 'sent_back',
+      sentBack: { reason: 'not_clear', note: null, at: '2026-11-25T04:00:00.000Z' },
+    });
+    expect(orderNow([daily, dailyBack, weekly, yearly, monthly, yearlyLate]).map((i) => i.checkId)).toEqual([
+      'yearlyLate',
+      'yearly',
+      'monthly',
+      'weekly',
+      'dailyBack',
+      'daily',
+    ]);
+  });
+
   it('keeps the server order between equals, and leaves a point with no time last', () => {
     const a = kItem({ checkId: 'a', dueAt: null });
     const b = kItem({ checkId: 'b', dueAt: null });

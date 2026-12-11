@@ -38,16 +38,22 @@ export function istDay(iso: string): string {
 const isOpen = (i: KavachDealerItem) => i.state === 'todo' || i.state === 'sent_back' || i.state === 'missed';
 
 /**
- * "Do now", in the order the dealer should act: sent back first, then late, then the one due soonest.
- * The server already sends them so; sorting again costs nothing and keeps the page right if a
- * row is moved here by an optimistic send.
+ * "Do now", in the order the dealer should act: the longest cadence first (a yearly point, then
+ * six-monthly, monthly, weekly, daily), and inside one cadence sent back first, then late, then the
+ * one due soonest. The server already sends them so; sorting again costs nothing and keeps the page
+ * right if a row is moved here by an optimistic send.
  */
 export function orderNow(items: readonly KavachDealerItem[]): KavachDealerItem[] {
   const rank = (i: KavachDealerItem) => (i.state === 'sent_back' ? 0 : i.late ? 1 : 2);
   const due = (i: KavachDealerItem) => (i.dueAt ? new Date(i.dueAt).getTime() : Number.MAX_SAFE_INTEGER);
+  // A point with no clock ("when it happens") has no cadence, so it goes after every timed one.
+  const cadence = (i: KavachDealerItem) => i.everyDays ?? 0;
   return items
     .map((item, idx) => ({ item, idx }))
-    .sort((a, b) => rank(a.item) - rank(b.item) || due(a.item) - due(b.item) || a.idx - b.idx)
+    .sort(
+      (a, b) =>
+        cadence(b.item) - cadence(a.item) || rank(a.item) - rank(b.item) || due(a.item) - due(b.item) || a.idx - b.idx,
+    )
     .map((x) => x.item);
 }
 
