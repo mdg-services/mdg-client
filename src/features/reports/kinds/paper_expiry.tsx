@@ -161,12 +161,14 @@ function Leaf({ item, lang, big = false }: { item: Item; lang: Lang; big?: boole
       <LeafShape torn={lapsed} />
       <span className="sr-only">{spoken}</span>
       <div className="relative flex flex-1 flex-col overflow-hidden rounded-[6px]" aria-hidden="true">
-        <div className="relative flex items-start gap-1.5 px-1.5 pb-1.5 pt-3" style={{ backgroundColor: `var(--status-${status})` }}>
+        {/* The name stays beside the badge while its longest word fits there, else takes the line under
+            it (Malayalam "ഇൻഷുറൻസ്" broke mid-word in the 148 px leaf). */}
+        <div className="relative flex flex-wrap items-start gap-1.5 px-1.5 pb-1.5 pt-3" style={{ backgroundColor: `var(--status-${status})` }}>
           {/* the two holes a tear-off calendar hangs from */}
           <span className="absolute left-3 top-1 h-1.5 w-1.5 rounded-full bg-surface" />
           <span className="absolute right-3 top-1 h-1.5 w-1.5 rounded-full bg-surface" />
           <StatusBadge status={status} lang={lang} showWord={false} className="!h-6 !w-6 shrink-0" />
-          <span className={`min-w-0 text-subheading text-white ${lineHeight(lang)}`} style={{ overflowWrap: 'break-word', hyphens: 'auto' }}>
+          <span className={`flex-[1_1_0%] text-subheading text-white ${lineHeight(lang)}`} style={{ overflowWrap: 'break-word', hyphens: 'auto' }}>
             {name}
           </span>
         </div>
