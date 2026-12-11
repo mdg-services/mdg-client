@@ -109,11 +109,13 @@ export function PumpTile({
         )}
       >
         {/* Who it is: the report's own signature in miniature, in its family ink, beside its name. */}
-        <span className="flex items-center gap-2">
+        {/* The name stays beside the glyph while its longest word fits there; a longer word (Tamil
+            "சரிபார்ப்புகள்", Malayalam) takes the line under the glyph instead of breaking mid-word. */}
+        <span className="flex flex-wrap items-center gap-2">
           <span className="flex h-6 shrink-0 items-center" style={{ color: familyVar(item.kind, '-ink') }} aria-hidden>
             <Glyph size={20} />
           </span>
-          <span className="min-w-0 break-words text-meta font-medium text-text-muted">{name}</span>
+          <span className="flex-[1_1_0%] break-words text-meta font-medium text-text-muted">{name}</span>
         </span>
         {/* What it says. */}
         {rows.length > 1 ? (
