@@ -81,7 +81,8 @@ function Perforation(): ReactElement {
 function Stub({ data, lang }: { data: Data; lang: Lang }): ReactElement {
   return (
     <div data-cheque-stub className="relative flex overflow-hidden rounded-xl border border-kind-claim bg-kind-claim-soft">
-      <div className="flex w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white">
+      {/* 64 px, wider only for a longer word (Telugu "సంవత్సరం" was cut at both edges). */}
+      <div className="flex min-w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white">
         <span aria-hidden="true" className="text-subheading leading-tight">{sayWords(t.stubYear, lang)}</span>
         <span aria-hidden="true" className="text-subheading leading-tight">{data.financialYear}</span>
       </div>
