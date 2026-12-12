@@ -123,14 +123,16 @@ describe('calibration_claim', () => {
     expect(view.alert(claim, 'en')).toBeNull();
   });
 
-  it('writes the reference line in the reader\'s language where the word table has one, and in English where it has none', () => {
+  it('writes the reference line in the reader\'s language where the word table has one, and in English where it has none (Odia)', () => {
     const referenceLine = (lang: Lang): string | undefined => withoutIsolates(view.share(claim, lang)).split('\n').pop();
     expect(referenceLine('en')).toBe('IndianOil reference 99120');
     expect(referenceLine('hi')).toBe('IndianOil रेफरेंस: 99120');
     expect(referenceLine('hl')).toBe('IndianOil reference: 99120');
     expect(referenceLine('ur')).toBe('IndianOil ریفرنس 99120');
-    // Malayalam, Odia and Punjabi have no line for it: the English, as before.
-    for (const lang of ['ml', 'or', 'pa'] as const) expect(referenceLine(lang)).toBe('IndianOil reference 99120');
+    expect(referenceLine('ml')).toBe('IndianOil റഫറൻസ് 99120');
+    expect(referenceLine('pa')).toBe('IndianOil ਦਾ ਹਵਾਲਾ ਨੰਬਰ 99120');
+    // Odia has no line for it: the English, as before.
+    expect(referenceLine('or')).toBe('IndianOil reference 99120');
   });
 
   it('draws a 40 x 28 cheque-stub glyph', () => {

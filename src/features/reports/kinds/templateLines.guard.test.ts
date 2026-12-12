@@ -10,8 +10,8 @@ import { MORE_DEALER_LANGS } from '@dk/shared/types';
  * and the line must carry the same holes.
  */
 const TEMPLATES: Array<{ template: string; languages: string[] }> = [
-  { template: 'MDG guideline {GUIDELINE_REF}', languages: ['ml', 'mr', 'or', 'ur'] },
-  { template: 'IndianOil reference {ref}', languages: ['bn', 'gu', 'kn', 'mr', 'ta', 'te', 'ur'] },
+  { template: 'MDG guideline {GUIDELINE_REF}', languages: [...MORE_DEALER_LANGS] },
+  { template: 'IndianOil reference {ref}', languages: ['bn', 'gu', 'kn', 'ml', 'mr', 'pa', 'ta', 'te', 'ur'] },
   { template: 'Started {start}', languages: [...MORE_DEALER_LANGS] },
   { template: 'All clear {fmtClock}', languages: [...MORE_DEALER_LANGS] },
   // The unit words and day parts the paperwork helpers ask for (fmtDays, fmtNozzles, fmtPoints, fmtMinutes, fmtSeconds, fmtClock).

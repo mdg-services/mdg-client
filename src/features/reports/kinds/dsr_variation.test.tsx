@@ -364,10 +364,12 @@ describe('dsr_variation: the guideline label in the reader\'s language', () => {
     expect(labelShown('MDG guideline 5.1.11')).toBe(true);
   });
 
-  it('reads Urdu from its own line, and a language with no line (Bengali) in English', () => {
+  it('reads Urdu and Bengali from their own lines, and English in English', () => {
     open(bothOut(), 'ur');
     expect(labelShown('MDG گائیڈ لائن 5.1.11')).toBe(true);
     open(bothOut(), 'bn');
+    expect(labelShown('MDG নির্দেশিকা 5.1.11')).toBe(true);
+    open(bothOut(), 'en');
     expect(labelShown('MDG guideline 5.1.11')).toBe(true);
   });
 });
