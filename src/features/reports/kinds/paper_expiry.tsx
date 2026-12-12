@@ -1,11 +1,13 @@
 import type { ReactElement } from 'react';
 
 import { isTallScript } from '@/lib/tallScript';
+import { templateWords, type LineWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
+import { hasOwnWords } from '@dk/shared';
 import type { PaperExpiryData } from '@dk/shared/types';
 
 import { StatusBadge } from '../StatusBadge';
-import { sayWords, type KindAlert, type KindView, type OverlayProps, type ReportStatusKey, type Words } from '../types';
+import { plainWords, sayWords, type KindAlert, type KindView, type OverlayProps, type ReportStatusKey, type Words } from '../types';
 
 import { GlyphBox, Lead, Line, fmtDay, fmtDays, lineHeight, words, tw } from './_paperwork';
 import { daysFromToday, istDay } from './dsr_sales/fmt';
@@ -59,9 +61,14 @@ const DOC_NAMES: Record<string, Words> = {
   'date-of-manufacture': words('निर्माण की तारीख़', 'Nirmaan ki date', 'Date of manufacture'),
 };
 
+/** The words the app has for a paper's name, or null for a paper only the portal names. */
+function knownDocName(item: Pick<Item, 'docType'>): Words | null {
+  return DOC_NAMES[item.docType.replace(/-by-rto$/, '')] ?? null;
+}
+
 /** The paper's name in the reader's language; an unknown one is shown as the portal wrote it. */
 export function docName(item: Pick<Item, 'docType' | 'docLabel'>, lang: Lang): string {
-  const known = DOC_NAMES[item.docType.replace(/-by-rto$/, '')];
+  const known = knownDocName(item);
   if (known) return sayWords(known, lang);
   const label = (item.docLabel || item.docType).replace(/^\s*license type\s*[-:]\s*/i, '').trim();
   return label || item.docType;
@@ -99,24 +106,77 @@ const t = {
   papersLabel: words('कागज़', 'Kagaz', 'Papers'),
 };
 
-/** "Ends in 3 days", "ends today", "ran out 2 days ago" as the tail of a sentence. */
-function timing(daysLeft: number, lang: Lang): string {
+/**
+ * "3 days" as a line of its own, the piece a tail like "ends in 3 days" is written from: a language reads that tail
+ * only when it has its word for days, so the tail is never half its language and half English.
+ */
+function daysWords(n: number): LineWords {
+  return templateWords(n === 1 ? '{n} day' : '{n} days', { n }, { hi: `${n} दिन`, hl: `${n} din` });
+}
+
+/**
+ * "Ends in 3 days", "ends today", "ran out 2 days ago" as the tail of a sentence. Built when drawn, not when the
+ * module loads: the word tables are installed after this file is read.
+ */
+function timingWords(daysLeft: number): Words {
   if (daysLeft < 0) {
     const n = -daysLeft;
-    return sayWords(words(`${n} दिन पहले खत्म हो गया`, `${n} din pehle khatam ho gaya`, `ran out ${fmtDays(n, 'en')} ago`), lang);
+    return tw(
+      words(`${n} दिन पहले खत्म हो गया`, `${n} din pehle khatam ho gaya`, `ran out ${fmtDays(n, 'en')} ago`),
+      'ran out {fmtDays} ago',
+      (l) => ({ fmtDays: fmtDays(n, l) }),
+      [daysWords(n)],
+    );
   }
-  if (daysLeft === 0) return sayWords(words('आज खत्म हो रहा है', 'aaj khatam ho raha hai', 'ends today'), lang);
-  return sayWords(words(`${daysLeft} दिन में खत्म होगा`, `${daysLeft} din mein khatam hoga`, `ends in ${fmtDays(daysLeft, 'en')}`), lang);
+  if (daysLeft === 0) return words('आज खत्म हो रहा है', 'aaj khatam ho raha hai', 'ends today');
+  return tw(
+    words(`${daysLeft} दिन में खत्म होगा`, `${daysLeft} din mein khatam hoga`, `ends in ${fmtDays(daysLeft, 'en')}`),
+    'ends in {fmtDays}',
+    (l) => ({ fmtDays: fmtDays(daysLeft, l) }),
+    [daysWords(daysLeft)],
+  );
+}
+
+/**
+ * The tail that goes beside a paper's name in a line joined from the two (an alert, a share line, the line a screen reader
+ * speaks). It is in the reader's own language only when the name is too (Hindi, Hinglish and English always are): a paper's
+ * name in English, or the portal's own label for a paper we do not name, is never followed by words in another script.
+ */
+function tailBesideName(item: Pick<Item, 'docType' | 'daysLeft'>, lang: Lang): string {
+  const when = timingWords(item.daysLeft);
+  const known = knownDocName(item);
+  const written = lang === 'hi' || lang === 'hl' || lang === 'en' || (known !== null && hasOwnWords(known, lang));
+  return sayWords(written ? when : { hi: when.hi, hl: when.hl, en: when.en }, lang);
+}
+
+/**
+ * One item as a sentence, as words: "Road permit of BR01GA1234 ends in 3 days." The paper's name and the tail are lines
+ * of their own given as values, so a language reads the sentence only when it has words for the sentence, the name and
+ * the tail; otherwise the whole sentence is the English. A paper only the portal names (its own English label) has no
+ * words of its own in any other language, so that sentence is the English everywhere but Hindi and Hinglish.
+ */
+function itemSentenceWords(item: Item): Words {
+  const plate = item.vehicleReg;
+  const when = timingWords(item.daysLeft);
+  const at = (lang: 'hi' | 'hl' | 'en'): { name: string; when: string } => ({ name: docName(item, lang), when: plainWords(when, lang) });
+  const [hi, hl, en] = [at('hi'), at('hl'), at('en')];
+  const base = plate
+    ? words(`${plate} का ${hi.name} ${hi.when}।`, `${plate} ka ${hl.name} ${hl.when}.`, `${en.name} of ${plate} ${en.when}.`)
+    : words(`${hi.name} ${hi.when}।`, `${hl.name} ${hl.when}.`, `${en.name} ${en.when}.`);
+  const known = knownDocName(item);
+  if (!known) return base;
+  const written = plate
+    ? tw(base, '{name} of {vehicleReg} {when}.', (l) => ({ name: plainWords(known, l), vehicleReg: plate, when: plainWords(when, l) }), [known, when])
+    : tw(base, '{name} {when}.', (l) => ({ name: plainWords(known, l), when: plainWords(when, l) }), [known, when]);
+  // Odia keeps reading what it read before (its own name for the paper, where its table has one, inside the English
+  // sentence) until its table has a line for this sentence.
+  const odiaName = docName(item, 'or');
+  return written.or !== undefined ? written : { ...written, or: plate ? `${odiaName} of ${plate} ${en.when}.` : `${odiaName} ${en.when}.` };
 }
 
 /** One item as a sentence: "Road permit of BR01GA1234 ends in 3 days." */
 export function itemSentence(item: Item, lang: Lang): string {
-  const name = docName(item, lang);
-  const when = timing(item.daysLeft, lang);
-  if (item.vehicleReg) {
-    return sayWords(words(`${item.vehicleReg} का ${name} ${when}।`, `${item.vehicleReg} ka ${name} ${when}.`, `${name} of ${item.vehicleReg} ${when}.`), lang);
-  }
-  return sayWords(words(`${name} ${when}।`, `${name} ${when}.`, `${name} ${when}.`), lang);
+  return sayWords(itemSentenceWords(item), lang);
 }
 
 /** How many more papers there are than the leaves drawn. */
@@ -146,7 +206,7 @@ function Leaf({ item, lang, big = false }: { item: Item; lang: Lang; big?: boole
   const n = Math.abs(item.daysLeft);
   const name = docName(item, lang);
   const tall = isTallScript(lang);
-  const spoken = `${name}, ${lapsed ? timing(item.daysLeft, lang) : item.daysLeft === 0 ? sayWords(t.lastDay, lang) : `${n} ${sayWords(n === 1 ? t.dayLeft : t.daysLeft, lang)}`}`;
+  const spoken = `${name}, ${lapsed ? tailBesideName(item, lang) : item.daysLeft === 0 ? sayWords(t.lastDay, lang) : `${n} ${sayWords(n === 1 ? t.dayLeft : t.daysLeft, lang)}`}`;
   const fill = lapsed ? 0 : Math.min(Math.max(item.daysLeft, 0), 30) / 30;
   const caption = lapsed
     ? sayWords(n === 1 ? t.dayAgo : t.daysAgo, lang)
@@ -186,7 +246,10 @@ function Leaf({ item, lang, big = false }: { item: Item; lang: Lang; big?: boole
           )}
           {item.validUntil ? (
             <span className={`mt-0.5 text-body text-text-muted ${lineHeight(lang)}`}>
-              {sayWords(words(`तक: ${fmtDay(item.validUntil, 'hi')}`, `Tak: ${fmtDay(item.validUntil, 'hl')}`, `Until ${fmtDay(item.validUntil, 'en')}`), lang)}
+              {sayWords(
+                tw(words(`तक: ${fmtDay(item.validUntil, 'hi')}`, `Tak: ${fmtDay(item.validUntil, 'hl')}`, `Until ${fmtDay(item.validUntil, 'en')}`), 'Until {fmtDay}', (l) => ({ fmtDay: fmtDay(item.validUntil, l) })),
+                lang,
+              )}
             </span>
           ) : null}
         </div>
@@ -241,6 +304,14 @@ function whatToDo(data: Data, lang: Lang): string {
   );
 }
 
+/** "and 3 more papers": one line for one paper and one for several, so the noun is part of the line and never a word handed in. */
+function morePapers(more: number): Words {
+  const base = (en: string): Words => words(`और ${more} कागज़`, `Aur ${more} kagaz`, en);
+  return more === 1
+    ? tw(base(`and ${more} more paper`), 'and {more} more paper', { more })
+    : tw(base(`and ${more} more papers`), 'and {more} more papers', { more });
+}
+
 function Overlay({ data: sent, lang }: OverlayProps<'paper_expiry'>): ReactElement {
   const data = liveData(sent);
   const groups = groupByVehicle(data.items).slice(0, MAX_VEHICLES);
@@ -258,7 +329,7 @@ function Overlay({ data: sent, lang }: OverlayProps<'paper_expiry'>): ReactEleme
       </div>
       {more > 0 ? (
         <Line lang={lang} className="font-semibold">
-          {sayWords(words(`और ${more} कागज़`, `Aur ${more} kagaz`, `and ${more} more ${more === 1 ? 'paper' : 'papers'}`), lang)}
+          {sayWords(morePapers(more), lang)}
         </Line>
       ) : null}
       {data.items.length > 0 ? <Line lang={lang}>{whatToDo(data, lang)}</Line> : null}
@@ -300,7 +371,7 @@ function alert(sent: Data, lang: Lang): KindAlert | null {
   const urgent = data.items.reduce<Item | null>((best, i) => (best === null || i.daysLeft < best.daysLeft ? i : best), null);
   if (!urgent || urgent.daysLeft > 15) return null;
   const name = docName(urgent, lang);
-  const when = timing(urgent.daysLeft, lang);
+  const when = tailBesideName(urgent, lang);
   const head = urgent.vehicleReg ? `${urgent.vehicleReg}: ${name} ${when}` : `${name} ${when}`;
   return {
     headline: head,
@@ -317,9 +388,11 @@ function share(sent: Data, lang: Lang): string {
   for (const item of data.items) {
     const who = item.vehicleReg ? `${item.vehicleReg} · ` : '';
     const until = item.validUntil ? ` (${fmtDay(item.validUntil, lang)})` : '';
-    lines.push(`${who}${docName(item, lang)}: ${timing(item.daysLeft, lang)}${until}`);
+    lines.push(`${who}${docName(item, lang)}: ${tailBesideName(item, lang)}${until}`);
   }
-  if (data.moreCount > 0) lines.push(sayWords(words(`और ${data.moreCount} कागज़`, `Aur ${data.moreCount} kagaz`, `and ${data.moreCount} more`), lang));
+  if (data.moreCount > 0) {
+    lines.push(sayWords(tw(words(`और ${data.moreCount} कागज़`, `Aur ${data.moreCount} kagaz`, `and ${data.moreCount} more`), 'and {moreCount} more', { moreCount: data.moreCount }), lang));
+  }
   return lines.join('\n');
 }
 

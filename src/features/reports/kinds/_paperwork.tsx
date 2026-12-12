@@ -7,7 +7,7 @@ import type { Lang } from '@/store/lang';
 import { monthNames, tpl, type DealerLang, type TemplateValues } from '@dk/shared';
 import type { ReportDetail } from '@dk/shared/types';
 
-import { hasTemplateLine, templateWords } from '@/lib/templateWords';
+import { hasTemplateLine, templateWords, type LineWords } from '@/lib/templateWords';
 
 import { sayWords, type Words } from '../types';
 
@@ -26,9 +26,16 @@ export const words = (hi: string, hl: string, en: string): Words => ({ hi, hl, e
  * A line with a value in it: Hindi, Hinglish and English as written, every other language from its line for
  * the NAMED template (the English sentence with {holes}, exactly a key of the words tables); a language with
  * no line reads the English. `values` may be a function of the reader's language (a date in its own month names).
+ * `needs` lists the lines a value was taken from (a paper's name, "3 days", "ends in 3 days"): a language is written only
+ * when every one of them has words in it, so a sentence is never half in its language and half English.
  */
-export const tw = (base: Words, template: string, values: TemplateValues | ((lang: DealerLang) => TemplateValues)): Words => ({
-  ...templateWords(template, values, base),
+export const tw = (
+  base: Words,
+  template: string,
+  values: TemplateValues | ((lang: DealerLang) => TemplateValues),
+  needs: readonly LineWords[] = [],
+): Words => ({
+  ...templateWords(template, values, base, needs),
   ...base,
 });
 
