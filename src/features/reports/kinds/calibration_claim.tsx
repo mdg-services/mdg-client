@@ -45,10 +45,14 @@ export function nozzleLine(data: Data, lang: Lang): string {
   const partial = data.nozzlesIncluded < data.nozzleCount;
   if (partial) {
     return sayWords(
-      words(
-        `${data.nozzleCount} में से ${data.nozzlesIncluded} नोज़ल के लिए (हर नोज़ल ${each})`,
-        `${data.nozzleCount} mein se ${data.nozzlesIncluded} nozzle ke liye (har nozzle ${each})`,
-        `for ${data.nozzlesIncluded} of ${data.nozzleCount} nozzles (${each} each)`,
+      tw(
+        words(
+          `${data.nozzleCount} में से ${data.nozzlesIncluded} नोज़ल के लिए (हर नोज़ल ${each})`,
+          `${data.nozzleCount} mein se ${data.nozzlesIncluded} nozzle ke liye (har nozzle ${each})`,
+          `for ${data.nozzlesIncluded} of ${data.nozzleCount} nozzles (${each} each)`,
+        ),
+        'for {nozzlesIncluded} of {nozzleCount} nozzles ({each} each)',
+        { nozzlesIncluded: data.nozzlesIncluded, nozzleCount: data.nozzleCount, each },
       ),
       lang,
     );
@@ -65,7 +69,7 @@ export function nozzleLine(data: Data, lang: Lang): string {
 
 /** The amount as a screen reader should say it. */
 function spokenAmount(n: number, lang: Lang): string {
-  return sayWords(words(`${fmtNum(n)} रुपये`, `${fmtNum(n)} rupaye`, `${fmtNum(n)} rupees`), lang);
+  return sayWords(tw(words(`${fmtNum(n)} रुपये`, `${fmtNum(n)} rupaye`, `${fmtNum(n)} rupees`), '{fmtNum} rupees', { fmtNum: fmtNum(n) }), lang);
 }
 
 // ── the stub ────────────────────────────────────────────────────────────────
@@ -177,6 +181,31 @@ function UnitCard({ unit, lang }: { unit: Unit; lang: Lang }): ReactElement {
   );
 }
 
+/**
+ * The reference line: the same sentence the share text carries (one line of the word tables, the number copied in), with
+ * the number itself drawn bold and selectable in one tap wherever the reader's words put it. If the number cannot be
+ * found in the line, the line is drawn whole.
+ */
+function ReferenceLine({ reference, lang }: { reference: string; lang: Lang }): ReactElement {
+  const text = sayWords(t.reference(reference), lang);
+  // The last place it appears: the sentence's own words come before the number in most languages, and a short code
+  // must not match a letter of "IndianOil" at the start.
+  const at = text.lastIndexOf(reference);
+  return (
+    <Line lang={lang}>
+      {at < 0 ? (
+        text
+      ) : (
+        <>
+          {text.slice(0, at)}
+          <span className="select-all font-semibold">{reference}</span>
+          {text.slice(at + reference.length)}
+        </>
+      )}
+    </Line>
+  );
+}
+
 function Overlay({ data, lang }: OverlayProps<'calibration_claim'>): ReactElement {
   const units = data.units.slice(0, 12);
   return (
@@ -194,10 +223,7 @@ function Overlay({ data, lang }: OverlayProps<'calibration_claim'>): ReactElemen
         </section>
       ) : null}
       {data.reference ? (
-        <Line lang={lang}>
-          {sayWords(words('IndianOil रेफरेंस: ', 'IndianOil reference: ', 'IndianOil reference '), lang)}
-          <span className="select-all font-semibold">{data.reference}</span>
-        </Line>
+        <ReferenceLine reference={data.reference} lang={lang} />
       ) : (
         <Line lang={lang} className="text-text-muted">{sayWords(t.noReference, lang)}</Line>
       )}
