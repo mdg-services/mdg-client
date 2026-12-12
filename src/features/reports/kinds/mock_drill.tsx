@@ -1,6 +1,7 @@
 import { Bomb, Camera, Car, CloudLightning, Cross, Droplets, Flame, Fuel, ShieldAlert, Zap, type LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { joinLines } from '@/lib/templateWords';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import type { TemplateValues } from '@dk/shared';
@@ -328,6 +329,17 @@ function Progress({ data, lang }: { data: Data; lang: Lang }): ReactElement {
 
 // ── the overlay ─────────────────────────────────────────────────────────────
 
+/**
+ * "People present 14." and, when the head count was off, " Head count short 2." Each sentence is a line of its own, joined
+ * by a space, so a language reads the pair only when it has words for both; otherwise the whole thing is the English.
+ */
+function peopleLine(present: number, short: number | undefined): Words {
+  const here = tw(words(`मौजूद लोग: ${present}।`, `Maujood log: ${present}.`, `People present ${present}.`), 'People present {present}.', { present });
+  if (short === undefined) return here;
+  const missing = tw(words(`गिनती में कम: ${short}।`, `Ginti mein kam: ${short}.`, `Head count short ${short}.`), 'Head count short {short}.', { short });
+  return joinLines([here, missing], ' ');
+}
+
 function Overlay({ data, report, lang }: OverlayProps<'mock_drill'>): ReactElement {
   const rows = usedResponse(data);
   const start = data.startTime ? fmtClock(data.startTime, lang) : null;
@@ -357,12 +369,7 @@ function Overlay({ data, report, lang }: OverlayProps<'mock_drill'>): ReactEleme
       {rows.length > 0 ? <ResponseBars rows={rows} lang={lang} /> : null}
       <div className="space-y-1">
         {present !== undefined ? (
-          <Line lang={lang}>
-            {sayWords(
-              words(`मौजूद लोग: ${present}।${short !== undefined ? ` गिनती में कम: ${short}।` : ''}`, `Maujood log: ${present}.${short !== undefined ? ` Ginti mein kam: ${short}.` : ''}`, `People present ${present}.${short !== undefined ? ` Head count short ${short}.` : ''}`),
-              lang,
-            )}
-          </Line>
+          <Line lang={lang}>{sayWords(peopleLine(present, short), lang)}</Line>
         ) : null}
         <Line lang={lang} className="text-text-muted">
           {sayWords(tw(words(`ड्रिल का लेवल ${data.level}`, `Drill ka level ${data.level}`, `Level ${data.level} drill`), 'Level {level} drill', { level: data.level }), lang)}
@@ -417,7 +424,14 @@ function share(data: Data, lang: Lang): string {
   const clear = clockOf(data.allClear);
   if (start) lines.push(sayWords(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), lang) + (clear ? ` · ${sayWords(words(`सब ठीक: ${fmtClock(clear, frameLang(lang))}`, `All clear: ${fmtClock(clear, frameLang(lang))}`, `All clear ${fmtClock(clear, frameLang(lang))}`), lang)}` : ''));
   if (data.personsPresent !== undefined) {
-    lines.push(sayWords(words(`मौजूद लोग: ${data.personsPresent}`, `Maujood log: ${data.personsPresent}`, `People present ${data.personsPresent}`), lang));
+    lines.push(
+      sayWords(
+        tw(words(`मौजूद लोग: ${data.personsPresent}`, `Maujood log: ${data.personsPresent}`, `People present ${data.personsPresent}`), 'People present {personsPresent}', {
+          personsPresent: data.personsPresent,
+        }),
+        lang,
+      ),
+    );
   }
   return lines.join('\n');
 }
