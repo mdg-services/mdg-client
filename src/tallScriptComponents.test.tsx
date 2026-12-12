@@ -205,10 +205,13 @@ describe('calibration claim: the year strip', () => {
     filedAt: '2026-11-24T08:00:00.000Z',
     units: [{ serial: 'DU-101', make: 'Gilbarco', nozzles: 4, included: true }],
   };
-  const strip = (lang: Lang) => {
+  const draw = (lang: Lang) => {
     const Overlay = calibrationView.Overlay;
-    const { container } = render(<Overlay data={claim} report={paperReportOf('calibration_claim')} lang={lang} />);
-    return container.querySelector('[data-cheque-stub] > div')!;
+    return render(<Overlay data={claim} report={paperReportOf('calibration_claim')} lang={lang} />).container;
+  };
+  const strip = (lang: Lang) => {
+    const container = draw(lang);
+    return (container.querySelector('.claim-stub-year') ?? container.querySelector('[data-cheque-stub] > div'))!;
   };
   const ORIGINAL = 'flex w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white';
 
@@ -218,6 +221,26 @@ describe('calibration claim: the year strip', () => {
 
   it.each(TALL)('%s: the same classes plus the marker that lets it widen for a longer word', (lang) => {
     expect(cls(strip(lang))).toBe(`${ORIGINAL} claim-stub-year`);
+  });
+
+  it.each(MAIN)('%s: the two notches stay on the card, 67 px from its edge, and no wrapper is added', (lang) => {
+    const card = draw(lang).querySelector('[data-cheque-stub]')!;
+    const notches = [...card.children].filter((el) => el.getAttribute('aria-hidden') === 'true' && el.tagName === 'SPAN');
+    expect(notches.map((n) => cls(n))).toEqual([
+      'absolute -top-2 start-[67px] h-4 w-4 rounded-full bg-surface',
+      'absolute -bottom-2 start-[67px] h-4 w-4 rounded-full bg-surface',
+    ]);
+    expect(card.querySelector('.claim-stub-notch')).toBeNull();
+    expect(card.firstElementChild!.className).toBe(ORIGINAL);
+  });
+
+  it.each(TALL)('%s: the notches ride on a wrapper that grows with the strip, not at a fixed 67 px', (lang) => {
+    const card = draw(lang).querySelector('[data-cheque-stub]')!;
+    expect(card.innerHTML).not.toContain('start-[67px]');
+    const wrapper = card.firstElementChild!;
+    expect(cls(wrapper)).toBe('relative flex shrink-0');
+    expect([...wrapper.children].map((el) => el.tagName.toLowerCase())).toEqual(['div', 'svg', 'span', 'span']);
+    expect(wrapper.querySelectorAll('.claim-stub-notch')).toHaveLength(2);
   });
 });
 

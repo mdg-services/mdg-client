@@ -80,15 +80,32 @@ function Perforation(): ReactElement {
 }
 
 function Stub({ data, lang }: { data: Data; lang: Lang }): ReactElement {
+  const tall = isTallScript(lang);
+  const yearStrip = (
+    <div className={`flex w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white${tall ? ' claim-stub-year' : ''}`}>
+      <span aria-hidden="true" className="text-subheading leading-tight">{sayWords(t.stubYear, lang)}</span>
+      <span aria-hidden="true" className="text-subheading leading-tight">{data.financialYear}</span>
+    </div>
+  );
   return (
     <div data-cheque-stub className="relative flex overflow-hidden rounded-xl border border-kind-claim bg-kind-claim-soft">
       {/* 64 px. In the nine tall scripts only (index.css) it is at least 64 px and widens for a longer word (Telugu
-          "సంవత్సరం" was cut at both edges). */}
-      <div className={`flex w-16 shrink-0 flex-col items-center justify-center gap-1 bg-kind-claim px-1 py-2 text-center text-white${isTallScript(lang) ? ' claim-stub-year' : ''}`}>
-        <span aria-hidden="true" className="text-subheading leading-tight">{sayWords(t.stubYear, lang)}</span>
-        <span aria-hidden="true" className="text-subheading leading-tight">{data.financialYear}</span>
-      </div>
-      <Perforation />
+          "సంవత్సరం" was cut at both edges), so there the notches sit on a wrapper that grows with the strip and the
+          perforation; everywhere else they stay at 67 px from the card's edge, as they have always been. */}
+      {tall ? (
+        <div className="relative flex shrink-0">
+          {yearStrip}
+          <Perforation />
+          {/* notches cut into the stub's edge of the paper (`start`, so they follow the stub in Urdu), like a torn stub */}
+          <span aria-hidden="true" className="absolute -top-2 h-4 w-4 rounded-full bg-surface claim-stub-notch" />
+          <span aria-hidden="true" className="absolute -bottom-2 h-4 w-4 rounded-full bg-surface claim-stub-notch" />
+        </div>
+      ) : (
+        <>
+          {yearStrip}
+          <Perforation />
+        </>
+      )}
       <div className="min-w-0 flex-1 py-3 pe-3">
         <p className="m-0 text-[40px] font-semibold leading-none text-kind-claim-ink" aria-hidden="true">
           <bdi dir="ltr">{fmtRs(data.totalAmount, lang)}</bdi>
@@ -96,9 +113,13 @@ function Stub({ data, lang }: { data: Data; lang: Lang }): ReactElement {
         <p className="sr-only">{spokenAmount(data.totalAmount, lang)}</p>
         <p className={`mt-2 text-body text-text ${lineHeight(lang)}`}>{nozzleLine(data, lang)}</p>
       </div>
-      {/* notches cut into the stub's edge of the paper (`start`, so they follow the stub in Urdu), like a torn stub */}
-      <span aria-hidden="true" className="absolute -top-2 start-[67px] h-4 w-4 rounded-full bg-surface" />
-      <span aria-hidden="true" className="absolute -bottom-2 start-[67px] h-4 w-4 rounded-full bg-surface" />
+      {tall ? null : (
+        <>
+          {/* notches cut into the stub's edge of the paper (`start`, so they follow the stub in Urdu), like a torn stub */}
+          <span aria-hidden="true" className="absolute -top-2 start-[67px] h-4 w-4 rounded-full bg-surface" />
+          <span aria-hidden="true" className="absolute -bottom-2 start-[67px] h-4 w-4 rounded-full bg-surface" />
+        </>
+      )}
     </div>
   );
 }

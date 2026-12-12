@@ -66,6 +66,7 @@ const WORD_FIX_MARKERS = [
   '.leaf-head',
   '.leaf-name',
   '.claim-stub-year',
+  '.claim-stub-notch',
   '.team-member-name',
   '.team-member-contact',
 ];
@@ -105,6 +106,29 @@ describe('rules that stop a word being cut or broken, for the nine tall scripts 
     const languages = languagesBefore(marker);
     expect([...languages].sort(), marker).toEqual([...TALL_SCRIPTS].sort());
     for (const main of MAIN_LANGS) expect(languages, marker).not.toContain(main);
+  });
+
+  /** The declarations each marker rule must keep: a rule that loses one would stop fixing its word and no test would notice. */
+  const DECLARATIONS: Array<[string, string[]]> = [
+    ['.credit-figures-row', ['display: flex', 'flex-wrap: wrap']],
+    ['.credit-figure-tile', ['min-width: max-content', 'flex: 1 1 0']],
+    ['.today-tile-head', ['flex-wrap: wrap']],
+    ['.today-tile-name', ['min-width: auto', 'max-width: 100%', 'flex: 1 1 0%']],
+    ['.leaf-head', ['flex-wrap: wrap']],
+    ['.leaf-name', ['min-width: auto', 'max-width: 100%', 'flex: 1 1 0%']],
+    ['.claim-stub-year', ['width: auto', 'min-width: 4rem']],
+    ['.claim-stub-notch', ['inset-inline-start: calc(100% - 19px)']],
+  ];
+
+  it.each(DECLARATIONS)('%s keeps the declarations that do its work', (marker, wanted) => {
+    const bare = css.replace(/\/\*[\s\S]*?\*\//g, '');
+    const body = bare
+      .split('}')
+      .filter((rule) => new RegExp(`\\${marker}(?![\\w-])\\s*\\{`).test(rule.replace(/\s+/g, ' ')))
+      .map((rule) => rule.slice(rule.indexOf('{') + 1))
+      .join(';');
+    expect(body.length, `${marker} has a body`).toBeGreaterThan(0);
+    for (const declaration of wanted) expect(body.replace(/\s+/g, ' '), `${marker}: ${declaration}`).toContain(declaration);
   });
 
   it('no stylesheet rule outside the nine-language list names these marker classes', () => {

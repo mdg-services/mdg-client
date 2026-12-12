@@ -571,6 +571,7 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
 :is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
   .today-tile-name {
   min-width: auto;
+  max-width: 100%;
   flex: 1 1 0%;
 }
 
@@ -583,6 +584,7 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
 :is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
   .leaf-name {
   min-width: auto;
+  max-width: 100%;
   flex: 1 1 0%;
 }
 
@@ -592,6 +594,12 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
   .claim-stub-year {
   width: auto;
   min-width: 4rem;
+}
+/* The two torn-edge notches sit on the wrapper of the strip and the perforation (22 px wide, its dotted line in the
+   middle): 3 px short of the wrapper's end less 22 px puts their middle on that line however wide the strip grows. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .claim-stub-notch {
+  inset-inline-start: calc(100% - 19px);
 }
 
 /* Team list: a name and a contact show whole, on a second line when a long role or Suspend word (Tamil) takes the
