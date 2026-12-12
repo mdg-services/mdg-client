@@ -168,10 +168,12 @@ function itemSentenceWords(item: Item): Words {
   const written = plate
     ? tw(base, '{name} of {vehicleReg} {when}.', (l) => ({ name: plainWords(known, l), vehicleReg: plate, when: plainWords(when, l) }), [known, when])
     : tw(base, '{name} {when}.', (l) => ({ name: plainWords(known, l), when: plainWords(when, l) }), [known, when]);
-  // Odia keeps reading what it read before (its own name for the paper, where its table has one, inside the English
-  // sentence) until its table has a line for this sentence.
+  // Odia keeps reading what it read before (its own name for the paper, where its table has one, inside a sentence that is
+  // otherwise English, and the tail as the old reading gave it: Odia's table line for the tail's exact words, else English)
+  // until its table has a line for this sentence.
   const odiaName = docName(item, 'or');
-  return written.or !== undefined ? written : { ...written, or: plate ? `${odiaName} of ${plate} ${en.when}.` : `${odiaName} ${en.when}.` };
+  const odiaWhen = sayWords({ hi: when.hi, hl: when.hl, en: when.en }, 'or');
+  return written.or !== undefined ? written : { ...written, or: plate ? `${odiaName} of ${plate} ${odiaWhen}.` : `${odiaName} ${odiaWhen}.` };
 }
 
 /** One item as a sentence: "Road permit of BR01GA1234 ends in 3 days." */
@@ -361,8 +363,13 @@ function headline(sent: Data, lang: Lang): string {
   // The sentence's own full stop goes before the count. On an Urdu page the stop may be Urdu's (۔), and an
   // English sentence ends in an invisible isolate mark (U+2069), so the stop is found just before it; other
   // pages end in the stop itself.
-  const base = itemSentence(first, lang).replace(/[.।۔](\u2069*)$/, '$1');
-  return more > 0 ? `${base} (${sayWords(tw(words(`और ${more}`, `aur ${more}`, `+${more} more`), '+{more} more', { more }), lang)})` : base;
+  const sentence = itemSentenceWords(first);
+  const base = sayWords(sentence, lang).replace(/[.।۔](\u2069*)$/, '$1');
+  // The count is in the reader's own words only when the sentence beside it is: an English sentence is never followed by a
+  // count in another language (Hindi, Hinglish, English and Odia read as they always did).
+  const plus = tw(words(`और ${more}`, `aur ${more}`, `+${more} more`), '+{more} more', { more });
+  const plain = lang === 'hi' || lang === 'hl' || lang === 'en' || lang === 'or' || hasOwnWords(sentence, lang);
+  return more > 0 ? `${base} (${sayWords(plain ? plus : { hi: plus.hi, hl: plus.hl, en: plus.en }, lang)})` : base;
 }
 
 /** Anything within 15 days (or already out) is worth a card; further than that is not. */

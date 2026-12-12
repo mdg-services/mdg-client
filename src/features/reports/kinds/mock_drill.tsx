@@ -424,14 +424,9 @@ function share(data: Data, lang: Lang): string {
   const clear = clockOf(data.allClear);
   if (start) lines.push(sayWords(words(`शुरू: ${start}`, `Shuru: ${start}`, `Started ${start}`), lang) + (clear ? ` · ${sayWords(words(`सब ठीक: ${fmtClock(clear, frameLang(lang))}`, `All clear: ${fmtClock(clear, frameLang(lang))}`, `All clear ${fmtClock(clear, frameLang(lang))}`), lang)}` : ''));
   if (data.personsPresent !== undefined) {
-    lines.push(
-      sayWords(
-        tw(words(`मौजूद लोग: ${data.personsPresent}`, `Maujood log: ${data.personsPresent}`, `People present ${data.personsPresent}`), 'People present {personsPresent}', {
-          personsPresent: data.personsPresent,
-        }),
-        lang,
-      ),
-    );
+    // Not asked from the tables on its own: the lines above it ("Started ...", "All clear ...") are plain sentences, and a
+    // share text with one line in a language and the rest in English is a mix. It moves when the whole share does.
+    lines.push(sayWords(words(`मौजूद लोग: ${data.personsPresent}`, `Maujood log: ${data.personsPresent}`, `People present ${data.personsPresent}`), lang));
   }
   return lines.join('\n');
 }

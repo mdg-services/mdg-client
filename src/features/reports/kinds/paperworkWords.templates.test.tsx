@@ -132,7 +132,6 @@ const BN_PIECES: Record<string, string> = {
   'ends in {fmtDays}': '{fmtDays} পরে শেষ',
   'ran out {fmtDays} ago': '{fmtDays} আগে শেষ হয়েছে',
   '{name} of {vehicleReg} {when}.': '{vehicleReg} এর {name} {when}।',
-  '{name} {when}.': '{name} {when}।',
 };
 
 describe('papers running out: the sentence about one paper', () => {
@@ -143,9 +142,16 @@ describe('papers running out: the sentence about one paper', () => {
     expect(itemSentence(permit(-2), BN)).toBe('BR01GA1234 এর রোড পারমিট 2 দিন আগে শেষ হয়েছে।');
   });
 
-  it('has its own shape for a paper with no vehicle', () => {
+  it('has its own shape for a paper with no vehicle: it has no words of its own, so it is read from the name, the days and the tail alone', () => {
     only(BN, BN_PIECES);
-    expect(itemSentence(noPlate(3), BN)).toBe('রোড পারমিট 3 দিন পরে শেষ।');
+    expect(itemSentence(noPlate(3), BN)).toBe('রোড পারমিট 3 দিন পরে শেষ.');
+    // a line for the plate shape is not needed for it, and a missing piece still leaves the whole sentence English
+    const { 'ends in {fmtDays}': _tail, ...withoutTail } = BN_PIECES;
+    only(BN, withoutTail);
+    expect(itemSentence(noPlate(3), BN)).toBe('Road permit ends in 3 days.');
+    const { 'Road permit': _name, ...withoutName } = BN_PIECES;
+    only(BN, withoutName);
+    expect(itemSentence(noPlate(3), BN)).toBe('Road permit ends in 3 days.');
   });
 
   it('is the whole English sentence when any one piece is missing', () => {
@@ -159,6 +165,8 @@ describe('papers running out: the sentence about one paper', () => {
     const { '{n} days': _days, ...withoutDays } = BN_PIECES;
     only(BN, withoutDays);
     expect(itemSentence(permit(3), BN)).toBe('Road permit of BR01GA1234 ends in 3 days.');
+    // a lapsed paper needs the days line too, not only its own tail line
+    expect(itemSentence(permit(-2), BN)).toBe('Road permit of BR01GA1234 ran out 2 days ago.');
     const { '{name} of {vehicleReg} {when}.': _sentence, ...withoutSentence } = BN_PIECES;
     only(BN, withoutSentence);
     expect(itemSentence(permit(3), BN)).toBe('Road permit of BR01GA1234 ends in 3 days.');
@@ -188,6 +196,22 @@ describe('papers running out: the sentence about one paper', () => {
       '{name} of {vehicleReg} {when}.': '{vehicleReg} ର {name} {when}।',
     });
     expect(itemSentence(permit(3), 'or')).toBe('BR01GA1234 ର ରୋଡ୍ ପରମିଟ୍ 3 ଦିନ ପରେ ଶେଷ।');
+  });
+
+  it('Odia keeps reading its own table line for the tail ("ends today") beside the English sentence, as it always did', () => {
+    only('or', { 'Road permit': 'ରୋଡ୍ ପରମିଟ୍', 'ends today': 'ଆଜି ଶେଷ' });
+    expect(itemSentence(permit(0), 'or')).toBe('ରୋଡ୍ ପରମିଟ୍ of BR01GA1234 ଆଜି ଶେଷ.');
+    expect(itemSentence(noPlate(0), 'or')).toBe('ରୋଡ୍ ପରମିଟ୍ ଆଜି ଶେଷ.');
+  });
+
+  it('the "(+N more)" count is in the language only when the sentence beside it is', () => {
+    const data = paper([permit(3), { ...permit(5), vehicleReg: 'BR02GA5678' }]);
+    only(BN, { ...BN_PIECES, '+{more} more': '+{more}টি আরও' });
+    expect(paperView.headline(data, BN)).toBe('BR01GA1234 এর রোড পারমিট 3 দিন পরে শেষ (+1টি আরও)');
+    // the sentence has no words for it: the English sentence, and the English count beside it
+    const { '{name} of {vehicleReg} {when}.': _sentence, ...withoutSentence } = BN_PIECES;
+    only(BN, { ...withoutSentence, '+{more} more': '+{more}টি আরও' });
+    expect(paperView.headline(data, BN)).toBe('Road permit of BR01GA1234 ends in 3 days (+1 more)');
   });
 
   it('the lead, the headline and the alert all read the same sentence', () => {
@@ -224,6 +248,15 @@ describe('papers running out: the tail beside a name in an alert, a share line a
     expect(paperView.alert(paper([permit(3)]), BN)?.headline).toBe('BR01GA1234: Road permit ends in 3 days');
   });
 
+  it('the share line keeps the English tail beside a paper only the portal names, and a name the language has no word for', () => {
+    only(BN, BN_PIECES);
+    const mystery = { ...PERMIT, docType: 'fire-noc', docLabel: 'Fire NOC', daysLeft: 3 };
+    expect(paperView.share(paper([mystery]), BN).split('\n')[1]).toBe('BR01GA1234 · Fire NOC: ends in 3 days');
+    const { 'Road permit': _name, ...withoutName } = BN_PIECES;
+    only(BN, withoutName);
+    expect(paperView.share(paper([permit(3)]), BN).split('\n')[1]).toBe('BR01GA1234 · Road permit: ends in 3 days');
+  });
+
   it('the tables as written today: the languages that already hold the line for the tail read it', () => {
     // 'ran out {fmtDays} ago' is written in bn, ml, pa, gu, ta, ur and te (not mr, kn); 'ends in {fmtDays}' in kn, pa, ur and ta (not bn, mr, te, gu, ml).
     const lapsed = paper([permit(-2)]);
@@ -253,6 +286,7 @@ describe('papers running out: the small lines', () => {
     only(BN, { 'Until {fmtDay}': '{fmtDay} পর্যন্ত' });
     const [leaf] = leaves(paper([{ ...permit(3), validUntil: '2026-11-27' }]), BN);
     expect(leaf).toMatch(/27 \S+ পর্যন্ত$/u);
+    expect(leaf).not.toContain('Nov');
     only(BN, {});
     expect(leaves(paper([{ ...permit(3), validUntil: '2026-11-27' }]), BN)[0]).toMatch(/Until 27 Nov$/);
   });
@@ -338,10 +372,8 @@ describe('mock drill: the people line is two sentences of their own', () => {
     expect(peopleLine(drill({ headCountShort: undefined }), BN)).toBe('People present 14.');
   });
 
-  it('the share text\'s line is "People present {personsPresent}", a template of its own', () => {
+  it('the share text keeps its plain lines: one line in a language beside English ones would be a mix, so it moves with the whole share', () => {
     only(BN, { 'People present {personsPresent}': 'BN উপস্থিত {personsPresent}' });
-    expect(drillView.share(drill(), BN).split('\n').at(-1)).toBe('BN উপস্থিত 14');
-    only(BN, {});
     expect(drillView.share(drill(), BN).split('\n').at(-1)).toBe('People present 14');
   });
 });
