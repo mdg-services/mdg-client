@@ -20,6 +20,20 @@ const TEMPLATES: Array<{ template: string; languages: string[] }> = [
   ),
   { template: 'for {fmtNozzles} ({each} each)', languages: [...MORE_DEALER_LANGS] },
   { template: 'Subsidy claim filed {fmtRs}, {fmtNozzles}', languages: [...MORE_DEALER_LANGS] },
+  // The sentences of the papers-running-out, calibration-claim and mock-drill screens (the nine table languages; Odia reads its own).
+  ...[
+    'for {nozzlesIncluded} of {nozzleCount} nozzles ({each} each)',
+    '{fmtNum} rupees',
+    'People present {present}.',
+    'Head count short {short}.',
+    'ran out {fmtDays} ago',
+    'ends in {fmtDays}',
+    '{name} of {vehicleReg} {when}.',
+    'Until {fmtDay}',
+    'and {more} more paper',
+    'and {more} more papers',
+    'and {moreCount} more',
+  ].map((template) => ({ template, languages: ['bn', 'gu', 'kn', 'ml', 'mr', 'pa', 'ta', 'te', 'ur'] })),
 ];
 
 const holesOf = (text: string): string[] => [...new Set([...text.matchAll(/\{(\w+)\}/g)].map((m) => m[1]!))].sort();

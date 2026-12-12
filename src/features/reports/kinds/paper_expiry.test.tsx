@@ -2,7 +2,10 @@ import { render, screen, within } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import { useLangStore } from '@/store/lang';
+import { registerWords } from '@dk/shared';
 import type { PaperExpiryData } from '@dk/shared/types';
+
+import { words as urReal } from '../../../../shared/src/words/ur';
 
 import { reportOf } from './_paperwork.fixtures';
 import { docName, groupByVehicle, hiddenCount, leafStatus, liveData, view } from './paper_expiry';
@@ -236,12 +239,24 @@ describe('paper_expiry on an Urdu page', () => {
 
   it('drops the sentence\'s full stop before the count, as on every other page ("... 2 days ago (+3 more)", not "... ago. (+3 more)")', () => {
     useLangStore.setState({ lang: 'ur', explicit: true });
-    // The insurance that ran out comes first: its sentence is mostly English, so it is closed off as a whole.
-    const h = view.headline({ ...tanker, items: [tanker.items[1]!, ...tanker.items.filter((_, i) => i !== 1)] }, 'ur');
-    const sentence = h.slice(0, h.lastIndexOf(' ('));
-    expect(sentence).not.toMatch(/[.۔।][\u2069]*$/);
-    expect(sentence).toMatch(/\u2069$/); // the English sentence is still closed off as a whole
-    expect(h).toContain('BR01GA1234');
+    const first = { ...tanker, items: [tanker.items[1]!, ...tanker.items.filter((_, i) => i !== 1)] };
+    // Urdu holds every line of the sentence now: it reads in Urdu, and its own full stop (۔) goes before the count.
+    const native = view.headline(first, 'ur');
+    const nativeSentence = native.slice(0, native.lastIndexOf(' ('));
+    expect(nativeSentence).toMatch(/[\u0600-\u06FF]/u);
+    expect(nativeSentence).not.toMatch(/[.۔।][\u2069]*$/);
+    expect(native).toContain('BR01GA1234');
+    // With no Urdu table the sentence is the English one, closed off as a whole (its stop, too, goes before the count).
+    registerWords('ur', {});
+    try {
+      const h = view.headline(first, 'ur');
+      const sentence = h.slice(0, h.lastIndexOf(' ('));
+      expect(sentence).not.toMatch(/[.۔।][\u2069]*$/);
+      expect(sentence).toMatch(/\u2069$/); // the English sentence is still closed off as a whole
+      expect(h).toContain('BR01GA1234');
+    } finally {
+      registerWords('ur', urReal);
+    }
   });
 
   it('reads the same headline on any other page', () => {

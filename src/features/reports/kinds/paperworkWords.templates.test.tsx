@@ -257,16 +257,19 @@ describe('papers running out: the tail beside a name in an alert, a share line a
     expect(paperView.share(paper([permit(3)]), BN).split('\n')[1]).toBe('BR01GA1234 · Road permit: ends in 3 days');
   });
 
-  it('the tables as written today: the languages that already hold the line for the tail read it', () => {
-    // 'ran out {fmtDays} ago' is written in bn, ml, pa, gu, ta, ur and te (not mr, kn); 'ends in {fmtDays}' in kn, pa, ur and ta (not bn, mr, te, gu, ml).
+  it('the tables as written: every language holds both tails now, so each reads them beside its own paper name', () => {
     const lapsed = paper([permit(-2)]);
     const ending = paper([permit(3)]);
-    const days = (lang: 'bn' | 'ta', n: number) => tpl(lang, n === 1 ? '{n} day' : '{n} days', { n });
-    expect(paperView.alert(lapsed, 'bn')?.headline).toBe(`BR01GA1234: ${tpl('bn', 'Road permit', [])} ${tpl('bn', 'ran out {fmtDays} ago', { fmtDays: days('bn', 2) })}`);
-    expect(paperView.alert(ending, 'ta')?.headline).toBe(`BR01GA1234: ${tpl('ta', 'Road permit', [])} ${tpl('ta', 'ends in {fmtDays}', { fmtDays: days('ta', 3) })}`);
-    // no line for the tail in these two: the tail is the English, as before
-    expect(paperView.alert(lapsed, 'mr')?.headline).toMatch(/ ran out 2 days ago$/);
-    expect(paperView.alert(ending, 'bn')?.headline).toMatch(/ ends in 3 days$/);
+    const days = (lang: 'bn' | 'ta' | 'mr' | 'kn', n: number) => tpl(lang, n === 1 ? '{n} day' : '{n} days', { n });
+    for (const lang of ['bn', 'mr', 'kn', 'ta'] as const) {
+      expect(paperView.alert(lapsed, lang)?.headline).toBe(`BR01GA1234: ${tpl(lang, 'Road permit', [])} ${tpl(lang, 'ran out {fmtDays} ago', { fmtDays: days(lang, 2) })}`);
+      expect(paperView.alert(ending, lang)?.headline).toBe(`BR01GA1234: ${tpl(lang, 'Road permit', [])} ${tpl(lang, 'ends in {fmtDays}', { fmtDays: days(lang, 3) })}`);
+    }
+    // a paper only the portal names still reads the English tail beside it, in every language
+    const mystery = { ...PERMIT, docType: 'fire-noc', docLabel: 'Fire NOC', daysLeft: 3 };
+    for (const lang of ['bn', 'mr', 'kn', 'ta'] as const) {
+      expect(paperView.alert(paper([mystery]), lang)?.headline).toBe('BR01GA1234: Fire NOC ends in 3 days');
+    }
   });
 });
 
