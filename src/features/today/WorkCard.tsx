@@ -23,6 +23,24 @@ import type { TodayTask, TodayTaskKind } from '@dk/shared/types';
 
 import type { PhotoState } from './useInlinePhoto';
 import { isPhotoTask, taskActionLabel } from './todayView';
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+
+/** The 3D picture for each kind of open box (lib/art); a kind with none keeps its line drawing. */
+export const TASK_ART: Partial<Record<TodayTaskKind, IconArt>> = {
+  ask: 'photo-needed',
+  sign_letter: 'sign-a-letter',
+  portal_login: 'portal-login-password',
+  wemmis_login: 'portal-login-password',
+  password_pick: 'portal-login-password',
+  setup: 'setup-steps',
+  mock_drill: 'mock-drill',
+  declarations: 'declaration-filed',
+  complaint: 'maintenance-complaint',
+  work_permit: 'work-permit',
+  outlet_details: 'pump-details',
+  fuel_confirm: 'fuel-order',
+};
 
 /** One glyph per open box, so a card can be told apart from across the counter. */
 export const TASK_ICONS: Record<TodayTaskKind, LucideIcon> = {
@@ -167,6 +185,7 @@ export function WorkCard({ as: Root = 'li', ...props }: WorkCardProps) {
   const t = useT();
   const lang = useLang();
   const Icon = TASK_ICONS[task.kind] ?? ListChecks;
+  const art = TASK_ART[task.kind];
   return (
     <Root data-task-id={task.id} data-task-kind={task.kind} className="h-full">
       <div className="flex h-full flex-col px-4 py-3.5">
@@ -175,7 +194,7 @@ export function WorkCard({ as: Root = 'li', ...props }: WorkCardProps) {
             className="flex size-10 shrink-0 items-center justify-center rounded-[10px] border border-border bg-surface-2 text-text"
             aria-hidden
           >
-            <Icon width={20} strokeWidth={1.75} />
+            {art ? <ArtIcon name={art} size={34} /> : <Icon width={20} strokeWidth={1.75} />}
           </span>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="break-words text-subheading text-text">{task.title}</p>

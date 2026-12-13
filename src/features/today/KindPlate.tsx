@@ -1,4 +1,5 @@
-import { kindStyle } from '@/features/reports/kindStyle';
+import { ArtIcon } from '@/components/ArtIcon';
+import { kindArt, kindStyle } from '@/features/reports/kindStyle';
 import { cn } from '@/lib/cn';
 import type { ReportKind } from '@dk/shared/types';
 
@@ -21,7 +22,16 @@ const SIZES = {
  */
 export function KindPlate({ kind, size = 'md', className }: { kind: ReportKind; size?: keyof typeof SIZES; className?: string }) {
   const { Icon } = kindStyle(kind);
+  const art = kindArt(kind);
   const s = SIZES[size];
+  if (art) {
+    // The 3D picture carries its own colour: a soft plate of the family colour under it.
+    return (
+      <span aria-hidden data-kind-plate={kind} className={cn('flex shrink-0 items-center justify-center', s.box, className)} style={{ backgroundColor: familyVar(kind, '-soft') }}>
+        <ArtIcon name={art} size={Math.round(s.icon * 1.6)} />
+      </span>
+    );
+  }
   return (
     <span
       aria-hidden

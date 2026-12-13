@@ -5,6 +5,7 @@ import { markAccountHere } from '@/features/auth/firstScreen';
 import { isEmbedded } from '@/lib/embedMode';
 import { postToNative } from '@/lib/nativeBridge';
 import { queryClient } from '@/lib/queryClient';
+import { clearSavedScreens } from '@/lib/queryPersist';
 import type { User } from '@dk/shared/types';
 
 interface AuthState {
@@ -128,6 +129,7 @@ export const useAuthStore = create<AuthState>()(
         // context survives across logins), so without this a new account could
         // briefly see the previous user's cached conversation and messages.
         queryClient.clear();
+        clearSavedScreens();
         set({ token, user });
         // From now on this phone opens on Sign in, not Register (`firstScreen.ts`).
         markAccountHere();
@@ -137,8 +139,9 @@ export const useAuthStore = create<AuthState>()(
         teardownPushOnLogout(token);
         set({ token: null, user: null });
         // Drop all cached data so nothing from this session lingers for the
-        // next account that signs in on the same device.
+        // next account that signs in on the same device, the saved copy included.
         queryClient.clear();
+        clearSavedScreens();
       },
       setUser: (user) => set({ user }),
       setToken: (token) => {

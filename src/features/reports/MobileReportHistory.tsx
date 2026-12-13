@@ -7,13 +7,14 @@ import { useLang, useT } from '@/lib/i18n';
 import type { ReportKind } from '@dk/shared/types';
 
 import type { KindGroup } from './kindStyle';
-import { kindStyle } from './kindStyle';
+import { kindStyle, kindArt } from './kindStyle';
 import { viewOfData } from './registry';
 import { dataOfRow, rowHeadline, rowStatus, type HistoryRow } from './reportsHistoryView';
 import { clockWords } from './reportView';
 import { StatusBadge } from './StatusBadge';
 import { sayWords, type KindTile } from './types';
 import './mobileReportHistory.css';
+import { ArtIcon } from '@/components/ArtIcon';
 
 export const groupVisual: Record<KindGroup, { image: SceneSubject; tone: string }> = {
   sales_stock: { image: 'fuel-nozzle', tone: 'aqua' },
@@ -105,7 +106,7 @@ export function MobileHistoryCard({ row, onOpen }: { row: HistoryRow; onOpen: (r
   return (
     <li>
       <button type="button" data-testid="report-history-row" data-kind={report.kind} data-replaced={row.replaced || undefined} className="mobile-history__card" data-tone={!row.replaced && status === 'problem' ? 'rose' : tone} onClick={() => onOpen(row)}>
-        <span className="mobile-history__art"><SceneArt subject={rowScenes[report.kind] ?? image} /></span>
+        <span className="mobile-history__art">{kindArt(report.kind) ? <ArtIcon name={kindArt(report.kind)!} size={56} lazy /> : <SceneArt subject={rowScenes[report.kind] ?? image} />}</span>
         <span className="mobile-history__card-content">
           <strong>{sayWords(style.names, lang)}</strong>
           {time ? <span className="mobile-history__when">{time}</span> : null}

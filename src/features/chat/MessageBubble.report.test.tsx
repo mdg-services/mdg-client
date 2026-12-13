@@ -93,7 +93,7 @@ describe('a report in the chat (ADR 0055, 0056)', () => {
     expect(
       screen.getByText('Aaj ki bikri ki report bhej di hai. Petrol 4,200 L, Diesel 6,100 L.'),
     ).toBeInTheDocument();
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img:not([data-art])')).toBeNull();
     expect(screen.queryByAltText(card.filename)).toBeNull();
     expect(container.querySelectorAll('.bg-wa-in')).toHaveLength(1);
   });
@@ -110,7 +110,7 @@ describe('a report in the chat (ADR 0055, 0056)', () => {
         currentUserId="me"
       />,
     );
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img:not([data-art])')).toBeNull();
     expect(screen.getByTestId('report-button')).toBeInTheDocument();
   });
 
@@ -141,7 +141,7 @@ describe('a report in the chat (ADR 0055, 0056)', () => {
     const { container, rerender } = renderIn(<MessageBubble message={report()} mine={false} currentUserId="me" />);
     const dsr = screen.getByTestId('report-button');
     expect(dsr.querySelector('span[aria-hidden]')).toHaveStyle({ backgroundColor: 'var(--kind-dsr-soft)' });
-    expect(dsr.querySelector('svg')).toHaveClass('lucide-table2');
+    expect(dsr.querySelector('img[data-art]')).toHaveAttribute('data-art', 'daily-sales');
     rerender(
       <MemoryRouter>
         <MessageBubble
@@ -154,7 +154,7 @@ describe('a report in the chat (ADR 0055, 0056)', () => {
     const credit = container.querySelector('[data-testid="report-button"]')!;
     expect(credit).toHaveTextContent('See Credit & DOD');
     expect(credit.querySelector('span[aria-hidden]')).toHaveStyle({ backgroundColor: 'var(--kind-credit-soft)' });
-    expect(credit.querySelector('svg')).not.toHaveClass('lucide-table2');
+    expect(credit.querySelector('img[data-art]')).toHaveAttribute('data-art', 'credit-dod');
   });
 
   it('is big enough to tap and never clips its label', () => {
@@ -384,7 +384,7 @@ describe('a report in the chat (ADR 0055, 0056)', () => {
     const { container, rerender } = renderIn(
       <MessageBubble message={reply} mine currentUserId="me" quoteHideImage />,
     );
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img:not([data-art])')).toBeNull();
     // And an ordinary quoted photo still has its thumbnail.
     rerender(
       <MemoryRouter>
@@ -427,7 +427,7 @@ describe('a reply to a report that is not among the loaded messages', () => {
     });
     const { container } = renderIn(<MessageBubble message={reply} mine currentUserId="me" />);
     expect(screen.getByText('DSR, 22 Nov — daily sales.')).toBeInTheDocument();
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img:not([data-art])')).toBeNull();
     expect(screen.queryByText('Photo')).toBeNull();
   });
 });
@@ -552,7 +552,7 @@ describe('inside the extension\'s side panel', () => {
 
   it('draws the same words-and-button bubble, with no picture', () => {
     const { container } = renderIn(<MessageBubble message={report()} mine={false} currentUserId="me" />);
-    expect(container.querySelector('img')).toBeNull();
+    expect(container.querySelector('img:not([data-art])')).toBeNull();
     expect(screen.getByTestId('report-button')).toHaveTextContent('See sales report');
   });
 

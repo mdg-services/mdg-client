@@ -108,6 +108,9 @@ export default defineConfig({
     // it on its own. Inline it, so the running app stamps every report with the same
     // release the source maps were uploaded under — otherwise they never match.
     'import.meta.env.VITE_RELEASE': JSON.stringify(RELEASE),
+    // Changes with every build. The saved copy of the dealer's screens (lib/queryPersist) is
+    // thrown away when it changes, so a new release never reads data shaped for the old one.
+    'import.meta.env.VITE_BUILD_STAMP': JSON.stringify(RELEASE || String(Date.now())),
   },
   resolve: {
     alias: {
@@ -126,6 +129,9 @@ export default defineConfig({
     // Vite never injects runtime API polyfills, so nothing needed is dropped.
     target: 'es2019',
     reportCompressedSize: false,
+    // Pictures are never folded into the code as text: inlined, a picture would be downloaded
+    // again inside every new build of the code, and would lose its own year-long cache.
+    assetsInlineLimit: (file: string) => (file.includes('/assets/art/') ? false : undefined),
     chunkSizeWarningLimit: 700,
     rollupOptions: {
       output: {

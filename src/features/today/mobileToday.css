@@ -216,3 +216,12 @@
 .mobile-today__done .text-body { font-size: .8125rem; line-height: 1.25; font-weight: 700; }
 .mobile-today__done .text-meta, .mobile-today__done .text-cta { font-size: .6875rem; line-height: 1.3; }
 .mobile-today__done button { min-height: 3.3rem; }
+
+/* The 3D pictures (lib/art) in place of line drawings: a little larger, on a lighter plate. */
+.mobile-today__tile-title img { margin-inline-start: -.15rem; filter: drop-shadow(0 1px 1.5px rgb(30 40 90 / .14)); }
+.mobile-today__task-icon[data-has-art], .mobile-today__alert-plate[data-has-art] { width: 2.6rem; height: 2.6rem; background: #f4f2fd; border-radius: .85rem; }
+[data-severity] > .mobile-today__attention-row > .mobile-today__alert-plate[data-has-art] { background: #fff1ef; }
+[data-severity='attention'] > .mobile-today__attention-row > .mobile-today__alert-plate[data-has-art] { background: #fff6e6; }
+.mobile-today__shortcuts li { flex-basis: 4.1rem; }
+.mobile-today__shortcuts :is(a, button) { height: 4.6rem; gap: .2rem; }
+.mobile-today__shortcuts :is(a, button) > img { filter: drop-shadow(0 2px 2px rgb(30 40 90 / .14)); }

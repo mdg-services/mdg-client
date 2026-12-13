@@ -1,4 +1,4 @@
-import { QueryClientProvider } from '@tanstack/react-query';
+import { PersistQueryClientProvider } from '@tanstack/react-query-persist-client';
 import * as React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
@@ -10,7 +10,7 @@ import { isEmbedded } from './lib/embedMode';
 import { bootLang, installLangLoader, refreshEnabledLangs } from './lib/langSetup';
 import { initMonitoring } from './lib/monitoring';
 import { installPerfReport } from './lib/perfReport';
-import { queryClient } from './lib/queryClient';
+import { persistOptions, queryClient } from './lib/queryPersist';
 import { clearRetiredStorage } from './lib/retiredStorage';
 import { installTouchGuards } from './lib/touchGuards';
 
@@ -53,7 +53,8 @@ async function start(rootElement: HTMLElement): Promise<void> {
   await bootLang();
   ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
-    <QueryClientProvider client={queryClient}>
+    {/* Opens on the screens saved last time and refreshes behind them (lib/queryPersist). */}
+    <PersistQueryClientProvider client={queryClient} persistOptions={persistOptions}>
       {/* Every screen change runs as a React transition: the screen on show
           stays up until the next one's code has arrived, instead of the page
           going blank behind a small spinner on each first visit. */}
@@ -62,7 +63,7 @@ async function start(rootElement: HTMLElement): Promise<void> {
           <App />
         </ToastProvider>
       </BrowserRouter>
-    </QueryClientProvider>
+    </PersistQueryClientProvider>
   </React.StrictMode>,
   );
 }

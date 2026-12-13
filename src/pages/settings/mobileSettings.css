@@ -50,3 +50,6 @@
 .mobile-settings__hero:has(>img) h1,.mobile-settings__hero:has(>img) p{max-width:62%}
 .mobile-settings__hero>img{width:39%;max-height:120px;mask-image:none}
 [dir='rtl'] .mobile-settings__hero>img{mask-image:none}
+
+/* A row with its 3D picture: the picture is the plate, so no tinted disc behind it. */
+.mobile-settings__destination .mobile-settings__symbol[data-has-art] { width: 2.6rem; height: 2.6rem; background: transparent; border-radius: 0; }

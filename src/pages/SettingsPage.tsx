@@ -145,25 +145,25 @@ export function SettingsPage() {
       <SettingsHero title={t('settings.title')} subtitle={t('settings.mobile.lead')} art="forecourt" onBack={goBack} />
       <div className="mobile-settings__content">
         <SettingsSection>
-          <SettingsDestination Icon={UserRound} title={t('settings.profileTitle')} subtitle={`${user.name} · ${roleLabel(user.role, t)}`} onOpen={() => navigate('/settings/profile')} />
-          {outletCode ? <SettingsDestination Icon={Fuel} tone="amber" title={t('settings.mobile.outlet')} subtitle={t('settings.mobile.outletCode', { code: outletCode })} onOpen={() => setCurrentOutletOpen(true)} /> : null}
-          {planner ? <SettingsDestination Icon={Compass} tone="amber" title={t('planner.settingsRow')} subtitle={planState ? t(`planner.state.${planState}`) : undefined} onOpen={() => navigate('/settings/new-pump-guide')} /> : null}
-          <SettingsDestination Icon={KeyRound} tone="green" title={t('settings.account')} subtitle={t('settings.accountDesc')} onOpen={() => navigate('/settings/account')} />
-          <SettingsDestination Icon={Globe} tone="violet" title={t('profile.language')} subtitle={LANGUAGE_NAMES[lang]} onOpen={() => setLanguageOpen(true)} />
-          {showNotifications ? <SettingsDestination Icon={Bell} tone="violet" title={t('settings.notifications')} subtitle={t(notificationsOn ? 'settings.notificationsOn' : notificationsOff ? 'settings.notificationsOff' : 'settings.notificationsAsk')} onOpen={onNotifications} /> : null}
-          {showBatteryGuide ? <SettingsDestination Icon={BatteryWarning} title={t('settings.batteryGuide')} subtitle={t('settings.batteryGuideDesc')} onOpen={() => setBatteryOpen(true)} /> : null}
+          <SettingsDestination art="profile-you" Icon={UserRound} title={t('settings.profileTitle')} subtitle={`${user.name} · ${roleLabel(user.role, t)}`} onOpen={() => navigate('/settings/profile')} />
+          {outletCode ? <SettingsDestination art="pump-details" Icon={Fuel} tone="amber" title={t('settings.mobile.outlet')} subtitle={t('settings.mobile.outletCode', { code: outletCode })} onOpen={() => setCurrentOutletOpen(true)} /> : null}
+          {planner ? <SettingsDestination art="new-pump-plan" Icon={Compass} tone="amber" title={t('planner.settingsRow')} subtitle={planState ? t(`planner.state.${planState}`) : undefined} onOpen={() => navigate('/settings/new-pump-guide')} /> : null}
+          <SettingsDestination art="account-password" Icon={KeyRound} tone="green" title={t('settings.account')} subtitle={t('settings.accountDesc')} onOpen={() => navigate('/settings/account')} />
+          <SettingsDestination art="language" Icon={Globe} tone="violet" title={t('profile.language')} subtitle={LANGUAGE_NAMES[lang]} onOpen={() => setLanguageOpen(true)} />
+          {showNotifications ? <SettingsDestination art="notifications" Icon={Bell} tone="violet" title={t('settings.notifications')} subtitle={t(notificationsOn ? 'settings.notificationsOn' : notificationsOff ? 'settings.notificationsOff' : 'settings.notificationsAsk')} onOpen={onNotifications} /> : null}
+          {showBatteryGuide ? <SettingsDestination art="battery-guide" Icon={BatteryWarning} title={t('settings.batteryGuide')} subtitle={t('settings.batteryGuideDesc')} onOpen={() => setBatteryOpen(true)} /> : null}
         </SettingsSection>
         <SettingsSection heading={t('settings.mobile.outletWork')}>
           {isOwner && !planner ? <>
-            <SettingsDestination Icon={UsersRound} tone="amber" title={t('settings.team')} subtitle={t('settings.teamDesc')} onOpen={() => navigate('/settings/team')} />
-            <SettingsDestination Icon={LockKeyhole} title={t('logins.title')} subtitle={t('logins.rowDesc')} onOpen={() => navigate('/settings/logins')} />
+            <SettingsDestination art="team-owners-managers" Icon={UsersRound} tone="amber" title={t('settings.team')} subtitle={t('settings.teamDesc')} onOpen={() => navigate('/settings/team')} />
+            <SettingsDestination art="ids-passwords" Icon={LockKeyhole} title={t('logins.title')} subtitle={t('logins.rowDesc')} onOpen={() => navigate('/settings/logins')} />
           </> : null}
-          {!planner ? <SettingsDestination Icon={Wrench} title={t('profile.yourServices')} subtitle={t('profile.servicesRowDesc')} onOpen={() => navigate('/services')} /> : null}
-          {canManageStaff ? <SettingsDestination Icon={Users} tone="violet" title={t('profile.staffPoints')} subtitle={t('profile.staffPointsDesc')} onOpen={() => navigate('/staff')} /> : null}
-          {isOwner ? <SettingsDestination Icon={ReceiptText} title={t('settings.payments')} subtitle={t('settings.paymentsDesc')} onOpen={() => navigate('/payments')} /> : null}
+          {!planner ? <SettingsDestination art="all-services" Icon={Wrench} title={t('profile.yourServices')} subtitle={t('profile.servicesRowDesc')} onOpen={() => navigate('/services')} /> : null}
+          {canManageStaff ? <SettingsDestination art="warriors" Icon={Users} tone="violet" title={t('profile.staffPoints')} subtitle={t('profile.staffPointsDesc')} onOpen={() => navigate('/staff')} /> : null}
+          {isOwner ? <SettingsDestination art="payments-bills" Icon={ReceiptText} title={t('settings.payments')} subtitle={t('settings.paymentsDesc')} onOpen={() => navigate('/payments')} /> : null}
         </SettingsSection>
         <SettingsSection>
-          <SettingsDestination Icon={GraduationCap} title={t('settings.help')} subtitle={t('settings.helpDesc')} onOpen={() => navigate('/settings/help')} />
+          <SettingsDestination art="help" Icon={GraduationCap} title={t('settings.help')} subtitle={t('settings.helpDesc')} onOpen={() => navigate('/settings/help')} />
           <SettingsDestination Icon={ShieldCheck} tone="green" title={t('legal.privacyPolicy')} onOpen={() => openWebPage(PRIVACY_URL)} />
           <SettingsDestination Icon={FileText} title={t('legal.termsOfService')} onOpen={() => openWebPage(TERMS_URL)} />
           <SettingsDestination Icon={LogOut} tone="danger" title={t('settings.logout')} onOpen={() => setConfirmingLogout(true)} />

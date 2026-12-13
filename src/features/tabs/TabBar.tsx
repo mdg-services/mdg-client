@@ -13,6 +13,7 @@ import { useT } from '@/lib/i18n';
 import { useAuthStore } from '@/store/auth';
 
 import { useTabBarHidden } from './tabBarVisibility';
+import { tabUrl } from '@/lib/art';
 
 /** The four tabs, and the address each one lives at. */
 export const TAB_PATHS = { today: '/', chats: '/chat', reports: '/reports', kavach: '/kavach' } as const;
@@ -165,5 +166,5 @@ function Bar({ active }: { active: Tab }) {
  * from screen readers; the live badge is drawn over its corner by the tab.
  */
 function TabArt({ name }: { name: 'today' | 'chats' | 'reports' | 'kavach' }) {
-  return <img src={`/artwork/tabs/${name}.webp`} alt="" aria-hidden width={32} height={32} draggable={false} className="dk-tab-art" />;
+  return <img src={tabUrl(name)} alt="" aria-hidden width={32} height={32} draggable={false} className="dk-tab-art" />;
 }

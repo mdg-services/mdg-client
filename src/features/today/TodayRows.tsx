@@ -3,7 +3,7 @@ import * as React from 'react';
 
 import { FuelOrderCardView } from '@/features/chat/FuelOrderCardView';
 import { keepPiecesTogether } from '@/features/reports/keepTogether';
-import { kindStyle } from '@/features/reports/kindStyle';
+import { kindStyle, kindArt } from '@/features/reports/kindStyle';
 import { StatusBadge, statusWord } from '@/features/reports/StatusBadge';
 import { sayWords } from '@/features/reports/types';
 import { useLang, useT } from '@/lib/i18n';
@@ -11,6 +11,7 @@ import type { TodayReport } from '@dk/shared/types';
 
 import { familyVar } from './familyColor';
 import { reportDayLabel } from './todayView';
+import { ArtIcon } from '@/components/ArtIcon';
 
 /** A section's heading: 20 px bold, with the count in a pill when there is one. */
 export function SectionHeading({
@@ -115,7 +116,7 @@ export function DoneRow({
           style={{ backgroundColor: familyVar(report.kind, '-soft'), color: familyVar(report.kind, '-ink') }}
           aria-hidden
         >
-          <Icon width={18} strokeWidth={1.75} />
+          {kindArt(report.kind) ? <ArtIcon name={kindArt(report.kind)!} size={30} /> : <Icon width={18} strokeWidth={1.75} />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="break-words text-body font-medium text-text">{keepPiecesTogether(headline)}</span>
@@ -194,7 +195,7 @@ export function EarlierRow({
           style={{ backgroundColor: familyVar(report.kind, '-soft'), color: familyVar(report.kind, '-ink') }}
           aria-hidden
         >
-          <Icon width={18} strokeWidth={1.75} />
+          {kindArt(report.kind) ? <ArtIcon name={kindArt(report.kind)!} size={30} /> : <Icon width={18} strokeWidth={1.75} />}
         </span>
         <span className="flex min-w-0 flex-1 flex-col">
           <span className="break-words text-body font-medium text-text">

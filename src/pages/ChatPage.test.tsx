@@ -661,7 +661,7 @@ describe('ChatPage — selecting messages', () => {
     });
     await screen.findByText('Aaj ki bikri ki report bhej di hai.');
     // The card is not a picture in the chat, and the bubble carries the button that names the report.
-    expect(document.querySelector('img')).toBeNull();
+    expect(document.querySelector('img:not([data-art])')).toBeNull();
     expect(screen.getByRole('button', { name: 'See sales report' })).toBeInTheDocument();
     await holdOn('Aaj ki bikri ki report bhej di hai.');
     expect(await screen.findByRole('button', { name: 'Copy' })).toBeInTheDocument();

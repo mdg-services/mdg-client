@@ -8,7 +8,7 @@ import { Spinner } from '@/components/ui';
 import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
 import { OutletDetailsCard } from '@/features/outletDetails/OutletDetailsCard';
 import { familyVar } from '@/features/reports/familyVar';
-import { kindStyle } from '@/features/reports/kindStyle';
+import { kindArt, kindStyle } from '@/features/reports/kindStyle';
 import { ReportModal } from '@/features/reports/lazy';
 import { useOpenReport } from '@/features/reports/reportNav';
 import { sayWords } from '@/features/reports/types';
@@ -56,6 +56,7 @@ import { SignLetterOpen } from './SignLetterAsk';
 import { isSignLetterAsk } from './signLetterView';
 import { WemmisLoginBox } from './WemmisLoginBox';
 import { WorkPermitBox } from './WorkPermits/WorkPermitBox';
+import { ArtIcon } from '@/components/ArtIcon';
 
 const TIME_FORMATS = new Map<Lang, Intl.DateTimeFormat>();
 
@@ -417,7 +418,7 @@ function ReportButtonInner({
           }}
           aria-hidden
         >
-          <style.Icon width={18} strokeWidth={1.75} />
+          {kindArt(kind) ? <ArtIcon name={kindArt(kind)!} size={26} /> : <style.Icon width={18} strokeWidth={1.75} />}
         </span>
         <span className="min-w-0 flex-1 break-words">{sayWords(style.button, lang)}</span>
         <ChevronRight

@@ -8,6 +8,8 @@ import { useT } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
 import { useGoBack } from '@/lib/useGoBack';
 import './mobileSettings.css';
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 
 export function SettingsHero({ title, subtitle, art, onBack }: { title: string; subtitle?: string; art?: SceneSubject; onBack?: () => void }) {
   const t = useT();
@@ -20,9 +22,10 @@ export function SettingsHero({ title, subtitle, art, onBack }: { title: string; 
   </header>;
 }
 
-export function SettingsDestination({ title, subtitle, Icon, onOpen, tone = 'blue' }: { title: string; subtitle?: string; Icon: LucideIcon; onOpen: () => void; tone?: string }) {
+/** A row in Settings: its 3D picture when it has one (lib/art), else its line drawing on a tinted disc. */
+export function SettingsDestination({ title, subtitle, Icon, art, onOpen, tone = 'blue' }: { title: string; subtitle?: string; Icon: LucideIcon; art?: IconArt; onOpen: () => void; tone?: string }) {
   return <button type="button" className="mobile-settings__destination" data-tone={tone} onClick={onOpen}>
-    <span className="mobile-settings__symbol"><Icon size={22} aria-hidden /></span>
+    <span className="mobile-settings__symbol" data-has-art={art ? true : undefined}>{art ? <ArtIcon name={art} size={40} /> : <Icon size={22} aria-hidden />}</span>
     <span><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span>
     <ChevronRight size={18} className="rtl:rotate-180" aria-hidden />
   </button>;

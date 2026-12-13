@@ -23,6 +23,7 @@ import {
 import type { ReportKind } from '@dk/shared/types';
 
 import type { Words } from './types';
+import type { IconArt } from '@/lib/art';
 
 /**
  * One look per kind (ADR 0056 §2): the family colour, its soft tint, the lucide icon, the
@@ -278,4 +279,30 @@ export const ALL_GROUP_NAME: Words = { hi: 'सभी', hl: 'Sab', en: 'All' };
 /** The kinds of one group, for `GET /me/reports?kinds=`. */
 export function kindsOfGroup(group: KindGroup): readonly ReportKind[] {
   return KIND_GROUPS.find((g) => g.group === group)?.kinds ?? [];
+}
+
+/**
+ * The 3D picture for each kind of report (lib/art), shown wherever the kind is: its Today card,
+ * its row in Reports, its card in chat. Kinds with no picture yet keep their line drawing.
+ */
+export const KIND_ART: Partial<Record<ReportKind, IconArt>> = {
+  dsr_sales: 'daily-sales',
+  dsr_variation: 'stock-variation',
+  stock_check: 'tank-stock',
+  load_plan: 'next-tanker-plan',
+  tanker_density: 'tanker-density',
+  fuel_order: 'fuel-order',
+  credit_dod: 'credit-dod',
+  ledger_watch: 'other-ledger-entries',
+  calibration_claim: 'calibration-subsidy',
+  water_ingress: 'water-checks',
+  declaration_filed: 'declaration-filed',
+  mock_drill: 'mock-drill',
+  electrical_audit: 'electrical-audit',
+  paper_expiry: 'papers-running-out',
+  announcement: 'news-from-mdg',
+};
+
+export function kindArt(kind: ReportKind): IconArt | undefined {
+  return KIND_ART[kind];
 }

@@ -1,3 +1,5 @@
+import { sceneUrl, tabUrl } from '@/lib/art';
+
 /**
  * Kavach's own mark: the shield around a pump with a green tick. One picture everywhere Kavach (the
  * inspection checklist) is shown: the bottom bar, the Kavach page, its empty states, and the Kavach
@@ -7,7 +9,7 @@
 export function KavachMark({ size = 24, large = false, className }: { size?: number; large?: boolean; className?: string }) {
   return (
     <img
-      src={large ? '/artwork/mobile/kavach-mark.webp' : '/artwork/tabs/kavach.webp'}
+      src={large ? sceneUrl('kavach-mark') : tabUrl('kavach')}
       alt=""
       aria-hidden
       draggable={false}
