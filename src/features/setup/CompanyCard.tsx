@@ -1,7 +1,8 @@
 import { Check } from 'lucide-react';
 import * as React from 'react';
 
-import { Spinner } from '@/components/ui';
+import { OilCompanyMark } from '@/components/mobile/OilCompanyMark';
+import { Button, Spinner } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { pick as pickLang, useLang, useT } from '@/lib/i18n';
@@ -10,24 +11,29 @@ import { OIL_COMPANIES, OIL_COMPANY_NAMES, type OilCompanyId, type OutletSetupVi
 import { Alert, Block, CardBox, LinkButton, Note } from './CardParts';
 import { companyChangeable, companyLabel } from './cardView';
 import { useSaveSetupCompany } from './useOutletSetup';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileSetup.css';
 
 /**
  * The company card: which oil company the pump is with.
  *
  * It is the first thing asked, because the company decides which portal logins come
- * later. Three large buttons, one tap each: a tap saves, there is no Save button to
- * forget. Once chosen it shows the choice with a tick and "Change", which reopens
+ * later. Mobile lets the dealer select a company and confirm with Continue.
+ * The compact chat presentation saves on selection. Once chosen it shows the company
+ * with a tick and "Change", which reopens
  * the three, until the services start (after that the server refuses, and so does
  * the card). A manager sees the same read-only.
  */
 export function CompanyCard({ view }: { view: OutletSetupView }) {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileExperience();
   const save = useSaveSetupCompany();
   const questionId = React.useId();
   const saved = view.company;
   const open = companyChangeable(view.stage);
   const canChange = view.canEdit && open;
+  const [selection, setSelection] = React.useState<OilCompanyId | null>(null);
   const [editing, setEditing] = React.useState(false);
   const [lockedByServer, setLockedByServer] = React.useState(false);
 
@@ -48,12 +54,14 @@ export function CompanyCard({ view }: { view: OutletSetupView }) {
         <Block>
           <div className="flex items-center justify-between gap-2">
             <p className="flex min-w-0 items-center gap-1.5 break-words text-meta font-medium leading-snug">
+              {mobile ? <OilCompanyMark company={saved} className="company-choice__saved" /> : null}
               <Check width={14} strokeWidth={2.5} className="shrink-0 text-success" aria-hidden />
               {companyLabel(saved, lang)}
             </p>
             {canChange ? (
               <LinkButton
                 onClick={() => {
+                  setSelection(saved);
                   setLockedByServer(false);
                   save.reset();
                   setEditing(true);
@@ -93,13 +101,13 @@ export function CompanyCard({ view }: { view: OutletSetupView }) {
 
   return (
     <CardBox kind="company">
-      <p id={questionId} className="text-meta font-medium leading-snug">
+      <p id={questionId} className={mobile ? 'company-choice__heading' : 'text-meta font-medium leading-snug'}>
         {t('setup.companyQuestion')}
       </p>
-      <div role="group" aria-labelledby={questionId} className="flex flex-col gap-1.5">
+      <div role="group" aria-labelledby={questionId} className={mobile ? 'company-choice' : 'flex flex-col gap-1.5'}>
         {OIL_COMPANIES.map((company) => {
           const names = OIL_COMPANY_NAMES[company];
-          const chosen = company === saved;
+          const chosen = company === (mobile ? selection ?? saved : saved);
           return (
             <button
               key={company}
@@ -108,13 +116,15 @@ export function CompanyCard({ view }: { view: OutletSetupView }) {
               aria-pressed={chosen}
               aria-busy={picking === company}
               disabled={busy}
-              onClick={() => void pick(company)}
+              onClick={() => mobile ? setSelection(company) : void pick(company)}
               className={cn(
                 'flex min-h-14 w-full items-center justify-between gap-2 rounded-lg border-2 px-3 py-1.5 text-start text-wa-bubble-text active:bg-black/10 disabled:opacity-60',
+                mobile && 'company-choice__option',
                 chosen ? 'border-wa-accent bg-wa-row-active' : 'border-wa-divider bg-wa-in',
               )}
             >
-              <span className="min-w-0">
+              {mobile ? <OilCompanyMark company={company} className="company-choice__logo" /> : null}
+              <span className="min-w-0 flex-1">
                 <span className="block break-words text-body font-medium leading-snug">
                   {pickLang(lang, names.en, names.hi)}
                 </span>
@@ -129,11 +139,18 @@ export function CompanyCard({ view }: { view: OutletSetupView }) {
                   className="shrink-0 text-success"
                   aria-hidden
                 />
-              ) : null}
+              ) : mobile ? <span className="company-choice__radio" aria-hidden /> : null}
             </button>
           );
         })}
       </div>
+
+      {mobile ? (
+        <Button fullWidth size="lg" disabled={!(selection ?? saved) || busy || lockedByServer}
+          onClick={() => { const company = selection ?? saved; if (company) void pick(company); }}>
+          {t('register.step.next')}
+        </Button>
+      ) : null}
 
       {lockedByServer ? (
         <Alert>{t('setup.companyLocked')}</Alert>

@@ -1,3 +1,5 @@
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { FileUp, Images } from 'lucide-react';
 import { Camera, Check, CheckCheck, ChevronRight, Clock, FileText, Mic, Video } from 'lucide-react';
 import * as React from 'react';
 import { useInRouterContext } from 'react-router-dom';
@@ -244,6 +246,7 @@ function AskFooter({
   reason,
   onAnswer,
   onRetry,
+  mobile,
 }: {
   message: Message;
   /** The message as an attachment's address: how a letter on it is downloaded. */
@@ -252,6 +255,7 @@ function AskFooter({
   reason?: string;
   onAnswer?: (message: Message, how: AskAnswerHow) => void;
   onRetry?: () => void;
+  mobile: boolean;
 }) {
   const t = useT();
   if (phase === 'none') return null;
@@ -302,7 +306,7 @@ function AskFooter({
   }
 
   return (
-    <div className="mt-1.5 flex flex-col gap-1.5">
+    <div className={cn('mt-1.5 flex flex-col gap-1.5', mobile && 'mobile-document__actions')}>
       {sentBack}
       <button
         type="button"
@@ -323,6 +327,7 @@ function AskFooter({
         onClick={() => onAnswer?.(message, message.ask?.acceptsFile ? 'files' : 'gallery')}
         className="flex h-11 w-full items-center justify-center rounded-lg border border-wa-divider bg-wa-chip px-3 text-body font-medium text-wa-bubble-text active:bg-wa-row-active"
       >
+        {mobile ? message.ask?.acceptsFile ? <FileUp size={17} aria-hidden /> : <Images size={17} aria-hidden /> : null}
         {message.ask?.acceptsFile
           ? t('chat.askChooseFile')
           : t(detectPlatform() === 'ios' ? 'chat.askChoosePhotos' : 'chat.askChooseGallery')}
@@ -780,7 +785,8 @@ export const MessageBubble = React.memo(function MessageBubble({
           ) : null}
 
           {ask ? (
-            <div data-ask-ref={ask.ref} className="mb-1 rounded-md bg-wa-row-active px-2.5 py-2">
+            <div data-ask-ref={ask.ref} className={cn('mb-1 rounded-md bg-wa-row-active px-2.5 py-2', mobile && 'mobile-document__heading')}>
+              {mobile ? <SceneArt subject="pastel-document" /> : null}
               <p className="break-words text-meta font-medium leading-snug">
                 {ask.titleByLang ? sayIn(ask.titleByLang, lang) || ask.title : ask.title}
               </p>
@@ -883,7 +889,7 @@ export const MessageBubble = React.memo(function MessageBubble({
 
           {duOtpAck ? request(t('chat.duOtpTitle'), 'fuel-nozzle', <DuOtpAckBox />) : null}
 
-          {mockDrill ? request(t('chat.mockDrillTitle'), 'safety-kit', <MockDrillBox />) : null}
+          {mockDrill ? request(t('chat.mockDrillTitle'), 'pastel-drill', <MockDrillBox />) : null}
           {complaint ? (
             request(t('chat.complaintsTitle'), 'fuel-nozzle', <ComplaintBox complaintId={complaint.complaintId} messageId={message.id} />)
           ) : null}
@@ -901,10 +907,10 @@ export const MessageBubble = React.memo(function MessageBubble({
 
           {ask ? (() => {
             const actions = (
-              <AskFooter message={message} source={source} phase={askPhase} reason={askReason} onAnswer={onAskAnswer} onRetry={onAskRetry} />
+              <AskFooter mobile={mobile} message={message} source={source} phase={askPhase} reason={askReason} onAnswer={onAskAnswer} onRetry={onAskRetry} />
             );
             return askPhase === 'open' && isSignLetterAsk(message)
-              ? request(t('chat.mobile.signature'), 'paperwork', actions)
+              ? request(t('chat.mobile.signature'), 'pastel-document', actions)
               : actions;
           })() : null}
 

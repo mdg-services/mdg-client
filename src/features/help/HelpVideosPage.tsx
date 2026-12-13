@@ -57,7 +57,7 @@ export function HelpVideosPage() {
   // false for both, and a spinner waiting on a network that is not there never ends.
   const failed = !q.data && (q.isError || (q.status === 'pending' && q.fetchStatus === 'paused'));
 
-  const player = playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} onClose={closePlayer} /> : null;
+  const player = playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={playing.posterUrl ?? undefined} description={videoSummary(playing, lang)} onClose={closePlayer} /> : null;
   if (mobile) return (
     <MobileFeaturePage>
       <GuideLibraryIntro />

@@ -15,6 +15,7 @@ import { markAccountHere } from '@/features/auth/firstScreen';
 import { PasswordInput } from '@/features/auth/PasswordInput';
 import { requestSignIn, startSession } from '@/features/auth/signIn';
 import {
+  EnrollError,
   LIMITS,
   PASSWORD_LIMITS,
   SITE_TYPES,
@@ -34,11 +35,11 @@ import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import { useGoBack } from '@/lib/useGoBack';
 import { baseLangOf } from '@dk/shared/types';
 
-/** The card after sending, in each case (`register.success*` for a person's look first). */
-const SUCCESS_WORDS: Record<EnrollAccount, { badge: MessageKey; title: MessageKey; body: MessageKey }> = {
+type OpenAccount = Exclude<EnrollAccount, 'waiting'>;
+
+const SUCCESS_WORDS: Record<OpenAccount, { badge: MessageKey; title: MessageKey; body: MessageKey }> = {
   ready: { badge: 'register.readyBadge', title: 'register.readyTitle', body: 'register.readyBody' },
   existing: { badge: 'register.existingBadge', title: 'register.existingTitle', body: 'register.existingBody' },
-  waiting: { badge: 'register.successBadge', title: 'register.successTitle', body: 'register.successBody' },
 };
 
 interface FormValues {
@@ -62,13 +63,13 @@ interface FormValues {
  * app and sent to the same place the website sends it. That emails the MDG inbox
  * and hands the registration to our API, which answers where the dealer stands:
  *  - `ready`: the account is open, and this screen signs them in with the mobile
- *    and password just typed, straight into their chat. If that sign-in does not
+ *    and password just typed, to the setup entry on Today. If that sign-in does not
  *    go through, it says the account is ready and offers Sign in;
  *  - `existing`: this mobile already signs in to an account — a dealer MDG served
  *    before the app, or a second try. A code goes on WhatsApp at once and the
  *    account opens with the password just typed (`WelcomeBackCard`); a second
  *    pump is still the team's to add;
- *  - `waiting`: MDG's team looks first; a WhatsApp message says when it is ready.
+ * Account creation failures leave the form available to retry.
  */
 export function RegisterPage() {
   const t = useT();
@@ -78,9 +79,8 @@ export function RegisterPage() {
   const submissionIdFor = useSubmissionId();
   const [termsOpen, setTermsOpen] = React.useState(false);
   const [sentTo, setSentTo] = React.useState<{
-    email: string;
     mobile: string;
-    account: EnrollAccount;
+    account: OpenAccount;
   } | null>(null);
   // `existing` only: the password just chosen, held in memory for the WhatsApp code
   // step to give the account, and dropped when this screen goes.
@@ -234,8 +234,10 @@ export function RegisterPage() {
         ...(ref ? { ref } : {}),
       };
       const account = await submitEnrollment({ ...fields, submissionId: submissionIdFor(fields) });
+      // Older servers can return a successful intake without creating an account.
+      if (account === 'waiting') throw new EnrollError(502, 'Account creation did not complete');
       // The account is open: sign them in with what they just typed, so they land
-      // in their chat instead of on a second form. A sign-in that does not go
+      // on Today with the setup entry instead of a second form. A sign-in that does not go
       // through is not a failed registration — the card below offers Sign in.
       const session =
         account === 'ready'
@@ -253,7 +255,7 @@ export function RegisterPage() {
           return;
         }
         chosenPassword.current = account === 'existing' ? v.password : null;
-        setSentTo({ email: v.email, mobile: toMobile(v.mobile) ?? v.mobile, account });
+        setSentTo({ mobile: toMobile(v.mobile) ?? v.mobile, account });
         window.scrollTo({ top: 0 });
       };
 
@@ -334,20 +336,9 @@ export function RegisterPage() {
               <p className="mt-2 text-meta leading-relaxed text-text-muted">
                 {t(SUCCESS_WORDS[sentTo.account].body)}
               </p>
-              {sentTo.email ? (
-                <p className="mt-2 text-meta leading-relaxed text-text-muted">
-                  {t('register.successEmail', { email: sentTo.email })}
-                </p>
-              ) : null}
-              {sentTo.account === 'waiting' ? (
-                <Button size="lg" fullWidth className="mt-6" onClick={goBack}>
-                  {t('register.back')}
-                </Button>
-              ) : (
-                <Button size="lg" fullWidth className="mt-6" onClick={() => toSignIn(sentTo.mobile)}>
-                  {t('auth.signIn')}
-                </Button>
-              )}
+              <Button size="lg" fullWidth className="mt-6" onClick={() => toSignIn(sentTo.mobile)}>
+                {t('auth.signIn')}
+              </Button>
             </CardContent>
           </Card>
         ) : (
@@ -600,7 +591,7 @@ export function RegisterPage() {
 
                     {enroll.isError ? (
                       <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-meta text-danger">
-                        {t('register.failed')}
+                        {t(enroll.error instanceof EnrollError && enroll.error.status === 502 ? 'register.couldNotOpen' : 'register.failed')}
                       </p>
                     ) : null}
 

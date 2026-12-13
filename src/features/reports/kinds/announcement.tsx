@@ -1,3 +1,4 @@
+import { SceneArt } from '@/components/mobile/SceneArt';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { ExternalLink, Play } from 'lucide-react';
 import * as React from 'react';
@@ -170,6 +171,7 @@ function VideoButton({ videoId, title, lang }: { videoId: string; title: string;
         onClick={() => setPlaying(true)}
         className="relative block aspect-video w-full overflow-hidden rounded-xl bg-kind-news text-white active:opacity-90"
       >
+        <SceneArt subject="guide-cover" className="announcement-video__art" />
         <span className="absolute inset-0 flex flex-col items-center justify-center gap-2 p-3">
           <span className="flex h-14 w-14 items-center justify-center rounded-full bg-white text-kind-news-ink">
             <Play aria-hidden="true" className="h-7 w-7 fill-current" />
@@ -199,7 +201,7 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
   // the markup they always drew.
   const rtl = isRtl(lang);
   return (
-    <div data-kind="announcement" data-tone={tone} className="flex flex-col gap-4 p-4">
+    <div data-kind="announcement" data-tone={tone} className={mobile ? "mobile-announcement" : "flex flex-col gap-4 p-4"}>
       <article
         aria-label={sayWords(W.letterAria, lang)}
         data-testid="announcement-letter"
@@ -211,7 +213,7 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
         <div className={`flex flex-col gap-3 px-4 pb-5 ${mobile ? 'pt-4' : 'pt-1'}`}>
           <p
             data-testid="announcement-tone"
-            className={`flex items-center gap-2 ${mobile ? 'justify-start text-start' : 'justify-center text-center'} text-subheading uppercase tracking-wide text-kind-news-ink ${leading(lang)}`}
+            className={`flex items-center gap-2 ${mobile ? 'justify-start text-start' : 'justify-center text-center'} text-subheading text-kind-news-ink ${leading(lang)}`}
           >
             <span>{sayWords(TONE_WORD[tone], lang)}</span>
           </p>

@@ -1,3 +1,4 @@
+import type { SceneSubject } from '@/components/mobile/SceneArt';
 
 import { formatDuration } from '@/lib/uploadAttachment';
 import type { Lang } from '@/store/lang';
@@ -21,6 +22,23 @@ import { DEALER_LANGUAGES, sayIn } from '@dk/shared/types';
  */
 export function playableVideos(list: GuideVideoListItem[] | undefined): GuideVideoListItem[] {
   return (list ?? []).filter((v) => v.available);
+}
+
+const guideScenes: Partial<Record<string, SceneSubject>> = {
+  'dsr-report': 'fuel-nozzle',
+  'credit-dod-monitoring': 'pastel-credit',
+  'load-planner': 'pastel-order',
+  'stock-check': 'pastel-stock',
+  'water-ingress-testing': 'pastel-water',
+  'ro-supply-status': 'pastel-supply',
+  'mock-drill': 'pastel-drill',
+  'tt-density': 'pastel-density',
+  'washroom-declaration': 'pastel-document',
+  'inspection-reports': 'safety-kit',
+};
+
+export function guideArtwork(service: GuideVideoListItem['service']): SceneSubject {
+  return (service && guideScenes[service]) || 'guide-cover';
 }
 
 /** The video's own words follow the dealer's language; the voice in it is Hindi either way. */

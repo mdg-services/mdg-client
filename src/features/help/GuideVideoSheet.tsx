@@ -49,11 +49,15 @@ export function GuideVideoSheet({
   id,
   title,
   startSec = 0,
+  poster,
+  description,
   onClose,
 }: {
   id: string;
   title: string;
   startSec?: number;
+  poster?: string;
+  description?: string;
   onClose: () => void;
 }) {
   const t = useT();
@@ -62,6 +66,7 @@ export function GuideVideoSheet({
   // Back, Escape, focus in and out, and a locked page behind it.
   const panelRef = useDialog(onClose);
   const videoRef = React.useRef<HTMLVideoElement>(null);
+  const [portraitUrl, setPortraitUrl] = React.useState<string | null>(null);
   const [phase, setPhase] = React.useState<Phase>({ kind: 'loading' });
   /** The chapter the film is in, for the chip that is lit. */
   const [activeChapter, setActiveChapter] = React.useState(0);
@@ -147,7 +152,8 @@ export function GuideVideoSheet({
         {mobile ? null : <p className="min-w-0 flex-1 truncate pe-4 text-body">{title}</p>}
       </div>
 
-      <div className={cn("relative min-h-0", mobile ? "mobile-guide-player__frame" : "flex-1")}>
+      <div className={cn("relative min-h-0", mobile ? "mobile-guide-player__frame" : "flex-1")}
+        data-portrait={mobile && phase.kind === 'ready' && portraitUrl === phase.url}>
         {phase.kind === 'ready' ? (
           <video
             // A new link is a new element, so the phone starts it cleanly.
@@ -155,6 +161,7 @@ export function GuideVideoSheet({
             ref={videoRef}
             data-testid="guide-video"
             src={playableSrc(phase.url, phase.startSec)}
+            poster={poster}
             controls
             autoPlay
             playsInline
@@ -165,6 +172,10 @@ export function GuideVideoSheet({
             // controls follow the element's own direction, not the page's.
             dir="ltr"
             aria-label={title}
+            onLoadedMetadata={(event) => {
+              const video = event.currentTarget;
+              setPortraitUrl(video.videoHeight > video.videoWidth ? phase.url : null);
+            }}
             onError={onVideoError}
             onTimeUpdate={onTimeUpdate}
             onSeeking={watch.onSeeking}
@@ -173,6 +184,7 @@ export function GuideVideoSheet({
             className="absolute inset-0 h-full w-full object-contain"
           />
         ) : null}
+        {phase.kind === 'loading' && poster ? <img src={poster} alt="" className="mobile-guide-player__poster" /> : null}
         {phase.kind === 'loading' ? (
           <span className="absolute inset-0 flex items-center justify-center text-white/80">
             <Spinner size={24} />
@@ -194,6 +206,7 @@ export function GuideVideoSheet({
         <>
           <h2 className="mobile-guide-player__title">{title}</h2>
           {phase.kind === 'ready' ? <p className="mobile-guide-player__duration">{durationLabel(phase.durationMs)}</p> : null}
+          {description ? <p className="mobile-guide-player__description">{description}</p> : null}
           {chapters.length > 1 ? <>
             <h3 className="mobile-guide-player__chapter-title">{t('help.mobile.chapters')}</h3>
             <ol className="mobile-guide-player__chapters" data-testid="guide-video-chapters">

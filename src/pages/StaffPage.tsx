@@ -14,6 +14,10 @@ import * as React from 'react';
 
 
 
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { OilCompanyMark } from '@/components/mobile/OilCompanyMark';
+import { companyLabel } from '@/features/setup/cardView';
+import { useOutletSetup } from '@/features/setup/useOutletSetup';
 import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { PhotoViewer } from '@/components/PhotoViewer';
@@ -33,7 +37,7 @@ import {
 import { useStaffBatches, useStaffDraft } from '@/hooks/api/useStaffDraft';
 import { useStaffDraftSync } from '@/hooks/api/useStaffDraftSync';
 import { cn } from '@/lib/cn';
-import { useT } from '@/lib/i18n';
+import { useLang, useT } from '@/lib/i18n';
 import { fmtPoints } from '@/lib/staff';
 import { useAuthStore } from '@/store/auth';
 import { useStaffDraftStore } from '@/store/staffDraft';
@@ -112,7 +116,7 @@ function LeaderboardRow({
         onLeaveToday && 'bg-surface-2/50',
       )}
     >
-      <Avatar name={employee.name} size={44} />
+      {mobile ? <SceneArt subject="warrior-avatar" className="mobile-staff__avatar" /> : <Avatar name={employee.name} size={44} />}
       <div className="min-w-0 flex-1">
         <p className="truncate text-subheading text-text">
           {employee.name}
@@ -313,6 +317,8 @@ function PastSubmissions({ dealerId }: { dealerId: string | undefined }) {
 export function StaffPage() {
   const t = useT();
   const mobile = useMobileExperience();
+  const lang = useLang();
+  const company = useOutletSetup({ enabled: mobile }).data?.company;
   const openMyChat = useOpenMyChat();
   const toast = useToast();
   const user = useAuthStore((s) => s.user);
@@ -495,6 +501,7 @@ export function StaffPage() {
   if (mobile) return (
     <MobileFeaturePage>
       <FeatureIntro title={t('staff.title')} description={t('staff.mobile.intro')} art="forecourt-team" />
+      {company ? <div className="mobile-staff__company"><OilCompanyMark company={company} />{companyLabel(company, lang)}</div> : null}
       {body}
     </MobileFeaturePage>
   );

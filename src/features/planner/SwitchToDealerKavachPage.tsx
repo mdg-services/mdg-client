@@ -99,7 +99,7 @@ export function SwitchToDealerKavachPage() {
 
   const companyField = (<RadioCards
               legend={t('switch.company')}
-              options={SWITCH_COMPANIES.map((v) => ({ value: v, label: t(COMPANY_WORDS[v]) }))}
+              options={SWITCH_COMPANIES.map((v) => ({ value: v, label: t(COMPANY_WORDS[v]), ...(mobile ? { company: v } : {}) }))}
               value={oilCompany}
               error={errors.oilCompany?.message}
               register={register('oilCompany')}

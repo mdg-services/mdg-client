@@ -7,6 +7,7 @@ import { Navigate, useLocation, useNavigate } from 'react-router-dom';
 
 import { LANGUAGE_NAMES, LanguageSheet } from '@/components/LanguageSheet';
 import { PrivacyLink } from '@/components/PrivacyLink';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { Button, Card, CardContent, Input } from '@/components/ui';
 import { markAccountHere } from '@/features/auth/firstScreen';
 import { PasswordInput } from '@/features/auth/PasswordInput';
@@ -78,6 +79,7 @@ const SELECT_CLASS =
  */
 export function NewPumpRegisterPage() {
   const t = useT();
+  const mobile = useMobileExperience();
   const lang = useLang();
   const navigate = useNavigate();
   const location = useLocation();
@@ -379,7 +381,7 @@ export function NewPumpRegisterPage() {
 
                   <RadioCards
                     legend={t('newPump.company')}
-                    options={PLANNER_OIL_COMPANIES.map((v) => ({ value: v, label: t(`newPump.company.${v}`) }))}
+                    options={PLANNER_OIL_COMPANIES.map((v) => ({ value: v, label: t(`newPump.company.${v}`), ...(mobile && (v === 'iocl' || v === 'bpcl' || v === 'hpcl') ? { company: v } : {}) }))}
                     value={oilCompany}
                     error={errors.oilCompany?.message}
                     register={register('oilCompany')}

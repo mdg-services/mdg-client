@@ -1,4 +1,4 @@
-import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronRight, Droplet, FileText, Fuel, Landmark } from 'lucide-react';
+import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronRight, Droplet, FileText, Info, Fuel, Landmark } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
@@ -20,23 +20,36 @@ import './mobileOperational.css';
 const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
   dsr_sales: 'forecourt',
   dsr_variation: 'storage-tanks',
-  stock_check: 'storage-tanks',
-  credit_dod: 'ledger',
-  load_plan: 'tanker',
-  fuel_order: 'tanker',
-  tanker_density: 'fuel-nozzle',
-  tt_ack: 'paperwork',
-  water_ingress: 'water-check',
-  ro_supply: 'forecourt',
+  stock_check: 'pastel-stock',
+  credit_dod: 'pastel-credit',
+  load_plan: 'pastel-order',
+  fuel_order: 'pastel-tanker',
+  tanker_density: 'pastel-density',
+  tt_ack: 'pastel-receipt',
+  water_ingress: 'pastel-water',
+  ro_supply: 'pastel-supply',
   calibration_claim: 'fuel-stock',
   ledger_watch: 'ledger',
   du_otp: 'fuel-stock',
   declaration_filed: 'paperwork',
-  mock_drill: 'safety-kit',
+  mock_drill: 'pastel-drill',
   electrical_audit: 'safety-kit',
-  paper_expiry: 'paperwork',
-  announcement: 'service-office',
+  paper_expiry: 'pastel-document',
+  announcement: 'pastel-announcement',
 };
+
+const explanations = {
+  stock_check: 'report.enhance.stockIntro',
+  credit_dod: 'report.enhance.creditIntro',
+  load_plan: 'report.enhance.planIntro',
+  fuel_order: 'report.enhance.orderIntro',
+  tanker_density: 'report.enhance.densityIntro',
+  tt_ack: 'report.enhance.receiptIntro',
+  water_ingress: 'report.enhance.waterIntro',
+  ro_supply: 'report.enhance.supplyIntro',
+  mock_drill: 'report.enhance.drillIntro',
+  announcement: 'report.enhance.newsIntro',
+} as const;
 
 export function operationalKind(data: ReportData): boolean {
   return scenes[data.kind] !== undefined;
@@ -55,16 +68,17 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
   const t = useT();
   const lang = useLang();
   const subject = scenes[data.kind];
+  const intro = explanations[data.kind as keyof typeof explanations];
   const overviewStatus = data.kind === 'dsr_sales' && status === 'ok' ? 'info'
     : data.kind === 'stock_check' && data.fuels?.some((fuel) => fuel.tanks?.some(hasNoReading)) ? 'attention'
     : data.kind === 'ro_supply' && (data.read !== 'ok' || data.lastGoodIsOld) && status === 'ok' ? 'attention'
     : status;
   const detailText = data.kind === 'dsr_sales' ? t('report.overview.ledger') : t('report.quick.details');
   return (
-    <div className="operating-reader">
+    <div className="operating-reader" data-kind={data.kind}>
       <div className="operating-reader__hero" data-testid="report-title-band" style={{ '--report-visual': kindStyle(data.kind).soft } as CSSProperties}>
         {subject ? <SceneArt subject={subject} priority /> : null}
-        <h1 id={titleId}>{name}</h1>
+        <div className="operating-reader__hero-copy"><h1 id={titleId}>{name}</h1>{intro ? <p>{t(intro)}</p> : null}</div>
       </div>
       <div className="operating-reader__content">
         {when.length > 0 || overviewStatus !== 'info' || statusWord ? (
@@ -185,29 +199,38 @@ function StockOverview({ data }: { data: StockCheckData }) {
   return (
     <>
       {data.stale ? <p className="operating-reader__notice">{t('report.overview.oldReading')} {data.readingAt ? clockWords(data.readingAt, lang) : ''}</p> : null}
-      <ul className="operating-reader__tank-list">
-        {fuels.flatMap((fuel) => (fuel.tanks ?? []).map((tank) => {
-          const missing = hasNoReading(tank);
-          const capacity = tank.capacityL && tank.capacityL > 0 ? tank.capacityL : null;
-          const percentage = !missing && capacity !== null ? Math.round(tank.litres! / capacity * 100) : null;
-          return (
-            <li key={`${fuel.fuelKey}-${tank.tankNo}`} className="operating-reader__tank">
-              <span><Droplet size={18} aria-hidden /><span>{fuelName(fuel.fuelKey, lang)} · {t('report.overview.tank', { n: tank.tankNo })}</span>{missing ? <small>{t('report.overview.noReading')}</small> : <strong><bdi>{litres(tank.litres!)}</bdi></strong>}</span>
-              <span>
-                <span className="operating-reader__vessel" data-over={percentage !== null && percentage > 100} data-unknown={percentage === null}>
-                  {percentage !== null ? <><span className="operating-reader__vessel-fill" aria-hidden style={{ width: `${Math.max(0, Math.min(percentage, 100))}%` }} /><bdi>{percentage}%</bdi></> : <span aria-hidden>—</span>}
-                </span>
-                {capacity !== null ? <small>{t(tank.capacityEstimated ? 'report.overview.estimatedCapacity' : 'report.overview.capacity', { amount: litres(capacity) })}</small> : null}
-              </span>
-            </li>
-          );
-        }))}
-      </ul>
+      {fuels.map((fuel) => (
+        <section key={fuel.fuelKey} className="operating-reader__tank-group" data-fuel={fuel.fuelKey}>
+          <h2><Droplet size={17} aria-hidden /> <span>{fuelName(fuel.fuelKey, lang)}</span>{fuel.tanksRead > 0 ? <bdi>{litres(fuel.totalL)}</bdi> : null}</h2>
+          <ul className="operating-reader__tank-list">
+            {(fuel.tanks ?? []).map((tank) => {
+              const missing = hasNoReading(tank);
+              const capacity = tank.capacityL && tank.capacityL > 0 ? tank.capacityL : null;
+              const percentage = !missing && capacity !== null ? Math.round(tank.litres! / capacity * 100) : null;
+              return (
+                <li key={tank.tankNo} className="operating-reader__tank">
+                  <div>
+                    <h3>{t('report.overview.tank', { n: tank.tankNo })}</h3>
+                    {missing ? <strong className="operating-reader__tank-missing">{t('report.overview.noReading')}</strong> : <strong><bdi>{litres(tank.litres!)}</bdi></strong>}
+                    {capacity !== null ? <small>{t(tank.capacityEstimated ? 'report.overview.estimatedCapacity' : 'report.overview.capacity', { amount: litres(capacity) })}</small> : null}
+                  </div>
+                  <div className="operating-reader__tank-figure">
+                    <span className="operating-reader__vessel" data-over={percentage !== null && percentage > 100} data-unknown={percentage === null}>
+                      {percentage !== null ? <><span className="operating-reader__vessel-fill" aria-hidden style={{ inlineSize: `${Math.max(0, Math.min(percentage, 100))}%` }} /><bdi>{percentage}%</bdi></> : <span aria-hidden>—</span>}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ))}
+      {fuels.some((fuel) => fuel.tanks?.some(hasNoReading)) ? <p className="operating-reader__info"><Info size={18} aria-hidden />{t('report.enhance.gaugeNote')}</p> : null}
     </>
   );
 }
 
-const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR' });
+const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
 function CreditOverview({ snapshot }: { snapshot: CreditDodData }) {
   const t = useT();
@@ -221,10 +244,10 @@ function CreditOverview({ snapshot }: { snapshot: CreditDodData }) {
       {data.backdated ? <p className="operating-reader__notice">{t('report.overview.backdated')} {dayWords(data.asOf, lang)}</p> : null}
       {isLocked(data) ? <p className="operating-reader__notice">{t('report.overview.creditLocked')}</p> : null}
       <div className="operating-reader__metrics">
-        <div className="operating-reader__metric operating-reader__metric--wide" data-tone="sky"><Landmark size={21} aria-hidden /><p>{t('report.overview.creditLimit')}</p><strong><bdi>{rupees.format(limit.current)}</bdi></strong></div>
+        <div className="operating-reader__metric operating-reader__metric--wide operating-reader__credit-limit" data-tone="sky"><Landmark size={21} aria-hidden /><p>{t('report.overview.creditLimit')}</p><strong><bdi>{rupees.format(limit.current)}</bdi></strong></div>
         <div className="operating-reader__metric" data-tone="rose"><ArrowUpRight size={20} aria-hidden /><p>{t('report.overview.utilised')}</p><strong><bdi>{rupees.format(limit.availed)}</bdi></strong></div>
         <div className="operating-reader__metric" data-tone="mint"><ArrowDownRight size={20} aria-hidden /><p>{t('report.overview.available')}</p><strong><bdi>{rupees.format(limit.available)}</bdi></strong></div>
-        <div className="operating-reader__metric operating-reader__metric--wide" data-tone={overdue ? 'rose' : 'sand'}>
+        <div className="operating-reader__metric operating-reader__metric--wide operating-reader__deposit" data-tone={overdue ? 'rose' : 'sand'}>
           <CalendarDays size={21} aria-hidden /><p>{t(depositLabel)}</p><strong><bdi>{rupees.format(money.amount)}</bdi></strong>
           {money.date ? <small>{t(money.dateIsApprox ? 'report.overview.approxDeadline' : 'report.overview.deadline', { day: dayWords(money.date, lang) })}</small> : null}
           {verdict === 'overdue_lag' ? <small>{t('report.overview.portalLag')}</small> : null}

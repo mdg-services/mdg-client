@@ -4,9 +4,11 @@ import * as React from 'react';
 import { Spinner } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
-import { useBackToClose } from '@/lib/useBackToClose';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import { useDialog } from '@/lib/useDialog';
 
 import type { StagedFile } from './AttachmentPreview';
+import './mobileMedia.css';
 
 export interface MediaSendPreviewProps {
   /** The pictures about to go, in the order they will arrive. */
@@ -48,8 +50,9 @@ export function MediaSendPreview({
   onSend,
 }: MediaSendPreviewProps) {
   const t = useT();
+  const mobile = useMobileExperience();
   // The phone's Back button backs out of the preview, not out of the chat.
-  useBackToClose(onClose);
+  const panel = useDialog(onClose);
 
   const [caption, setCaption] = React.useState(initialCaption);
   const [activeId, setActiveId] = React.useState<string | undefined>(items[0]?.id);
@@ -85,11 +88,13 @@ export function MediaSendPreview({
 
   return (
     <div
+      ref={panel}
+      tabIndex={-1}
       role="dialog"
       aria-modal="true"
       aria-label={t('chat.imagePreview')}
       data-no-swipe
-      className="fixed inset-0 z-50 flex flex-col bg-wa-viewer text-white"
+      className={cn('fixed inset-0 z-50 flex flex-col bg-wa-viewer text-white', mobile && 'mobile-send-preview')}
     >
       <div className="safe-top flex shrink-0 items-center px-1 pb-1">
         <button
@@ -100,9 +105,10 @@ export function MediaSendPreview({
         >
           <X width={24} strokeWidth={2} />
         </button>
+        {mobile ? <div className="mobile-send-preview__title"><strong>{t('chat.imagePreview')}</strong><small>{active.file.name}</small></div> : null}
       </div>
 
-      <div className="relative flex min-h-0 flex-1 items-center justify-center px-2">
+      <div className={cn('relative flex min-h-0 flex-1 items-center justify-center px-2', mobile && 'mobile-send-preview__frame')}>
         <img
           src={active.previewUrl}
           alt={active.file.name}
@@ -153,13 +159,13 @@ export function MediaSendPreview({
         </div>
       ) : null}
 
-      <div className="safe-bottom flex shrink-0 items-end gap-2 px-3 pt-1">
+      <div className={cn('safe-bottom flex shrink-0 items-end gap-2 px-3 pt-1', mobile && 'mobile-send-preview__actions')}>
         <button
           type="button"
           aria-label={t('composer.addMore')}
           onClick={onAddMore}
           disabled={sending}
-          className={cn(roundButton, 'h-12 w-12 bg-white/15 disabled:opacity-40')}
+          className={cn(roundButton, 'h-12 w-12 bg-white/15 disabled:opacity-40', mobile && 'mobile-send-preview__add')}
         >
           <Plus width={24} strokeWidth={2} />
         </button>

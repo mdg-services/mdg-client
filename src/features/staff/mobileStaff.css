@@ -37,3 +37,7 @@
 .mobile-points__footer{background:#fff}
 @keyframes staff-points-in{from{transform:translateX(18px);opacity:.65}to{transform:translateX(0);opacity:1}}
 @media(prefers-reduced-motion:reduce){.mobile-points{animation:none}}
+
+.mobile-staff__avatar { width: 2.75rem; height: 2.75rem; flex: 0 0 2.75rem; border-radius: 50%; border: 1px solid #dbe5fa; background: #eaf0fc; object-fit: cover; }
+.mobile-staff__company { display: flex; align-items: center; gap: .55rem; padding: .42rem .65rem; border: 1px solid #e0e5f0; border-radius: .8rem; background: #fff; color: #263861; font-size: .82rem; font-weight: 720; }
+.mobile-staff__company img { width: 2.4rem; height: 2.4rem; object-fit: contain; }

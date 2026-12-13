@@ -156,7 +156,7 @@ describe('RegisterPage', () => {
     expect(within(sheet).queryByText(TERMS_HI[0]!)).not.toBeInTheDocument();
   });
 
-  it("posts the website's enrolment form, marked as from the app, and confirms", async () => {
+  it("posts the app enrolment form and keeps it editable if the account was not opened", async () => {
     fetchMock.mockResolvedValue(okResponse());
     const user = userEvent.setup();
     renderAt('/register');
@@ -165,15 +165,9 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
-    expect(await screen.findByText('You are registered.')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'The MDG team will check it, and a WhatsApp message will tell you when your account is ready. Then sign in with your mobile number and this same password.',
-      ),
-    ).toBeInTheDocument();
-    expect(
-      screen.getByText('A welcome email is on its way to ramesh@example.com.'),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('We could not open your account.');
+    expect(screen.getByLabelText('SAP code')).toHaveValue('41001234');
+    expect(screen.queryByText(/when your account is ready/)).not.toBeInTheDocument();
 
     expect(fetchMock).toHaveBeenCalledTimes(1);
     const [url, init] = fetchMock.mock.calls[0] as [string, RequestInit];
@@ -212,18 +206,13 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'भेजिए' }));
 
-    expect(await screen.findByText('रजिस्ट्रेशन हो गया।')).toBeInTheDocument();
-    expect(
-      screen.getByText(
-        'MDG टीम इसे देखेगी, और खाता तैयार होते ही WhatsApp पर संदेश आएगा। फिर अपने मोबाइल नंबर और इसी पासवर्ड से साइन इन करें।',
-      ),
-    ).toBeInTheDocument();
+    expect(await screen.findByRole('alert')).toHaveTextContent('आपका खाता नहीं खुल सका।');
     const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
     expect(body).toMatchObject({ ref: 'Ab3_x-9', lang: 'hi', consentWhatsApp: true });
   });
 
   it('leaves out a share code the endpoint would refuse', async () => {
-    fetchMock.mockResolvedValue(okResponse());
+    fetchMock.mockResolvedValueOnce(okResponse('ready')).mockRejectedValue(new TypeError('Sign-in connection unavailable'));
     const user = userEvent.setup();
     renderAt('/register?r=not%20a%20code!');
 
@@ -231,7 +220,7 @@ describe('RegisterPage', () => {
     await user.click(screen.getByRole('checkbox'));
     await user.click(screen.getByRole('button', { name: 'Submit' }));
 
-    await screen.findByText('You are registered.');
+    await screen.findByText('Your account is ready.');
     const body = JSON.parse((fetchMock.mock.calls[0] as [string, RequestInit])[1].body as string);
     expect(body).not.toHaveProperty('ref');
   });
@@ -393,7 +382,7 @@ describe('RegisterPage', () => {
       expect(JSON.parse(ask!.body as string)).toEqual({ identifier: '9876543210' });
     });
 
-    it.each(['waiting', 'existing'])(
+    it.each(['existing'])(
       'a registration that went through (%s) sends this phone to Sign in next time, not to a second form',
       async (account) => {
         fetchMock.mockResolvedValueOnce(okResponse(account));
@@ -465,13 +454,13 @@ describe('RegisterPage', () => {
       const spies = (['log', 'info', 'warn', 'error', 'debug'] as const).map((k) =>
         vi.spyOn(console, k).mockImplementation(() => {}),
       );
-      fetchMock.mockResolvedValue(okResponse());
+      fetchMock.mockResolvedValueOnce(okResponse('ready')).mockRejectedValue(new TypeError('Sign-in connection unavailable'));
       const user = userEvent.setup();
       const { queryClient } = renderAt('/register');
       await fillValidForm(user);
       await user.click(screen.getByRole('checkbox'));
       await user.click(screen.getByRole('button', { name: 'Submit' }));
-      await screen.findByText('You are registered.');
+      await screen.findByText('Your account is ready.');
       await waitFor(() => expect(queryClient.getMutationCache().getAll()).toHaveLength(0));
       expect(document.body.innerHTML).not.toContain(PASSWORD);
       for (const spy of spies) {
@@ -493,7 +482,7 @@ describe('RegisterPage', () => {
   it('a retry of the same form carries the same id, a corrected one a new id', async () => {
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
     fetchMock.mockRejectedValueOnce(new TypeError('Failed to fetch'));
-    fetchMock.mockResolvedValue(okResponse());
+    fetchMock.mockResolvedValueOnce(okResponse('ready')).mockRejectedValue(new TypeError('Sign-in connection unavailable'));
     const user = userEvent.setup();
     renderAt('/register');
     await fillValidForm(user);
@@ -509,9 +498,9 @@ describe('RegisterPage', () => {
     await user.clear(sap);
     await user.type(sap, '41009999');
     await user.click(screen.getByRole('button', { name: 'Submit' }));
-    await screen.findByText('You are registered.');
+    await screen.findByText('Your account is ready.');
 
-    const ids = fetchMock.mock.calls.map(
+    const ids = fetchMock.mock.calls.slice(0, 3).map(
       (c) => JSON.parse((c as [string, RequestInit])[1].body as string).submissionId as string,
     );
     expect(ids[0]).toBe(ids[1]);
@@ -519,7 +508,7 @@ describe('RegisterPage', () => {
   });
 
   it('takes a number typed in Hindi digits and refuses one that is not a mobile', async () => {
-    fetchMock.mockResolvedValue(okResponse());
+    fetchMock.mockResolvedValueOnce(okResponse('ready')).mockRejectedValue(new TypeError('Sign-in connection unavailable'));
     const user = userEvent.setup();
     renderAt('/register');
 
@@ -538,7 +527,7 @@ describe('RegisterPage', () => {
     await user.clear(mobile);
     await user.type(mobile, '+९१ ९४६७४ ६६९६३');
     await user.click(screen.getByRole('button', { name: 'Submit' }));
-    expect(await screen.findByText('You are registered.')).toBeInTheDocument();
+    expect(await screen.findByText('Your account is ready.')).toBeInTheDocument();
     const [, init] = fetchMock.mock.calls[0] as [string, RequestInit];
     expect(JSON.parse(init.body as string).mobile).toBe('9467466963');
   });

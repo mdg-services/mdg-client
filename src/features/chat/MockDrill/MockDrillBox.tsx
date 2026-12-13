@@ -9,12 +9,13 @@ import {
 } from '@/hooks/api/useMockDrill';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import type { MockDrillAnswer } from '@dk/shared/schemas';
 import type { MockDrillView } from '@dk/shared/types';
 
 import { BusyLine, Notice, PRIMARY_BUTTON, SECONDARY_BUTTON, TEXT_BUTTON } from '../DuOtpSteps';
 
-import { CollectingStep } from './MockDrillSteps';
+import { CollectingStep, STEP_TITLE_KEY } from './MockDrillSteps';
 import { canGoBack, filedDay, mockDrillErrorText, scenarioName, stepOf } from './mockDrillView';
 
 /** The words under the box while nothing is being asked: a line, or a returned report. */
@@ -41,6 +42,7 @@ function Quiet({ text }: { text: string }) {
  */
 export function MockDrillBox() {
   const t = useT();
+  const mobile = useMobileExperience();
   const q = useMockDrill();
   const view = q.data;
   const loadFailed = q.isError && !view;
@@ -79,6 +81,9 @@ export function MockDrillBox() {
   };
 
   const screen = view ? (view.active ? view.screen : 'off') : 'loading';
+  const steps = ['scenario', 'photos', 'when', 'review'] as const;
+  const step = view && (screen === 'start' || screen === 'collect') ? stepOf(view) : null;
+  const stepIndex = steps.findIndex((name) => name === step);
 
   return (
     <div
@@ -90,8 +95,11 @@ export function MockDrillBox() {
       onPointerDown={(e) => e.stopPropagation()}
       className="mt-1"
     >
-      <div className="rounded-md bg-wa-row-active px-2.5 py-2">
-        <div className="flex items-center justify-between gap-2">
+      <div className={cn('rounded-md bg-wa-row-active px-2.5 py-2', mobile && 'mobile-drill')}>
+        {mobile && stepIndex >= 0 ? <ol className="mobile-drill__steps" aria-label={t('chat.mockDrillTitle')}>
+          {steps.map((name, index) => <li key={name} aria-current={index === stepIndex ? 'step' : undefined} data-done={index < stepIndex}><span className="sr-only">{t(STEP_TITLE_KEY[name])}</span></li>)}
+        </ol> : null}
+        <div className={cn('flex items-center justify-between gap-2', mobile && screen !== 'loading' && 'sr-only')}>
           <p className="flex min-w-0 items-center gap-1.5 break-words text-meta font-medium leading-snug">
             <Siren width={14} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
             {t('chat.mockDrillTitle')}

@@ -409,6 +409,7 @@ export function MediaViewer({
       data-testid="media-viewer"
       tabIndex={-1}
       data-showing={showMobileChrome}
+      data-multiple={items.length > 1}
       className={cn("fixed inset-0 z-50 overflow-hidden", mobile && "mobile-media-viewer")}
     >
       <div ref={backdropRef} className="mobile-media-viewer__backdrop absolute inset-0 bg-wa-viewer" />
@@ -467,7 +468,7 @@ export function MediaViewer({
                 {viewerWhen(current.createdAt, lang, t)}
               </p>
             </div>
-            {onDownload ? (
+            {onDownload && !showMobileChrome ? (
               <button
                 type="button"
                 aria-label={t('chat.download')}
@@ -521,6 +522,13 @@ export function MediaViewer({
           </div>
         </div>
 
+        {showMobileChrome && items.length > 1 ? <>
+          <span className="mobile-media-viewer__position" aria-live="polite">{index + 1} / {items.length}</span>
+          <div className="mobile-media-viewer__arrows">
+            <button type="button" onClick={() => turn(-1)} disabled={index <= 0} aria-label={t('media.mobile.previous')}><ChevronLeft size={21} className="rtl:rotate-180" aria-hidden /></button>
+            <button type="button" onClick={() => turn(1)} disabled={index >= items.length - 1} aria-label={t('media.mobile.next')}><ChevronRight size={21} className="rtl:rotate-180" aria-hidden /></button>
+          </div>
+        </> : null}
         {showMobileChrome ? (
           <footer className="mobile-media-viewer__footer safe-bottom">
             {current.caption ? <button type="button" onClick={() => setCaptionOpen((value) => !value)} aria-expanded={captionOpen} className={cn("px-1 text-start text-meta", captionOpen ? "max-h-24 overflow-y-auto" : "line-clamp-1")}>{current.caption}</button> : null}
@@ -531,11 +539,7 @@ export function MediaViewer({
                 </button>
               ))}
             </div> : null}
-            <div className="mobile-media-viewer__actions">
-              <button type="button" onClick={() => turn(-1)} disabled={index <= 0} aria-label={t('media.mobile.previous')}><ChevronLeft size={19} className="rtl:rotate-180" aria-hidden /></button>
-              <span aria-live="polite">{index + 1} / {items.length}</span>
-              <button type="button" onClick={() => turn(1)} disabled={index >= items.length - 1} aria-label={t('media.mobile.next')}><ChevronRight size={19} className="rtl:rotate-180" aria-hidden /></button>
-            </div>
+            {onDownload ? <button type="button" className="mobile-media-viewer__save" onClick={() => onDownload(current.attachment, current.source)}><Download size={18} aria-hidden />{t('chat.download')}</button> : null}
           </footer>
         ) : null}
 

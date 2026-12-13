@@ -1,3 +1,4 @@
+import { Droplets, Truck, PackageCheck, FlaskConical } from 'lucide-react';
 import { BarChart3, CalendarDays, ChevronRight, ClipboardCheck, Clock, Coins, Gauge, MessageCircle, Wrench, X } from 'lucide-react';
 import { useState } from 'react';
 
@@ -22,7 +23,11 @@ const TYPES = [
   { ids: ['inspection-reports', 'hpcl-inspection-reports'], Icon: ClipboardCheck, tone: 'blue', description: 'services.mobile.inspection' },
   { ids: ['iras-shift-data'], Icon: BarChart3, tone: 'accent', description: 'services.mobile.iras' },
   { ids: ['credit-dod-monitoring'], Icon: Coins, tone: 'warning', description: 'services.mobile.credit' },
-  { ids: ['load-planner', 'tt-density'], Icon: Gauge, tone: 'success' },
+  { ids: ['load-planner'], Icon: Gauge, tone: 'success' },
+  { ids: ['tt-density'], Icon: FlaskConical, tone: 'success' },
+  { ids: ['water-ingress-testing'], Icon: Droplets, tone: 'blue' },
+  { ids: ['ro-supply-status'], Icon: Truck, tone: 'blue' },
+  { ids: ['tt-acknowledgement'], Icon: PackageCheck, tone: 'success' },
 ] as const;
 
 function appearance(id: string) {

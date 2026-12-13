@@ -2,24 +2,14 @@ import { ChevronRight, MessageCircle, Play } from 'lucide-react';
 import { useState } from 'react';
 
 import { FeatureIntro } from '@/components/mobile/MobileFeature';
-import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
+import { SceneArt } from '@/components/mobile/SceneArt';
 import { Button } from '@/components/ui';
 import { useLang, useT } from '@/lib/i18n';
 import type { GuideVideoListItem } from '@dk/shared/types';
 
-import { durationLabel, videoSummary, videoTitle } from './helpView';
+import { durationLabel, guideArtwork, videoSummary, videoTitle } from './helpView';
 import { NarrationLine } from './NarrationLine';
 import './mobileGuide.css';
-
-const GUIDE_SCENES: Record<string, SceneSubject> = {
-  'dsr-report': 'fuel-nozzle',
-  'credit-dod-monitoring': 'ledger',
-  'load-planner': 'tanker',
-  'stock-check': 'storage-tanks',
-  'water-ingress-testing': 'water-check',
-  'washroom-declaration': 'paperwork',
-  'inspection-reports': 'safety-kit',
-};
 
 export function MobileGuideCards({ videos, onPlay }: { videos: GuideVideoListItem[]; onPlay: (video: GuideVideoListItem) => void }) {
   const featured = videos.find((video) => video.id === 'app_tour') ?? videos[0];
@@ -39,8 +29,7 @@ function GuideCard({ video, featured, onPlay }: { video: GuideVideoListItem; fea
   const length = durationLabel(video.durationMs);
   const [failed, setFailed] = useState<string | null>(null);
   const poster = video.posterUrl && failed !== video.posterUrl ? video.posterUrl : null;
-  const fallback = video.service ? GUIDE_SCENES[video.service] : undefined;
-  const art = featured ? 'guide-cover' : fallback ?? 'learning-guides';
+  const art = guideArtwork(video.service);
   return (
     <button className="mobile-guides__card" type="button" data-featured={featured} onClick={onPlay} aria-label={t('help.play', { title })}>
       <span className="mobile-guides__cover">

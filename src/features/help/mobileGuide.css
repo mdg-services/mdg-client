@@ -29,3 +29,11 @@
 .mobile-guide-player__chapters small{font-size:.76rem;color:#435975;font-variant-numeric:tabular-nums}
 @keyframes mobile-guide-player-in{from{opacity:.7;transform:translateY(12px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.mobile-guide-player{animation:none}}
+
+.mobile-guide-player__poster { width: 100%; height: 100%; object-fit: cover; opacity: .65; }
+.mobile-guide-player__frame { background: #101b35; box-shadow: 0 7px 17px #13264421; }
+.mobile-guide-player__chapters { padding: .3rem; border: 1px solid #e0e7f6; border-radius: .8rem; background: #fff; }
+.mobile-guide-player__chapters li + li { border-block-start: 1px solid #edf0f7; }
+
+.mobile-guide-player__description { margin: .25rem .95rem .55rem; font-size: .88rem; color: #324865; line-height: 1.43; }
+.mobile-guide-player__frame[data-portrait=true] { width: min(calc(100% - 26px), 26dvh); aspect-ratio: 9/16; align-self: center; }
