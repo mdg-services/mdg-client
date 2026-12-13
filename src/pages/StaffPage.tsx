@@ -116,7 +116,7 @@ function LeaderboardRow({
         onLeaveToday && 'bg-surface-2/50',
       )}
     >
-      {mobile ? <SceneArt subject="warrior-avatar" className="mobile-staff__avatar" /> : <Avatar name={employee.name} size={44} />}
+      {mobile ? <SceneArt subject="warrior-avatar" className="mobile-staff__avatar" sizes="48px" /> : <Avatar name={employee.name} size={44} />}
       <div className="min-w-0 flex-1">
         <p className="truncate text-subheading text-text">
           {employee.name}

@@ -1,27 +1,84 @@
 /**
- * Every picture the app draws, as files the build fingerprints (`name-<hash>.webp` under /assets).
+ * Every picture the app draws, as files the build fingerprints (`name-<hash>.ext` under /assets).
  *
  * WHY THROUGH THE BUILD AND NOT /public: a file in /public keeps its name for ever, so it had to be
  * served "check with the server before using" (max-age=0), and a reopened app spent a round trip on
- * every icon and illustration before it could show it: 11 of them on Today, 0.1 to 0.4 s each on a
- * phone network. A fingerprinted file's name changes when its picture does, so it is served
- * "keep for a year, never ask again" (vercel.json, /assets): after the first visit every picture
- * comes from the phone itself. Small ones are inlined into the code by the build.
+ * every icon and illustration before it could show it. A fingerprinted file's name changes when its
+ * picture does, so it is served "keep for a year, never ask again" (vercel.json, /assets).
+ *
+ * TWO FORMATS. Each picture exists as AVIF (about half the bytes) and as WebP. Android's WebView
+ * and Chrome since version 85 and iPhones since iOS 16 draw AVIF; older phones get the WebP. Which
+ * one a phone can draw is checked once (`artFormatReady`, before the first screen) and remembered,
+ * so the screens use plain <img> and their layout is untouched. Made by scripts/encode-art.py.
+ *
+ * TWO SIZES where a picture is shown both large and small (`srcSet` + `sizes`): the phone picks
+ * the file its screen needs, so a 44 px avatar no longer downloads a 360 px picture.
  */
-const icons = import.meta.glob<string>('../assets/art/icons/*.webp', { eager: true, query: '?url', import: 'default' });
-// The same pictures at 104 px, for the places that show them at 34 px or less.
-const smallIcons = import.meta.glob<string>('../assets/art/icons/small/*.webp', { eager: true, query: '?url', import: 'default' });
-const scenes = import.meta.glob<string>('../assets/art/mobile/*.webp', { eager: true, query: '?url', import: 'default' });
-const tabs = import.meta.glob<string>('../assets/art/tabs/*.webp', { eager: true, query: '?url', import: 'default' });
+type Files = Record<string, string>;
+const files = {
+  icons: { webp: import.meta.glob<string>('../assets/art/icons/*.webp', { eager: true, query: '?url', import: 'default' }), avif: import.meta.glob<string>('../assets/art/icons/*.avif', { eager: true, query: '?url', import: 'default' }) },
+  iconsSmall: { webp: import.meta.glob<string>('../assets/art/icons/small/*.webp', { eager: true, query: '?url', import: 'default' }), avif: import.meta.glob<string>('../assets/art/icons/small/*.avif', { eager: true, query: '?url', import: 'default' }) },
+  scenes: { webp: import.meta.glob<string>('../assets/art/mobile/*.webp', { eager: true, query: '?url', import: 'default' }), avif: import.meta.glob<string>('../assets/art/mobile/*.avif', { eager: true, query: '?url', import: 'default' }) },
+  scenesSmall: { webp: import.meta.glob<string>('../assets/art/mobile/small/*.webp', { eager: true, query: '?url', import: 'default' }), avif: import.meta.glob<string>('../assets/art/mobile/small/*.avif', { eager: true, query: '?url', import: 'default' }) },
+  tabs: { webp: import.meta.glob<string>('../assets/art/tabs/*.webp', { eager: true, query: '?url', import: 'default' }), avif: import.meta.glob<string>('../assets/art/tabs/*.avif', { eager: true, query: '?url', import: 'default' }) },
+};
 
-function byName(files: Record<string, string>): Record<string, string> {
-  return Object.fromEntries(Object.entries(files).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, -'.webp'.length), url]));
+function byName(found: Files): Files {
+  return Object.fromEntries(Object.entries(found).map(([path, url]) => [path.slice(path.lastIndexOf('/') + 1, path.lastIndexOf('.')), url]));
+}
+type Set = { webp: Files; avif: Files };
+const sets = Object.fromEntries(Object.entries(files).map(([k, v]) => [k, { webp: byName(v.webp), avif: byName(v.avif) }])) as Record<keyof typeof files, Set>;
+
+/* ── Which format this phone draws ─────────────────────────────────────── */
+
+const SAVED = 'dk:art-avif';
+/** A 2x2 AVIF: if the phone can decode it, it can decode them all. */
+const PROBE = 'data:image/avif;base64,AAAAIGZ0eXBhdmlmAAAAAGF2aWZtaWYxbWlhZk1BMUIAAADrbWV0YQAAAAAAAAAhaGRscgAAAAAAAAAAcGljdAAAAAAAAAAAAAAAAAAAAAAOcGl0bQAAAAAAAQAAAB5pbG9jAAAAAEQAAAEAAQAAAAEAAAETAAAAJAAAAChpaW5mAAAAAAABAAAAGmluZmUCAAAAAAEAAGF2MDFDb2xvcgAAAABqaXBycAAAAEtpcGNvAAAAFGlzcGUAAAAAAAAAAgAAAAIAAAAQcGl4aQAAAAADCAgIAAAADGF2MUOBAAwAAAAAE2NvbHJuY2x4AAEADQAGgAAAABdpcG1hAAAAAAAAAAEAAQQBAoMEAAAALG1kYXQSAAoIGAA2iAhoNCAyFheHh4YhhJJJPkAAAJA+bMNYwo9hidA=';
+
+function saved(): boolean | null {
+  try {
+    const v = window.localStorage.getItem(SAVED);
+    return v === '1' ? true : v === '0' ? false : null;
+  } catch {
+    return null;
+  }
 }
 
-const ICONS = byName(icons);
-const SMALL_ICONS = byName(smallIcons);
-const SCENES = byName(scenes);
-const TABS = byName(tabs);
+let avif = typeof window === 'undefined' ? false : (saved() ?? false);
+let checked = typeof window === 'undefined' ? true : saved() !== null;
+
+/**
+ * Find out, once per phone, whether it draws AVIF. Answers at once from the remembered answer;
+ * the first time it decodes a 2x2 test picture (a few milliseconds), and gives up on AVIF if
+ * that takes longer than a quarter of a second.
+ */
+export function artFormatReady(): Promise<void> {
+  if (checked) return Promise.resolve();
+  return new Promise((resolve) => {
+    const done = (ok: boolean) => {
+      if (checked) return;
+      checked = true;
+      avif = ok;
+      try {
+        window.localStorage.setItem(SAVED, ok ? '1' : '0');
+      } catch {
+        // Storage off: ask again next time.
+      }
+      resolve();
+    };
+    const img = new Image();
+    img.onload = () => done(img.width === 2);
+    img.onerror = () => done(false);
+    window.setTimeout(() => done(false), 250);
+    img.src = PROBE;
+  });
+}
+
+function pick(set: Set, name: string): string {
+  return (avif ? set.avif[name] : undefined) ?? set.webp[name] ?? '';
+}
+
+/* ── Lookups ─────────────────────────────────────────────────────────── */
 
 /** The 3D pictures for services, tasks and settings, one per thing, used everywhere it shows. */
 export const ICON_ART = [
@@ -35,23 +92,27 @@ export const ICON_ART = [
 export type IconArt = (typeof ICON_ART)[number];
 
 export function iconUrl(name: IconArt): string {
-  return ICONS[name] ?? '';
+  return pick(sets.icons, name);
 }
 
-/**
- * Both sizes of one picture as a `srcset`, so the phone downloads the one its screen needs:
- * the 104 px file for a small icon on a 3x screen, the 176 px one for a large one.
- */
+/** Both sizes of one 3D picture as a `srcset` (104 px and 176 px wide). */
 export function iconSrcSet(name: IconArt): string {
-  const small = SMALL_ICONS[name];
-  const large = ICONS[name];
+  const small = pick(sets.iconsSmall, name);
+  const large = pick(sets.icons, name);
   return [small ? `${small} 104w` : '', large ? `${large} 176w` : ''].filter(Boolean).join(', ');
 }
 
 export function sceneUrl(name: string): string {
-  return SCENES[name] ?? '';
+  return pick(sets.scenes, name);
+}
+
+/** An illustration at 200 px and at full size (about 360 to 512 px) as a `srcset`. */
+export function sceneSrcSet(name: string): string {
+  const small = pick(sets.scenesSmall, name);
+  const large = pick(sets.scenes, name);
+  return small && large ? `${small} 200w, ${large} 512w` : '';
 }
 
 export function tabUrl(name: 'today' | 'chats' | 'reports' | 'kavach'): string {
-  return TABS[name] ?? '';
+  return pick(sets.tabs, name);
 }

@@ -97,7 +97,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
           <BrandMark size={34} />
           <p>{t('app.brand')}<small>MDG Services</small></p>
         </div>
-        <Link aria-label={t('settings.title')} to="/settings" className="mobile-today__profile"><SceneArt subject="warrior-avatar" priority /></Link>
+        <Link aria-label={t('settings.title')} to="/settings" className="mobile-today__profile"><SceneArt subject="warrior-avatar" priority sizes="48px" /></Link>
         <div className="mobile-today__greeting">
           <h1 data-testid="today-greeting">{greeting.title}<span aria-hidden> 👋</span></h1>
           <p data-testid="today-date-line">{greeting.line}</p>
@@ -353,7 +353,7 @@ function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileC
     <li className="mobile-today__tile" data-tone={tone} data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
       <button type="button" onClick={() => onOpen(item.report)}>
         <TileBackdrop slot={item.slot.id} />
-        {art ? <SceneArt subject={art} className="mobile-today__tile-art" /> : null}
+        {art ? <SceneArt subject={art} className="mobile-today__tile-art" sizes="72px" /> : null}
         <span className="mobile-today__tile-title"><ArtIcon name={kindArt(item.kind) ?? pic} size={26} />{name}</span>
         {tile.rows?.length ? <span className="mobile-today__tile-figures">{tile.rows.map((row, index) => (
           <span key={index}><small>{row.label}</small><bdi data-tile-value>{row.value}</bdi></span>

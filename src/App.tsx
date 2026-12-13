@@ -306,6 +306,24 @@ function MobileOwnerOnly({ children }: { children: React.ReactNode }) {
   return mobile && role !== 'dealer-owner' ? <Navigate to="/" replace /> : <>{children}</>;
 }
 
+/**
+ * Start the code of the screen the app is opening on, the moment the app starts, instead of
+ * one layer at a time (main code, then the signed-in frame, then the screen, each only once the
+ * one before has run). Measured on a first visit to Today over slow 4G, those layers alone
+ * took from 1.3 s to 3.6 s. Only for a saved sign-in, and only the frame and the one screen.
+ */
+export function warmStartScreen(path: string, planner: boolean): void {
+  void AppShell.preload();
+  const screen = path === '/' ? (planner ? PlannerHome : TodayPage)
+    : path === '/reports' ? ReportsPage
+    : path === '/kavach' ? KavachPage
+    : path === '/chat' ? ChatListPage
+    : path.startsWith('/chat/') ? ChatPage
+    : path === '/settings' ? SettingsPage
+    : null;
+  if (screen) void screen.preload();
+}
+
 export function App() {
   useMonitoringIdentity();
   // The panel has no Sign in and no Register: both addresses go to the chat, which

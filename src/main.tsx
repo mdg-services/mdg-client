@@ -3,14 +3,18 @@ import * as React from 'react';
 import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
-import { App } from './App';
+import { App, warmStartScreen } from './App';
 import { ToastProvider } from './components/ui';
 import { loadEmbedBridge } from './features/embed/loadEmbedBridge';
 import { isEmbedded } from './lib/embedMode';
 import { bootLang, installLangLoader, refreshEnabledLangs } from './lib/langSetup';
 import { initMonitoring } from './lib/monitoring';
 import { installPerfReport } from './lib/perfReport';
-import { persistOptions, queryClient } from './lib/queryPersist';
+import { hasSavedScreens, persistOptions, queryClient } from './lib/queryPersist';
+import { prefetchStartScreen } from './lib/startScreen';
+import { artFormatReady } from './lib/art';
+import { isPlannerUser } from './features/planner/isPlanner';
+import { useAuthStore } from './store/auth';
 import { clearRetiredStorage } from './lib/retiredStorage';
 import { installTouchGuards } from './lib/touchGuards';
 
@@ -49,8 +53,21 @@ if (isEmbedded()) {
 installLangLoader();
 void refreshEnabledLangs();
 
+// With a saved sign-in, the opening screen's code and data start downloading now, side by
+// side, instead of one after the other once the app has drawn itself (lib/startScreen).
+{
+  const { token, user } = useAuthStore.getState();
+  if (token && !isEmbedded()) {
+    warmStartScreen(window.location.pathname, isPlannerUser(user));
+    // With a saved copy of the screens (lib/queryPersist) the screen opens on that and refreshes
+    // only what is out of date; asking early again would only spend data.
+    if (!hasSavedScreens()) prefetchStartScreen(queryClient, window.location.pathname);
+  }
+}
+
 async function start(rootElement: HTMLElement): Promise<void> {
-  await bootLang();
+  // The words, and whether this phone draws the lighter AVIF pictures (lib/art), side by side.
+  await Promise.all([bootLang(), artFormatReady()]);
   ReactDOM.createRoot(rootElement).render(
   <React.StrictMode>
     {/* Opens on the screens saved last time and refreshes behind them (lib/queryPersist). */}

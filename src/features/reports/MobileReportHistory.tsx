@@ -67,7 +67,7 @@ export function MobileHistory({ selection, filters, onSelect, children }: {
             return (
               <li key={id} data-tone={tone}>
                 <button data-testid={`reports-chip-${id}`} type="button" aria-pressed={id === selection} onClick={() => onSelect(id)}>
-                  <SceneArt subject={image} />
+                  <SceneArt subject={image} sizes="64px" />
                   <span>{title}</span>
                   {id === selection ? <Check size={15} className="mobile-history__selected" aria-hidden /> : null}
                 </button>

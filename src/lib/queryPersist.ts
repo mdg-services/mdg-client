@@ -64,6 +64,15 @@ export const persistOptions: Omit<PersistQueryClientOptions, 'queryClient'> = {
   dehydrateOptions: { shouldDehydrateQuery: shouldSave },
 };
 
+/** Whether this phone holds a saved copy of the screens (any age: the restore decides if it is usable). */
+export function hasSavedScreens(): boolean {
+  try {
+    return storage().getItem(SAVED_SCREENS_KEY) !== null;
+  } catch {
+    return false;
+  }
+}
+
 /** Forget the saved screens, on sign-in and sign-out. */
 export function clearSavedScreens(): void {
   try {

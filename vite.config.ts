@@ -145,7 +145,15 @@ export default defineConfig({
           'data-vendor': ['@tanstack/react-query', 'zustand'],
           'form-vendor': ['react-hook-form', '@hookform/resolvers', 'zod'],
           'realtime-vendor': ['socket.io-client'],
+          // Every line icon in one cached file. Split by use, they came as about 60 files of
+          // 0.5 KB each, a request apiece, on the way to every first screen.
+          'icons-vendor': ['lucide-react'],
         },
+        // Fold pieces under 2 KB into the chunks that load with them: a screen came as dozens of
+        // sub-1 KB files, each a request of its own. Kept small on purpose: at 10 KB, Rollup moved
+        // 14 KB (compressed) into the first download, which Sign-in would pay for too; at 2 KB the
+        // first download grows by 1 KB.
+        experimentalMinChunkSize: 2_000,
       },
     },
   },
