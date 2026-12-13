@@ -2,6 +2,9 @@ import { ChevronRight, Construction, Fuel, Globe } from 'lucide-react';
 import * as React from 'react';
 import { Navigate, useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 
+import { MobileWelcome } from '@/features/auth/MobileEnrollment';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import { MobileIllustration } from '@/components/MobileIllustration';
 import { BrandMark } from '@/components/BrandMark';
 import { LANGUAGE_NAMES, LanguageSheet } from '@/components/LanguageSheet';
 import { plannerSignUpEnabled } from '@/features/planner/enabled';
@@ -22,6 +25,7 @@ import { useLang, useT } from '@/lib/i18n';
 export function WelcomePage() {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileExperience();
   const navigate = useNavigate();
   const { search } = useLocation();
   const [params] = useSearchParams();
@@ -38,6 +42,11 @@ export function WelcomePage() {
   // New Pump Guide's sign-up switched off: there is only one road.
   if (!plannerSignUpEnabled()) return <Navigate to={`/register${carried}`} replace />;
   if (params.get('for') === 'new-pump') return <Navigate to={`/register/new-pump${carried}`} replace />;
+
+  if (mobile) return <>
+    <MobileWelcome onRun={() => navigate(`/register${carried}`)} onPlan={() => navigate(`/register/new-pump${carried}`)} onSignIn={() => navigate('/login')} onLanguage={() => setLanguageOpen(true)} />
+    {languageOpen ? <LanguageSheet onClose={() => setLanguageOpen(false)} /> : null}
+  </>;
 
   return (
     <div className="min-h-full bg-bg px-4 pb-12 pt-4">

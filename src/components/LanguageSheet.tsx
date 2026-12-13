@@ -4,12 +4,15 @@ import * as React from 'react';
 import { LanguageOptions, LanguageSample } from '@/components/LanguageChoice';
 import { invalidateTodayFeed } from '@/hooks/api/useTodayFeed';
 import { api } from '@/lib/api';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useT } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
 import { useAuthStore } from '@/store/auth';
 import { switchLang } from '@/lib/langSetup';
 import { useLangStore, type Lang } from '@/store/lang';
 import { DEALER_LANGS, DEALER_LANGUAGES } from '@dk/shared/types';
+import './mobileLanguage.css';
 
 /**
  * Each language in its OWN script. A dealer who has ended up in a language they
@@ -63,6 +66,7 @@ export function useLanguageChoice(): { lang: Lang; choose: (next: Lang) => void 
 export function LanguageSheet({ onClose }: { onClose: () => void }) {
   const t = useT();
   const { lang, choose } = useLanguageChoice();
+  const mobile = useMobileExperience();
   // Back, Escape, focus in and out, and a locked page behind it.
   const panelRef = useDialog(onClose);
 
@@ -81,11 +85,9 @@ export function LanguageSheet({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label={t('profile.language')}
         tabIndex={-1}
-        className="relative mx-auto flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-2xl bg-wa-bar px-5 pb-4 shadow-lg outline-none safe-bottom animate-in"
+        className={`relative mx-auto flex max-h-[90dvh] w-full max-w-md flex-col overflow-y-auto rounded-t-2xl bg-wa-bar px-5 pb-4 shadow-lg outline-none safe-bottom animate-in${mobile ? ' mobile-language' : ''}`}
       >
-        <p className="pb-3 pt-5 text-subheading text-wa-bar-text">
-          {t('profile.language')}
-        </p>
+        {mobile ? <header className="mobile-language__hero"><SceneArt subject="learning-guides" /><h2>{t('profile.language')}</h2></header> : <p className="pb-3 pt-5 text-subheading text-wa-bar-text">{t('profile.language')}</p>}
         <LanguageOptions value={lang} onPick={choose} label={t('profile.language')} />
         <div className="mt-4">
           <LanguageSample lang={lang} />

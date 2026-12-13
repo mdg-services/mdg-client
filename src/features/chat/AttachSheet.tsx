@@ -1,9 +1,11 @@
-import { Camera, FileText, Image as ImageIcon } from 'lucide-react';
+import { Camera, FileText, Image as ImageIcon, X } from 'lucide-react';
 import * as React from 'react';
 
 import { useT, type MessageKey } from '@/lib/i18n';
 import { detectPlatform } from '@/lib/nativeBridge';
-import { useBackToClose } from '@/lib/useBackToClose';
+import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileChat.css';
 
 export type AttachChoice = 'document' | 'camera' | 'gallery';
 
@@ -38,13 +40,29 @@ export function AttachSheet({
   const t = useT();
   // An iPhone has no "gallery" — what it has is called Photos.
   const ios = detectPlatform() === 'ios';
-  // The phone's Back button closes the card, not the chat behind it.
-  useBackToClose(onClose);
+  const mobile = useMobileExperience();
+  const panel = useDialog(onClose, { lockScroll: false });
+
+  if (mobile) return (
+    <div className="mobile-attach__scrim" data-no-swipe>
+      <button type="button" aria-hidden tabIndex={-1} className="mobile-attach__backdrop" onClick={onClose} />
+      <div role="dialog" aria-modal="true" aria-label={t('composer.attach')} tabIndex={-1} ref={panel} className="mobile-attach__sheet safe-bottom">
+        <span className="mobile-attach__handle" aria-hidden />
+        <header><h2>{t('composer.attach')}</h2><button type="button" aria-label={t('common.dismiss')} onClick={onClose}><X size={20} aria-hidden /></button></header>
+        <div className="mobile-attach__choices">
+          {[CHOICES[1], CHOICES[2], CHOICES[0]].map(({ choice, labelKey, Icon }) => (
+            <button key={choice} type="button" data-choice={choice} onClick={() => onChoose(choice)}>
+              <Icon size={28} strokeWidth={1.75} aria-hidden />
+              {t(choice === 'gallery' && ios ? 'composer.attachPhotos' : labelKey)}
+            </button>
+          ))}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <div
-      role="dialog"
-      aria-label={t('composer.attach')}
       data-no-swipe
       className="fixed inset-0 z-50 flex flex-col justify-end"
     >
@@ -55,7 +73,7 @@ export function AttachSheet({
         className="absolute inset-0 cursor-default bg-wa-viewer opacity-25"
       />
       <div className="safe-bottom relative mx-auto w-full max-w-md px-3">
-        <div className="grid grid-cols-3 gap-y-4 rounded-2xl bg-wa-chip px-4 py-5 shadow-lg animate-in">
+        <div role="dialog" aria-modal="true" aria-label={t('composer.attach')} tabIndex={-1} ref={panel} className="dk-action-sheet grid grid-cols-3 gap-y-4 rounded-2xl bg-wa-chip px-4 py-5 shadow-lg animate-in">
           {CHOICES.map(({ choice, labelKey, tone, Icon }) => (
             <button
               key={choice}

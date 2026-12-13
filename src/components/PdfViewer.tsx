@@ -1,13 +1,14 @@
-import { Download, X, ZoomIn, ZoomOut } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, X, ZoomIn, ZoomOut } from 'lucide-react';
 import type { PDFDocumentProxy, PDFPageProxy } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
-import { Spinner } from '@/components/ui';
+import { Button, Spinner } from '@/components/ui';
 import { useT } from '@/lib/i18n';
 import { MAX_PDF_PAGES, openPdf, PDF_ZOOMS, pageRenderScale } from '@/lib/pdf';
-import { useBackToClose } from '@/lib/useBackToClose';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '../features/chat/mobileMedia.css';
 
 export interface PdfViewerProps {
   /** The file's name, shown at the top. */
@@ -40,8 +41,9 @@ type State =
  */
 export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
   const t = useT();
-  useBackToClose(onClose);
-  useScrollLock();
+  const panel = useDialog(onClose);
+  const mobile = useMobileExperience();
+  const [pageNumber, setPageNumber] = React.useState(1);
   const [state, setState] = React.useState<State>({ status: 'loading' });
   const [attempt, setAttempt] = React.useState(0);
   const [zoomIdx, setZoomIdx] = React.useState(0);
@@ -79,22 +81,31 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
   const pageWidth = Math.max(120, (width - 32) * zoom);
   const pages = state.status === 'ready' ? Math.min(state.doc.numPages, MAX_PDF_PAGES) : 0;
   const cut = state.status === 'ready' && state.doc.numPages > MAX_PDF_PAGES;
+  const activePage = Math.min(pageNumber, Math.max(pages, 1));
+  const numbers = mobile ? [activePage] : Array.from({ length: pages }, (_, index) => index + 1);
+  const turn = (next: number) => {
+    setPageNumber(next);
+    if (scrollRef.current) scrollRef.current.scrollTop = 0;
+  };
 
   return createPortal(
     <div
       role="dialog"
+      aria-modal="true"
       aria-label={title}
+      tabIndex={-1}
+      ref={panel}
       data-no-swipe
-      className="fixed inset-0 z-50 flex flex-col bg-neutral-800 text-white"
+      className={`fixed inset-0 z-50 flex flex-col ${mobile ? "mobile-pdf" : "bg-neutral-800 text-white"}`}
     >
-      <div className="safe-top flex shrink-0 items-center gap-2 bg-neutral-900 px-2 py-2">
+      <div className={`safe-top flex shrink-0 items-center gap-2 px-2 py-2 ${mobile ? "mobile-pdf__header" : "bg-neutral-900"}`}>
         <button
           type="button"
           aria-label={t('common.cancel')}
           onClick={onClose}
           className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full active:bg-white/15"
         >
-          <X width={22} strokeWidth={2} />
+          {mobile ? <ArrowLeft size={22} className="rtl:rotate-180" aria-hidden /> : <X width={22} strokeWidth={2} aria-hidden />}
         </button>
         <div className="min-w-0 flex-1">
           <p className="truncate text-body font-medium">{title}</p>
@@ -104,7 +115,7 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
             </p>
           ) : null}
         </div>
-        {onSave ? (
+        {onSave && !mobile ? (
           <button
             type="button"
             onClick={onSave}
@@ -122,7 +133,7 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
         // screen opens at its left edge, as in a left-to-right app. (The words of the loading
         // and failed states keep the page's own direction.)
         dir={state.status === 'ready' ? 'ltr' : undefined}
-        className="min-h-0 flex-1 overflow-auto overscroll-contain"
+        className={`min-h-0 flex-1 overflow-auto overscroll-contain ${mobile ? "mobile-pdf__viewport" : ""}`}
       >
         {state.status === 'loading' ? (
           <div role="status" className="flex h-full flex-col items-center justify-center gap-3">
@@ -155,13 +166,13 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
           </div>
         ) : (
           <div className="flex w-max min-w-full flex-col items-center gap-3 px-4 py-4">
-            {Array.from({ length: pages }, (_, i) => (
+            {numbers.map((number) => (
               <PdfPage
-                key={i + 1}
+                key={number}
                 doc={state.doc}
-                pageNumber={i + 1}
+                pageNumber={number}
                 cssWidth={pageWidth}
-                label={t('pdf.pageN', { n: i + 1 })}
+                label={t('pdf.pageN', { n: number })}
                 root={scrollRef}
                 enqueue={enqueue}
               />
@@ -175,7 +186,19 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
         )}
       </div>
 
-      {state.status === 'ready' ? (
+      {mobile && state.status === 'ready' ? (
+        <footer className="mobile-pdf__footer safe-bottom">
+          <div className="mobile-pdf__pager">
+            <button type="button" disabled={activePage <= 1} onClick={() => turn(activePage - 1)} aria-label={t('media.mobile.previous')}><ChevronLeft size={20} className="rtl:rotate-180" aria-hidden /></button>
+            <span aria-live="polite">{activePage} / {pages}</span>
+            <button type="button" disabled={activePage >= pages} onClick={() => turn(activePage + 1)} aria-label={t('media.mobile.next')}><ChevronRight size={20} className="rtl:rotate-180" aria-hidden /></button>
+            <button type="button" disabled={zoomIdx <= 0} onClick={() => setZoomIdx(zoomIdx - 1)} aria-label={t('pdf.zoomOut')}><ZoomOut size={18} aria-hidden /></button>
+            <button type="button" disabled={zoomIdx >= PDF_ZOOMS.length - 1} onClick={() => setZoomIdx(zoomIdx + 1)} aria-label={t('pdf.zoomIn')}><ZoomIn size={18} aria-hidden /></button>
+          </div>
+          {onSave ? <Button size="lg" fullWidth onClick={onSave} leftIcon={<Download size={18} aria-hidden />}>{t('pdf.save')}</Button> : null}
+        </footer>
+      ) : null}
+      {!mobile && state.status === 'ready' ? (
         <div className="safe-bottom pointer-events-none absolute bottom-4 end-4 flex flex-col gap-2">
           <button
             type="button"

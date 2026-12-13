@@ -1,8 +1,9 @@
-import { ArrowDown, ArrowLeft, ArrowUp, Copy, Download, Info, Reply, X } from 'lucide-react';
+import { ArrowDown, ArrowLeft, ArrowUp, Copy, Download, Info, Reply, Search, X } from 'lucide-react';
 import * as React from 'react';
 
 import { AppBarIconButton } from '@/components/AppBar';
 import { cn } from '@/lib/cn';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useT } from '@/lib/i18n';
 
 /**
@@ -58,6 +59,40 @@ export function ChatSearchBar({
   React.useEffect(() => {
     inputRef.current?.focus();
   }, []);
+  const mobile = useMobileExperience();
+  if (mobile) return (
+    <div className="mobile-search" role="search">
+      <div className="mobile-search__field">
+        <AppBarIconButton label={t('common.back')} onClick={onClose} icon={<ArrowLeft size={21} className="rtl:rotate-180" aria-hidden />} />
+        <label>
+          <Search size={18} aria-hidden />
+          <input
+            ref={inputRef}
+            type="search"
+            enterKeyHint="search"
+            placeholder={t('chat.searchPlaceholder')}
+            aria-label={t('chat.searchPlaceholder')}
+            value={value}
+            onChange={(event) => onChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key !== 'Enter') return;
+              event.preventDefault();
+              if (canOlder) onOlder();
+            }}
+          />
+        </label>
+        {value ? <AppBarIconButton label={t('chat.searchClear')} onClick={() => onChange('')} icon={<X size={19} aria-hidden />} /> : null}
+      </div>
+      {status ? (
+        <div className="mobile-search__status">
+          <span role="status"><bdi>{status}</bdi></span>
+          {onRetry && statusTone === 'error' ? <button type="button" className="min-h-11 px-2 font-semibold text-danger" onClick={onRetry}>{t('common.retry')}</button> : null}
+          <AppBarIconButton label={t('chat.searchOlder')} onClick={onOlder} disabled={!canOlder} icon={<ArrowUp size={20} aria-hidden />} />
+          <AppBarIconButton label={t('chat.searchNewer')} onClick={onNewer} disabled={!canNewer} icon={<ArrowDown size={20} aria-hidden />} />
+        </div>
+      ) : null}
+    </div>
+  );
   return (
     <BarFrame>
       <AppBarIconButton

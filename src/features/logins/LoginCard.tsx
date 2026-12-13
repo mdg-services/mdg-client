@@ -14,7 +14,7 @@ import { PasswordValue } from './PasswordValue';
 import type { LoginRow } from './types';
 
 /** What the chip beside a login's name says. */
-function StatusChip({ row }: { row: LoginRow }) {
+export function StatusChip({ row }: { row: LoginRow }) {
   const t = useT();
   if (row.status === 'saved') {
     return (

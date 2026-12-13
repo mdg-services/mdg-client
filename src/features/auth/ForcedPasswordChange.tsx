@@ -4,6 +4,9 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { FeatureIntro } from '@/components/mobile/MobileFeature';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { BrandMark } from '@/components/BrandMark';
 import { Button, Card, CardContent, useToast } from '@/components/ui';
 import { ApiError, api, apiFetch } from '@/lib/api';
@@ -12,6 +15,7 @@ import { useAuthStore } from '@/store/auth';
 import type { User } from '@dk/shared/types';
 
 import { PasswordInput } from './PasswordInput';
+import './mobileRecovery.css';
 
 type FormValues = { currentPassword: string; newPassword: string; confirmPassword: string };
 
@@ -43,6 +47,7 @@ function changeErrorKey(err: unknown): MessageKey {
  */
 export function ForcedPasswordChange() {
   const t = useT();
+  const mobile = useMobileExperience();
   const toast = useToast();
   const qc = useQueryClient();
   const setUser = useAuthStore((s) => s.setUser);
@@ -122,15 +127,21 @@ export function ForcedPasswordChange() {
   }, [isSuccess, resetChange]);
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-bg px-4 py-12">
+    <div className={mobile ? "mobile-recovery-forced" : "flex min-h-full items-center justify-center bg-bg px-4 py-12"}>
       <div className="w-full max-w-sm">
-        <div className="mb-6 flex flex-col items-center gap-1 text-center">
+        {mobile ? (
+          <div className="mb-4">
+            <BrandMark size={32} className="text-text" />
+            <SceneArt subject="account-lock" className="mobile-recovery-forced__art" priority />
+            <FeatureIntro title={t('auth.forcedTitle')} description={t('auth.forcedIntro')} />
+          </div>
+        ) : <div className="mb-6 flex flex-col items-center gap-1 text-center">
           <BrandMark size={48} className="text-text" />
           <h1 className="mt-3 text-title text-text">
             {t('auth.forcedTitle')}
           </h1>
           <p className="text-meta leading-relaxed text-text-muted">{t('auth.forcedIntro')}</p>
-        </div>
+        </div>}
         <Card>
           <CardContent>
             <form
@@ -176,6 +187,7 @@ export function ForcedPasswordChange() {
                 </p>
               ) : null}
 
+              {mobile ? <p className="feature-notice">{t('profile.min8')}</p> : null}
               <Button type="submit" size="lg" fullWidth loading={change.isPending}>
                 {t('auth.forcedSave')}
               </Button>

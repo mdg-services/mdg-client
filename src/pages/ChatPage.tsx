@@ -53,6 +53,7 @@ import { useGoBack } from '@/lib/useGoBack';
 import { usePageVisible } from '@/lib/usePageVisible';
 import { useAuthStore } from '@/store/auth';
 import type { Message } from '@dk/shared/types';
+import '@/features/chat/mobileChat.css';
 
 export function ChatPage() {
   const toast = useToast();
@@ -582,7 +583,7 @@ export function ChatPage() {
       threadId={conversationId}
       send={sendDropped}
       disabled={!conversationId}
-      className="flex min-h-0 flex-1 flex-col"
+      className={`flex min-h-0 flex-1 flex-col${mobile ? ' mobile-thread' : ''}`}
     >
       {selecting ? (
         <ChatSelectionBar
@@ -666,6 +667,7 @@ export function ChatPage() {
       <SetupStrip disabled={isGroup || planner} hidden={selecting || searching || hasSetupCard} />
 
       <MessageList
+        mobile={mobile}
         key={conversationId}
         messages={messages}
         currentUserId={userId ?? ''}
@@ -700,6 +702,8 @@ export function ChatPage() {
       />
 
       <Composer
+        mobile={mobile}
+        roomName={title}
         ref={composerRef}
         // One composer per thread. Without the key the same instance survives a
         // switch between chats — a push for the group chat opening while the

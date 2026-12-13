@@ -8,6 +8,7 @@ import { PdfViewer } from '@/components/PdfViewer';
 import { Button, EmptyState } from '@/components/ui';
 import { KavachDetailSheet } from '@/features/kavach/KavachDetailSheet';
 import { KavachRow } from '@/features/kavach/KavachRow';
+import { MobileKavach, MobileKavachHeader } from '@/features/kavach/MobileKavach';
 import { KavachSummary } from '@/features/kavach/KavachSummary';
 import { sectionsOf, titleOf, type KavachSections } from '@/features/kavach/kavachView';
 import { rowKey, useKavachActions } from '@/features/kavach/useKavachActions';
@@ -114,6 +115,7 @@ export function KavachPage() {
 
   const row = (item: KavachDealerItem, section: keyof KavachSections) => (
     <KavachRow
+      mobile={mobile}
       key={rowKey(item) + section}
       item={item}
       section={section}
@@ -156,6 +158,8 @@ export function KavachPage() {
         }
       />
     );
+  } else if (mobile) {
+    body = <MobileKavach view={view} sections={sections} owner={isOwner} drawRow={row} />;
   } else {
     const { now, week, others, data, waiting, done, upcoming, events } = sections;
     const upcomingShown = upcomingAll ? upcoming : upcoming.slice(0, UPCOMING_LIMIT);
@@ -279,14 +283,15 @@ export function KavachPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col" data-testid="kavach-page">
-      <AppBar
+    <div className={cn("flex min-h-full flex-1 flex-col", mobile && "mobile-kavach")} data-testid="kavach-page">
+      {mobile ? <MobileKavachHeader /> : <AppBar
         variant="home"
+        titleAsHeading
         title={t('kavach.title')}
         actions={<OutletChip onOpen={() => setOutletsOpen(true)} />}
         menu={menu}
-      />
-      {outletsOpen ? <OutletSheet onClose={closeOutlets} /> : null}
+      />}
+      {!mobile && outletsOpen ? <OutletSheet onClose={closeOutlets} /> : null}
 
       {(!online || q.isError) && view ? (
         <p
@@ -299,7 +304,7 @@ export function KavachPage() {
         </p>
       ) : null}
 
-      <div className="flex flex-1 flex-col gap-6 px-4 pb-10 pt-4">{body}</div>
+      <div className={mobile ? "mobile-kavach__body" : "flex flex-1 flex-col gap-6 px-4 pb-10 pt-4"}>{body}</div>
 
       {/* The pickers: the camera goes straight to the back lens; the other takes a photo or, where the point allows, a PDF. */}
       <input

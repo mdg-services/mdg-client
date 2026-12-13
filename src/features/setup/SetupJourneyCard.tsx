@@ -1,4 +1,9 @@
 import * as React from 'react';
+import { Check, Circle, Clock, LockKeyhole } from 'lucide-react';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { GuideFeature } from '@/features/help/GuideFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileSetup.css';
 import { createPortal } from 'react-dom';
 
 import { CardFoot, CardFrame, RowShell, VideoRow, type MarkKind } from '@/features/flowCard/CardParts';
@@ -58,8 +63,9 @@ export function SetupJourneyCard({
 }) {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileExperience();
   const titleId = React.useId();
-  const videos = useGuideVideos();
+  const videos = useGuideVideos(mobile);
   const video = videos.data?.find((v) => v.id === SETUP_VIDEO_ID && v.available) ?? null;
   const [playing, setPlaying] = React.useState(false);
 
@@ -86,6 +92,53 @@ export function SetupJourneyCard({
         return t('setup.nowWatch');
     }
   };
+
+  const formFor = (step: SetupStripStep) => {
+    const form = STEP_FORM[step];
+    if (!form) return caption ? <p aria-live="polite">{t(caption)}</p> : null;
+    return (
+      <div className={mobile ? 'mobile-setup__form' : 'flow-dense mt-1'} data-no-swipe>
+        <LazyCardView card={form} view={view} inCard />
+        {step === 'company' && view.canEdit && onSay ? (
+          <div className="mt-1 flex flex-wrap gap-1.5">
+            <OwnWords label={t(STRIP_LABEL_KEYS[step])} sentKey="flow.ownWordsSentChat" onWords={onSay} />
+          </div>
+        ) : null}
+      </div>
+    );
+  };
+  const player = playing && video
+    ? createPortal(<GuideVideoSheet id={video.id} title={videoTitle(video, lang)} onClose={() => setPlaying(false)} />, document.body)
+    : null;
+  if (mobile) {
+    const active = steps.find((step) => step.state === 'current');
+    return (
+      <section className="mobile-setup" aria-labelledby={titleId} data-testid="setup-journey-card">
+        <header className="mobile-setup__heading">
+          <SceneArt subject="forecourt" />
+          <div><h2 id={titleId}>{t('flow.setupTitle')}</h2><p>{t('flow.progress', { done, total: steps.length })}</p></div>
+        </header>
+        <div className="mobile-setup__track" aria-hidden>{steps.map(({ step, state }) => <span key={step} data-state={state} />)}</div>
+        {active ? (
+          <section data-testid={`setup-row-${active.step}`} className="mobile-setup__current" data-state={active.state}>
+            <h3><Clock size={20} aria-hidden />{t(STRIP_LABEL_KEYS[active.step])}</h3>
+            {formFor(active.step)}
+          </section>
+        ) : null}
+        <ol className="mobile-setup__list" aria-label={t('flow.setupTitle')}>
+          {steps.filter(({ state }) => state !== 'current').map(({ step, state }) => {
+            const Icon = state === 'done' ? Check : state === 'skipped' ? Circle : LockKeyhole;
+            const answer = state === 'done' || state === 'skipped' ? answerOf(step, state) : null;
+            return <li key={step} data-testid={`setup-row-${step}`} data-state={state}>
+              <Icon size={18} aria-hidden /> <span><strong>{t(STRIP_LABEL_KEYS[step])}</strong><small>{answer || t(STATE_WORD[state])}</small></span>
+            </li>;
+          })}
+        </ol>
+        {video ? <GuideFeature guide={video} onOpen={() => setPlaying(true)} /> : null}
+        {player}
+      </section>
+    );
+  }
 
   return (
     <CardFrame
@@ -120,26 +173,7 @@ export function SetupJourneyCard({
                   {t(STRIP_LABEL_KEYS[step])}
                 </p>
               )}
-              {/* What MDG is doing now, on MDG's own step: a dealer's step has its form's own question. */}
-              {state === 'current' && !form && caption ? (
-                <p className="break-words text-micro text-wa-meta" aria-live="polite">
-                  {t(caption)}
-                </p>
-              ) : null}
-              {state === 'current' && form ? (
-                // The step's own form, as it always was: a tap or "सेव करें" saves it, and the
-                // card moves on by itself when the server says the step is done.
-                <div className="flow-dense mt-1" data-no-swipe>
-                  <LazyCardView card={form} view={view} inCard />
-                </div>
-              ) : null}
-              {/* The pump is with another company, or the owner wants to say something else:
-                  their own words go to the chat. Only on the company step — never beside a login. */}
-              {state === 'current' && step === 'company' && view.canEdit && onSay ? (
-                <div className="mt-1 flex flex-wrap gap-1.5">
-                  <OwnWords label={t(STRIP_LABEL_KEYS[step])} sentKey="flow.ownWordsSentChat" onWords={onSay} />
-                </div>
-              ) : null}
+              {state === 'current' ? formFor(step) : null}
             </RowShell>
           );
         })}
@@ -153,9 +187,7 @@ export function SetupJourneyCard({
           />
         </CardFoot>
       ) : null}
-      {playing && video
-        ? createPortal(<GuideVideoSheet id={video.id} title={videoTitle(video, lang)} onClose={() => setPlaying(false)} />, document.body)
-        : null}
+      {player}
     </CardFrame>
   );
 }

@@ -13,6 +13,7 @@ import {
   unreadState,
   type ChatChip,
 } from '@/features/chat/conversationLabel';
+import { MobileInboxHeader, MobileRoomCard } from '@/features/chat/MobileChatInbox';
 import { ChatAvatar } from '@/features/chat/ChatAvatar';
 import { OutletChip } from '@/features/outlets/OutletChip';
 import { OutletSheet } from '@/features/outlets/OutletSheet';
@@ -107,6 +108,8 @@ function ChatList() {
 
   const bar = searching ? (
     <SearchBar query={query} onChange={setQuery} onClose={closeSearch} />
+  ) : mobile ? (
+    <MobileInboxHeader onSearch={() => setSearching(true)} />
   ) : (
     <>
       <AppBar
@@ -210,7 +213,7 @@ function ChatList() {
   return (
     <>
       {bar}
-      <div className="flex flex-1 flex-col bg-wa-bar">
+      <div className={mobile ? "mobile-inbox" : "flex flex-1 flex-col bg-wa-bar"}>
         {/* The owner's bill and the days left, while one is open (nothing for a manager). */}
         <BillDueBanner />
         {/* Nothing here unless the phone has never been asked about
@@ -228,8 +231,8 @@ function ChatList() {
             {query.trim() ? t('chatlist.noMatch') : t('chatlist.noUnread')}
           </p>
         ) : (
-          <ul className="flex-1">
-            {rows.map((c) => (
+          <ul className={mobile ? "mobile-inbox__rooms" : "flex-1"}>
+            {rows.map((c) => mobile ? <MobileRoomCard key={c.id} conv={c} myId={myId} onOpen={openThread} /> : (
               <ChatRow
                 key={c.id}
                 conv={c}

@@ -33,6 +33,18 @@ export function useOutlets() {
   });
 }
 
+/** The outlet the active account belongs to, without presenting other accounts. */
+export function useCurrentOutlet(enabled: boolean) {
+  const token = useAuthStore((s) => s.token);
+  const user = useAuthStore((s) => s.user);
+  return useQuery({
+    queryKey: ['auth', 'current-outlet', user?.id],
+    enabled: enabled && !!token && !!user?.dealerId && user.role !== 'admin' && user.dealerStatus !== 'PLANNING',
+    staleTime: 5 * 60_000,
+    queryFn: async () => (await api.get<OutletsView>('/v1/auth/outlets')).current,
+  });
+}
+
 /** Whether this person has another pump to switch to — what shows the chip and the Settings row. */
 export function hasOtherOutlets(view: OutletsView | undefined): view is OutletsView & { current: OutletChoice } {
   return !!view?.current && view.outlets.length > 0;

@@ -320,7 +320,7 @@ describe('PaymentDetailPage — inside the Android app', () => {
 
     expect(await screen.findByText('Dealer Kavach — Nov 2026')).toBeInTheDocument();
     expect(screen.getByText('₹4,999')).toBeInTheDocument();
-    expect(screen.getByText('Due by 5 Nov 2026')).toBeInTheDocument();
+    expect(screen.getByText('5 Nov 2026')).toBeInTheDocument();
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Back',
     ]);

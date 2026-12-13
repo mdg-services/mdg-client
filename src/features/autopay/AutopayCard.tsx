@@ -1,13 +1,15 @@
-import { ChevronRight } from 'lucide-react';
+import { Repeat, ChevronRight } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { Card } from '@/components/ui';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useLang, useT } from '@/lib/i18n';
 import { formatPaise } from '@dk/shared';
 import type { DealerAutopay } from '@dk/shared/types';
 
 import { AutopayChip } from './AutopayChip';
 import { autopaySubtitle } from './autopayView';
+import '../payments/mobileBills.css';
 
 /**
  * Autopay at the top of the Payments page, laid out like a payment's card: a
@@ -23,6 +25,15 @@ export function AutopayCard({ autopay }: { autopay: DealerAutopay | null }) {
   const t = useT();
   const lang = useLang();
 
+  const mobile = useMobileExperience();
+  if (mobile) return (
+    <Link to="/settings/autopay" className="mobile-autopay-row">
+      <span className="feature-plate" data-tone={autopay?.state === 'on' ? 'success' : undefined}><Repeat size={23} strokeWidth={1.8} aria-hidden /></span>
+      <span><strong>{t('autopay.title')}</strong><small>{autopay ? autopaySubtitle(t, lang, autopay) : t('autopay.sub.unknown')}</small></span>
+      {autopay ? <AutopayChip state={autopay.state} /> : null}
+      <ChevronRight size={17} className="rtl:rotate-180" aria-hidden />
+    </Link>
+  );
   if (!autopay) {
     return (
       <Card>

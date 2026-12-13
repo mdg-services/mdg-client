@@ -60,6 +60,7 @@ const BAND_TOP_GAP_PX = 56;
 const FLOAT_HIDE_MS = 1000;
 
 export interface MessageListProps {
+  mobile?: boolean;
   messages: Message[];
   currentUserId: string;
   /** Used to abort an in-flight jump-to-quote loop when the thread changes. */
@@ -160,6 +161,7 @@ export function isJourneyMessage(m: Message, view: OutletSetupView): boolean {
 }
 
 export function MessageList({
+  mobile = false,
   messages,
   currentUserId,
   conversationId,
@@ -696,6 +698,7 @@ export function MessageList({
           }
         >
           <MessageBubble
+            mobile={mobile}
             message={m}
             mine={mine}
             currentUserId={currentUserId}
@@ -959,8 +962,8 @@ export function MessageList({
   }
 
   return (
-    <div className="relative flex min-h-0 flex-1 flex-col bg-wa-wallpaper">
-      <Doodles />
+    <div className={cn("relative flex min-h-0 flex-1 flex-col", mobile ? "mobile-thread__timeline" : "bg-wa-wallpaper")}>
+      {mobile ? null : <Doodles />}
       {body}
       {openPicture && viewerItems.length > 0 ? (
         <MediaViewer

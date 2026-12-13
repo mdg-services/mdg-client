@@ -15,8 +15,8 @@ import {
   perEmployeePoints,
   totalAwardPointsForWorks,
 } from '@/lib/staff';
-import { useBackToClose } from '@/lib/useBackToClose';
-import { useScrollLock } from '@/lib/useScrollLock';
+import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useStaffDraftStore } from '@/store/staffDraft';
 import type {
   EffectiveWorkItem,
@@ -75,10 +75,9 @@ export function GivePointsFlow({
   const toast = useToast();
   const workItemsQuery = useDealerWorkItems(dealerId);
   const addEntries = useStaffDraftStore((s) => s.addEntries);
-  // Lock the StaffPage behind this full-screen flow so its scroll doesn't leak.
-  useScrollLock();
-  // The phone's Back button closes the sheet, not the screen behind it.
-  useBackToClose(onClose);
+  const panel = useDialog(onClose);
+  const mobile = useMobileExperience();
+  const heading = React.useRef<HTMLHeadingElement>(null);
 
   const [step, setStep] = React.useState<Step>('worker');
   const [selectedIds, setSelectedIds] = React.useState<string[]>([]);
@@ -89,6 +88,8 @@ export function GivePointsFlow({
   const [workDate, setWorkDate] = React.useState(() => istDate());
   const [search, setSearch] = React.useState('');
   const [attempted, setAttempted] = React.useState(false);
+
+  React.useEffect(() => { if (mobile) heading.current?.focus(); }, [mobile, step]);
 
   const today = istDate();
   const catalog = workItemsQuery.data ?? [];
@@ -236,45 +237,10 @@ export function GivePointsFlow({
         ? t('staff.give.step2')
         : t('staff.give.step3');
 
-  return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end">
-      {/* Backdrop */}
-      <button
-        type="button"
-        aria-label={t('common.cancel')}
-        onClick={onClose}
-        className="absolute inset-0 bg-black/40"
-      />
-
-      {/* Sheet */}
-      <div className="relative mx-auto flex max-h-[88vh] w-full max-w-md flex-col rounded-t-2xl border border-border bg-surface shadow-lg">
-        <header className="flex items-center gap-2 border-b border-border px-3 py-3">
-          {step !== 'worker' ? (
-            <button
-              type="button"
-              aria-label={t('staff.give.step1')}
-              onClick={goBack}
-              className="flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
-            >
-              <ChevronLeft width={20} strokeWidth={1.75} className="rtl:-scale-x-100" />
-            </button>
-          ) : (
-            <span className="h-11 w-11" />
-          )}
-          <h2 className="flex-1 text-center text-meta font-semibold text-text">
-            {title}
-          </h2>
-          <button
-            type="button"
-            aria-label={t('common.cancel')}
-            onClick={onClose}
-            className="flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
-          >
-            <X width={20} strokeWidth={1.75} />
-          </button>
-        </header>
-
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
+  const content = (
+    <>
+        <div key={step} className={mobile ? "mobile-points__body" : "flex-1 overflow-y-auto overscroll-contain px-4 py-3"}>
+          {mobile ? <h3 ref={heading} tabIndex={-1}>{title}</h3> : null}
           {step === 'worker' ? (
             <WorkerPicker employees={employees} onPick={pickWorker} t={t} />
           ) : step === 'work' ? (
@@ -307,6 +273,7 @@ export function GivePointsFlow({
               workDate={workDate}
               onWorkDate={setWorkDate}
               maxDate={today}
+              mobile={mobile}
               lang={lang}
               t={t}
             />
@@ -314,7 +281,7 @@ export function GivePointsFlow({
         </div>
 
         {step === 'work' ? (
-          <footer className="flex flex-col gap-2 border-t border-border p-3">
+          <footer className="mobile-points__footer safe-bottom flex flex-col gap-2 border-t border-border p-3">
             {selectedCodes.length > 0 ? (
               <p className="px-1 text-center text-meta text-text-muted">
                 {t('staff.give.selectedSummary', {
@@ -333,7 +300,7 @@ export function GivePointsFlow({
             </Button>
           </footer>
         ) : step === 'configure' ? (
-          <footer className="border-t border-border p-3">
+          <footer className="mobile-points__footer safe-bottom border-t border-border p-3">
             {/*
               Deliberately NOT disabled when a field is missing. A greyed-out
               button tells the dealer they cannot continue but never why — they
@@ -345,6 +312,71 @@ export function GivePointsFlow({
             </Button>
           </footer>
         ) : null}
+    </>
+  );
+  if (mobile) {
+    const current = step === 'worker' ? 0 : step === 'work' ? 1 : 2;
+    return (
+      <div ref={panel} className="mobile-points" role="dialog" aria-modal="true" aria-label={t('staff.givePoints')} tabIndex={-1}>
+        <header className="mobile-points__header">
+          <button type="button" onClick={step === 'worker' ? onClose : goBack} aria-label={t('common.back')}>
+            <ChevronLeft size={22} className="rtl:rotate-180" aria-hidden />
+          </button>
+          <h2>{t('staff.givePoints')}</h2>
+          {step === 'worker' ? null : <button type="button" onClick={onClose} aria-label={t('common.cancel')}><X size={19} aria-hidden /></button>}
+        </header>
+        <ol className="mobile-points__steps">
+          {(['staff.mobile.worker', 'staff.mobile.work', 'staff.mobile.review'] as const).map((key, index) => (
+            <li key={key} data-complete={index < current} aria-current={index === current ? 'step' : undefined}>
+              <span aria-hidden>{index < current ? <Check size={14} /> : index + 1}</span>
+              <span>{t(key)}</span>
+            </li>
+          ))}
+        </ol>
+        {content}
+      </div>
+    );
+  }
+  return (
+    <div className="fixed inset-0 z-50 flex flex-col justify-end">
+      {/* Backdrop */}
+      <button
+        type="button"
+        aria-label={t('common.cancel')}
+        onClick={onClose}
+        tabIndex={-1}
+        className="absolute inset-0 bg-black/40"
+      />
+
+      {/* Sheet */}
+      <div ref={panel} role="dialog" aria-modal="true" aria-label={t('staff.givePoints')} tabIndex={-1} className="relative mx-auto flex max-h-[88vh] w-full max-w-md flex-col rounded-t-2xl border border-border bg-surface shadow-lg">
+        <header className="flex items-center gap-2 border-b border-border px-3 py-3">
+          {step !== 'worker' ? (
+            <button
+              type="button"
+              aria-label={t('staff.give.step1')}
+              onClick={goBack}
+              className="flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
+            >
+              <ChevronLeft width={20} strokeWidth={1.75} className="rtl:-scale-x-100" />
+            </button>
+          ) : (
+            <span className="h-11 w-11" />
+          )}
+          <h2 className="flex-1 text-center text-meta font-semibold text-text">
+            {title}
+          </h2>
+          <button
+            type="button"
+            aria-label={t('common.cancel')}
+            onClick={onClose}
+            className="flex h-11 w-11 items-center justify-center rounded-full text-text-muted active:bg-surface-2"
+          >
+            <X width={20} strokeWidth={1.75} />
+          </button>
+        </header>
+
+        {content}
       </div>
     </div>
   );
@@ -375,6 +407,7 @@ function WorkerPicker({
           <button
             type="button"
             onClick={() => onPick(e.id)}
+            data-worker-choice
             className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-border bg-surface px-3 text-start active:bg-surface-2"
           >
             <Avatar name={e.name} size={40} />
@@ -541,6 +574,7 @@ function Configure({
   workDate,
   onWorkDate,
   maxDate,
+  mobile,
   lang,
   t,
 }: {
@@ -561,6 +595,7 @@ function Configure({
   workDate: string;
   onWorkDate: (d: string) => void;
   maxDate: string;
+  mobile: boolean;
   lang: ReturnType<typeof useLang>;
   t: ReturnType<typeof useT>;
 }) {
@@ -570,14 +605,7 @@ function Configure({
   // to choose from — otherwise a single chip says it all.
   const canPickWorkers = employees.length > 1;
 
-  return (
-    <div className="flex flex-col gap-4">
-      {/* Who did it — a single chip, or a checklist to add co-workers */}
-      {canPickWorkers ? (
-        <div className="flex flex-col gap-1.5">
-          <p className="px-1 text-meta font-semibold text-text-muted">
-            {t('staff.give.whoTogether')}
-          </p>
+  const coWorkers = (
           <ul className="flex flex-col gap-1.5">
             {employees.map((e) => {
               const on = selectedSet.has(e.id);
@@ -613,6 +641,29 @@ function Configure({
               );
             })}
           </ul>
+  );
+  return (
+    <div className="flex flex-col gap-4">
+      {mobile ? (
+        <>
+          <div className="feature-facts">
+            {chosen.map((employee) => (
+              <div className="mobile-points__person-line" key={employee.id}>
+                <Avatar name={employee.name} size={40} />
+                <div><strong>{employee.name}</strong>{employee.designation ? <small>{employee.designation}</small> : null}</div>
+              </div>
+            ))}
+          </div>
+          {canPickWorkers ? <details className="mobile-points__coworkers"><summary>{t('staff.give.whoTogether')}</summary>{coWorkers}</details> : null}
+          <p className="mobile-points__total" aria-live="polite"><span>{t('staff.mobile.total')}</span><strong>{fmtPoints(totalAwardPointsForWorks(works, count))}</strong></p>
+        </>
+      ) : (
+      canPickWorkers ? (
+        <div className="flex flex-col gap-1.5">
+          <p className="px-1 text-meta font-semibold text-text-muted">
+            {t('staff.give.whoTogether')}
+          </p>
+          {coWorkers}
         </div>
       ) : (
         <div className="flex flex-wrap gap-2">
@@ -626,8 +677,9 @@ function Configure({
             </span>
           ))}
         </div>
-      )}
+      )
 
+      )}
       {/* The work(s) they did */}
       <div className="flex flex-col gap-1.5">
         <div className="flex items-center justify-between px-1">

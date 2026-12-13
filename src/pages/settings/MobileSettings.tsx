@@ -1,0 +1,47 @@
+import { ArrowLeft, ChevronRight, Fuel, MessageCircle, X, type LucideIcon } from 'lucide-react';
+import type { ReactNode } from 'react';
+
+import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
+import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
+import { afterOverlayCloses } from '@/lib/afterOverlayCloses';
+import { useT } from '@/lib/i18n';
+import { useDialog } from '@/lib/useDialog';
+import { useGoBack } from '@/lib/useGoBack';
+import './mobileSettings.css';
+
+export function SettingsHero({ title, subtitle, art, onBack }: { title: string; subtitle?: string; art?: SceneSubject; onBack?: () => void }) {
+  const t = useT();
+  const back = useGoBack('/settings');
+  return <header className="mobile-settings__hero">
+    {art ? <SceneArt subject={art} priority /> : null}
+    <button type="button" onClick={onBack ?? back} aria-label={t('common.back')}><ArrowLeft size={21} className="rtl:rotate-180" aria-hidden /></button>
+    <h1>{title}</h1>
+    {subtitle ? <p>{subtitle}</p> : null}
+  </header>;
+}
+
+export function SettingsDestination({ title, subtitle, Icon, onOpen, tone = 'blue' }: { title: string; subtitle?: string; Icon: LucideIcon; onOpen: () => void; tone?: string }) {
+  return <button type="button" className="mobile-settings__destination" data-tone={tone} onClick={onOpen}>
+    <span className="mobile-settings__symbol"><Icon size={22} aria-hidden /></span>
+    <span><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span>
+    <ChevronRight size={18} className="rtl:rotate-180" aria-hidden />
+  </button>;
+}
+
+export function OutletOverview({ code, onClose }: { code: string; onClose: () => void }) {
+  const t = useT();
+  const panel = useDialog(onClose);
+  const openChat = useOpenMyChat();
+  return (<div className="mobile-settings__scrim">
+    <button type="button" className="mobile-settings__backdrop" aria-label={t('common.dismiss')} tabIndex={-1} onClick={onClose} />
+    <div className="mobile-settings__sheet safe-bottom" role="dialog" aria-modal="true" aria-label={t('settings.mobile.outlet')} ref={panel} tabIndex={-1}>
+      <header><h2>{t('settings.mobile.outlet')}</h2><button type="button" onClick={onClose} aria-label={t('common.dismiss')}><X size={21} aria-hidden /></button></header>
+      <div className="mobile-settings__outlet"><SceneArt subject="forecourt" /><Fuel size={20} aria-hidden /><p>{t('settings.mobile.outletCode', { code })}</p></div>
+      <SettingsDestination title={t('settings.messageUs')} subtitle={t('settings.mobile.outletHelp')} Icon={MessageCircle} onOpen={() => { onClose(); afterOverlayCloses(openChat); }} />
+    </div>
+  </div>);
+}
+
+export function SettingsSection({ children, heading }: { children: ReactNode; heading?: string }) {
+  return <section className="mobile-settings__group">{heading ? <h2>{heading}</h2> : null}{children}</section>;
+}

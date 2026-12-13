@@ -1,4 +1,4 @@
-export type SceneSubject = 'forecourt' | 'fuel-stock' | 'ledger' | 'water-check' | 'tanker' | 'service-guide' | 'guide-cover';
+export type SceneSubject = 'forecourt' | 'fuel-stock' | 'ledger' | 'water-check' | 'tanker' | 'service-guide' | 'guide-cover' | 'fuel-nozzle' | 'storage-tanks' | 'paperwork' | 'service-office' | 'safety-kit' | 'kavach-shield' | 'welcome-team' | 'pump-construction' | 'account-lock' | 'learning-guides' | 'help-team' | 'forecourt-team';
 
 export function SceneArt({
   subject,

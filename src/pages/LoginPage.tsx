@@ -1,3 +1,6 @@
+import { ArrowLeft } from 'lucide-react';
+import { MobileBrand } from '@/features/auth/MobileEnrollment';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation } from '@tanstack/react-query';
 import * as React from 'react';
@@ -72,6 +75,7 @@ export function LoginPage() {
   const navigate = useNavigate();
   const toast = useToast();
   const t = useT();
+  const mobile = useMobileExperience();
   // Read once and cleared, so a later deliberate logout does not inherit them.
   const [expired] = React.useState(() => hasNote(SESSION_EXPIRED_KEY));
   const [deleted] = React.useState(() => hasNote(ACCOUNT_DELETED_KEY));
@@ -157,15 +161,19 @@ export function LoginPage() {
   }, [loginFailed, resetLogin]);
 
   return (
-    <div className="flex min-h-full items-center justify-center bg-bg px-4 py-12">
+    <div className={`flex min-h-full justify-center bg-bg px-4 ${mobile ? 'mobile-enroll mobile-signin pb-7' : 'items-center py-12'}`}>
       <div className="w-full max-w-sm">
-        <div className="mb-8 flex flex-col items-center gap-1">
+        {mobile ? <>
+          <MobileBrand />
+          <header><button type="button" onClick={() => navigate('/welcome')} aria-label={t('common.back')}><ArrowLeft size={21} className="rtl:rotate-180" aria-hidden /></button>
+          <h1>{t('auth.mobile.signInTitle')}</h1><p>{t('auth.subtitle')}</p></header>
+        </> : <div className="mb-8 flex flex-col items-center gap-1">
           <BrandMark size={48} className="text-text" />
           <h1 className="mt-3 text-title text-text">
             {t('auth.welcome')}
           </h1>
           <p className="text-meta text-text-muted">{t('auth.subtitle')}</p>
-        </div>
+        </div>}
         {deleted ? (
           // Straight after Settings → Account → Delete my account.
           <p className="mb-4 rounded-xl bg-info-soft px-3 py-2 text-center text-meta text-info">
@@ -224,6 +232,15 @@ export function LoginPage() {
                   </p>
                 ) : null}
               </div>
+              {mobile ? (
+              <button
+                type="button"
+                onClick={() => setForgotOpen(true)}
+                className={`min-h-11 rounded-lg px-3 text-meta font-medium text-brand underline underline-offset-4 ${mobile ? 'mobile-enroll__forgot' : '-mt-1 self-center'}`}
+              >
+                {t('auth.forgot')}
+              </button>
+              ) : null}
               <Button
                 type="submit"
                 size="lg"
@@ -232,13 +249,15 @@ export function LoginPage() {
               >
                 {t('auth.signIn')}
               </Button>
+              {!mobile ? (
               <button
                 type="button"
                 onClick={() => setForgotOpen(true)}
-                className="-mt-1 min-h-11 self-center rounded-lg px-3 text-meta font-medium text-brand underline underline-offset-4"
+                className={`min-h-11 rounded-lg px-3 text-meta font-medium text-brand underline underline-offset-4 ${mobile ? 'mobile-enroll__forgot' : '-mt-1 self-center'}`}
               >
                 {t('auth.forgot')}
               </button>
+              ) : null}
             </form>
           </CardContent>
         </Card>

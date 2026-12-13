@@ -1,0 +1,21 @@
+.mobile-recovery-shell{align-items:center;justify-content:stretch;padding:0}
+.mobile-recovery{position:relative;width:100%;max-width:none;min-height:100%;max-height:100%;border:0;border-radius:0;background:#f7f9ff;color:#172748;display:flex;flex-direction:column;overflow-y:auto;overscroll-behavior:contain;gap:12px;animation:recovery-in .25s ease-out both}
+.mobile-recovery__header{padding:6px 17px 0;display:grid;gap:7px}
+.mobile-recovery__header button{display:grid;place-items:center;width:44px;height:44px;border-radius:10px;margin-inline-start:-6px;color:#172748}
+.mobile-recovery__hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(95px,42%);min-height:126px;align-items:center;gap:6px}
+.mobile-recovery__hero h2{font-size:clamp(1.5rem,7.4vw,2rem);line-height:1.08;font-weight:790;letter-spacing:-.035em}
+.mobile-recovery__hero img{width:100%;height:126px;object-fit:contain;mix-blend-mode:multiply}
+.mobile-recovery[data-stage="code"] .mobile-recovery__hero,.mobile-recovery[data-stage="password"] .mobile-recovery__hero{grid-template-columns:1fr;text-align:center}
+.mobile-recovery[data-stage="code"] .mobile-recovery__hero img,.mobile-recovery[data-stage="password"] .mobile-recovery__hero img{height:140px;grid-row:1}
+.mobile-recovery__channel{justify-content:flex-start;text-align:start;padding:8px 12px;border-radius:13px}
+.mobile-recovery__digits{position:relative;min-width:0;direction:ltr}
+.mobile-recovery__digits input{position:absolute;inset:0;width:100%;height:100%;z-index:1;opacity:0;cursor:text}
+.mobile-recovery__digits-grid{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px}
+.mobile-recovery__digits-grid span{display:grid;place-items:center;min-height:48px;border:1px solid #93a9cf;border-radius:10px;background:white;font-size:1.26rem;font-weight:760;color:#162f5f}
+.mobile-recovery__digits:focus-within span[data-active=true]{outline:2px solid #2f64b9;outline-offset:-2px;background:#eff5ff}
+.mobile-recovery__digits[data-invalid=true] span{border-color:#a22530}
+.mobile-recovery-forced{display:flex;min-height:100%;flex-direction:column;align-items:center;background:#f7f9ff;padding:20px 16px 30px}
+.mobile-recovery-forced>div{width:100%;max-width:34rem}
+.mobile-recovery-forced__art{width:100%;height:138px;object-fit:contain;mix-blend-mode:multiply}
+@keyframes recovery-in{from{opacity:.68;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.mobile-recovery{animation:none}}

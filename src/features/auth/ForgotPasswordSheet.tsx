@@ -1,15 +1,19 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { Check, X } from 'lucide-react';
+import { ArrowLeft, Check, Mail, MessageCircle, X } from 'lucide-react';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { cn } from '@/lib/cn';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { Button, Input } from '@/components/ui';
 import { parseIdentifier } from '@/features/auth/identifier';
 import { apiFetch } from '@/lib/api';
 import { useT, type MessageKey } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
+import { PASSWORD_RESET_CODE_LENGTH } from '@dk/shared/schemas';
 import type {
   PasswordResetChannel,
   PasswordResetOptions,
@@ -27,6 +31,7 @@ import {
   resetHasExpired,
   secondsUntilResend,
 } from './resetFlow';
+import './mobileRecovery.css';
 
 /**
  * "Forgot your password?" from the sign-in screen.
@@ -74,6 +79,7 @@ export function ForgotPasswordSheet({
   onReset?: (identifier: string) => void;
 }) {
   const t = useT();
+  const mobile = useMobileExperience();
   const titleId = React.useId();
   const fieldId = React.useId();
   const codeId = React.useId();
@@ -283,7 +289,7 @@ export function ForgotPasswordSheet({
   const showFallback = stage === 'identifier' || stage === 'channel' || stage === 'code';
 
   return (
-    <div className="fixed inset-0 z-50 flex flex-col justify-end sm:items-center sm:justify-center sm:p-6">
+    <div className={cn("fixed inset-0 z-50 flex flex-col justify-end", mobile ? "mobile-recovery-shell" : "sm:items-center sm:justify-center sm:p-6")}>
       <button
         type="button"
         aria-label={t('common.dismiss')}
@@ -297,8 +303,18 @@ export function ForgotPasswordSheet({
         aria-modal="true"
         aria-labelledby={titleId}
         tabIndex={-1}
-        className="relative mx-auto flex max-h-[92vh] w-full max-w-md flex-col overflow-y-auto rounded-t-2xl border border-border bg-surface pb-4 shadow-lg outline-none safe-bottom sm:rounded-2xl"
+        data-stage={stage}
+        className={cn("dk-recovery-sheet outline-none safe-bottom", mobile ? "mobile-recovery pb-8" : "relative mx-auto flex max-h-[92vh] w-full max-w-md flex-col overflow-y-auto rounded-t-2xl border border-border bg-surface pb-4 shadow-lg sm:rounded-2xl")}
       >
+        {mobile ? (
+          <header className="mobile-recovery__header">
+            <button type="button" aria-label={t('common.dismiss')} onClick={leave}><ArrowLeft size={22} className="rtl:rotate-180" aria-hidden /></button>
+            <div className="mobile-recovery__hero">
+              <h2 id={titleId}>{t(stage === 'code' ? 'auth.mobile.verify' : stage === 'password' ? 'auth.mobile.newPassword' : 'auth.forgotTitle')}</h2>
+              <SceneArt subject="account-lock" priority />
+            </div>
+          </header>
+        ) : (
         <div className="flex items-start justify-between gap-3 px-5 pb-1 pt-4">
           <h2 id={titleId} className="text-heading text-text">
             {t('auth.forgotTitle')}
@@ -312,6 +328,8 @@ export function ForgotPasswordSheet({
             <X width={20} strokeWidth={1.75} />
           </button>
         </div>
+
+        )}
 
         {stage === 'call-done' ? (
           <Done message={t('auth.forgotDone')} action={t('auth.forgotOk')} onAction={onClose} />
@@ -335,7 +353,8 @@ export function ForgotPasswordSheet({
               <label htmlFor={codeId} className="text-meta font-medium text-text">
                 {t('auth.resetCode')}
               </label>
-              <Input
+              <div className={mobile ? "mobile-recovery__digits" : undefined} data-invalid={codeShort || verify.isError}>
+                <Input
                 id={codeId}
                 value={code}
                 onChange={(e) => {
@@ -355,6 +374,10 @@ export function ForgotPasswordSheet({
                 className="tracking-[0.3em]"
                 autoFocus
               />
+                {mobile ? <div className="mobile-recovery__digits-grid" aria-hidden="true">
+                  {Array.from({ length: PASSWORD_RESET_CODE_LENGTH }, (_, index) => <span key={index} data-active={index === Math.min(code.length, PASSWORD_RESET_CODE_LENGTH - 1)}>{code[index] ?? ''}</span>)}
+                </div> : null}
+              </div>
               {codeShort ? <p className="text-meta text-danger">{t('auth.resetCodeShort')}</p> : null}
             </div>
             {verify.isError ? (
@@ -392,6 +415,8 @@ export function ForgotPasswordSheet({
                 size="lg"
                 fullWidth
                 disabled={request.isPending}
+                className={mobile ? "mobile-recovery__channel" : undefined}
+                leftIcon={mobile ? (via === 'email' ? <Mail size={20} aria-hidden /> : <MessageCircle size={20} aria-hidden />) : undefined}
                 loading={request.isPending && request.variables?.channel === via}
                 onClick={() => sendCode(via)}
               >

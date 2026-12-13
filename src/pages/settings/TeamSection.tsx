@@ -45,7 +45,7 @@ function contactText(contact: string | undefined, tall: boolean): React.ReactNod
   );
 }
 
-export function TeamSection() {
+export function TeamSection({ mobile = false }: { mobile?: boolean }) {
   const toast = useToast();
   const t = useT();
   const tall = isTallScript(useLang());
@@ -149,11 +149,11 @@ export function TeamSection() {
   return (
     <Card>
       <CardContent>
-        <div className="mb-3 flex items-center justify-between">
-          <p className="text-subheading text-text">{t('profile.team')}</p>
+        <div className={mobile ? "mb-3 flex flex-col items-stretch gap-2" : "mb-3 flex items-center justify-between"}>
+          {mobile ? null : <p className="text-subheading text-text">{t('profile.team')}</p>}
           <Button
-            size="sm"
-            variant="secondary"
+            size={mobile ? "lg" : "sm"}
+            variant={mobile ? "primary" : "secondary"}
             leftIcon={<UserPlus width={14} strokeWidth={1.75} />}
             onClick={() => setInviteOpen((v) => !v)}
           >
@@ -284,7 +284,7 @@ export function TeamSection() {
             {t('profile.noTeammates')}
           </p>
         ) : (
-          <ul className="flex flex-col divide-y divide-border">
+          <ul className={mobile ? "mobile-team__list" : "flex flex-col divide-y divide-border"}>
             {teamQuery.data.map((member) => (
               <li
                 key={member.id}

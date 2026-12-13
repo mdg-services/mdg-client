@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { ExternalLink, Play } from 'lucide-react';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
@@ -184,6 +185,7 @@ function VideoButton({ videoId, title, lang }: { videoId: string; title: string;
 }
 
 function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactElement {
+  const mobile = useMobileExperience();
   const tone: Tone = data.tone === 'new' || data.tone === 'important' ? data.tone : 'notice';
   const important = tone === 'important';
   const links = linksIn(data.body ?? '').slice(0, MAX_LINKS);
@@ -205,11 +207,11 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
           important ? 'border-2 border-kind-news-ink' : 'border border-border-strong'
         }`}
       >
-        <Flap tone={tone} />
-        <div className="flex flex-col gap-3 px-4 pb-5 pt-1">
+        {mobile ? null : <Flap tone={tone} />}
+        <div className={`flex flex-col gap-3 px-4 pb-5 ${mobile ? 'pt-4' : 'pt-1'}`}>
           <p
             data-testid="announcement-tone"
-            className={`flex items-center justify-center gap-2 text-center text-subheading uppercase tracking-wide text-kind-news-ink ${leading(lang)}`}
+            className={`flex items-center gap-2 ${mobile ? 'justify-start text-start' : 'justify-center text-center'} text-subheading uppercase tracking-wide text-kind-news-ink ${leading(lang)}`}
           >
             <span>{sayWords(TONE_WORD[tone], lang)}</span>
           </p>

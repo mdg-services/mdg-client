@@ -1,0 +1,25 @@
+.catalog-service{display:grid;gap:15px}
+.catalog-service__list{display:grid;gap:10px}
+.catalog-service__list button{display:grid;width:100%;gap:9px;padding:12px;border:1px solid #e1e7f3;border-radius:15px;background:#fff;text-align:start;color:#142646;box-shadow:0 2px 5px #253e7710}
+.catalog-service__identity{display:flex;align-items:center;gap:7px}
+.catalog-service__name{display:grid;flex:1;min-width:0}
+.catalog-service__name strong{font-size:.94rem;line-height:1.19;overflow-wrap:anywhere}
+.catalog-service__name small{font-size:.74rem;line-height:1.25;color:#4b5c79;margin-top:4px}
+.catalog-service__state{font-size:.71rem;font-weight:740;border-radius:99px;padding:3px 7px;background:#fff0da;color:#84450e;flex:none}
+.catalog-service__state[data-active=true]{background:#e2f5e8;color:#176a3f}
+.catalog-service__times{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));padding-top:8px;border-top:1px solid #e7edf6;font-size:.71rem;line-height:1.28}
+.catalog-service__times[data-next=true]{grid-template-columns:minmax(0,.83fr) repeat(2,minmax(0,1fr))}
+.catalog-service__times>span{padding-inline:7px;font-weight:650}
+.catalog-service__times>span:first-child{padding-inline-start:0;display:flex;align-items:center;gap:5px}
+.catalog-service__times>span+span{border-inline-start:1px solid #e7edf6}
+.catalog-service__times small{display:block;font-size:.66rem;color:#596880;font-weight:550}
+.catalog-service__scrim{position:fixed;inset:0;z-index:60;display:grid;align-items:end;justify-items:center}
+.catalog-service__veil{position:absolute;inset:0;background:#10214580}
+.catalog-service__detail{position:relative;max-height:90dvh;overflow-y:auto;width:min(100%,36rem);padding:10px 16px 20px;border-radius:24px 24px 0 0;background:#f9fbff;display:grid;gap:15px;color:#162647;animation:catalog-sheet-in .24s ease-out both}
+.catalog-service__handle{width:36px;height:4px;border-radius:9px;background:#7483a1;margin-inline:auto}
+.catalog-service__detail header{display:flex;align-items:center;gap:12px}
+.catalog-service__detail header h2{font-size:1.27rem;font-weight:790;line-height:1.15;margin-bottom:3px}
+.catalog-service__detail header button{flex:none;align-self:start;margin-inline-start:auto;width:44px;height:44px;display:grid;place-items:center;border-radius:10px}
+.catalog-service__detail>p{font-size:.88rem;line-height:1.4}
+@keyframes catalog-sheet-in{from{transform:translateY(28px);opacity:.7}to{transform:translateY(0);opacity:1}}
+@media(prefers-reduced-motion:reduce){.catalog-service__detail{animation:none}}

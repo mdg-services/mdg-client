@@ -321,7 +321,7 @@ export function boxOfCond(cond: Row['cond']): { box?: TodayTaskKind } {
   return {};
 }
 
-function rowText(row: Row, lang: Lang): string {
+export function rowText(row: Row, lang: Lang): string {
   const copy = known(row.cond);
   if (!copy) return row.portalText;
   if (row.mark === 'YES') return sayWords(copy.ok, lang);

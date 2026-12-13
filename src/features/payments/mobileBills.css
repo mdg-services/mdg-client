@@ -1,0 +1,28 @@
+.mobile-bill,.mobile-bill__banner{background:white;border:1px solid #e4e9f3;border-radius:16px;color:#142646;box-shadow:0 2px 4px #192f5410}
+.mobile-bill[data-status="due"],.mobile-bill__banner[data-status="due"]{background:#fff5ea;border-color:#f7e7d7}
+.mobile-bill__main{display:grid;gap:10px;padding:12px;position:relative}
+.mobile-bill__main:has(.mobile-bill__arrow){padding-inline-end:25px}
+.mobile-bill__identity{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:9px}
+.mobile-bill__identity h2,.mobile-bill__identity strong{display:block;font-size:.97rem;line-height:1.19;font-weight:770;overflow-wrap:anywhere}
+.mobile-bill__identity small{display:block;font-size:.76rem;line-height:1.25;color:#495a77;margin-top:4px}
+.mobile-bill__summary{margin:0;display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.mobile-bill__summary>div{padding-inline:8px}
+.mobile-bill__summary>div:first-child{padding-inline-start:0}
+.mobile-bill__summary>div+div{border-inline-start:1px solid #abb5ca55}
+.mobile-bill__summary dt{font-size:.7rem;color:#495a77}
+.mobile-bill__summary dd{font-size:.81rem;font-weight:660;overflow-wrap:anywhere}
+.mobile-bill__summary>div:first-child dd{font-size:.99rem;font-weight:795;font-variant-numeric:tabular-nums}
+.mobile-bill__arrow{position:absolute;inset-inline-end:7px;inset-block-start:calc(50% - 2px)}
+.mobile-bill__note{padding:0 12px 10px;font-size:.78rem;color:#495a77}
+.mobile-bill__banner{padding:13px}
+.mobile-bills__sections h2{font-size:1.2rem;font-weight:790;color:#162646}
+.mobile-autopay-row,.mobile-autopay-banner{display:flex;align-items:center;gap:9px;border-radius:16px;padding:12px;background:white;border:1px solid #e4e9f3;color:#162646}
+.mobile-autopay-banner[data-state="on"]{background:#eaf8ef}
+.mobile-autopay-banner[data-state="failing"],.mobile-autopay-banner[data-state="setting_up"]{background:#fff3dc}
+.mobile-autopay-row>span:nth-child(2),.mobile-autopay-banner>div{flex:1;min-width:0}
+.mobile-autopay-row strong,.mobile-autopay-banner h2{display:block;font-size:1rem;line-height:1.2;font-weight:780}
+.mobile-autopay-row small,.mobile-autopay-banner p{display:block;margin-top:4px;color:#485979;font-size:.76rem;line-height:1.35}
+
+.mobile-autopay-stop{border-color:#f5d9d8!important;background:#fbe7e6!important;color:#992b28!important;font-weight:740}
+.mobile-bill[data-status=processing] .mobile-bill__identity{grid-template-columns:auto minmax(0,1fr)}
+.mobile-bill[data-status=processing] .mobile-bill__identity>span:last-child{grid-column:2;justify-self:start;margin-block-start:-4px}

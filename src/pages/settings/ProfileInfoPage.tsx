@@ -1,4 +1,4 @@
-import { Camera, MessageCircle } from 'lucide-react';
+import { BadgeCheck, BriefcaseBusiness, Camera, Mail, MessageCircle, Phone, UserRound } from 'lucide-react';
 import * as React from 'react';
 import type { ReactNode } from 'react';
 
@@ -11,6 +11,8 @@ import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { useAuthStore } from '@/store/auth';
 
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import { SettingsDestination, SettingsHero, SettingsSection } from './MobileSettings';
 import { StatusDot, roleLabel } from './RoleBadge';
 
 /**
@@ -25,6 +27,7 @@ import { StatusDot, roleLabel } from './RoleBadge';
 export function SettingsProfilePage() {
   const t = useT();
   const openMyChat = useOpenMyChat();
+  const mobile = useMobileExperience();
   const user = useAuthStore((s) => s.user);
 
   if (!user) {
@@ -38,6 +41,28 @@ export function SettingsProfilePage() {
       </>
     );
   }
+
+  if (mobile) return (
+    <div className="mobile-settings">
+      <SettingsHero title={t('settings.profileTitle')} />
+      <div className="mobile-settings__content">
+        <div className="mobile-settings__profile-card"><PhotoEditor user={user} compact /><div><h2>{user.name}</h2><p>{roleLabel(user.role, t)}</p></div></div>
+        <SettingsSection heading={t('settings.mobile.personal')}>
+          <dl className="mobile-settings__facts">
+            {[
+              [Phone, t('settings.fieldPhone'), user.phone || t('settings.notAdded')], [Mail, t('auth.email'), user.email || t('settings.notAdded')],
+              [UserRound, t('settings.fieldName'), user.name], [BriefcaseBusiness, t('settings.fieldRole'), roleLabel(user.role, t)],
+              [BadgeCheck, t('settings.fieldStatus'), user.status === 'ACTIVE' ? t('profile.statusActive') : t('profile.statusPaused')],
+            ].map(([Icon, label, value]) => {
+              const Glyph = Icon as typeof Phone;
+              return <div key={String(label)}><Glyph size={20} aria-hidden /><div><dt>{String(label)}</dt><dd><bdi>{String(value)}</bdi></dd></div></div>;
+            })}
+          </dl>
+        </SettingsSection>
+        <SettingsDestination Icon={MessageCircle} title={t('settings.messageUs')} subtitle={t('settings.profileHint')} onOpen={openMyChat} />
+      </div>
+    </div>
+  );
 
   return (
     <>
@@ -91,7 +116,7 @@ function Field({ label, value }: { label: string; value: ReactNode }) {
  * sits under it as words too, because a camera badge alone is easy to miss; "Remove
  * photo" shows only once there is one to remove.
  */
-function PhotoEditor({ user }: { user: { name: string; avatarKey?: string | null } }) {
+function PhotoEditor({ user, compact = false }: { user: { name: string; avatarKey?: string | null }; compact?: boolean }) {
   const t = useT();
   const toast = useToast();
   const inputRef = React.useRef<HTMLInputElement>(null);
@@ -113,7 +138,7 @@ function PhotoEditor({ user }: { user: { name: string; avatarKey?: string | null
   };
 
   return (
-    <div className="flex flex-col items-center px-4 pb-6 pt-8">
+    <div className={compact ? "flex flex-col items-center" : "flex flex-col items-center px-4 pb-6 pt-8"}>
       <input
         ref={inputRef}
         type="file"
@@ -129,7 +154,7 @@ function PhotoEditor({ user }: { user: { name: string; avatarKey?: string | null
         aria-label={t(has ? 'profile.photoChange' : 'profile.photoAdd')}
         className={cn('relative rounded-full active:opacity-80', busy && 'opacity-60')}
       >
-        <UserAvatar user={user} size={112} />
+        <UserAvatar user={user} size={compact ? 68 : 112} />
         <span
           aria-hidden
           className="absolute bottom-0 end-0 flex h-9 w-9 items-center justify-center rounded-full border-2 border-wa-bar bg-wa-accent text-white"
@@ -137,7 +162,7 @@ function PhotoEditor({ user }: { user: { name: string; avatarKey?: string | null
           <Camera width={18} strokeWidth={1.75} />
         </span>
       </button>
-      <div className="mt-3 flex items-center gap-4 text-meta font-medium">
+      <div className={`flex items-center text-meta font-medium ${compact ? 'flex-col gap-1 pt-1' : 'mt-3 gap-4'}`}>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}

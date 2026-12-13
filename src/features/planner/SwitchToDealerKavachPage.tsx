@@ -4,6 +4,8 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
 
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { AppBar } from '@/components/AppBar';
 import { Button, Input } from '@/components/ui';
 import { canPayHere } from '@/features/payments/policy';
@@ -24,6 +26,7 @@ import {
   type SwitchFormValues,
 } from './switchForm';
 import { useConvertPlanner, usePlannerView } from './usePlanner';
+import './mobilePlanner.css';
 
 const COMPANY_WORDS = {
   iocl: 'newPump.company.iocl',
@@ -43,6 +46,7 @@ export function SwitchToDealerKavachPage() {
   const navigate = useNavigate();
   const goBack = useGoBack('/');
   const planner = useIsPlanner();
+  const mobile = useMobileExperience();
   const view = usePlannerView();
   const convert = useConvertPlanner();
   const schema = React.useMemo(() => switchFormSchema(t), [t]);
@@ -93,10 +97,47 @@ export function SwitchToDealerKavachPage() {
     t('switch.billedInSetup'),
   ];
 
-  return (
-    <>
-      <AppBar title={t('switch.title')} onBack={goBack} />
-      <div className="flex flex-1 flex-col gap-6 bg-bg px-4 pb-12 pt-4">
+  const companyField = (<RadioCards
+              legend={t('switch.company')}
+              options={SWITCH_COMPANIES.map((v) => ({ value: v, label: t(COMPANY_WORDS[v]) }))}
+              value={oilCompany}
+              error={errors.oilCompany?.message}
+              register={register('oilCompany')}
+            />);
+  const siteField = (<RadioCards
+              legend={t('switch.siteType')}
+              options={SWITCH_SITE_TYPES.map((v) => ({ value: v, label: t(v === 'A' ? 'switch.siteA' : 'switch.siteB') }))}
+              value={siteType}
+              error={errors.siteType?.message}
+              register={register('siteType')}
+            />);
+  const outletField = (<Field id="switch-pump" label={t('switch.pumpName')} error={errors.pumpName?.message}>
+              <Input
+                id="switch-pump"
+                className="h-12"
+                maxLength={160}
+                invalid={!!errors.pumpName}
+                aria-describedby={errors.pumpName ? 'switch-pump-error' : undefined}
+                placeholder={t('switch.pumpNamePlaceholder')}
+                {...register('pumpName')}
+              />
+            </Field>);
+  const codeField = (<Field id="switch-sap" label={t('switch.sapCode')} error={errors.sapCode?.message}>
+              <Input
+                id="switch-sap"
+                className="h-12"
+                autoCapitalize="characters"
+                autoCorrect="off"
+                spellCheck={false}
+                maxLength={60}
+                invalid={!!errors.sapCode}
+                aria-describedby={errors.sapCode ? 'switch-sap-error' : undefined}
+                placeholder={t('switch.sapCodePlaceholder')}
+                {...register('sapCode')}
+              />
+            </Field>);
+  const fields = <>{codeField}{outletField}{siteField}{companyField}</>;
+  const changesNotice = (
         <section aria-labelledby="switch-lead" className="rounded-xl border border-border bg-surface p-4">
           <h2 id="switch-lead" className="text-subheading text-text">
             {t('switch.lead')}
@@ -111,10 +152,8 @@ export function SwitchToDealerKavachPage() {
           </ul>
         </section>
 
-        <section aria-labelledby="switch-form" className="rounded-xl border border-border bg-surface p-4">
-          <h2 id="switch-form" className="text-subheading text-text">
-            {t('switch.formTitle')}
-          </h2>
+  );
+  const form = (
           <form
             method="post"
             noValidate
@@ -125,46 +164,8 @@ export function SwitchToDealerKavachPage() {
               }),
             )}
           >
-            <Field id="switch-sap" label={t('switch.sapCode')} error={errors.sapCode?.message}>
-              <Input
-                id="switch-sap"
-                className="h-12"
-                autoCapitalize="characters"
-                autoCorrect="off"
-                spellCheck={false}
-                maxLength={60}
-                invalid={!!errors.sapCode}
-                aria-describedby={errors.sapCode ? 'switch-sap-error' : undefined}
-                placeholder={t('switch.sapCodePlaceholder')}
-                {...register('sapCode')}
-              />
-            </Field>
-            <Field id="switch-pump" label={t('switch.pumpName')} error={errors.pumpName?.message}>
-              <Input
-                id="switch-pump"
-                className="h-12"
-                maxLength={160}
-                invalid={!!errors.pumpName}
-                aria-describedby={errors.pumpName ? 'switch-pump-error' : undefined}
-                placeholder={t('switch.pumpNamePlaceholder')}
-                {...register('pumpName')}
-              />
-            </Field>
-            <RadioCards
-              legend={t('switch.siteType')}
-              options={SWITCH_SITE_TYPES.map((v) => ({ value: v, label: t(v === 'A' ? 'switch.siteA' : 'switch.siteB') }))}
-              value={siteType}
-              error={errors.siteType?.message}
-              register={register('siteType')}
-            />
-            <RadioCards
-              legend={t('switch.company')}
-              options={SWITCH_COMPANIES.map((v) => ({ value: v, label: t(COMPANY_WORDS[v]) }))}
-              value={oilCompany}
-              error={errors.oilCompany?.message}
-              register={register('oilCompany')}
-            />
-
+            {mobile ? <div className="mobile-planner__convert-fields">{companyField}{outletField}{codeField}{siteField}</div> : fields}
+            {mobile ? changesNotice : null}
             {errorText ? (
               <p role="alert" className="rounded-xl bg-danger-soft px-3 py-2 text-meta text-danger">
                 {errorText}
@@ -174,7 +175,23 @@ export function SwitchToDealerKavachPage() {
             <Button type="submit" size="lg" fullWidth loading={convert.isPending}>
               {t('switch.confirm')}
             </Button>
+
           </form>
+  );
+  if (mobile) return (
+    <MobileFeaturePage fallback="/">
+      <FeatureIntro title={t('switch.title')} description={t('planner.mobile.convert')} />
+      {form}
+    </MobileFeaturePage>
+  );
+  return (
+    <>
+      <AppBar title={t('switch.title')} onBack={goBack} />
+      <div className="flex flex-1 flex-col gap-6 bg-bg px-4 pb-12 pt-4">
+        {changesNotice}
+        <section aria-labelledby="switch-form" className="rounded-xl border border-border bg-surface p-4">
+          <h2 id="switch-form" className="text-subheading text-text">{t('switch.formTitle')}</h2>
+          {form}
         </section>
       </div>
     </>

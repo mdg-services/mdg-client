@@ -1,15 +1,18 @@
 import { AlertCircle, SearchX, Wallet } from 'lucide-react';
 import { useParams } from 'react-router-dom';
 
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { SubPage } from '@/components/SubPage';
 import { Button, Card, CardContent, Spinner } from '@/components/ui';
 import { ApiError } from '@/lib/api';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useLang, useT } from '@/lib/i18n';
 import { formatPaise } from '@dk/shared';
 
 import { usePayment } from './api';
 import { failureReasonKey, isNotConfigured, isTryAgainSoon } from './errors';
 import { GstDocuments } from './GstDocuments';
+import { MobileBillDetail } from './MobileBill';
 import { PayButton } from './PayButton';
 import { PaymentStatusChip } from './PaymentStatusChip';
 import { dueNote, hasReceipt, isWaitingForApproval, showsPayButton } from './paymentView';
@@ -30,6 +33,7 @@ import { StateBlock } from './StateBlock';
 export function PaymentDetailPage() {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileExperience();
   const { id } = useParams<{ id: string }>();
   const query = usePayment(id);
   const payment = query.data;
@@ -83,23 +87,8 @@ export function PaymentDetailPage() {
     const lastFailureText = reasonKey
       ? t('payments.lastFailure', { reason: t(reasonKey) })
       : t('payments.lastFailureGeneric');
-    body = (
+    const actions = (
       <>
-        <Card>
-          <CardContent className="flex flex-col gap-3 p-5">
-            <h2 className="break-words text-title text-text">{payment.title}</h2>
-            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
-              <p className="text-4xl font-bold tabular-nums text-text">
-                {formatPaise(payment.amountPaise)}
-              </p>
-              <PaymentStatusChip status={payment.status} />
-            </div>
-            {payment.note ? (
-              <p className="whitespace-pre-line break-words text-body text-text-muted">
-                {payment.note}
-              </p>
-            ) : null}
-            {due ? <p className="text-body text-text-muted">{due}</p> : null}
             {/* Read-only, so it is said in the app too: it names no link and no way to pay. */}
             {isWaitingForApproval(payment) ? (
               <p role="status" className="rounded-lg bg-surface-2 p-3 text-body text-text">
@@ -125,8 +114,35 @@ export function PaymentDetailPage() {
             {/* No Pay on a bill autopay is about to take, or one waiting on its autopay
                 approval: paying it too would be paying twice. */}
             {canPayHere() && showsPayButton(payment) ? <PayButton payment={payment} /> : null}
+      </>
+    );
+    body = (
+      <>
+        {mobile ? (
+          <MobileBillDetail payment={payment}>
+            {due && payment.autopayOn ? <p className="feature-notice">{due}</p> : null}
+            {actions}
+          </MobileBillDetail>
+        ) : (
+        <Card>
+          <CardContent className="flex flex-col gap-3 p-5">
+            <h2 className="break-words text-title text-text">{payment.title}</h2>
+            <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
+              <p className="text-4xl font-bold tabular-nums text-text">
+                {formatPaise(payment.amountPaise)}
+              </p>
+              <PaymentStatusChip status={payment.status} />
+            </div>
+            {payment.note ? (
+              <p className="whitespace-pre-line break-words text-body text-text-muted">
+                {payment.note}
+              </p>
+            ) : null}
+            {due ? <p className="text-body text-text-muted">{due}</p> : null}
+            {actions}
           </CardContent>
         </Card>
+        )}
         {hasReceipt(payment.status) ? (
           <>
             <Receipt payment={payment} />
@@ -137,6 +153,12 @@ export function PaymentDetailPage() {
     );
   }
 
+  if (mobile) return (
+    <MobileFeaturePage fallback="/payments">
+      <FeatureIntro title={t('payments.mobile.detail')} />
+      {body}
+    </MobileFeaturePage>
+  );
   return (
     <SubPage title={t('payments.detailTitle')} fallback="/payments" className="gap-4 pb-10">
       {body}

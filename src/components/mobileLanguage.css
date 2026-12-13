@@ -1,0 +1,7 @@
+.mobile-language { background: linear-gradient(#eeedf9,#fbfbfe 15rem); }
+.mobile-language__hero { position: relative; isolation: isolate; display: flex; align-items: center; min-height: 5rem; padding: .45rem 0; margin-block-end: .52rem; overflow: hidden; }
+.mobile-language__hero img { position: absolute; z-index: -1; inset-inline-end: 0; bottom: -.24rem; height: 100%; width: 37%; object-fit: contain; }
+.mobile-language__hero h2 { color: #1b2649; width: 62%; font-size: 1.45rem; font-weight: 820; }
+.mobile-language [role='radio'] { background: #fff; border-color: #dddfef; }
+.mobile-language [role='radio'][aria-checked='true'] { background: #e5edfc; border-color: #526db5; }
+.mobile-language > button:last-child { position: sticky; bottom: 0; min-height: 44px; background: #243f77; }

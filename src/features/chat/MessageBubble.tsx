@@ -26,6 +26,9 @@ import type { Lang } from '@/store/lang';
 import { sayIn } from '@dk/shared/types';
 import { type Attachment, type Message, type MessageReaction } from '@dk/shared/types';
 
+import type { SceneSubject } from '@/components/mobile/SceneArt';
+import { MobileRequest } from './MobileRequest';
+import { MobileChatReport } from './MobileChatReport';
 import type { AskPhase } from './askView';
 import { AttachmentStack, splitAttachments } from './AttachmentPreview';
 import { ComplaintBox } from './Complaints/ComplaintBox';
@@ -346,19 +349,23 @@ function AskFooter({
  */
 function ReportButton({
   message,
+  mobile,
   onJumpTo,
 }: {
   message: Message;
+  mobile?: boolean;
   onJumpTo?: ((targetId: string, fromId: string) => void) | undefined;
 }) {
-  return useInRouterContext() ? <ReportButtonInner message={message} onJumpTo={onJumpTo} /> : null;
+  return useInRouterContext() ? <ReportButtonInner message={message} mobile={mobile} onJumpTo={onJumpTo} /> : null;
 }
 
 function ReportButtonInner({
   message,
+  mobile,
   onJumpTo,
 }: {
   message: Message;
+  mobile?: boolean;
   onJumpTo?: ((targetId: string, fromId: string) => void) | undefined;
 }) {
   const lang = useLang();
@@ -381,6 +388,7 @@ function ReportButtonInner({
       ...(row ? { report: row } : {}),
     });
   };
+  if (mobile) return <MobileChatReport kind={kind} report={row} onOpen={onTap} />;
   return (
     <>
       <button
@@ -437,6 +445,7 @@ function ReportButtonInner({
 export const MessageBubble = React.memo(function MessageBubble({
   message,
   mine,
+  mobile = false,
   currentUserId,
   dealerSideIds,
   showSender,
@@ -458,6 +467,7 @@ export const MessageBubble = React.memo(function MessageBubble({
 }: {
   message: Message;
   mine: boolean;
+  mobile?: boolean;
   currentUserId?: string;
   /** Who is on the dealer's side of this thread; any other sender is MDG (see `replySenderLabel`). */
   dealerSideIds?: ReadonlySet<string> | undefined;
@@ -630,9 +640,7 @@ export const MessageBubble = React.memo(function MessageBubble({
   // (they are its plain copy, for an older app and for search). Wide, timed on its own line.
   const fuelCard = message.fuelCard;
   const hasSetupBody = !!setupCard && setupCardHasBody(setupCard.card);
-  const wide =
-    hasMedia ||
-    videos.length > 0 ||
+  const structured =
     !!ask ||
     !!message.darpanForm ||
     !!portalLogin ||
@@ -648,6 +656,7 @@ export const MessageBubble = React.memo(function MessageBubble({
     !!announcement ||
     !!fuelCard ||
     hasSetupBody;
+  const wide = structured || hasMedia || videos.length > 0 || (mobile && reportBubble);
 
   // WHERE THE TIME GOES. Inside the text's last line when there is text (the
   // spacer below keeps the words from running under it); on the picture when it
@@ -693,13 +702,18 @@ export const MessageBubble = React.memo(function MessageBubble({
     </span>
   );
 
+  function request(title: string, art: SceneSubject, content: React.ReactNode) {
+    return mobile && !mine ? <MobileRequest title={title} art={art}>{content}</MobileRequest> : content;
+  }
+
   // An admin's own name is never shown to a dealer: whoever at MDG wrote it, it is "MDG".
   // An announcement or a tanker card used to carry "MDG" in its coloured strip and hid the
   // name; the strip is gone (ADR 0055), so the name shows where any sender's name shows.
   const showName = !!showSender && !mine && first && !!senderLabel;
 
   return (
-    <div className={cn('flex w-full', mine ? 'justify-end' : 'justify-start')}>
+    <div className={cn('flex w-full', mine ? 'justify-end' : 'justify-start', mobile && 'mobile-thread__row')}>
+      {mobile && !mine && fromMdg ? <span aria-hidden className="mobile-thread__badge" data-empty={!first}>{t('chat.senderMdg')}</span> : null}
       <div
         className={cn(
           'flex flex-col',
@@ -707,19 +721,23 @@ export const MessageBubble = React.memo(function MessageBubble({
           // A request (or a login box, or a video) is as wide as a picture, so its button is
           // worth pressing.
           wide ? 'w-[min(80%,330px)]' : 'max-w-[80%]',
+          structured && !mobile && 'dk-structured-message',
+          mobile && wide && 'min-w-0 flex-1',
         )}
       >
         <div
           {...longPress}
+          data-mine={mobile ? mine : undefined}
           className={cn(
             'relative min-w-0 rounded-md text-wa-bubble-text shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]',
             wide && 'w-full',
+            mobile && 'mobile-thread__bubble',
             mine ? 'bg-wa-out' : 'bg-wa-in',
             first && (mine ? 'rounded-se-none' : 'rounded-ss-none'),
             hasMedia || hasOther ? 'p-[3px]' : 'px-[9px] pb-[7px] pt-[6px]',
           )}
         >
-          {first ? <Tail mine={mine} /> : null}
+          {first && !mobile ? <Tail mine={mine} /> : null}
 
           {showName ? (
             <span
@@ -848,49 +866,47 @@ export const MessageBubble = React.memo(function MessageBubble({
           ) : null}
 
           {message.darpanForm && !mine && onChoice ? (
-            <DarpanEntryForm messageId={message.id} onSubmit={onChoice} />
+            request(t('chat.mobile.darpan'), 'paperwork', <DarpanEntryForm messageId={message.id} onSubmit={onChoice} />)
           ) : null}
 
-          {reportBubble ? <ReportButton message={message} onJumpTo={onJumpTo} /> : null}
+          {reportBubble ? <ReportButton message={message} mobile={mobile} onJumpTo={onJumpTo} /> : null}
 
           {portalLogin ? (
-            <PortalLoginBox
+            request(t('logins.title'), 'account-lock', <PortalLoginBox
               portals={portalLogin.portals}
               pick={portalLogin.pick === true}
               withWemmis={portalLogin.withWemmis === true}
-            />
+            />)
           ) : null}
 
-          {wemmisLogin ? <WemmisLoginBox /> : null}
+          {wemmisLogin ? request(t('logins.title'), 'account-lock', <WemmisLoginBox />) : null}
 
-          {duOtpAck ? <DuOtpAckBox /> : null}
+          {duOtpAck ? request(t('chat.duOtpTitle'), 'fuel-nozzle', <DuOtpAckBox />) : null}
 
-          {mockDrill ? <MockDrillBox /> : null}
+          {mockDrill ? request(t('chat.mockDrillTitle'), 'safety-kit', <MockDrillBox />) : null}
           {complaint ? (
-            <ComplaintBox complaintId={complaint.complaintId} messageId={message.id} />
+            request(t('chat.complaintsTitle'), 'fuel-nozzle', <ComplaintBox complaintId={complaint.complaintId} messageId={message.id} />)
           ) : null}
           {workPermit ? (
-            <WorkPermitBox permitId={workPermit.permitId} messageId={message.id} />
+            request(t('chat.workPermitPdfTitle'), 'paperwork', <WorkPermitBox permitId={workPermit.permitId} messageId={message.id} />)
           ) : null}
 
-          {declarations ? <DeclarationsBox /> : null}
+          {declarations ? request(t('chat.declTitle'), 'paperwork', <DeclarationsBox />) : null}
 
-          {outletDetails ? <OutletDetailsCard /> : null}
-          {dsrMonthTotal ? <DsrMonthTotalCard /> : null}
+          {outletDetails ? request(t('chat.mobile.outletDetails'), 'forecourt', <OutletDetailsCard />) : null}
+          {dsrMonthTotal ? request(t('chat.mobile.monthTotal'), 'fuel-nozzle', <DsrMonthTotalCard />) : null}
           {videoList ? <YourVideosCard /> : null}
 
           {setupCard ? <SetupCard card={setupCard.card} /> : null}
 
-          {ask ? (
-            <AskFooter
-              message={message}
-              source={source}
-              phase={askPhase}
-              reason={askReason}
-              onAnswer={onAskAnswer}
-              onRetry={onAskRetry}
-            />
-          ) : null}
+          {ask ? (() => {
+            const actions = (
+              <AskFooter message={message} source={source} phase={askPhase} reason={askReason} onAnswer={onAskAnswer} onRetry={onAskRetry} />
+            );
+            return askPhase === 'open' && isSignLetterAsk(message)
+              ? request(t('chat.mobile.signature'), 'paperwork', actions)
+              : actions;
+          })() : null}
 
           {metaInFlow ? (
             <div className={cn('flex items-center justify-between gap-3 pb-0.5 pt-0.5', 'px-1.5')}>

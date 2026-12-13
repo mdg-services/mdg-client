@@ -1,4 +1,4 @@
-import { Camera, FileText, RotateCw } from 'lucide-react';
+import { Camera, ChevronRight, ClipboardCheck, FileText, RotateCw } from 'lucide-react';
 import * as React from 'react';
 
 import { PhotoThumb } from '@/components/PhotoViewer';
@@ -21,6 +21,7 @@ import {
 import type { SendState } from './useKavachActions';
 
 export interface KavachRowProps {
+  mobile?: boolean;
   item: KavachDealerItem;
   section: keyof KavachSections;
   send?: SendState;
@@ -38,7 +39,7 @@ export interface KavachRowProps {
  * quiet tag (shape and word), and the one button that does it. Tapping the words opens the details.
  * The row never marks anything done: only MDG does that.
  */
-export function KavachRow({ item, section, send, onCamera, onChoose, onSheet, onRetry, onOpen }: KavachRowProps) {
+export function KavachRow({ item, mobile, section, send, onCamera, onChoose, onSheet, onRetry, onOpen }: KavachRowProps) {
   const t = useT();
   const rtl = useIsRtlLang();
   const lang = useLang();
@@ -142,6 +143,20 @@ export function KavachRow({ item, section, send, onCamera, onChoose, onSheet, on
       </div>
     );
   }
+
+  if (mobile) return (
+    <li data-kavach-code={item.code} data-state={item.state} data-priority={item.late || item.state === 'sent_back'} className="mobile-kavach-row">
+      <div className="mobile-kavach-row__top">
+        <button type="button" onClick={() => onOpen(item)}>
+          <span className="mobile-kavach-row__icon"><ClipboardCheck size={19} aria-hidden /></span>
+          <span><strong>{title}</strong>{line ? <small>{line}</small> : null}{who ? <small>{who}</small> : null}{tag ? <StatusBadge status={tag.status} lang={lang} word={tag.word} /> : null}</span>
+          <ChevronRight size={18} aria-hidden className="rtl:rotate-180" />
+        </button>
+        {item.thumbUrl && (section === 'waiting' || section === 'now') ? <PhotoThumb url={item.thumbUrl} label={t('kavach.photoAlt')} /> : null}
+      </div>
+      {controls ? <div className="mobile-kavach-row__actions">{controls}</div> : null}
+    </li>
+  );
 
   return (
     <li data-kavach-code={item.code} data-state={item.state} className="flex flex-col gap-2 px-3.5 py-3">

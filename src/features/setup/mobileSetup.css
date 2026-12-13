@@ -1,0 +1,26 @@
+.mobile-setup { border: 1px solid #e2e3f1; border-radius: .78rem; background: #f9f9fe; color: #1a2442; padding: .42rem; }
+.mobile-setup__heading { isolation: isolate; position: relative; min-height: 5.2rem; display: flex; align-items: center; border-radius: .66rem; overflow: hidden; padding: .38rem; background: #eef0fc; }
+.mobile-setup__heading img { position: absolute; z-index: -1; inset-inline-end: 0; top: 0; width: 48%; height: 100%; object-fit: cover; mask-image: linear-gradient(to right,transparent,#000 40%); }
+[dir='rtl'] .mobile-setup__heading img { mask-image: linear-gradient(to left,transparent,#000 40%); }
+.mobile-setup__heading > div { width: 68%; }
+.mobile-setup__heading h2 { font-size: 1.12rem; font-weight: 820; line-height: 1.16; }
+.mobile-setup__heading p { margin-block-start: .24rem; color: #43537d; font-size: .76rem; }
+.mobile-setup__track { display: flex; gap: .2rem; margin: .5rem .05rem; }
+.mobile-setup__track span { flex: 1; height: .32rem; border-radius: 1rem; background: #e1e3f0; }
+.mobile-setup__track span[data-state='current'] { background: #4e6dd1; animation: setup-progress 280ms ease-out both; transform-origin: left; }
+.mobile-setup__track span[data-state='done'], .mobile-setup__track span[data-state='skipped'] { background: #368657; }
+.mobile-setup__current { padding: .47rem; background: #edf3ff; border: 1px solid #d8e4fb; border-radius: .65rem; }
+.mobile-setup__current h3 { display: flex; align-items: center; gap: .31rem; margin-block-end: .39rem; font-size: .97rem; font-weight: 800; color: #243c7a; }
+.mobile-setup__current h3 + p { font-size: .79rem; }
+.mobile-setup__form input { min-height: 44px; }
+.mobile-setup__form [data-company] { min-height: 54px; }
+.mobile-setup__list { display: grid; gap: .28rem; margin-block: .45rem; }
+.mobile-setup__list li { display: flex; align-items: center; gap: .43rem; padding: .31rem .42rem; min-height: 2.72rem; background: #f0f0f7; border-radius: .57rem; }
+.mobile-setup__list li[data-state='done'] { background: #e4f4e9; color: #195138; }
+.mobile-setup__list li svg { flex: 0 0 auto; }
+.mobile-setup__list li strong, .mobile-setup__list li small { display: block; }
+.mobile-setup__list li strong { font-size: .78rem; font-weight: 730; }
+.mobile-setup__list li small { font-size: .73rem; color: #52607b; }
+[dir='rtl'] .mobile-setup__track span[data-state='current'] { transform-origin: right; }
+@keyframes setup-progress { from { transform: scaleX(.2); } }
+@media (prefers-reduced-motion: reduce) { .mobile-setup__track span[data-state='current'] { animation: none; } }

@@ -117,6 +117,8 @@ export interface ComposerHandle {
 }
 
 export interface ComposerProps {
+  mobile?: boolean;
+  roomName?: string;
   onSend: (text: string, attachments: OutgoingAttachment[]) => Promise<void> | void;
   onTyping?: () => void;
   disabled?: boolean;
@@ -380,6 +382,8 @@ const REPLY_ICONS: Record<Exclude<ReplyPreviewIcon, null>, typeof Camera> = {
 export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function Composer(
   {
     onSend,
+    mobile = false,
+    roomName,
     onTyping,
     disabled,
     sending,
@@ -1866,7 +1870,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
   return (
     // The wallpaper's own colour, not a bar of its own: the box floats on the
     // thread the way WhatsApp's does, and there is no seam between the two.
-    <div className="relative bg-wa-wallpaper safe-bottom">
+    <div className={cn("relative safe-bottom", mobile ? "mobile-thread__composer" : "bg-wa-wallpaper")}>
       {staged.length > 0 && recMode === 'idle' ? (
         // Documents keep a chip each above the box; photos have their own screen.
         <div className="flex gap-2 overflow-x-auto overscroll-contain px-2 pt-2 scrollbar-thin">
@@ -1982,6 +1986,20 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
           onSend={sendReviewed}
           onRecordAgain={recordAgain}
         />
+      ) : recMode === 'locked' && mobile ? (
+        <div className="mobile-thread__record">
+          <p className="mobile-thread__record-header" aria-live="polite">
+            {micOpen ? <RecordingDot /> : null}{micOpen ? t('chat.recordingLocked') : t('chat.micStarting')}
+            {micOpen ? <bdi>{formatDuration(recorder.elapsedMs)}</bdi> : null}
+          </p>
+          <div className="mobile-thread__record-wave">{micOpen ? <LiveWaveform getLevels={recorder.getLevels} active={recorder.status === 'recording'} bars={34} /> : <Spinner size={18} />}</div>
+          <div className="mobile-thread__record-actions">
+            <button type="button" aria-label={t('chat.cancelRecording')} onClick={cancelLocked}><Trash2 size={22} aria-hidden /></button>
+            <button type="button" aria-label={t('chat.sendVoice')} onClick={sendLocked} disabled={sending || !micOpen}>
+              {sending ? <Spinner size={18} /> : <SendHorizonal size={22} className="rtl:-scale-x-100" aria-hidden />}
+            </button>
+          </div>
+        </div>
       ) : recMode === 'locked' ? (
         <div className="px-2 pt-1.5">
           {/* Says, in words, that the phone is recording. A plain tap starts a
@@ -2041,7 +2059,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
             {replyingTo && recMode === 'idle' ? (
               <div
                 aria-label={t('chat.replyingTo', { name: replyingTo.senderLabel })}
-                className="m-1.5 mb-0 flex items-center gap-2 rounded-2xl border-s-4 border-wa-accent-strong bg-wa-row-active py-1.5 ps-3 pe-1"
+                className={cn("m-1.5 mb-0 flex items-center gap-2 rounded-2xl border-s-4 border-wa-accent-strong bg-wa-row-active py-1.5 ps-3 pe-1", mobile && "mobile-thread__quote")}
               >
                 <div className="min-w-0 flex-1">
                   <p className="truncate text-meta font-medium text-wa-accent-strong">
@@ -2077,7 +2095,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
                 }}
                 onKeyDown={onKeyDown}
                 rows={1}
-                placeholder={t('composer.message')}
+                placeholder={mobile && roomName ? t('composer.mobile.room', { room: roomName }) : t('composer.message')}
                 className={cn(
                   'min-h-[48px] max-h-[140px] min-w-0 flex-1 resize-none bg-transparent py-3 ps-4 pe-1',
                   'text-body leading-snug text-wa-bubble-text placeholder:text-wa-meta',

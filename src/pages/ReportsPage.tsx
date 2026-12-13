@@ -3,11 +3,13 @@ import { Check, FileText, RefreshCw, WifiOff } from 'lucide-react';
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 
+import { FeatureState } from '@/components/mobile/MobileFeature';
 import { AppBar, type AppBarMenuItem } from '@/components/AppBar';
 import { Button, EmptyState } from '@/components/ui';
 import { OutletChip } from '@/features/outlets/OutletChip';
 import { OutletSheet } from '@/features/outlets/OutletSheet';
 import { ALL_GROUP_NAME, KIND_GROUPS, KIND_STYLE, kindsOfGroup, type KindGroup } from '@/features/reports/kindStyle';
+import { MobileHistory, MobileHistoryCard } from '@/features/reports/MobileReportHistory';
 import { ReportHistoryRow } from '@/features/reports/ReportHistoryRow';
 import { useOpenReport } from '@/features/reports/reportNav';
 import { groupHistory, type HistoryRow } from '@/features/reports/reportsHistoryView';
@@ -16,6 +18,8 @@ import { historyItems, useReportHistory } from '@/features/reports/useReportHist
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
 import { markFirstScreen } from '@/lib/perfReport';
+import { useAuthStore } from '@/store/auth';
+import { OWNER_ONLY_REPORT_KINDS } from '@dk/shared';
 
 /**
  * The Reports tab (ADR 0056 §4): every report of the last 30 days, newest first, grouped by the
@@ -41,7 +45,10 @@ export function ReportsPage() {
     () => true,
   );
 
-  const rows = React.useMemo(() => historyItems(q.data?.pages), [q.data]);
+  const rows = React.useMemo(() => {
+    const items = historyItems(q.data?.pages);
+    return mobile && manager ? items.filter((report) => !OWNER_ONLY_REPORT_KINDS.has(report.kind)) : items;
+  }, [q.data, mobile, manager]);
   const groups = React.useMemo(() => groupHistory(rows, new Date(), lang, t), [rows, lang, t]);
 
   const [outletsOpen, setOutletsOpen] = React.useState(false);
@@ -162,14 +169,12 @@ export function ReportsPage() {
     body = (
       <>
         {groups.map((g) => (
-          <section key={g.day} aria-label={g.heading}>
-            <h2 className="bg-bg px-4 pb-1.5 pt-5 text-meta font-semibold leading-normal text-text-muted">
-              {g.heading}
-            </h2>
+          <section key={g.day} aria-label={g.heading} className={mobile ? 'mobile-history__section' : undefined}>
+            {mobile ? <h3>{g.heading}</h3> : <h2 className="bg-bg px-4 pb-1.5 pt-5 text-meta font-semibold leading-normal text-text-muted">{g.heading}</h2>}
             <ul>
-              {g.rows.map((row) => (
-                <ReportHistoryRow key={row.report.messageId} row={row} onOpen={open} />
-              ))}
+              {g.rows.map((row) => mobile
+                ? <MobileHistoryCard key={row.report.messageId} row={row} onOpen={open} />
+                : <ReportHistoryRow key={row.report.messageId} row={row} onOpen={open} />)}
             </ul>
           </section>
         ))}
@@ -198,10 +203,39 @@ export function ReportsPage() {
     );
   }
 
+  const offlineBanner = (!online || q.isError) && rows.length > 0 ? (
+        <p
+          role="status"
+          data-testid="reports-offline"
+          className="mx-4 mb-2 flex items-center gap-2 rounded-lg bg-status-info-soft px-3 py-2.5 text-body font-medium leading-normal text-status-info-ink"
+        >
+          <WifiOff width={20} strokeWidth={2} className="shrink-0" aria-hidden />
+          {t('reports.offlineBanner')}
+        </p>
+      ) : null;
+
+  if (mobile) {
+    const state = (q.isError || parked) && rows.length === 0 ? (
+      <FeatureState kind="error" art="service-office" title={t(parked ? 'report.offline.title' : 'reports.error.title')} description={t(parked ? 'report.offline.desc' : 'reports.error.desc')}
+        action={<Button size="lg" onClick={() => void q.refetch()} loading={q.isFetching} leftIcon={<RefreshCw size={17} aria-hidden />}>{t('report.retry')}</Button>} />
+    ) : (q.isPending && q.fetchStatus !== 'idle') || keepLooking ? (
+      <div data-testid="reports-skeleton"><FeatureState kind="loading" art="forecourt" title={t('report.loading')} /></div>
+    ) : rows.length === 0 ? (
+      <FeatureState art="paperwork" title={t(group === 'all' ? 'reports.empty.title' : 'reports.emptyFiltered', { group: groupName })}
+        description={group === 'all' ? t('reports.empty.desc') : undefined}
+        action={group !== 'all' ? <Button size="lg" variant="secondary" onClick={() => setGroup('all')}>{t('reports.seeAll')}</Button> : undefined} />
+    ) : body;
+    return <MobileHistory selection={group} filters={chips} onSelect={setGroup}>
+      {offlineBanner}
+      {state}
+    </MobileHistory>;
+  }
+
   return (
     <div className="flex min-h-full flex-1 flex-col" data-testid="reports-page">
       <AppBar
         variant="home"
+        titleAsHeading
         title={t('tabs.reports')}
         actions={<OutletChip onOpen={() => setOutletsOpen(true)} />}
         menu={menu}
@@ -236,16 +270,7 @@ export function ReportsPage() {
         })}
       </div>
 
-      {(!online || q.isError) && rows.length > 0 ? (
-        <p
-          role="status"
-          data-testid="reports-offline"
-          className="mx-4 mb-2 flex items-center gap-2 rounded-lg bg-status-info-soft px-3 py-2.5 text-body font-medium leading-normal text-status-info-ink"
-        >
-          <WifiOff width={20} strokeWidth={2} className="shrink-0" aria-hidden />
-          {t('reports.offlineBanner')}
-        </p>
-      ) : null}
+      {offlineBanner}
 
       <div className="flex-1">{body}</div>
     </div>

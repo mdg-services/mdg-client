@@ -1,4 +1,4 @@
-import { ArrowLeft, Download, MoreVertical } from 'lucide-react';
+import { ArrowLeft, ChevronLeft, ChevronRight, Download, Image as ImageIcon, MoreVertical } from 'lucide-react';
 import * as React from 'react';
 
 import { Spinner } from '@/components/ui';
@@ -15,7 +15,9 @@ import {
   type SwipeEnd,
   type SwipeMove,
 } from '@/lib/imageZoom';
-import { useBackToClose } from '@/lib/useBackToClose';
+import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileMedia.css';
 import { useFreshImageSrc } from '@/lib/useFreshImageSrc';
 import type { Attachment } from '@dk/shared/types';
 
@@ -183,8 +185,9 @@ export function MediaViewer({
 }: MediaViewerProps) {
   const t = useT();
   const lang = useLang();
-  // The phone's Back button closes the picture, not the chat behind it.
-  useBackToClose(onClose);
+  const rootRef = useDialog(onClose, { lockScroll: false });
+  const mobile = useMobileExperience();
+  const reducedMotion = typeof window !== 'undefined' && !!window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
   const [currentKey, setCurrentKey] = React.useState<string | undefined>(
     () => (items.find((i) => i.key === initialKey) ?? items[items.length - 1])?.key,
@@ -212,7 +215,6 @@ export function MediaViewer({
   const [menuOpen, setMenuOpen] = React.useState(false);
 
   // ── Moving things without React ─────────────────────────────────────────
-  const rootRef = React.useRef<HTMLDivElement>(null);
   const trackRef = React.useRef<HTMLDivElement>(null);
   const backdropRef = React.useRef<HTMLDivElement>(null);
   const fadeRef = React.useRef<HTMLDivElement>(null);
@@ -230,7 +232,7 @@ export function MediaViewer({
    *  (following a finger) or easing there (settling). */
   const pose = React.useCallback(
     (x: number, y: number, backdrop: number, bars: number, animate: boolean) => {
-      const ease = (prop: string) => (animate ? `${prop} ${SETTLE_MS}ms ease-out` : 'none');
+      const ease = (prop: string) => (animate && !reducedMotion ? `${prop} ${SETTLE_MS}ms ease-out` : 'none');
       const track = trackRef.current;
       if (track) {
         track.style.transition = ease('transform');
@@ -247,7 +249,7 @@ export function MediaViewer({
         fade.style.opacity = String(bars);
       }
     },
-    [],
+    [reducedMotion],
   );
 
   // A page has turned (or the viewer has just opened): the strip is re-centred
@@ -269,10 +271,10 @@ export function MediaViewer({
   const live = React.useRef({ items, index, hasOlder, loadingOlder, onNeedOlder, onClose });
   live.current = { items, index, hasOlder, loadingOlder, onNeedOlder, onClose };
 
-  const screenSize = () => ({
-    width: rootRef.current?.clientWidth || window.innerWidth || 360,
+  const screenSize = React.useCallback(() => ({
+    width: trackRef.current?.clientWidth || rootRef.current?.clientWidth || window.innerWidth || 360,
     height: rootRef.current?.clientHeight || window.innerHeight || 640,
-  });
+  }), [rootRef]);
 
   /** Slide to the next (+1) or previous (−1) picture, then commit to it. */
   const turn = React.useCallback(
@@ -280,6 +282,7 @@ export function MediaViewer({
       const { items: all, index: at } = live.current;
       const next = all[at + dir];
       if (!next || busyRef.current) return false;
+      if (reducedMotion) { setCurrentKey(next.key); return true; }
       busyRef.current = true;
       // Right to left, the next picture sits on the left and the strip slides the other way.
       pose(-dir * screenSize().width * dirSign(), 0, 1, 1, true);
@@ -289,7 +292,7 @@ export function MediaViewer({
       }, SETTLE_MS);
       return true;
     },
-    [pose],
+    [pose, reducedMotion, screenSize],
   );
 
   const onSwipeMove = React.useCallback(
@@ -310,7 +313,7 @@ export function MediaViewer({
       const dy = Math.max(0, swipe.dy);
       pose(0, dy, dismissOpacity(dy, screenSize().height), 0, false);
     },
-    [pose],
+    [pose, screenSize],
   );
 
   const onSwipeEnd = React.useCallback(
@@ -335,6 +338,7 @@ export function MediaViewer({
       }
 
       if (!swipe.cancelled && shouldDismiss(swipe.dy, swipe.vy, height)) {
+        if (reducedMotion) { live.current.onClose(); return; }
         busyRef.current = true;
         pose(0, height, 0, 0, true);
         timerRef.current = setTimeout(() => {
@@ -345,16 +349,12 @@ export function MediaViewer({
       }
       pose(0, 0, 1, 1, true);
     },
-    [pose, turn],
+    [pose, reducedMotion, screenSize, turn],
   );
 
   // A keyboard has the same moves a finger does: ← / → turn the page, Esc closes.
   React.useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        live.current.onClose();
-        return;
-      }
       // The message box behind the viewer may still hold focus: its arrow keys
       // are for its caret, not for this.
       const typing = (e.target as HTMLElement | null)?.closest?.('input, textarea');
@@ -396,6 +396,7 @@ export function MediaViewer({
     .map((item, i) => ({ item, i }))
     .filter(({ i }) => Math.abs(i - index) <= 1);
 
+  const showMobileChrome = mobile && barsShown && !zoomed;
   const barsClass = barsShown ? 'opacity-100' : 'pointer-events-none opacity-0';
 
   return (
@@ -406,11 +407,13 @@ export function MediaViewer({
       aria-label={t('chat.imagePreview')}
       data-no-swipe
       data-testid="media-viewer"
-      className="fixed inset-0 z-50 overflow-hidden"
+      tabIndex={-1}
+      data-showing={showMobileChrome}
+      className={cn("fixed inset-0 z-50 overflow-hidden", mobile && "mobile-media-viewer")}
     >
-      <div ref={backdropRef} className="absolute inset-0 bg-wa-viewer" />
+      <div ref={backdropRef} className="mobile-media-viewer__backdrop absolute inset-0 bg-wa-viewer" />
 
-      <div ref={trackRef} data-testid="viewer-track" className="absolute inset-0 will-change-transform">
+      <div ref={trackRef} data-testid="viewer-track" className="mobile-media-viewer__track absolute inset-0 will-change-transform">
         {mounted.map(({ item, i }) => (
           <div
             key={item.key}
@@ -442,7 +445,8 @@ export function MediaViewer({
       <div ref={fadeRef} className="pointer-events-none absolute inset-0">
         <div
           className={cn(
-            'pointer-events-none absolute inset-x-0 top-0 bg-gradient-to-b from-wa-viewer from-40% to-transparent transition-opacity duration-150',
+            'pointer-events-none absolute inset-x-0 top-0 transition-opacity duration-150',
+            showMobileChrome ? 'mobile-media-viewer__top' : 'bg-gradient-to-b from-wa-viewer from-40% to-transparent',
             barsClass,
           )}
         >
@@ -517,7 +521,25 @@ export function MediaViewer({
           </div>
         </div>
 
-        {current.caption && !zoomed ? (
+        {showMobileChrome ? (
+          <footer className="mobile-media-viewer__footer safe-bottom">
+            {current.caption ? <button type="button" onClick={() => setCaptionOpen((value) => !value)} aria-expanded={captionOpen} className={cn("px-1 text-start text-meta", captionOpen ? "max-h-24 overflow-y-auto" : "line-clamp-1")}>{current.caption}</button> : null}
+            {items.length > 1 ? <div className="mobile-media-viewer__strip">
+              {items.slice(Math.max(0, index - 2), Math.min(items.length, index + 5)).map((item) => (
+                <button type="button" key={item.key} aria-label={item.attachment.filename} aria-current={item.key === current.key ? 'true' : undefined} onClick={() => { if (!busyRef.current) setCurrentKey(item.key); }}>
+                  <ViewerThumbnail item={item} />
+                </button>
+              ))}
+            </div> : null}
+            <div className="mobile-media-viewer__actions">
+              <button type="button" onClick={() => turn(-1)} disabled={index <= 0} aria-label={t('media.mobile.previous')}><ChevronLeft size={19} className="rtl:rotate-180" aria-hidden /></button>
+              <span aria-live="polite">{index + 1} / {items.length}</span>
+              <button type="button" onClick={() => turn(1)} disabled={index >= items.length - 1} aria-label={t('media.mobile.next')}><ChevronRight size={19} className="rtl:rotate-180" aria-hidden /></button>
+            </div>
+          </footer>
+        ) : null}
+
+        {!showMobileChrome && current.caption && !zoomed ? (
           <div
             className={cn(
               'pointer-events-none absolute inset-x-0 bottom-0 bg-gradient-to-t from-wa-viewer from-40% to-transparent transition-opacity duration-150',
@@ -557,4 +579,9 @@ export function MediaViewer({
       </div>
     </div>
   );
+}
+
+function ViewerThumbnail({ item }: { item: MediaViewerItem }) {
+  const preview = useFreshImageSrc(item.attachment, item.source);
+  return preview.src && !preview.failed ? <img src={preview.src} onError={preview.onError} decoding="async" alt="" /> : <ImageIcon size={18} aria-hidden />;
 }

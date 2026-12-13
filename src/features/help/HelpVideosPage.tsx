@@ -1,9 +1,11 @@
 import { MessageCircle, PlayCircle, VideoOff } from 'lucide-react';
 import * as React from 'react';
 
+import { MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { SubPageBar } from '@/components/SubPage';
 import { Button, Spinner } from '@/components/ui';
 import { useOwnerAutopay } from '@/features/autopay/api';
+import { AutopayCard } from '@/features/autopay/AutopayCard';
 import { AutopayHelpRow } from '@/features/autopay/AutopayHelpRow';
 import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
 import { useLang, useT } from '@/lib/i18n';
@@ -12,6 +14,7 @@ import type { GuideVideoListItem } from '@dk/shared/types';
 
 import { GuideVideoSheet } from './GuideVideoSheet';
 import { durationLabel, playableVideos, videoSummary, videoTitle } from './helpView';
+import { GuideLibraryIntro, GuideSupport, MobileGuideCards } from './MobileGuideLibrary';
 import { NarrationLine } from './NarrationLine';
 import { useGuideVideos } from './useGuideVideos';
 
@@ -54,6 +57,22 @@ export function HelpVideosPage() {
   // false for both, and a spinner waiting on a network that is not there never ends.
   const failed = !q.data && (q.isError || (q.status === 'pending' && q.fetchStatus === 'paused'));
 
+  const player = playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} onClose={closePlayer} /> : null;
+  if (mobile) return (
+    <MobileFeaturePage>
+      <GuideLibraryIntro />
+      {autopay || autopayFailed ? <AutopayCard autopay={autopay} /> : null}
+      {q.data ? (
+        videos.length ? <MobileGuideCards videos={videos} onPlay={setPlaying} /> : <Notice title={t('help.emptyTitle')} description={t('help.emptyDesc')} />
+      ) : failed ? (
+        <Notice title={t('help.loadFailed')} description={t('help.loadFailedDesc')} action={
+          <Button variant="secondary" onClick={() => void q.refetch()}>{t('common.retry')}</Button>
+        } />
+      ) : <div className="flex justify-center py-16"><Spinner size={22} /></div>}
+      <GuideSupport onOpen={openChat} />
+      {player}
+    </MobileFeaturePage>
+  );
   return (
     <>
       <SubPageBar title={t('help.title')} />
@@ -115,13 +134,7 @@ export function HelpVideosPage() {
         </ul>
       </div>
 
-      {playing ? (
-        <GuideVideoSheet
-          id={playing.id}
-          title={videoTitle(playing, lang)}
-          onClose={closePlayer}
-        />
-      ) : null}
+      {player}
     </>
   );
 }

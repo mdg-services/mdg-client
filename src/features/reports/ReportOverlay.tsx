@@ -22,12 +22,15 @@ import { reloadInto, useOutlets, useSwitchOutlet } from '@/features/outlets/useO
 import { cn } from '@/lib/cn';
 import { useAttachmentDownload } from '@/lib/downloadAttachment';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
+import { FeatureState } from '@/components/mobile/MobileFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useAuthStore } from '@/store/auth';
 import { dealerCodeLabel, reportDataForViewer, reportDataOf } from '@dk/shared';
 import type { ReportData, ReportDetail, ReportKind, TodayReport } from '@dk/shared/types';
 
 import { familyVar } from './familyVar';
 import { kindStyle } from './kindStyle';
+import { MobileOperationalSummary, operationalKind } from './MobileOperationalSummary';
 import { QuickReportSheet, quickReportPreview } from './QuickReportSheet';
 import { PictureFallback } from './PictureFallback';
 import { viewOfData } from './registry';
@@ -112,8 +115,8 @@ function useOverlayFocus(onClose: () => void): React.RefObject<HTMLDivElement> {
     panel?.focus();
     const onKeyDown = (e: KeyboardEvent) => {
       const panel = panelRef.current;
+      if (panel?.querySelector('[role=dialog][data-no-swipe], [data-report-subdialog]')) return;
       if (e.key === 'Escape') {
-        if (panel?.querySelector('[data-no-swipe]')) return;
         e.preventDefault();
         closeRef.current();
         return;
@@ -197,8 +200,9 @@ function Banner({ banner, onOpenNewer }: { banner: OverlayBanner; onOpenNewer: (
   );
 }
 
-function Skeleton() {
+function Skeleton({ mobile = false }: { mobile?: boolean } = {}) {
   const t = useT();
+  if (mobile) return <div data-testid="report-skeleton"><FeatureState kind="loading" art="forecourt" title={t('report.loading')} /></div>;
   return (
     <div role="status" aria-busy="true" data-testid="report-skeleton" className="flex flex-col gap-4 p-4">
       <span className="sr-only">{t('report.loading')}</span>
@@ -313,8 +317,10 @@ function EmptyState({
   retrying,
   onGoToday,
   onClose,
+  mobile = false,
 }: {
   state: ReportEmptyState;
+  mobile?: boolean;
   onRetry: () => void;
   retrying: boolean;
   onGoToday: () => void;
@@ -323,16 +329,7 @@ function EmptyState({
   const t = useT();
   const look = EMPTY_LOOK[state];
   const retryable = state === 'offline' || state === 'error';
-  return (
-    <div
-      role="status"
-      data-testid="report-empty"
-      data-state={state}
-      className="flex flex-col items-center gap-3 px-6 py-14 text-center"
-    >
-      <look.Icon width={40} strokeWidth={1.5} className="text-wa-meta" aria-hidden />
-      <h2 className="text-heading text-text">{t(look.title)}</h2>
-      <p className="max-w-sm text-body leading-relaxed text-wa-meta">{t(look.desc)}</p>
+  const actions = (
       <div className="mt-2 flex w-full max-w-xs flex-col gap-2">
         {retryable ? (
           <button
@@ -362,6 +359,24 @@ function EmptyState({
           {t('report.close')}
         </button>
       </div>
+  );
+  if (mobile) return (
+    <div role="status" data-testid="report-empty" data-state={state}>
+      <FeatureState kind={retryable ? 'error' : 'empty'} art={state === 'owner_only' ? 'account-lock' : retryable ? 'service-office' : 'paperwork'}
+        title={t(look.title)} description={t(look.desc)} action={actions} />
+    </div>
+  );
+  return (
+    <div
+      role="status"
+      data-testid="report-empty"
+      data-state={state}
+      className="flex flex-col items-center gap-3 px-6 py-14 text-center"
+    >
+      <look.Icon width={40} strokeWidth={1.5} className="text-wa-meta" aria-hidden />
+      <h2 className="text-heading text-text">{t(look.title)}</h2>
+      <p className="max-w-sm text-body leading-relaxed text-wa-meta">{t(look.desc)}</p>
+      {actions}
     </div>
   );
 }
@@ -565,10 +580,10 @@ export function ReportOverlay({
     }
     if (emptyState) {
       return (
-        <EmptyState state={emptyState} onRetry={retry} retrying={q.isFetching} onGoToday={onGoToday} onClose={onClose} />
+        <EmptyState mobile={mobile} state={emptyState} onRetry={retry} retrying={q.isFetching} onGoToday={onGoToday} onClose={onClose} />
       );
     }
-    if (!detail) return <Skeleton />;
+    if (!detail) return <Skeleton mobile={mobile} />;
     if (data && view) {
       const Overlay = view.Overlay as React.ComponentType<OverlayProps<ReportKind>>;
       return (
@@ -605,6 +620,7 @@ export function ReportOverlay({
   const [expandedReport, setExpandedReport] = React.useState<string>();
   const preview = compact && data && !emptyState && !banner && expandedReport !== messageId ? quickReportPreview(data, lang) : null;
   const isPreview = Boolean(preview);
+  const operational = mobile && detail && data && !emptyState && operationalKind(data) ? data : undefined;
   const wasPreview = React.useRef(isPreview);
   React.useEffect(() => {
     if (wasPreview.current !== isPreview) panelRef.current?.focus();
@@ -654,7 +670,7 @@ export function ReportOverlay({
                 <X width={24} strokeWidth={2.25} aria-hidden />
                 {t('report.close')}
               </button>
-              {detail && !emptyState && (status !== 'info' || statusWord) ? (
+              {!operational && detail && !emptyState && (status !== 'info' || statusWord) ? (
                 <span data-testid="report-status">
                   <StatusBadge status={status} lang={lang} {...(statusWord ? { word: statusWord } : {})} />
                 </span>
@@ -669,31 +685,37 @@ export function ReportOverlay({
         {banner ? <Banner banner={banner} onOpenNewer={onOpenNewer} /> : null}
 
         <div data-testid="report-body" className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
-          <div data-testid="report-title-band" className="border-b border-border bg-surface text-text">
-            <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl">
-              <div className="flex items-start gap-3.5 px-4 pb-4 pt-3">
-                {style ? (
-                  <span
-                    className="grid h-11 w-11 shrink-0 place-items-center rounded-[10px]"
-                    style={{ backgroundColor: familyVar(style.family, 'soft'), color: familyVar(style.family, 'ink') }}
-                  >
-                    <style.Icon width={22} strokeWidth={1.75} aria-hidden />
-                  </span>
-                ) : null}
-                <div className="min-w-0 flex-1">
-                  <h1 id={titleId} className="break-words text-title">
-                    {name}
-                  </h1>
-                  {when.length > 0 ? (
-                    <p data-testid="report-when" className="mt-0.5 break-words text-body leading-normal text-text-muted">
-                      {when.join(' · ')}
-                    </p>
-                  ) : null}
+          {operational && detail ? (
+            <KindBoundary fallback={<><h1 id={titleId} className="px-4 pt-3 text-heading">{name}</h1>{body}</>}>
+              <MobileOperationalSummary data={operational} report={detail} name={name} titleId={titleId} when={when} status={status} statusWord={statusWord} details={body} />
+            </KindBoundary>
+          ) : (
+            <>
+              <div data-testid="report-title-band" className="dk-report-title text-white" style={{ backgroundColor: family }}>
+                <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl">
+                  <div className="flex items-center gap-4 px-4 pb-6 pt-2">
+                    {style && !mobile ? (
+                      <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-white/15">
+                        <style.Icon width={28} height={28} strokeWidth={1.75} aria-hidden />
+                      </span>
+                    ) : null}
+                    <div className="min-w-0 flex-1">
+                      <h1 id={titleId} className="break-words text-display">
+                        {name}
+                      </h1>
+                      {when.length > 0 ? (
+                        <p data-testid="report-when" className="dk-report-when mt-1 break-words text-body leading-normal text-white/85">
+                          {when.join(' · ')}
+                        </p>
+                      ) : null}
+                    </div>
+                    {kind ? <MobileIllustration subject={kind} className="dk-report-art" /> : null}
+                  </div>
                 </div>
               </div>
-            </div>
-          </div>
-          <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl">{body}</div>
+              <div className="mx-auto w-full max-w-md pb-2 md:max-w-2xl lg:max-w-3xl">{body}</div>
+            </>
+          )}
         </div>
 
         {showActions ? (

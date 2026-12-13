@@ -1,12 +1,12 @@
-import { ArrowRight, BarChart3, CalendarCheck, Check, ChevronRight, CircleHelp, Droplet, Fuel, LayoutGrid, ListChecks, Play, RefreshCw, ShieldCheck, TriangleAlert, Truck, UserRound, Users } from 'lucide-react';
+import { ArrowRight, BarChart3, CalendarCheck, Check, ChevronRight, CircleHelp, Droplet, Fuel, LayoutGrid, ListChecks, RefreshCw, ShieldCheck, TriangleAlert, Truck, UserRound, Users } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
-import { durationLabel, playableVideos, videoTitle } from '@/features/help/helpView';
-import { NarrationLine } from '@/features/help/NarrationLine';
+import { playableVideos, videoTitle } from '@/features/help/helpView';
+import { GuideFeature } from '@/features/help/GuideFeature';
 import { useGuideVideos } from '@/features/help/useGuideVideos';
 import { pctOf, todayOf } from '@/features/kavach/kavachView';
 import { kindStyle } from '@/features/reports/kindStyle';
@@ -120,7 +120,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
                   <ul className="mobile-today__list">
                     {(allAlerts ? alerts : alerts.slice(0, 3)).map((alert) => <AttentionRow key={alert.report.messageId} item={alert} onOpen={onOpenReport} />)}
                   </ul>
-                  {guide ? <VideoFeature guide={guide} onOpen={() => setPlaying(guide)} /> : null}
+                  {guide ? <GuideFeature guide={guide} onOpen={() => setPlaying(guide)} /> : null}
                 </div>
               </section>
             ) : null}
@@ -134,7 +134,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
                 </ul>
               </section>
             ) : setup ? <p className="mobile-today__aside">{t('today.pump.ghost')}</p> : null}
-            {guide && alerts.length === 0 ? <VideoFeature guide={guide} onOpen={() => setPlaying(guide)} /> : null}
+            {guide && alerts.length === 0 ? <GuideFeature guide={guide} onOpen={() => setPlaying(guide)} /> : null}
             <section className="mobile-today__services">
               <SceneArt subject="service-guide" />
               <div>
@@ -253,21 +253,6 @@ function AttentionRow({ item, onOpen }: { item: AlertItem; onOpen: MobileTodayPr
   );
 }
 
-function VideoFeature({ guide, onOpen }: { guide: GuideVideoListItem; onOpen: () => void }) {
-  const t = useT();
-  const lang = useLang();
-  const title = videoTitle(guide, lang);
-  const duration = durationLabel(guide.durationMs);
-  const [failed, setFailed] = React.useState<string | null>(null);
-  return (
-    <button type="button" className="mobile-today__video" onClick={onOpen} aria-label={t('help.play', { title })}>
-      {guide.posterUrl && guide.posterUrl !== failed ? <img src={guide.posterUrl} alt="" loading="lazy" decoding="async" referrerPolicy="no-referrer" onError={() => setFailed(guide.posterUrl ?? null)} /> : <SceneArt subject="guide-cover" className="mobile-today__guide-cover" />}
-      {duration ? <span className="mobile-today__duration">{duration}</span> : null}
-      <span className="mobile-today__play"><Play size={19} fill="currentColor" aria-hidden /></span>
-      <span className="mobile-today__video-copy"><strong>{title}</strong><NarrationLine langs={guide.langs} lang={lang} /></span>
-    </button>
-  );
-}
 
 const tileVisuals: Record<TileSlotId, { Icon: typeof Fuel; tone: string; subject?: SceneSubject }> = {
   sales: { Icon: BarChart3, tone: 'orchid' },

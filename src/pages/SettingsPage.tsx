@@ -4,6 +4,7 @@ import {
   Bell,
   Compass,
   FileText,
+  Fuel,
   Globe,
   GraduationCap,
   KeyRound,
@@ -11,6 +12,7 @@ import {
   LogOut,
   ReceiptText,
   ShieldCheck,
+  UserRound,
   Users,
   UsersRound,
   Wrench,
@@ -24,7 +26,7 @@ import { LANGUAGE_NAMES, LanguageSheet } from '@/components/LanguageSheet';
 import { Button, EmptyState } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
 import { OutletSheet } from '@/features/outlets/OutletSheet';
-import { hasOtherOutlets, useOutlets } from '@/features/outlets/useOutlets';
+import { hasOtherOutlets, useCurrentOutlet, useOutlets } from '@/features/outlets/useOutlets';
 import { isPlannerUser } from '@/features/planner/isPlanner';
 import { planSummary } from '@/features/planner/planView';
 import { usePlannerView } from '@/features/planner/usePlanner';
@@ -41,6 +43,7 @@ import { useAuthStore } from '@/store/auth';
 import { usePushStore } from '@/store/push';
 import { dealerCodeLabel } from '@dk/shared';
 
+import { OutletOverview, SettingsDestination, SettingsHero, SettingsSection } from './settings/MobileSettings';
 import { roleLabel } from './settings/RoleBadge';
 
 /**
@@ -77,7 +80,11 @@ export function SettingsPage() {
   const closeLogout = React.useCallback(() => setConfirmingLogout(false), []);
   // ── one person, several pumps ── the row and its sheet (nothing for a one-pump login)
   const outlets = useOutlets();
+  const mobile = useMobileExperience();
+  const currentOutlet = useCurrentOutlet(mobile);
   const [outletsOpen, setOutletsOpen] = React.useState(false);
+  const [currentOutletOpen, setCurrentOutletOpen] = React.useState(false);
+  const closeCurrentOutlet = React.useCallback(() => setCurrentOutletOpen(false), []);
   const closeOutlets = React.useCallback(() => setOutletsOpen(false), []);
   // ── notifications ── only the phone's own app has anything to switch
   const pushState = usePushStore((s) => s.pushState);
@@ -130,6 +137,43 @@ export function SettingsPage() {
     logout();
     navigate('/login', { replace: true });
   };
+
+  const outletCode = currentOutlet.data?.code ? dealerCodeLabel(currentOutlet.data.code) : null;
+  if (mobile) return (
+    <div className="mobile-settings">
+      <SettingsHero title={t('settings.title')} subtitle={t('settings.mobile.lead')} art="forecourt" onBack={goBack} />
+      <div className="mobile-settings__content">
+        <SettingsSection>
+          <SettingsDestination Icon={UserRound} title={t('settings.profileTitle')} subtitle={`${user.name} · ${roleLabel(user.role, t)}`} onOpen={() => navigate('/settings/profile')} />
+          {outletCode ? <SettingsDestination Icon={Fuel} tone="amber" title={t('settings.mobile.outlet')} subtitle={t('settings.mobile.outletCode', { code: outletCode })} onOpen={() => setCurrentOutletOpen(true)} /> : null}
+          {planner ? <SettingsDestination Icon={Compass} tone="amber" title={t('planner.settingsRow')} subtitle={planState ? t(`planner.state.${planState}`) : undefined} onOpen={() => navigate('/settings/new-pump-guide')} /> : null}
+          <SettingsDestination Icon={KeyRound} tone="green" title={t('settings.account')} subtitle={t('settings.accountDesc')} onOpen={() => navigate('/settings/account')} />
+          <SettingsDestination Icon={Globe} tone="violet" title={t('profile.language')} subtitle={LANGUAGE_NAMES[lang]} onOpen={() => setLanguageOpen(true)} />
+          {showNotifications ? <SettingsDestination Icon={Bell} tone="violet" title={t('settings.notifications')} subtitle={t(notificationsOn ? 'settings.notificationsOn' : notificationsOff ? 'settings.notificationsOff' : 'settings.notificationsAsk')} onOpen={onNotifications} /> : null}
+          {showBatteryGuide ? <SettingsDestination Icon={BatteryWarning} title={t('settings.batteryGuide')} subtitle={t('settings.batteryGuideDesc')} onOpen={() => setBatteryOpen(true)} /> : null}
+        </SettingsSection>
+        <SettingsSection heading={t('settings.mobile.outletWork')}>
+          {isOwner && !planner ? <>
+            <SettingsDestination Icon={UsersRound} tone="amber" title={t('settings.team')} subtitle={t('settings.teamDesc')} onOpen={() => navigate('/settings/team')} />
+            <SettingsDestination Icon={LockKeyhole} title={t('logins.title')} subtitle={t('logins.rowDesc')} onOpen={() => navigate('/settings/logins')} />
+          </> : null}
+          {!planner ? <SettingsDestination Icon={Wrench} title={t('profile.yourServices')} subtitle={t('profile.servicesRowDesc')} onOpen={() => navigate('/services')} /> : null}
+          {canManageStaff ? <SettingsDestination Icon={Users} tone="violet" title={t('profile.staffPoints')} subtitle={t('profile.staffPointsDesc')} onOpen={() => navigate('/staff')} /> : null}
+          {isOwner ? <SettingsDestination Icon={ReceiptText} title={t('settings.payments')} subtitle={t('settings.paymentsDesc')} onOpen={() => navigate('/payments')} /> : null}
+        </SettingsSection>
+        <SettingsSection>
+          <SettingsDestination Icon={GraduationCap} title={t('settings.help')} subtitle={t('settings.helpDesc')} onOpen={() => navigate('/settings/help')} />
+          <SettingsDestination Icon={ShieldCheck} tone="green" title={t('legal.privacyPolicy')} onOpen={() => openWebPage(PRIVACY_URL)} />
+          <SettingsDestination Icon={FileText} title={t('legal.termsOfService')} onOpen={() => openWebPage(TERMS_URL)} />
+          <SettingsDestination Icon={LogOut} tone="danger" title={t('settings.logout')} onOpen={() => setConfirmingLogout(true)} />
+        </SettingsSection>
+      </div>
+      {currentOutletOpen && outletCode ? <OutletOverview code={outletCode} onClose={closeCurrentOutlet} /> : null}
+      {languageOpen ? <LanguageSheet onClose={closeLanguage} /> : null}
+      {batteryOpen ? <BatteryGuideSheet onClose={closeBattery} /> : null}
+      {confirmingLogout ? <LogoutConfirm onCancel={closeLogout} onConfirm={onLogout} /> : null}
+    </div>
+  );
 
   return (
     <>

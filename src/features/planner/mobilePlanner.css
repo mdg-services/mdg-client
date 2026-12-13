@@ -1,0 +1,25 @@
+.mobile-planner{display:grid;align-content:start;background:#f7f9ff;padding-bottom:24px;color:#172848}
+.mobile-planner__scene{min-height:165px;max-height:205px;width:100%;object-fit:cover;object-position:center 54%;mix-blend-mode:multiply;background:#eaf1fb}
+.mobile-planner__body{display:grid;gap:16px;padding:12px 16px 0}
+.mobile-planner__questions{display:grid;gap:8px}
+.mobile-planner__questions h2{font-size:1.16rem;font-weight:780;margin-bottom:3px}
+.mobile-planner__question,.mobile-planner__jump{display:flex;align-items:center;gap:9px;width:100%;min-height:46px;padding:8px 10px;border-radius:12px;background:white;border:1px solid #e2e9f4;text-align:start;font-size:.86rem;line-height:1.25;font-weight:680}
+.mobile-planner__question>svg:last-child,.mobile-planner__jump>svg:last-child{margin-inline-start:auto;flex:none}
+.mobile-planner__question>span{width:30px;height:30px}
+.mobile-planner__jump{padding:10px 12px;color:#23498a}
+.mobile-planner__plan{display:grid;gap:10px}
+.mobile-planner__status{background:#edf2fb;border:1px solid #e1e9f8;border-radius:15px;padding:12px;display:flex;align-items:center;gap:11px;text-align:start;width:100%}
+.mobile-planner__status[data-state=active]{background:#e9f7ee;border-color:#dcefe4}
+.mobile-planner__status[data-state=waiting],.mobile-planner__status[data-state=paused]{background:#fff3de;border-color:#f5e9cc}
+.mobile-planner__status strong{display:block;font-size:1.03rem;font-weight:780}
+.mobile-planner__status small{display:block;font-size:.75rem;color:#455977;line-height:1.26;margin-top:3px}
+.mobile-planner__status>svg:last-child{margin-inline-start:auto;flex:none}
+.mobile-planner__convert-fields{background:white;border:1px solid #e2e9f4;border-radius:16px;padding:12px;display:grid;gap:15px}
+.mobile-planner__convert-fields legend{font-weight:730}
+.mobile-planner__convert-fields fieldset:first-child>div{grid-template-columns:repeat(3,minmax(0,1fr))}
+.mobile-planner__convert-fields fieldset:first-child label{display:grid;justify-items:center;align-content:center;min-height:70px;text-align:center}
+@media(max-width:340px){.mobile-planner__convert-fields fieldset:first-child>div{grid-template-columns:1fr}}
+.mobile-planner__scene{height:clamp(140px,42vw,180px);min-height:0}
+.mobile-planner__questions{gap:6px}
+.mobile-planner__convert-fields fieldset:first-child label{padding:7px;gap:4px}
+.mobile-planner__convert-fields fieldset:first-child label>span{font-size:.86rem;overflow-wrap:anywhere}

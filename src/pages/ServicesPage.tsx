@@ -1,11 +1,11 @@
 import { useQuery } from '@tanstack/react-query';
-import { CheckCircle2, Clock, Wrench, XCircle } from 'lucide-react';
-import * as React from 'react';
 import { Link } from 'react-router-dom';
-
-
+import { CheckCircle2, Clock, MessageCircle, Wrench, XCircle } from 'lucide-react';
+import { MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { SubPage } from '@/components/SubPage';
-import { Card, CardContent, EmptyState, Spinner } from '@/components/ui';
+import { Button, Card, CardContent, EmptyState, Spinner } from '@/components/ui';
+import { ServiceCatalog } from '@/features/help/ServiceCatalog';
+import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
 import { api } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { momentWords } from '@/lib/dateText';
@@ -86,6 +86,25 @@ export function ServicesPage() {
     enabled: !!dealerId,
     queryFn: () => api.get<DealerService[]>(`/v1/dealers/${dealerId}/services`),
   });
+
+  const failed = servicesQuery.isError || (mobile && !servicesQuery.data && servicesQuery.fetchStatus === 'paused');
+
+  if (mobile && !failed && servicesQuery.data?.length) {
+    return (
+      <MobileFeaturePage>
+        {servicesQuery.data.some(({ serviceId }) => serviceId === 'darpan') ? <Link to="/darpan" className="inline-block px-4 py-3 font-medium text-brand underline">
+          {pick(lang, 'Darpan reports', 'दर्पण रिपोर्ट')}
+        </Link> : null}
+        <ServiceCatalog openChat={openChat} rows={servicesQuery.data.map((service) => ({
+          service,
+          title: serviceName(lang, service.serviceId),
+          cadence: t(CADENCE_KEY[service.cadence]),
+          last: service.lastRunAt ? formatDate(lang, service.lastRunAt) : null,
+          next: service.status === 'ACTIVE' && service.nextRunAt ? formatDate(lang, service.nextRunAt) : null,
+        }))} />
+      </MobileFeaturePage>
+    );
+  }
 
   return (
     <SubPage title={t('services.title')} className="gap-3">

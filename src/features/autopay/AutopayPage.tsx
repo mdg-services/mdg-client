@@ -1,6 +1,9 @@
-import { AlertCircle, CheckCircle2, ChevronRight, Lock, MessageCircle, Repeat } from 'lucide-react';
+import { AlertCircle, Ban, CalendarCheck, CalendarDays, CheckCircle2, IndianRupee, ChevronRight, Lock, MessageCircle, Repeat } from 'lucide-react';
 import * as React from 'react';
 
+import { FeatureFact, FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { formatDay } from '@/features/payments/paymentView';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { SubPage } from '@/components/SubPage';
 import { Button, Card, CardContent } from '@/components/ui';
 import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
@@ -12,6 +15,7 @@ import type { DealerAutopay } from '@dk/shared/types';
 import { useAutopayStatus, useIsOwner } from './api';
 import { AutopayChip } from './AutopayChip';
 import {
+  AUTOPAY_STATE_KEY,
   autopayBody,
   canStop,
   offBody,
@@ -21,6 +25,7 @@ import {
   stopLabelKey,
 } from './autopayView';
 import { StopAutopayDialog } from './StopAutopayDialog';
+import '../payments/mobileBills.css';
 
 /** One grey block the shape of the card, while the answer comes down the wire. */
 function CardSkeleton() {
@@ -71,7 +76,7 @@ function ChatRow({ title, description }: { title: string; description?: string }
  * shown and stopped (payments/policy.ts). The Off screen therefore has nothing
  * to offer but the chat, for the owner who wants to end Dealer Kavach itself.
  */
-function AutopayDetail({ autopay }: { autopay: DealerAutopay }) {
+function AutopayDetail({ autopay, mobile }: { autopay: DealerAutopay; mobile: boolean }) {
   const t = useT();
   const lang = useLang();
   const [confirming, setConfirming] = React.useState(false);
@@ -99,6 +104,20 @@ function AutopayDetail({ autopay }: { autopay: DealerAutopay }) {
 
   return (
     <>
+      {mobile ? (
+        <>
+          <section className="mobile-autopay-banner" data-state={autopay.state}>
+            <span className="feature-plate" data-tone={autopay.state === 'on' ? 'success' : 'warning'}><Repeat size={24} aria-hidden /></span>
+            <div><h2>{t(autopay.state === 'on' ? 'autopay.mobile.on' : AUTOPAY_STATE_KEY[autopay.state])}</h2><p>{t('autopay.pump', { code: dealerCodeLabel(autopay.outletCode) })}</p></div>
+          </section>
+          <dl className="feature-facts">
+            {autopay.nextDebitOn ? <FeatureFact icon={CalendarDays} label={t('autopay.mobile.next')} value={formatDay(lang, autopay.nextDebitOn)} /> : null}
+            {autopay.paidThrough ? <FeatureFact icon={CalendarCheck} label={t('autopay.mobile.through')} value={formatDay(lang, autopay.paidThrough)} /> : null}
+            <FeatureFact icon={IndianRupee} label={t('autopay.mobile.monthly')} value={<bdi dir="ltr">{formatPaise(autopay.amountPaise)}</bdi>} />
+          </dl>
+          <p className="feature-notice">{autopayBody(t, lang, autopay)}</p>
+        </>
+      ) : (
       <Card>
         <CardContent className="flex flex-col gap-3 p-5">
           <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-2">
@@ -117,8 +136,17 @@ function AutopayDetail({ autopay }: { autopay: DealerAutopay }) {
         </CardContent>
       </Card>
 
+      )}
+
       {canStop(autopay.state) ? (
-        <Button variant="secondary" size="lg" fullWidth onClick={() => setConfirming(true)}>
+        <Button
+          variant="secondary"
+          size="lg"
+          fullWidth
+          className={mobile ? "mobile-autopay-stop" : undefined}
+          leftIcon={mobile ? <Ban size={18} aria-hidden /> : undefined}
+          onClick={() => setConfirming(true)}
+        >
           {t(stopLabelKey(autopay.state))}
         </Button>
       ) : null}
@@ -148,6 +176,7 @@ function AutopayDetail({ autopay }: { autopay: DealerAutopay }) {
 export function AutopayPage() {
   const t = useT();
   const isOwner = useIsOwner();
+  const mobile = useMobileExperience();
   const query = useAutopayStatus();
 
   // An error, OR a request paused because the phone is offline: `isLoading` alone
@@ -167,7 +196,7 @@ export function AutopayPage() {
     );
   } else if (query.data) {
     body = autopay ? (
-      <AutopayDetail autopay={autopay} />
+      <AutopayDetail autopay={autopay} mobile={mobile} />
     ) : (
       <StateBlock icon={<Repeat width={28} strokeWidth={1.5} />} title={t('autopay.noneTitle')} />
     );
@@ -187,6 +216,12 @@ export function AutopayPage() {
     body = <CardSkeleton />;
   }
 
+  if (mobile) return (
+    <MobileFeaturePage>
+      <FeatureIntro title={t('autopay.title')} description={isOwner ? t('autopay.mobile.intro') : undefined} />
+      {body}
+    </MobileFeaturePage>
+  );
   return (
     <SubPage title={t('autopay.title')} className="gap-4 pb-10">
       {body}

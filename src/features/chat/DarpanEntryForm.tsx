@@ -1,6 +1,7 @@
 import { Plus, Send, X } from 'lucide-react';
 import * as React from 'react';
 
+import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
 
@@ -27,11 +28,19 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
     setRows((current) => current.map((row) => (row.id === id ? { ...row, [key]: value } : row)));
   };
 
+  const people = rows.map((row) => {
+    const digits = row.phone.replace(/\D/g, '');
+    const phone = digits.startsWith('91') && digits.length === 12 ? digits.slice(2) : digits;
+    const name = row.name.trim();
+    return { name, phone, valid: name.length >= 2 && name.length <= 100 && !/[|\r\n]/.test(name) && /^[6-9]\d{9}$/.test(phone) };
+  });
+  const valid = people.every((person) => person.valid);
+  const duplicate = valid && new Set(people.map((person) => person.phone)).size < people.length;
+
   const submit = (event: React.FormEvent<HTMLFormElement>) => {
     event.preventDefault();
-    const valid = rows.every((row) => row.name.trim().length >= 2 && row.phone.trim().length > 0);
-    if (!valid) return;
-    const body = rows.map((row) => `${row.name.trim()} | ${row.phone.trim()}`).join('\n');
+    if (!valid || duplicate) return;
+    const body = people.map(({ name, phone }) => `${name} | ${phone}`).join('\n');
     onSubmit(body, messageId);
     setSubmitted(true);
   };
@@ -47,6 +56,7 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
   return (
     <form
       data-testid="darpan-entry-form"
+      data-darpan
       onSubmit={submit}
       onPointerDown={(event) => event.stopPropagation()}
       className="mt-2 flex flex-col gap-2 rounded-lg border border-wa-divider bg-black/[0.03] p-2"
@@ -56,7 +66,8 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
         {t('darpan.uniqueMobile')}
       </div>
       {rows.map((row, index) => (
-        <div key={row.id} className="flex items-end gap-1.5">
+        <fieldset key={row.id} className="flex items-end gap-1.5">
+          <legend className="sr-only">{t('chat.mobile.darpanPerson', { n: index + 1 })}</legend>
           <label className="min-w-0 flex-1 text-micro text-wa-meta">
             {t('darpan.name')}
             <input
@@ -91,8 +102,9 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
               <X width={16} strokeWidth={1.8} />
             </button>
           ) : null}
-        </div>
+        </fieldset>
       ))}
+      {duplicate ? <p role="alert" className="text-danger text-meta">{t('chat.mobile.darpanDuplicate')}</p> : null}
       <div className="flex gap-2">
         <button
           type="button"
@@ -108,9 +120,7 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
         <button
           type="submit"
           data-no-swipe
-          disabled={
-            !rows.every((row) => row.name.trim().length >= 2 && row.phone.trim().length > 0)
-          }
+          disabled={!valid || duplicate}
           className={cn(
             'flex min-h-9 flex-1 items-center justify-center gap-1 rounded-md px-2 text-meta font-medium text-white',
             'bg-wa-accent-strong disabled:cursor-not-allowed disabled:opacity-45',

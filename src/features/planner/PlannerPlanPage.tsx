@@ -1,5 +1,7 @@
 import { Navigate } from 'react-router-dom';
 
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { AppBar } from '@/components/AppBar';
 import { useT } from '@/lib/i18n';
 import { useGoBack } from '@/lib/useGoBack';
@@ -17,7 +19,16 @@ export function PlannerPlanPage() {
   const t = useT();
   const goBack = useGoBack('/settings');
   const planner = useIsPlanner();
+  const mobile = useMobileExperience();
   if (!planner) return <Navigate to="/settings" replace />;
+  if (mobile) return (
+    <MobileFeaturePage>
+      <FeatureIntro title={t('planner.title')} description={t('planner.mobile.intro')} />
+      <PlanStateCard presentation="detail" />
+      <PumpOpenCard />
+      <p className="feature-notice">{t('planner.notAdvice')}</p>
+    </MobileFeaturePage>
+  );
   return (
     <>
       <AppBar title={t('planner.title')} onBack={goBack} />

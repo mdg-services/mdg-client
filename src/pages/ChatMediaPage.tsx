@@ -2,6 +2,9 @@ import { FileText, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
 import * as React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
+import { FeatureIntro } from '@/components/mobile/MobileFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '@/features/chat/mobileMedia.css';
 import { AppBar } from '@/components/AppBar';
 import { EmptyState, Spinner } from '@/components/ui';
 import { AttachmentPdfViewer, isPdfAttachment } from '@/features/chat/AttachmentPdfViewer';
@@ -184,6 +187,7 @@ function useLoadMoreOnScroll(enabled: boolean, onLoad: () => void) {
 export function ChatMediaPage() {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileExperience();
   const navigate = useNavigate();
   const { id: conversationId } = useParams<{ id: string }>();
   const goBack = useGoBack(`/chat/${conversationId ?? ''}`);
@@ -350,22 +354,34 @@ export function ChatMediaPage() {
               >
                 {month.label}
               </h2>
-              <div className="grid grid-cols-3 gap-0.5 px-0.5">
+              <div className={mobile ? "mobile-media-page__grid" : "grid grid-cols-3 gap-0.5 px-0.5"}>
                 {month.items.map((item) => (
                   <button
                     key={itemKey(item)}
                     type="button"
                     aria-label={item.attachment.filename}
                     onClick={() => setViewerKey(itemKey(item))}
-                    className="block aspect-square overflow-hidden bg-wa-row-active"
+                    className={mobile ? undefined : "block aspect-square overflow-hidden bg-wa-row-active"}
                   >
-                    <GalleryThumb
+                    {mobile ? (
+                      <>
+                        <span className="mobile-media-page__thumb"><GalleryThumb
                       attachment={item.attachment}
                       source={{
                         conversationId: conversationId!,
                         messageId: item.messageId,
                       }}
-                    />
+                    /></span>
+                        <strong dir="auto">{item.attachment.filename}</strong>
+                        <small>{formatBytes(item.attachment.size)}</small>
+                      </>
+                    ) : <GalleryThumb
+                      attachment={item.attachment}
+                      source={{
+                        conversationId: conversationId!,
+                        messageId: item.messageId,
+                      }}
+                    />}
                   </button>
                 ))}
               </div>
@@ -378,7 +394,7 @@ export function ChatMediaPage() {
   } else if (tab === 'docs') {
     content = (
       <>
-        <ul>
+        <ul className={mobile ? "mobile-media-page__docs" : undefined}>
           {items.map((item) =>
             item.attachment ? (
               <li key={itemKey(item)}>
@@ -460,14 +476,15 @@ export function ChatMediaPage() {
   }
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-surface">
-      <AppBar title={t('media.title')} onBack={goBack} />
+    <div className={cn("flex min-h-full flex-1 flex-col", mobile ? "mobile-media-page" : "bg-surface")}>
+      <AppBar title={mobile ? null : t('media.title')} onBack={goBack} />
+      {mobile ? <div className="p-4"><FeatureIntro title={t('media.title')} description={t('media.mobile.intro')} art="paperwork" /></div> : null}
 
       {/* WhatsApp's tabs: words on a white bar, the chosen one underlined in the
           accent colour. */}
       <div
         role="tablist"
-        className="flex shrink-0 border-b border-wa-divider bg-wa-bar"
+        className={cn("flex shrink-0 border-b border-wa-divider bg-wa-bar", mobile && "mobile-media-page__tabs")}
       >
         {TABS.map(({ tab: value, labelKey }) => (
           <button

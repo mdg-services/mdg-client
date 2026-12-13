@@ -20,8 +20,9 @@ let savedY = 0;
  * Do NOT use this on the /chat route — that screen runs inside the fixed-height
  * `--vvh` keyboard-avoidance frame and does not scroll the body.
  */
-export function useScrollLock(): void {
+export function useScrollLock(enabled = true): void {
   React.useEffect(() => {
+    if (!enabled) return;
     if (lockCount === 0) {
       savedY = window.scrollY;
       const b = document.body.style;
@@ -42,5 +43,5 @@ export function useScrollLock(): void {
         window.scrollTo(0, savedY);
       }
     };
-  }, []);
+  }, [enabled]);
 }

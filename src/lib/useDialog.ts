@@ -41,7 +41,12 @@ import { useScrollLock } from './useScrollLock';
 const FOCUSABLE =
   'a[href], button:not([disabled]), input:not([disabled]), select:not([disabled]), textarea:not([disabled]), [tabindex]:not([tabindex="-1"])';
 
-export function useDialog(onClose: () => void): React.RefObject<HTMLDivElement> {
+const openPanels: HTMLDivElement[] = [];
+
+export function useDialog(
+  onClose: () => void,
+  { active = true, lockScroll = true }: { active?: boolean; lockScroll?: boolean } = {},
+): React.RefObject<HTMLDivElement> {
   const panelRef = React.useRef<HTMLDivElement>(null);
   // Held in a ref rather than passed to the effect, so a parent that re-creates
   // its `onClose` on every render does not tear the dialog's focus down and set
@@ -49,13 +54,15 @@ export function useDialog(onClose: () => void): React.RefObject<HTMLDivElement> 
   const closeRef = React.useRef(onClose);
   closeRef.current = onClose;
 
-  useScrollLock();
+  useScrollLock(active && lockScroll);
   // 5. The phone's Back button closes it. On Android that is the same gesture
   //    as Escape, and it is the one a dealer actually has.
-  useBackToClose(onClose);
+  useBackToClose(onClose, active);
 
   React.useEffect(() => {
     const panel = panelRef.current;
+    if (!active || !panel) return;
+    openPanels.push(panel);
     // Whatever the dealer was on when they opened this — the camera button, say —
     // so it can be handed back on close.
     const returnTo = document.activeElement as HTMLElement | null;
@@ -66,6 +73,7 @@ export function useDialog(onClose: () => void): React.RefObject<HTMLDivElement> 
     panel?.focus();
 
     const onKeyDown = (e: KeyboardEvent) => {
+      if (openPanels[openPanels.length - 1] !== panel) return;
       if (e.key === 'Escape') {
         e.preventDefault();
         closeRef.current();
@@ -96,15 +104,17 @@ export function useDialog(onClose: () => void): React.RefObject<HTMLDivElement> 
       }
     };
 
-    document.addEventListener('keydown', onKeyDown);
+    window.addEventListener('keydown', onKeyDown);
     return () => {
-      document.removeEventListener('keydown', onKeyDown);
+      window.removeEventListener('keydown', onKeyDown);
+      const index = openPanels.lastIndexOf(panel);
+      if (index >= 0) openPanels.splice(index, 1);
       // `isConnected` guards the case where the element that opened the dialog
       // was itself removed while it was open — focusing a detached node throws
       // in some engines and silently does nothing in others.
       if (returnTo?.isConnected) returnTo.focus();
     };
-  }, []);
+  }, [active]);
 
   return panelRef;
 }

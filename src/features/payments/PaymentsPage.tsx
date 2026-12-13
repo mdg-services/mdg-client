@@ -1,5 +1,7 @@
 import { AlertCircle, Wallet } from 'lucide-react';
 
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { SubPage } from '@/components/SubPage';
 import { Button } from '@/components/ui';
 import { useOwnerAutopay } from '@/features/autopay/api';
@@ -9,6 +11,7 @@ import { useT } from '@/lib/i18n';
 
 import { usePaymentsList } from './api';
 import { isNotConfigured, isTryAgainSoon } from './errors';
+import { MobileBill } from './MobileBill';
 import { PaymentCard } from './PaymentCard';
 import { splitPayments } from './paymentView';
 import { canPayHere } from './policy';
@@ -42,6 +45,8 @@ function ListSkeleton() {
 export function PaymentsPage() {
   const t = useT();
   const query = usePaymentsList();
+  const mobile = useMobileExperience();
+  const Bill = mobile ? MobileBill : PaymentCard;
   // After the bills' own query, so the list is the first thing asked for.
   const { autopay, failed: autopayFailed } = useOwnerAutopay();
   const interactive = canPayHere();
@@ -87,23 +92,23 @@ export function PaymentsPage() {
     const { due, history } = splitPayments(query.data.items);
     body = (
       <>
-        <section aria-labelledby="payments-due" className="flex flex-col gap-3">
+        <section aria-labelledby="payments-due" className={mobile ? "mobile-bills__sections flex flex-col gap-3" : "flex flex-col gap-3"}>
           <h2 id="payments-due" className="text-heading text-text">
-            {t('payments.sectionDue')}
+            {mobile ? t('payments.mobile.dueBills', { n: due.length }) : t('payments.sectionDue')}
           </h2>
           {due.length === 0 ? (
             <p className="text-body text-text-muted">{t('payments.nothingDue')}</p>
           ) : (
-            due.map((p) => <PaymentCard key={p.id} payment={p} interactive={interactive} />)
+            due.map((p) => <Bill key={p.id} payment={p} interactive={interactive} />)
           )}
         </section>
         {history.length > 0 ? (
-          <section aria-labelledby="payments-history" className="flex flex-col gap-3">
+          <section aria-labelledby="payments-history" className={mobile ? "mobile-bills__sections flex flex-col gap-3" : "flex flex-col gap-3"}>
             <h2 id="payments-history" className="text-heading text-text">
-              {t('payments.sectionHistory')}
+              {t(mobile ? 'payments.mobile.history' : 'payments.sectionHistory')}
             </h2>
             {history.map((p) => (
-              <PaymentCard key={p.id} payment={p} interactive={interactive} />
+              <Bill key={p.id} payment={p} interactive={interactive} />
             ))}
           </section>
         ) : null}
@@ -111,15 +116,22 @@ export function PaymentsPage() {
     );
   }
 
-  return (
-    // Opened cold (a payment notification) there is nothing behind it: home is Today, and the
-    // extension's panel, which has no Today, goes back to its chat.
-    <SubPage title={t('payments.title')} fallback={isEmbedded() ? '/chat' : '/'} className="gap-6 pb-10">
-      {/* The owner's autopay, above the bills, when there is one. Its own query: the
-          list never waits on it, and a failed answer still leaves a card that opens
-          the Autopay screen, which has its own Try again. */}
+  const fallback = isEmbedded() ? '/chat' : '/';
+  const content = (
+    <>
       {autopay || autopayFailed ? <AutopayCard autopay={autopay} /> : null}
       {body}
+    </>
+  );
+  if (mobile) return (
+    <MobileFeaturePage fallback={fallback}>
+      <FeatureIntro title={t('payments.mobile.title')} description={t('payments.mobile.intro')} />
+      {content}
+    </MobileFeaturePage>
+  );
+  return (
+    <SubPage illustration="credit_dod" title={t('payments.title')} fallback={fallback} className="gap-6 pb-10">
+      {content}
     </SubPage>
   );
 }

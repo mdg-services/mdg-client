@@ -1,15 +1,17 @@
-import { VideoOff, X } from 'lucide-react';
+import { ArrowLeft, PlayCircle, VideoOff, X } from 'lucide-react';
 import * as React from 'react';
 
 import { Spinner } from '@/components/ui';
 import { useWatchReport } from '@/features/yourVideos/useYourVideos';
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useDialog } from '@/lib/useDialog';
 import { sayIn, type GuideVideoChapterLabel } from '@dk/shared/types';
 
-import { playableSrc } from './helpView';
+import { durationLabel, playableSrc } from './helpView';
 import { fetchGuideVideoPlay } from './useGuideVideos';
+import './mobileGuide.css';
 
 type Phase =
   | { kind: 'loading' }
@@ -56,6 +58,7 @@ export function GuideVideoSheet({
 }) {
   const t = useT();
   const lang = useLang();
+  const mobile = useMobileExperience();
   // Back, Escape, focus in and out, and a locked page behind it.
   const panelRef = useDialog(onClose);
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -130,21 +133,21 @@ export function GuideVideoSheet({
       aria-label={title}
       tabIndex={-1}
       data-testid="guide-video-sheet"
-      className="fixed inset-0 z-50 flex flex-col bg-black text-white outline-none safe-bottom animate-in"
+      className={cn("fixed inset-0 z-50 flex flex-col outline-none safe-bottom", mobile ? "mobile-guide-player" : "bg-black text-white animate-in")}
     >
-      <div className="flex shrink-0 items-center gap-1 px-1 py-1">
+      <div className={cn("flex shrink-0 items-center gap-1 px-1 py-1", mobile && "mobile-guide-player__top")}>
         <button
           type="button"
           aria-label={t('help.close')}
           onClick={onClose}
           className="flex h-12 w-12 items-center justify-center rounded-full active:bg-white/15"
         >
-          <X width={24} height={24} strokeWidth={1.75} aria-hidden />
+          {mobile ? <ArrowLeft size={22} className="rtl:rotate-180" aria-hidden /> : <X width={24} height={24} strokeWidth={1.75} aria-hidden />}
         </button>
-        <p className="min-w-0 flex-1 truncate pe-4 text-body">{title}</p>
+        {mobile ? null : <p className="min-w-0 flex-1 truncate pe-4 text-body">{title}</p>}
       </div>
 
-      <div className="relative min-h-0 flex-1">
+      <div className={cn("relative min-h-0", mobile ? "mobile-guide-player__frame" : "flex-1")}>
         {phase.kind === 'ready' ? (
           <video
             // A new link is a new element, so the phone starts it cleanly.
@@ -187,7 +190,26 @@ export function GuideVideoSheet({
         ) : null}
       </div>
 
-      {chapters.length > 1 ? (
+      {mobile ? (
+        <>
+          <h2 className="mobile-guide-player__title">{title}</h2>
+          {phase.kind === 'ready' ? <p className="mobile-guide-player__duration">{durationLabel(phase.durationMs)}</p> : null}
+          {chapters.length > 1 ? <>
+            <h3 className="mobile-guide-player__chapter-title">{t('help.mobile.chapters')}</h3>
+            <ol className="mobile-guide-player__chapters" data-testid="guide-video-chapters">
+              {chapters.map((chapter, index) => (
+                <li key={`${index}-${chapter.startSec}`}>
+                  <button type="button" onClick={() => jumpTo(chapter.startSec)} aria-current={index === activeChapter ? 'true' : undefined}>
+                    <PlayCircle size={19} aria-hidden />{sayIn(chapter.label, lang)}
+                    <small>{index === 0 ? '0:00' : durationLabel(chapter.startSec * 1000)}</small>
+                  </button>
+                </li>
+              ))}
+            </ol>
+          </> : null}
+        </>
+      ) : (
+      chapters.length > 1 ? (
         <ul
           data-testid="guide-video-chapters"
           className="flex shrink-0 gap-2 overflow-x-auto px-3 pb-3 pt-2"
@@ -208,7 +230,7 @@ export function GuideVideoSheet({
             </li>
           ))}
         </ul>
-      ) : null}
+      ) : null)}
     </div>
   );
 }

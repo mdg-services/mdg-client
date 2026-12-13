@@ -1,5 +1,6 @@
 import {
   ChevronDown,
+  ChevronRight,
   ChevronUp,
   ImageIcon,
   MessageCircle,
@@ -13,6 +14,8 @@ import * as React from 'react';
 
 
 
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { PhotoViewer } from '@/components/PhotoViewer';
 import { SubPage } from '@/components/SubPage';
 import { Avatar, Button, EmptyState, Spinner, useToast } from '@/components/ui';
@@ -36,12 +39,15 @@ import { useAuthStore } from '@/store/auth';
 import { useStaffDraftStore } from '@/store/staffDraft';
 import { STAFF_DAILY_POINT_TARGET } from '@dk/shared/types';
 import type { EmployeeWithPoints } from '@dk/shared/types';
+import '@/features/staff/mobileStaff.css';
 
 function WindowToggle({
   value,
   onChange,
+  mobile = false,
 }: {
   value: PointsWindow;
+  mobile?: boolean;
   onChange: (w: PointsWindow) => void;
 }) {
   const t = useT();
@@ -53,7 +59,7 @@ function WindowToggle({
     <div
       role="radiogroup"
       aria-label={t('staff.title')}
-      className="inline-flex items-center rounded-full bg-surface-2 p-0.5"
+      className={mobile ? "mobile-staff__window" : "inline-flex items-center rounded-full bg-surface-2 p-0.5"}
     >
       {options.map((opt) => {
         const active = opt.value === value;
@@ -83,10 +89,12 @@ function LeaderboardRow({
   employee,
   window,
   onEdit,
+  mobile = false,
 }: {
   employee: EmployeeWithPoints;
   window: PointsWindow;
   onEdit: (e: EmployeeWithPoints) => void;
+  mobile?: boolean;
 }) {
   const t = useT();
   const reached = employee.pointsInWindow >= STAFF_DAILY_POINT_TARGET;
@@ -100,7 +108,7 @@ function LeaderboardRow({
   return (
     <li
       className={cn(
-        'flex items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-3',
+        mobile ? 'mobile-staff__person' : 'flex items-center gap-3 rounded-2xl border border-border bg-surface px-3 py-3',
         onLeaveToday && 'bg-surface-2/50',
       )}
     >
@@ -150,7 +158,7 @@ function LeaderboardRow({
         onClick={() => onEdit(employee)}
         className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-text-subtle active:bg-surface-2"
       >
-        <Pencil width={16} strokeWidth={1.75} />
+        {mobile ? <ChevronRight size={18} className="rtl:rotate-180" aria-hidden /> : <Pencil width={16} strokeWidth={1.75} />}
       </button>
     </li>
   );
@@ -304,6 +312,7 @@ function PastSubmissions({ dealerId }: { dealerId: string | undefined }) {
 
 export function StaffPage() {
   const t = useT();
+  const mobile = useMobileExperience();
   const openMyChat = useOpenMyChat();
   const toast = useToast();
   const user = useAuthStore((s) => s.user);
@@ -359,10 +368,10 @@ export function StaffPage() {
   const hasActiveWorkers = activeEmployees.length > 0;
   const showEmpty = !hasActiveWorkers && !addOpen && !hasDraft;
 
-  return (
-    <SubPage title={t('staff.title')} className="gap-4">
+  const body = (
+    <>
       <div className="flex items-center justify-end gap-2">
-        <WindowToggle value={window} onChange={setWindow} />
+        <WindowToggle value={window} onChange={setWindow} mobile={mobile} />
       </div>
 
       {employeesQuery.isLoading ? (
@@ -403,11 +412,11 @@ export function StaffPage() {
       ) : (
         <>
           {/* Primary + secondary actions */}
-          <div className="flex gap-2">
+          <div className={mobile ? "mobile-staff__actions" : "flex gap-2"}>
             <Button
               fullWidth
               size="lg"
-              leftIcon={<Plus width={18} strokeWidth={2} />}
+              leftIcon={mobile ? <Trophy width={17} aria-hidden /> : <Plus width={18} strokeWidth={2} />}
               disabled={!hasActiveWorkers}
               onClick={() => setGiveOpen(true)}
             >
@@ -438,21 +447,22 @@ export function StaffPage() {
             sync={draftSync}
           />
 
-          <p className="px-1 text-meta text-text-subtle">
-            {t('staff.targetLegend')}
-          </p>
-
           {hasActiveWorkers ? (
-            <ul className="flex flex-col gap-2">
+            <section className={mobile ? "mobile-staff__leaderboard" : undefined}>
+              {mobile ? <h2>{t('staff.mobile.roster', { n: sorted.length })}</h2> : null}
+              <p className="px-1 text-meta text-text-subtle">{t('staff.targetLegend')}</p>
+              <ul className={mobile ? "mobile-staff__list" : "flex flex-col gap-2"}>
               {sorted.map((e) => (
                 <LeaderboardRow
                   key={e.id}
                   employee={e}
                   window={window}
                   onEdit={setEditing}
+                  mobile={mobile}
                 />
               ))}
-            </ul>
+              </ul>
+            </section>
           ) : null}
 
           <RemovedRoster
@@ -480,6 +490,17 @@ export function StaffPage() {
           onClose={() => setEditing(null)}
         />
       ) : null}
+    </>
+  );
+  if (mobile) return (
+    <MobileFeaturePage>
+      <FeatureIntro title={t('staff.title')} description={t('staff.mobile.intro')} art="forecourt-team" />
+      {body}
+    </MobileFeaturePage>
+  );
+  return (
+    <SubPage illustration="checklist" title={t('staff.title')} className="gap-4">
+      {body}
     </SubPage>
   );
 }

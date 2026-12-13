@@ -1,0 +1,8 @@
+.guide-feature { isolation: isolate; position: relative; display: flex; min-height: 8.8rem; flex-direction: column; justify-content: end; width: 100%; padding: .45rem; overflow: hidden; border-radius: .83rem; background: #29234f; text-align: start; color: white; }
+.guide-feature > img { position: absolute; z-index: -2; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.guide-feature > .guide-feature__guide-cover { object-position: 75% 36%; }
+.guide-feature::after { content: ''; position: absolute; z-index: -1; inset: 0; background: linear-gradient(0deg, #100c27e8, #100c2714 78%); }
+.guide-feature__duration { align-self: start; position: absolute; inset: .42rem auto auto .42rem; inset-inline-start: .42rem; inset-inline-end: auto; border-radius: 1rem; padding: .12rem .4rem; color: #fff; font-size: .69rem; background: #18152bdc; }
+.guide-feature__play { display: grid; place-items: center; align-self: center; width: 2.25rem; height: 2.25rem; margin-block: 1.2rem .45rem; flex: 0 0 auto; border: 2px solid #fff; border-radius: 50%; background: #17173055; }
+.guide-feature__video-copy strong { display: block; font-size: .87rem; font-weight: 760; line-height: 1.16; }
+.guide-feature__video-copy [data-narration] { color: #f4edf9; }

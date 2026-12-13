@@ -347,13 +347,14 @@ describe('PaymentsPage — inside the Android app', () => {
     listReturns(makePayment(), makePaidPayment());
     renderPayments();
 
-    const due = (await screen.findByRole('region', { name: 'Due' })) as HTMLElement;
+    const due = (await screen.findByRole('region', { name: /^Due bills/ })) as HTMLElement;
     expect(within(due).getByText('Dealer Kavach — Nov 2026')).toBeInTheDocument();
     expect(within(due).getByText('₹4,999')).toBeInTheDocument();
-    expect(within(due).getByText('Due by 5 Nov 2026')).toBeInTheDocument();
+    expect(within(due).getByText('5 Nov 2026')).toBeInTheDocument();
 
-    const history = screen.getByRole('region', { name: 'Paid and earlier' });
-    expect(within(history).getByText('Paid on 5 Oct 2026 · UPI')).toBeInTheDocument();
+    const history = screen.getByRole('region', { name: 'Past bills' });
+    expect(within(history).getByText('5 Oct 2026')).toBeInTheDocument();
+    expect(within(history).getByText('UPI')).toBeInTheDocument();
     expect(within(history).getByText('Receipt MDG-2026-00007')).toBeInTheDocument();
   });
 
@@ -361,7 +362,7 @@ describe('PaymentsPage — inside the Android app', () => {
     listReturns(makePayment(), makePaidPayment());
     renderPayments();
 
-    const due = (await screen.findByRole('region', { name: 'Due' })) as HTMLElement;
+    const due = (await screen.findByRole('region', { name: /^Due bills/ })) as HTMLElement;
     // Only the bar's Back arrow is a button.
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Back',
@@ -383,7 +384,7 @@ describe('PaymentsPage — inside the Android app', () => {
     );
     renderPayments();
 
-    await screen.findByRole('region', { name: 'Due' });
+    await screen.findByRole('region', { name: /^Due bills/ });
     const hrefs = screen
       .getAllByRole('link')
       .map((a) => a.getAttribute('href'))
@@ -398,7 +399,7 @@ describe('PaymentsPage — inside the Android app', () => {
     listReturns(makePayment());
     renderPayments('hi');
 
-    await screen.findByRole('region', { name: 'बाकी भुगतान' });
+    await screen.findByRole('region', { name: /^बाकी बिल/ });
     expect(screen.queryByText(/चुकाएँ/)).not.toBeInTheDocument();
     expect(screen.queryAllByRole('link')).toHaveLength(0);
   });
@@ -643,7 +644,7 @@ describe('PaymentsPage — a due bill that autopay will take', () => {
     listReturns(makePayment({ autopayOn: '2036-10-28' }));
     renderPayments();
 
-    const due = (await screen.findByRole('region', { name: 'Due' })) as HTMLElement;
+    const due = (await screen.findByRole('region', { name: /^Due bills/ })) as HTMLElement;
     expect(within(due).getByText('Autopay will take this on 28 Oct')).toBeInTheDocument();
   });
 });

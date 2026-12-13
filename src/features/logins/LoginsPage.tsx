@@ -1,11 +1,16 @@
-import { KeyRound } from 'lucide-react';
+import { useCallback, useState } from 'react';
+import { SettingsHero } from '@/pages/settings/MobileSettings';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import { useDialog } from '@/lib/useDialog';
+import type { LoginRow } from './types';
+import { ChevronRight, KeyRound, X } from 'lucide-react';
 
 import { SubPage } from '@/components/SubPage';
 import { Button, EmptyState } from '@/components/ui';
 import { useLogins } from '@/hooks/api/useLogins';
 import { useT } from '@/lib/i18n';
 
-import { LoginCard } from './LoginCard';
+import { LoginCard, StatusChip } from './LoginCard';
 
 /** Grey blocks the shape of the cards, while the answer comes down the wire. */
 function Skeleton() {
@@ -27,6 +32,29 @@ function Skeleton() {
 export function LoginsPage() {
   const t = useT();
   const q = useLogins();
+
+  const mobile = useMobileExperience();
+  const [opened, setOpened] = useState<LoginRow['portal'] | null>(null);
+  const close = useCallback(() => setOpened(null), []);
+  const selected = q.data?.rows.find((row) => row.portal === opened);
+  if (mobile && q.data && !q.isError) return (
+    <div className="mobile-settings">
+      <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="account-lock" />
+      <div className="mobile-settings__content">
+        {q.data.rows.length ? <ul className="mobile-settings__group">
+          {q.data.rows.map((row) => <li key={row.portal}>
+            <button type="button" className="mobile-settings__destination" onClick={() => setOpened(row.portal)}>
+              <span className="mobile-settings__symbol"><KeyRound size={21} aria-hidden /></span>
+              <span><strong>{row.name}</strong><span className="mt-1 inline-flex"><StatusChip row={row} /></span></span>
+              <ChevronRight size={18} className="rtl:rotate-180" aria-hidden />
+            </button>
+          </li>)}
+        </ul> : <EmptyState icon={<KeyRound size={28} />} title={t('logins.empty')} description={t('logins.emptyDesc')} />}
+        <p className="mobile-settings__copy">{t('logins.safe')}</p>
+        {selected ? <LoginDetail key={selected.portal} row={selected} onClose={close} /> : null}
+      </div>
+    </div>
+  );
 
   return (
     <SubPage title={t('logins.title')} className="gap-3">
@@ -57,5 +85,19 @@ export function LoginsPage() {
         </>
       )}
     </SubPage>
+  );
+}
+
+function LoginDetail({ row, onClose }: { row: LoginRow; onClose: () => void }) {
+  const t = useT();
+  const panel = useDialog(onClose);
+  return (
+    <div className="mobile-settings__scrim">
+      <button type="button" className="mobile-settings__backdrop" aria-label={t('common.dismiss')} tabIndex={-1} onClick={onClose} />
+      <div className="mobile-settings__sheet safe-bottom max-h-[90dvh] overflow-y-auto" role="dialog" aria-modal="true" aria-label={row.name} tabIndex={-1} ref={panel}>
+        <header><h2>{row.name}</h2><button type="button" onClick={onClose} aria-label={t('common.dismiss')}><X size={21} aria-hidden /></button></header>
+        <LoginCard row={row} />
+      </div>
+    </div>
   );
 }
