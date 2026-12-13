@@ -1020,6 +1020,13 @@ html[dir='rtl'] .dk-ltr {
     background: #fff;
     box-shadow: 0 10px 24px -12px rgb(40 30 80 / .35), 0 1px 3px rgb(40 30 80 / .06);
   }
-  .dk-tab-bar [role='tab'][aria-selected='true'] { color: #4d2ab7; }
-  .dk-tab-bar [role='tab'][aria-selected='true'] .dk-tab-icon { background: #e9e2fb; }
+  .dk-tab-bar [role='tab'] { position: relative; margin-block: .15rem; padding-block-end: .55rem; border-radius: 1.1rem; }
+  .dk-tab-bar [role='tab'][aria-selected='true'] { font-weight: 700; color: #1f4fbf; background: linear-gradient(170deg, #eef4ff, #e2ecfd); }
+  .dk-tab-bar [role='tab'][aria-selected='true']::after { content: ''; position: absolute; inset-block-end: .22rem; inset-inline: 50%; width: 1.6rem; height: .2rem; margin-inline-start: -.8rem; border-radius: 1rem; background: #2b5fd9; }
+  .dk-tab-bar .dk-tab-icon, .dk-tab-bar [role='tab'][aria-selected='true'] .dk-tab-icon { padding: .1rem .6rem 0; background: transparent; }
 }
+
+/* The drawn tab pictures, on every screen size. */
+.dk-tab-art { display: block; width: 2rem; height: 2rem; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(30 40 90 / .15)); transition: transform 160ms cubic-bezier(.2,.75,.3,1); }
+[role='tab'][aria-selected='true'] .dk-tab-art { transform: translateY(-1px) scale(1.06); }
+@media (prefers-reduced-motion: reduce) { .dk-tab-art { transition: none; } [role='tab'][aria-selected='true'] .dk-tab-art { transform: none; } }

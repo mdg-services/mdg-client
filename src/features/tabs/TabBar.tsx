@@ -1,4 +1,3 @@
-import { CalendarCheck, FileText, MessageCircle, ShieldCheck } from 'lucide-react';
 import * as React from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 
@@ -76,14 +75,14 @@ function Bar({ active }: { active: Tab }) {
     {
       id: 'today',
       label: t('tabs.today'),
-      icon: <CalendarCheck width={24} strokeWidth={1.75} aria-hidden />,
+      icon: <TabArt name="today" />,
       badge: openTasks,
       badgeLabel: t('tabs.openTasks', { n: openTasks }),
     },
     {
       id: 'chats',
       label: t('tabs.chats'),
-      icon: <MessageCircle width={24} strokeWidth={1.75} aria-hidden />,
+      icon: <TabArt name="chats" />,
       badge: unreadChats,
       badgeLabel: t('tabs.unreadChats', { n: unreadChats }),
     },
@@ -93,7 +92,7 @@ function Bar({ active }: { active: Tab }) {
           {
             id: 'reports' as const,
             label: t('tabs.reports'),
-            icon: <FileText width={24} strokeWidth={1.75} aria-hidden />,
+            icon: <TabArt name="reports" />,
             badge: 0,
             badgeLabel: '',
           },
@@ -103,7 +102,7 @@ function Bar({ active }: { active: Tab }) {
           {
             id: 'kavach' as const,
             label: t('tabs.kavach'),
-            icon: <ShieldCheck width={24} strokeWidth={1.75} aria-hidden />,
+            icon: <TabArt name="kavach" />,
             badge: kavachTodo,
             badgeLabel: t('tabs.openTasks', { n: kavachTodo }),
           },
@@ -158,4 +157,13 @@ function Bar({ active }: { active: Tab }) {
       </div>
     </nav>
   );
+}
+
+/**
+ * A tab's picture: one of the four drawn 3D icons (the forecourt, the chat bubble, the report with
+ * its magnifier, the shield with the nozzle). Decoration beside the tab's own word, so it is hidden
+ * from screen readers; the live badge is drawn over its corner by the tab.
+ */
+function TabArt({ name }: { name: 'today' | 'chats' | 'reports' | 'kavach' }) {
+  return <img src={`/artwork/tabs/${name}.webp`} alt="" aria-hidden width={32} height={32} draggable={false} className="dk-tab-art" />;
 }

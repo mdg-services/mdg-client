@@ -167,7 +167,7 @@ describe('TabBar', () => {
   it('draws every tab with an icon and a word: nothing is told by colour alone', () => {
     renderBar('/');
     for (const tab of screen.getAllByRole('tab')) {
-      expect(tab.querySelector('svg')).not.toBeNull();
+      expect(tab.querySelector('img.dk-tab-art')).not.toBeNull();
       expect(tab.textContent?.trim().length).toBeGreaterThan(0);
     }
   });
