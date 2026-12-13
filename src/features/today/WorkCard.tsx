@@ -25,7 +25,7 @@ import type { PhotoState } from './useInlinePhoto';
 import { isPhotoTask, taskActionLabel } from './todayView';
 
 /** One glyph per open box, so a card can be told apart from across the counter. */
-const TASK_ICONS: Record<TodayTaskKind, LucideIcon> = {
+export const TASK_ICONS: Record<TodayTaskKind, LucideIcon> = {
   ask: Camera,
   sign_letter: FileSignature,
   portal_login: KeyRound,
@@ -57,15 +57,9 @@ export interface WorkCardProps {
   as?: 'li' | 'div';
 }
 
-/**
- * One thing the dealer has to do: a black icon tile, a plain headline, one grey line, and
- * the ONE button that does it. A photo ask picks the photo here and sends it without
- * leaving Today; every other box opens the chat at the box.
- */
-export function WorkCard({ task, photo, onPhoto, onRetry, onOpen, as = 'li' }: WorkCardProps) {
+/** The task control is shared by mobile rows and the existing wide-screen cards. */
+export function WorkAction({ task, photo, onPhoto, onRetry, onOpen }: WorkCardProps) {
   const t = useT();
-  const lang = useLang();
-  const Icon = TASK_ICONS[task.kind] ?? ListChecks;
   const inputRef = React.useRef<HTMLInputElement>(null);
   const photoTask = isPhotoTask(task);
   const actionWord = t(`today.act.${taskActionLabel(task)}`);
@@ -144,7 +138,35 @@ export function WorkCard({ task, photo, onPhoto, onRetry, onOpen, as = 'li' }: W
     );
   }
 
-  const Root = as;
+  return (
+    <>
+      {action}
+      {isPhotoTask(task) ? (
+        // The picker lives in the card, not behind the button: a button that is
+        // unmounted while the picker is open can lose the answer on an Android WebView.
+        // No `capture`: without it the phone offers the camera and the gallery together.
+        <input
+          ref={inputRef}
+          type="file"
+          accept={imageAccept(task.action.acceptsFile)}
+          className="hidden"
+          data-testid={`today-photo-input-${task.id}`}
+          onChange={(e) => {
+            const file = e.target.files?.[0];
+            e.target.value = '';
+            if (file) onPhoto(task, file);
+          }}
+        />
+      ) : null}
+    </>
+  );
+}
+
+export function WorkCard({ as: Root = 'li', ...props }: WorkCardProps) {
+  const { task } = props;
+  const t = useT();
+  const lang = useLang();
+  const Icon = TASK_ICONS[task.kind] ?? ListChecks;
   return (
     <Root data-task-id={task.id} data-task-kind={task.kind} className="h-full">
       <div className="flex h-full flex-col px-4 py-3.5">
@@ -158,29 +180,10 @@ export function WorkCard({ task, photo, onPhoto, onRetry, onOpen, as = 'li' }: W
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <p className="break-words text-subheading text-text">{task.title}</p>
             {task.late ? <StatusBadge status="attention" lang={lang} word={t('today.late')} className="w-fit" /> : null}
-            {task.subtitle ? (
-              <p className="break-words text-body text-text-muted">{task.subtitle}</p>
-            ) : null}
+            {task.subtitle ? <p className="break-words text-body text-text-muted">{task.subtitle}</p> : null}
           </div>
         </div>
-        <div className="mt-auto pt-3">{action}</div>
-        {isPhotoTask(task) ? (
-          // The picker lives in the card, not behind the button: a button that is
-          // unmounted while the picker is open can lose the answer on an Android WebView.
-          // No `capture`: without it the phone offers the camera and the gallery together.
-          <input
-            ref={inputRef}
-            type="file"
-            accept={imageAccept(task.action.acceptsFile)}
-            className="hidden"
-            data-testid={`today-photo-input-${task.id}`}
-            onChange={(e) => {
-              const file = e.target.files?.[0];
-              e.target.value = '';
-              if (file) onPhoto(task, file);
-            }}
-          />
-        ) : null}
+        <div className="mt-auto pt-3"><WorkAction {...props} /></div>
       </div>
     </Root>
   );

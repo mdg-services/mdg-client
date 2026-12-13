@@ -18,6 +18,7 @@ import { stripVisible } from '@/features/setup/stripView';
 import { useOutletSetup } from '@/features/setup/useOutletSetup';
 import { AlertCard } from '@/features/today/AlertCard';
 import { useGreeting } from '@/features/today/Greeting';
+import { MobileToday } from '@/features/today/MobileToday';
 import { KavachTile } from '@/features/today/KavachTile';
 import { PhotoConfirmSheet } from '@/features/today/PhotoConfirmSheet';
 import { GhostTile, PumpTile } from '@/features/today/PumpTile';
@@ -205,6 +206,48 @@ export function TodayPage() {
     outletCode: hasOtherOutlets(outlets.data) ? dealerCodeLabel(outlets.data.current.code) : undefined,
     isManager: !isOwner,
   });
+
+  const photoConfirmation = photos.pending ? (
+    <PhotoConfirmSheet
+      pending={{
+        item: photos.pending.item,
+        title: photos.pending.task.title,
+        acceptsFile: isPhotoTask(photos.pending.task) && photos.pending.task.action.acceptsFile,
+      }}
+      onSend={photos.confirmPending}
+      onReplace={photos.replacePending}
+      onClose={photos.cancelPending}
+    />
+  ) : null;
+  const notices = (
+    <>
+      <BillDueBanner />
+      <PushNotice />
+      <BatteryGuideCard />
+    </>
+  );
+
+  if (mobile) {
+    const state = failed ? 'error' : idle ? 'empty' : !feed ? 'loading' : feedIsEmpty(feed) && !kavachView ? 'empty' : 'ready';
+    return (
+      <>
+        <MobileToday
+          greeting={greeting}
+          owner={isOwner}
+          data={feed && model ? { ...model, day: feed.day } : undefined}
+          kavach={kavachView}
+          state={state}
+          setup={setupShown}
+          onRetryFeed={() => void q.refetch()}
+          work={{ photoFor: photos.stateFor, onPhoto: photos.pick, onRetry: photos.retry, onOpen: openTask }}
+          notices={<>{notices}{setupShown ? <SetupSummary onOpen={openSetup} /> : null}</>}
+          onOpenReport={openReport}
+          onOpenMessage={openInChat}
+        />
+        {photoConfirmation}
+      </>
+    );
+  }
 
   const bar = (
     <>
@@ -433,26 +476,14 @@ export function TodayPage() {
       {bar}
       <div className={`flex flex-1 flex-col bg-bg ${TODAY_META_CLASS}`} data-testid="today-page">
         {/* The same three strips the chat list carries, now on the first screen. */}
-        <BillDueBanner />
-        <PushNotice />
-        <BatteryGuideCard />
-        <div className="flex flex-1 flex-col gap-7 px-4 pb-10 pt-4">
+        {notices}
+        <div className="flex flex-1 flex-col gap-8 px-4 pb-10 pt-4">
           {isOwner ? <SetupSummary onOpen={openSetup} /> : null}
           {body}
+
         </div>
       </div>
-      {photos.pending ? (
-        <PhotoConfirmSheet
-          pending={{
-            item: photos.pending.item,
-            title: photos.pending.task.title,
-            acceptsFile: isPhotoTask(photos.pending.task) && photos.pending.task.action.acceptsFile,
-          }}
-          onSend={photos.confirmPending}
-          onReplace={photos.replacePending}
-          onClose={photos.cancelPending}
-        />
-      ) : null}
+      {photoConfirmation}
     </>
   );
 }
