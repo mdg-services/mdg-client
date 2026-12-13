@@ -638,3 +638,366 @@ html[dir='rtl'] .dk-ltr {
   direction: ltr;
   text-align: start;
 }
+
+/* Dealer Kavach mobile surfaces. The extension and wide web use their own tokens. */
+.dk-mobile {
+  --color-bg: #f7f8fa;
+  --color-canvas: #f1f4f8;
+  --color-surface-2: #edf2f8;
+  --color-border: #dfe5ee;
+  --color-border-strong: #b8c5d7;
+  --color-text: #14213d;
+  --color-text-muted: #465670;
+  --color-text-subtle: #53637b;
+  --color-brand: #17355d;
+  --color-brand-hover: #264976;
+  --color-brand-soft: #e7effb;
+  --color-focus-ring: #2664b0;
+  --wa-accent: var(--color-brand);
+  --wa-accent-strong: var(--color-brand);
+  --wa-badge: var(--color-brand);
+  --wa-bar-text: var(--color-text);
+  --wa-bar-icon: var(--color-text-muted);
+  --wa-wallpaper: #eef2f6;
+  --wa-out: #e0edfb;
+  --wa-meta: var(--color-text-muted);
+  --wa-divider: var(--color-border);
+  --wa-row-active: var(--color-surface-2);
+}
+
+.dark .dk-mobile {
+  --color-bg: #101827;
+  --color-canvas: #0d1422;
+  --color-surface-2: #202e43;
+  --color-border: #35435a;
+  --color-border-strong: #4c5b70;
+  --color-text: #f5f8ff;
+  --color-text-muted: #c5d1e3;
+  --color-text-subtle: #b8c4d7;
+  --color-brand: #bad8ff;
+  --color-brand-hover: #d4e7ff;
+  --color-brand-soft: #243a57;
+  --color-focus-ring: #bad8ff;
+  --wa-bar: #151f30;
+  --wa-in: #172236;
+  --wa-out: #213a58;
+  --wa-wallpaper: #111a29;
+  --wa-bubble-text: #f5f8ff;
+}
+
+.dk-mobile button:focus-visible,
+.dk-mobile a:focus-visible,
+.dk-mobile summary:focus-visible {
+  outline: 2px solid var(--color-focus-ring);
+  outline-offset: -2px;
+}
+
+.dk-mobile .dk-app-bar-illustrated {
+  position: relative;
+}
+
+.dk-mobile .dk-app-bar-illustrated > div {
+  background: linear-gradient(115deg, var(--color-surface), var(--color-brand-soft));
+}
+
+.dk-mobile .dk-app-bar-illustrated .dk-app-bar-inner {
+  min-height: 5.5rem;
+  padding-block: .5rem;
+}
+
+.dk-mobile .dk-app-bar-title {
+  font-weight: 750;
+  letter-spacing: -.02em;
+}
+
+.dk-mobile .dk-app-bar-art {
+  width: clamp(0px, calc(100vw - 11rem), min(19vw, 6.25rem));
+  height: auto;
+}
+
+.dk-mobile .dk-bar-button {
+  min-width: 44px;
+  min-height: 44px;
+}
+
+.dk-mobile .dk-tab-bar {
+  box-shadow: 0 -5px 20px rgb(20 33 61 / .05);
+}
+
+.dk-mobile .dk-tab-bar [role="tab"] {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.dk-mobile .dk-tab-bar [role="tab"] > span:last-child {
+  max-width: 100%;
+  padding-inline: 4px;
+  overflow-wrap: anywhere;
+}
+
+.dk-mobile .dk-tab-bar .dk-tab-icon {
+  display: grid;
+  place-items: center;
+  width: min(100%, 64px);
+  padding-inline: 0;
+}
+
+.dk-mobile .dk-tab-bar [aria-selected="true"] {
+  color: var(--color-brand);
+}
+
+.dk-mobile .dk-tab-bar [aria-selected="true"] .dk-tab-icon {
+  background: var(--color-brand-soft);
+}
+
+.dk-mobile .dk-chat-list {
+  display: grid;
+  align-content: start;
+  gap: .625rem;
+  padding: .25rem 1rem 1rem;
+  background: var(--color-bg);
+}
+
+.dk-mobile .dk-chat-list-row {
+  height: auto;
+  min-height: 5rem;
+  padding-block: .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+  background: var(--color-surface);
+}
+
+.dk-mobile .dk-chat-list-row > span:last-child {
+  border: 0;
+}
+
+.dk-mobile .dk-chat-chip {
+  min-height: 44px;
+}
+
+.dk-mobile .dk-report-toolbar {
+  background: var(--color-surface) !important;
+  border-bottom: 1px solid var(--color-border);
+}
+
+.dk-mobile .dk-report-toolbar button {
+  color: var(--color-text);
+}
+
+.dk-mobile .dk-report-title {
+  background: var(--dk-report-tint) !important;
+  color: var(--color-text);
+}
+
+.dk-mobile .dk-report-title > div > div {
+  padding-block: 1.125rem;
+  gap: .5rem;
+}
+
+.dk-mobile .dk-report-when {
+  color: var(--color-text-muted);
+}
+
+.dk-mobile .dk-report-art {
+  width: clamp(0px, calc(100vw - 14rem), min(24vw, 7.25rem));
+  height: auto;
+}
+
+.dk-mobile .dk-report-compact {
+  top: auto;
+  max-height: 87vh;
+  max-height: 87dvh;
+  border-radius: 1.5rem 1.5rem 0 0;
+  overflow: hidden;
+}
+
+.dk-mobile .dk-history-row {
+  width: calc(100% - 2rem);
+  margin: .4rem 1rem;
+  padding: .875rem;
+  border: 1px solid var(--color-border);
+  border-radius: .875rem;
+  background: var(--color-surface);
+}
+
+.dk-mobile .dk-report-thumb .dk-report-glyph,
+.dk-mobile .dk-state-icon {
+  display: none;
+}
+
+.dk-mobile .dk-report-thumb {
+  width: clamp(32px, calc(100vw - 13rem), 48px);
+  min-height: 44px;
+  height: auto;
+}
+
+.dk-mobile .dk-history-row .dk-history-heading {
+  flex-wrap: wrap;
+  column-gap: .75rem;
+  row-gap: .125rem;
+}
+
+.dk-mobile .dk-history-row .dk-history-heading > span:first-child {
+  flex: 1 0 min(100%, 8rem);
+}
+
+.dk-mobile .dk-report-thumb img {
+  width: 100%;
+  height: auto;
+}
+
+.dk-mobile .dk-state-art {
+  width: 6.5rem;
+  height: auto;
+}
+
+.dk-mobile .dk-welcome-art {
+  align-self: center;
+  width: min(78%, 15rem);
+  height: auto;
+  margin-top: .75rem;
+}
+
+.dk-mobile .dk-welcome-art + h1 {
+  margin-top: 1rem;
+}
+
+.dk-mobile .dk-sign-in {
+  background: linear-gradient(155deg, var(--color-brand-soft), var(--color-bg) 58%);
+}
+
+.dk-mobile .dk-shortcuts {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 7rem), 1fr));
+  gap: .5rem;
+}
+
+.dk-mobile .dk-shortcuts button {
+  display: flex;
+  min-height: 3rem;
+  align-items: center;
+  gap: .5rem;
+  padding: .625rem .75rem;
+  border: 1px solid var(--color-border);
+  border-radius: .75rem;
+  background: var(--color-surface);
+  color: var(--color-text);
+  font-weight: 600;
+  text-align: start;
+}
+
+.dk-mobile .dk-shortcuts svg {
+  flex: none;
+  color: var(--color-brand);
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dk-mobile .dk-report-compact {
+    animation: dk-report-reveal 260ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+
+  @keyframes dk-report-reveal {
+    from { opacity: .8; transform: translateY(1.5rem); }
+    to { opacity: 1; transform: none; }
+  }
+}
+
+.dk-register-fields:not([hidden]) {
+  display: flex;
+  flex-direction: column;
+  gap: 1rem;
+}
+
+.dk-mobile .dk-settings {
+  gap: .875rem;
+  padding: 1rem;
+  background: var(--color-bg);
+}
+
+.dk-mobile .dk-settings > ul,
+.dk-mobile .dk-settings-profile {
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 1rem;
+}
+
+.dk-mobile .dk-settings > ul > li + li {
+  border-top: 1px solid var(--color-border);
+}
+
+.dk-mobile .dk-settings-icon {
+  width: 2.5rem;
+  height: 2.5rem;
+  border-radius: .75rem;
+  background: var(--color-brand-soft);
+}
+
+.dk-mobile .dk-settings-label {
+  white-space: normal;
+  overflow-wrap: anywhere;
+}
+
+.dark .dk-mobile {
+  --wa-accent: #294d7a;
+  --wa-accent-strong: #bad8ff;
+  --wa-badge: #294d7a;
+}
+
+.dk-mobile .dk-structured-message {
+  width: min(92%, 24rem);
+}
+
+.dk-mobile .dk-structured-message :is(button, input:not([type="checkbox"]):not([type="radio"]):not([type="file"]):not([type="hidden"]), select) {
+  min-height: 44px;
+}
+
+.dk-mobile .dk-register-fields fieldset > div {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 6rem), 1fr));
+}
+
+.dk-mobile .dk-recovery-sheet,
+.dk-mobile .dk-evidence-sheet,
+.dk-mobile .dk-action-sheet {
+  border-start-start-radius: 1.5rem;
+  border-start-end-radius: 1.5rem;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .dk-mobile :is(.dk-recovery-sheet, .dk-evidence-sheet, .dk-action-sheet) {
+    animation: dk-report-reveal 240ms cubic-bezier(.2, .75, .25, 1) both;
+  }
+}
+
+.dk-mobile .dk-flow-card {
+  border-radius: .875rem;
+}
+
+.dk-mobile .dk-flow-card > header {
+  padding-block: .75rem;
+  border-bottom: 1px solid var(--color-border);
+  background: var(--color-brand-soft);
+}
+
+.dk-mobile .dk-video-poster {
+  width: clamp(44px, calc(100vw - 12rem), 88px);
+  height: auto;
+  min-height: 44px;
+  aspect-ratio: 16 / 9;
+}
+
+.dk-mobile .dk-video-row {
+  gap: .75rem;
+  flex-wrap: wrap;
+}
+
+.dk-mobile .dk-service-timing {
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+}
+
+.dk-mobile .dk-history-row {
+  flex-wrap: wrap;
+}
+
+.dk-mobile .dk-history-row > span:last-child {
+  flex: 1 0 min(100%, 12rem);
+}
