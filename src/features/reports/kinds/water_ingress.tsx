@@ -40,13 +40,13 @@ type Slot = Data['slots'][number];
 
 // ── words ─────────────────────────────────────────────────────────────────────
 
-const SLOT_WORD: Record<Slot['state'], Words> = {
+export const SLOT_WORD: Record<Slot['state'], Words> = {
   recorded: { hi: 'हो गई', hl: 'Ho gayi', en: 'Done' },
   missed: { hi: 'छूटी', hl: 'Chhooti', en: 'Missed' },
   open: { hi: 'बाकी', hl: 'Baaki', en: 'Open' },
 };
 
-const W = {
+export const W = {
   allDone: (n: number): Words => ({ ...templateWords('All {n} water checks are done.', { n }, { hi: '', hl: '' }),
     hi: `पानी की जाँच सभी ${n} बार हो गई।`,
     hl: `Paani ki jaanch saare ${n} baar ho gayi.`,
@@ -167,7 +167,7 @@ export function slotRange(startMin: number, endMin: number, lang: Lang): string 
 }
 
 /** "06:00" read as a clock in the reader's language. */
-function hhmmWords(hhmm: string, lang: Lang): string {
+export function hhmmWords(hhmm: string, lang: Lang): string {
   const m = /^(\d{1,2}):(\d{2})$/.exec(hhmm);
   return m ? clockWords(Number(m[1]) % 24, Number(m[2]), lang) : hhmm;
 }
@@ -175,7 +175,7 @@ function hhmmWords(hhmm: string, lang: Lang): string {
 // ── numbers ────────────────────────────────────────────────────────────────────
 
 /** The figures that are safe to print, whatever the snapshot says about itself. */
-function counts(data: Data): { total: number; done: number; missed: number; open: number } {
+export function counts(data: Data): { total: number; done: number; missed: number; open: number } {
   const slots = data.slots ?? [];
   const total = Math.max(data.totalSlots || 0, slots.length);
   const done = data.recordedSlots ?? slots.filter((s) => s.state === 'recorded').length;
@@ -184,7 +184,7 @@ function counts(data: Data): { total: number; done: number; missed: number; open
   return { total, done, missed, open };
 }
 
-function leadText(data: Data, lang: Lang): string {
+export function leadText(data: Data, lang: Lang): string {
   const { total, done, missed } = counts(data);
   if (total === 0) return sayWords(W.noWindows, lang);
   if (data.dayState === 'running') return sayWords(W.running(done, total), lang);

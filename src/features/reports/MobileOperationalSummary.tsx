@@ -6,6 +6,7 @@ import { useLang, useT } from '@/lib/i18n';
 import type { CreditDodData, DsrSalesData, DsrVariationData, ReportData, ReportDetail, StockCheckData } from '@dk/shared/types';
 
 import { MobileSpecialistSummary } from './MobileSpecialistSummary';
+import { WaterReader } from './WaterReader';
 import { kindStyle } from './kindStyle';
 import { isLocked, liveCredit } from './kinds/credit_dod';
 import { compareWords, isSold } from './kinds/dsr_sales';
@@ -74,6 +75,9 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
     : data.kind === 'ro_supply' && (data.read !== 'ok' || data.lastGoodIsOld) && status === 'ok' ? 'attention'
     : status;
   const detailText = data.kind === 'dsr_sales' ? t('report.overview.ledger') : t('report.quick.details');
+  if (data.kind === 'water_ingress' && Array.isArray(data.slots)) {
+    return <WaterReader data={data} name={name} titleId={titleId} when={when} status={status} {...(statusWord ? { statusWord } : {})} details={details} />;
+  }
   return (
     <div className="operating-reader" data-kind={data.kind}>
       <div className="operating-reader__hero" data-testid="report-title-band" style={{ '--report-visual': kindStyle(data.kind).soft } as CSSProperties}>

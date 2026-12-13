@@ -674,7 +674,7 @@ export function ReportOverlay({
                 <X width={24} strokeWidth={2.25} aria-hidden />
                 {t('report.close')}
               </button>
-              {!operational && detail && !emptyState && (status !== 'info' || statusWord) ? (
+              {(!operational || kind === 'water_ingress') && detail && !emptyState && (status !== 'info' || statusWord) ? (
                 <span data-testid="report-status">
                   <StatusBadge status={status} lang={lang} {...(statusWord ? { word: statusWord } : {})} />
                 </span>
