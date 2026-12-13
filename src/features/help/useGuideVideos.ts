@@ -19,15 +19,18 @@ import type { GuideVideoListItem, GuideVideoPlay } from '@dk/shared/types';
  */
 export const guideVideosKey = ['guide-videos', 'me'] as const;
 
-export function useGuideVideos() {
+export function useGuideVideos(withPosters = false) {
   const token = useAuthStore((s) => s.token);
   return useQuery({
-    queryKey: guideVideosKey,
+    queryKey: withPosters ? [...guideVideosKey, 'posters'] : guideVideosKey,
     enabled: !!token,
     // A video is added now and then, not by the minute.
     staleTime: 5 * 60_000,
     queryFn: () =>
-      api.get<GuideVideoListItem[]>('/v1/me/guide-videos', { platform: detectPlatform() }),
+      api.get<GuideVideoListItem[]>('/v1/me/guide-videos', {
+        platform: detectPlatform(),
+        posters: withPosters ? '1' : undefined,
+      }),
   });
 }
 
