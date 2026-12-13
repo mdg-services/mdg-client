@@ -26,6 +26,8 @@ import { DONE_LIMIT, EARLIER_LIMIT, reportDayLabel, usableData, type TileItem, t
 import { TASK_ART, TASK_ICONS, WorkAction } from './WorkCard';
 import type { WorkCarouselProps } from './WorkCarousel';
 import './mobileToday.css';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { TodayBodySkeleton } from '@/components/skeleton/screens';
 
 const reportGuide: Partial<Record<TodayReport['kind'], string>> = {
   dsr_sales: 'svc_dsr',
@@ -396,9 +398,8 @@ function Quick({ tone, icon: Icon, art, label, to, onClick }: { tone: (typeof qu
 function TodaySkeleton() {
   const t = useT();
   return (
-    <div className="mobile-today__skeleton" role="status" aria-busy="true">
-      <span className="sr-only">{t('today.loading')}</span>
-      <div aria-hidden /><div aria-hidden /><div aria-hidden /><div aria-hidden /><div aria-hidden />
-    </div>
+    <LoadingPart label={t('today.loading')} testId="today-skeleton">
+      <TodayBodySkeleton />
+    </LoadingPart>
   );
 }

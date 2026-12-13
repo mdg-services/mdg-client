@@ -344,7 +344,7 @@ export function App() {
       <div className={mobile ? "dk-mobile contents" : "contents"}>
       <NavigationProgress />
       <RealLocationContext.Provider value={location}>
-        <React.Suspense fallback={<RouteFallback className="min-h-full" />}>
+        <React.Suspense fallback={<RouteFallback className="min-h-full" frame />}>
           <Routes location={background ?? location}>
             <Route
               path="/login"

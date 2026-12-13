@@ -20,6 +20,7 @@ import { installTouchGuards } from './lib/touchGuards';
 
 import './fonts.css';
 import './index.css';
+import './components/skeleton/skeleton.css';
 
 const rootEl = document.getElementById('root');
 if (!rootEl) throw new Error('Missing #root element');

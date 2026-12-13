@@ -26,6 +26,8 @@ import { fetchPdfBytes } from '@/lib/pdf';
 import { markFirstScreen } from '@/lib/perfReport';
 import { useAuthStore } from '@/store/auth';
 import type { KavachDealerItem } from '@dk/shared/types';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { KavachBodySkeleton, RowsSkeleton } from '@/components/skeleton/screens';
 
 /** How many "Coming up" rows show before "N more". */
 const UPCOMING_LIMIT = 5;
@@ -147,7 +149,7 @@ export function KavachPage() {
       />
     );
   } else if (!view || !sections) {
-    body = <Loading />;
+    body = <Loading mobile={mobile} />;
   } else if (!view.on) {
     body = (
       <EmptyState
@@ -408,16 +410,18 @@ function Rows({ children, labelledBy }: { children: React.ReactNode; labelledBy:
 }
 
 /** Grey blocks where the sheets will be, so the page has its shape before the answer comes. */
-function Loading() {
+function Loading({ mobile }: { mobile: boolean }) {
   const t = useT();
   return (
-    <div role="status" aria-busy="true" data-testid="kavach-skeleton" className="flex flex-col gap-6">
-      <span className="sr-only">{t('kavach.loading')}</span>
-      <div aria-hidden className="h-52 animate-pulse rounded-xl border border-border bg-surface" />
-      <div aria-hidden>
-        <div className="mb-2.5 h-5 w-32 animate-pulse rounded bg-surface-2" />
-        <div className="h-48 animate-pulse rounded-xl border border-border bg-surface" />
-      </div>
-    </div>
+    <LoadingPart label={t('kavach.loading')} testId="kavach-skeleton">
+      {mobile ? (
+        <KavachBodySkeleton />
+      ) : (
+        <div className="flex flex-col gap-6">
+          <RowsSkeleton count={2} />
+          <RowsSkeleton count={3} />
+        </div>
+      )}
+    </LoadingPart>
   );
 }

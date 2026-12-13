@@ -26,15 +26,16 @@ import {
 } from './autopayView';
 import { StopAutopayDialog } from './StopAutopayDialog';
 import '../payments/mobileBills.css';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { FactCardSkeleton } from '@/components/skeleton/screens';
 
 /** One grey block the shape of the card, while the answer comes down the wire. */
 function CardSkeleton() {
   const t = useT();
   return (
-    <div role="status" aria-busy="true">
-      <span className="sr-only">{t('common.loading')}</span>
-      <div className="h-44 animate-pulse rounded-2xl bg-surface-2" aria-hidden />
-    </div>
+    <LoadingPart label={t('common.loading')}>
+      <FactCardSkeleton rows={3} />
+    </LoadingPart>
   );
 }
 

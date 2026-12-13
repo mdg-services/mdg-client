@@ -22,6 +22,8 @@ import {
 } from './CardParts';
 import { OwnWords } from './OwnWords';
 import { refusalWords, useActOnFlowCard, useAnswerFlowCard, useFlowCard } from './useFlowCard';
+import { Bone } from '@/components/skeleton/Bone';
+import { DetailLinesSkeleton } from '@/components/skeleton/screens';
 
 /**
  * A LIVING CARD in the chat (ADR 0059): the card the server draws for a flow, painted
@@ -51,7 +53,13 @@ export function FlowCardMessage({
   const card = q.data;
   if (!card) {
     // Not loaded yet: a quiet placeholder the size of a short card, never a spinner in the chat.
-    return q.isError ? null : <div aria-hidden className="h-28 w-[92%] max-w-[22.5rem] animate-pulse rounded-lg bg-wa-in/70 motion-reduce:animate-none" />;
+    return q.isError ? null : (
+      <div aria-hidden className="sk-card flex w-[92%] max-w-[22.5rem] flex-col gap-3 p-3">
+        <span className="flex items-center gap-2.5"><Bone w={36} h={36} r={11} /><Bone w="52%" h={14} r={7} /></span>
+        <DetailLinesSkeleton lines={['88%', '60%']} />
+        <Bone w="100%" h={40} r={12} />
+      </div>
+    );
   }
   // Painted only on the message the card names live (and on the only one, before any is named).
   if (card.liveMessageId && card.liveMessageId !== message.id) return null;

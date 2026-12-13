@@ -32,6 +32,9 @@
          never an empty white page while its code downloads on a slow link.
          React replaces it the moment it draws its first screen. -->
     <div id="root"><div class="boot" aria-hidden="true"><div class="boot-spin"></div></div></div>
+    <!-- On a phone, the loading screen for this address replaces the spinner above, here,
+         before any script file has arrived (vite.config.ts, bootSkeleton). -->
+    <!--boot-skeleton-->
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

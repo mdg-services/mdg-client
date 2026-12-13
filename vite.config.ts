@@ -3,6 +3,11 @@ import { defineConfig, type Plugin } from 'vite';
 import react from '@vitejs/plugin-react';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { createElement } from 'react';
+import { renderToStaticMarkup } from 'react-dom/server';
+
+import { ScreenSkeleton } from './src/components/skeleton/screens';
+import { skeletonScreenFor, type SkeletonScreen } from './src/components/skeleton/screenFor';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 
@@ -93,9 +98,50 @@ function apiPreconnect(): Plugin {
   };
 }
 
+/**
+ * The opening loading screen, written into index.html.
+ *
+ * Before this, the page held a small spinner until the app's code had arrived and run:
+ * about a second and a half on a slow phone link the first time, and a blank-looking
+ * moment on every open. Now the page carries the loading screens themselves (the same
+ * React components the app draws, rendered here at build time), and a few lines of
+ * script pick the one for the address and draw it before anything else loads. When the
+ * app starts it draws the very same screen (RouteFallback), so the hand-over is seamless.
+ *
+ * Only on a phone-sized screen or in the phone app, and not inside the browser
+ * extension's panel (a frame), which has its own status screen: there the spinner stays.
+ * If anything in the script fails, the spinner simply stays too.
+ */
+function bootSkeleton(): Plugin {
+  return {
+    name: 'boot-skeleton',
+    // In development the stylesheet arrives with the scripts, so there is nothing to gain.
+    apply: 'build',
+    transformIndexHtml(html) {
+      const screens: SkeletonScreen[] = ['today', 'chats', 'reports', 'kavach', 'thread', 'settings', 'page', 'plain', 'login'];
+      const markup = Object.fromEntries(
+        screens.map((screen) => [screen, renderToStaticMarkup(createElement(ScreenSkeleton, { screen, frame: true, label: 'Loading' }))]),
+      );
+      const script =
+        '(function(){try{' +
+        "var root=document.getElementById('root');" +
+        'if(!root||window.top!==window)return;' +
+        "if(!(window.ReactNativeWebView||(window.matchMedia&&matchMedia('(max-width: 767px)').matches)))return;" +
+        "var saved=JSON.parse(localStorage.getItem('mdg.client.auth')||'null');" +
+        'var state=(saved&&saved.state)||{},user=state.user;' +
+        `var screenFor=${skeletonScreenFor.toString()};` +
+        `var screens=${JSON.stringify(markup)};` +
+        "var html=screens[screenFor(location.pathname,!!state.token,!!user&&user.role!=='admin'&&user.dealerStatus==='PLANNING')];" +
+        'if(html)root.innerHTML=html;' +
+        '}catch(e){}})();';
+      return html.replace('<!--boot-skeleton-->', `<script>${script.replace(/<\//g, '<\\/')}</script>`);
+    },
+  };
+}
+
 export default defineConfig({
   // The Sentry plugin must come last so it sees the final, emitted bundle.
-  plugins: [react(), apiPreconnect(), ...sourcemapUpload],
+  plugins: [react(), apiPreconnect(), bootSkeleton(), ...sourcemapUpload],
   define: {
     // Sentry's documented tree-shaking flags. Without them the SDK ships its
     // debug logging and its whole performance-tracing tree, neither of which this

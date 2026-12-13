@@ -5,7 +5,7 @@ import * as React from 'react';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { AppBar } from '@/components/AppBar';
-import { Spinner, useToast } from '@/components/ui';
+import { useToast } from '@/components/ui';
 import { ChatAvatar } from '@/features/chat/ChatAvatar';
 import { ChatSearchBar, ChatSelectionBar } from '@/features/chat/ChatBars';
 import { Composer, type ComposerHandle, type ComposerReplyPreview } from '@/features/chat/Composer';
@@ -55,6 +55,8 @@ import { usePageVisible } from '@/lib/usePageVisible';
 import { useAuthStore } from '@/store/auth';
 import type { Message } from '@dk/shared/types';
 import '@/features/chat/mobileChat.css';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { ThreadBubblesSkeleton } from '@/components/skeleton/screens';
 
 export function ChatPage() {
   const mobile = useMobileExperience();
@@ -530,9 +532,9 @@ export function ChatPage() {
     return (
       <>
         <AppBar title={title} onBack={goBack} backLabel={t('chat.backToChats')} />
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner size={20} />
-        </div>
+        <LoadingPart label={t('common.loadingShort')} className="flex min-h-0 flex-1 flex-col overflow-hidden bg-wa-wallpaper">
+          <ThreadBubblesSkeleton />
+        </LoadingPart>
       </>
     );
   }

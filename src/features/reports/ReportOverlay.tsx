@@ -51,6 +51,9 @@ import { shareReportText } from './shareReport';
 import { StatusBadge } from './StatusBadge';
 import { sayWords, type OverlayProps, type ReportAction, type ReportStatusKey } from './types';
 import { reportLoadProblem, useReport, type ReportLoadProblem } from './useReport';
+import { Bone } from '@/components/skeleton/Bone';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { FactCardSkeleton, RowsSkeleton } from '@/components/skeleton/screens';
 
 /**
  * One report, drawn over the screen the dealer came from (ADR 0056 §4).
@@ -204,15 +207,17 @@ function Banner({ banner, onOpenNewer }: { banner: OverlayBanner; onOpenNewer: (
 
 function Skeleton({ mobile = false }: { mobile?: boolean } = {}) {
   const t = useT();
-  if (mobile) return <div data-testid="report-skeleton"><FeatureState kind="loading" art="forecourt" title={t('report.loading')} /></div>;
   return (
-    <div role="status" aria-busy="true" data-testid="report-skeleton" className="flex flex-col gap-4 p-4">
-      <span className="sr-only">{t('report.loading')}</span>
-      <div className="h-8 w-2/3 animate-pulse rounded-md bg-surface-2" />
-      <div className="h-40 animate-pulse rounded-xl bg-surface-2" />
-      <div className="h-24 animate-pulse rounded-xl bg-surface-2" />
-      <div className="h-24 animate-pulse rounded-xl bg-surface-2" />
-    </div>
+    <LoadingPart label={t('report.loading')} testId="report-skeleton" className={mobile ? 'px-1 py-2' : 'p-4'}>
+      <div className="flex flex-col gap-4">
+        <span className="flex items-center gap-3">
+          <Bone w={52} h={52} r={15} />
+          <span className="flex flex-1 flex-col gap-2"><Bone w="62%" h={20} r={9} /><Bone w="38%" h={12} r={6} /></span>
+        </span>
+        <FactCardSkeleton rows={4} />
+        <RowsSkeleton count={3} art={36} />
+      </div>
+    </LoadingPart>
   );
 }
 

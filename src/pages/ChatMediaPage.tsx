@@ -31,6 +31,8 @@ import type {
   ConversationMediaItem,
   ConversationMediaTab,
 } from '@dk/shared/types';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { MediaGridSkeleton } from '@/components/skeleton/screens';
 
 const TABS: { tab: ConversationMediaTab; labelKey: MessageKey }[] = [
   { tab: 'media', labelKey: 'chat.tabMedia' },
@@ -293,9 +295,9 @@ export function ChatMediaPage() {
   let content: React.ReactNode;
   if (query.isLoading) {
     content = (
-      <div className="flex flex-1 items-center justify-center py-20 text-wa-meta">
-        <Spinner size={20} />
-      </div>
+      <LoadingPart>
+        <MediaGridSkeleton />
+      </LoadingPart>
     );
   } else if (query.isError && items.length === 0) {
     // NOT the empty state. A failed request and an empty gallery look identical

@@ -3,10 +3,12 @@ import { useSearchParams } from 'react-router-dom';
 
 import { PhotoThumb } from '@/components/PhotoViewer';
 import { SubPage } from '@/components/SubPage';
-import { Card, CardContent, Spinner } from '@/components/ui';
+import { Card, CardContent } from '@/components/ui';
 import { api } from '@/lib/api';
 import { pick, useLang } from '@/lib/i18n';
 import { useAuthStore } from '@/store/auth';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { RowsSkeleton } from '@/components/skeleton/screens';
 
 export interface DarpanReport {
   day: string;
@@ -128,7 +130,7 @@ export function DarpanReportsPage() {
         />
       </label>
       {reports.isLoading ? (
-        <Spinner size={20} />
+        <LoadingPart><RowsSkeleton count={3} artShape="none" /></LoadingPart>
       ) : reports.isError ? (
         <div role="alert" className="space-y-3">
           <p>{pick(lang, 'Could not load Darpan reports.', 'दर्पण रिपोर्ट नहीं खुली।')}</p>

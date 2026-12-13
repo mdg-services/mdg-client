@@ -310,11 +310,11 @@ describe('MessageList', () => {
     expect(onRetry).toHaveBeenCalledTimes(1);
   });
 
-  it('shows a spinner while loading with no messages', () => {
+  it('shows the loading shapes while loading with no messages', () => {
     const { container } = renderList(
       <MessageList currentUserId="u1" messages={[]} loading />,
     );
-    expect(container.querySelector('.animate-spin')).toBeTruthy();
+    expect(container.querySelector('[role="status"][aria-busy="true"] .bone')).toBeTruthy();
   });
 
   it('renders the typing indicator when typing.active', () => {

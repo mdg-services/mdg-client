@@ -4,7 +4,7 @@ import * as React from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
 import { AppBar, AppBarIconButton, type AppBarMenuItem } from '@/components/AppBar';
-import { Button, EmptyState, Spinner } from '@/components/ui';
+import { Button, EmptyState } from '@/components/ui';
 import {
   conversationPreview,
   conversationTitle,
@@ -34,6 +34,8 @@ import { useBackToClose } from '@/lib/useBackToClose';
 import { useAuthStore } from '@/store/auth';
 import type { Lang } from '@/store/lang';
 import type { Conversation } from '@dk/shared/types';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { ChatListBodySkeleton, RowsSkeleton } from '@/components/skeleton/screens';
 
 /**
  * The Chats tab: the dealer's chats, the way WhatsApp lists them (the app opens on
@@ -178,9 +180,15 @@ function ChatList() {
     return (
       <>
         {bar}
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner size={20} />
-        </div>
+        {mobile ? (
+          <div className="mobile-inbox">
+            <LoadingPart label={t('common.loadingShort')}><ChatListBodySkeleton /></LoadingPart>
+          </div>
+        ) : (
+          <LoadingPart label={t('common.loadingShort')} className="px-4 py-3">
+            <RowsSkeleton count={4} artShape="circle" />
+          </LoadingPart>
+        )}
       </>
     );
   }

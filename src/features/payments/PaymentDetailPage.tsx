@@ -3,7 +3,7 @@ import { useParams } from 'react-router-dom';
 
 import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { SubPage } from '@/components/SubPage';
-import { Button, Card, CardContent, Spinner } from '@/components/ui';
+import { Button, Card, CardContent } from '@/components/ui';
 import { ApiError } from '@/lib/api';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useLang, useT } from '@/lib/i18n';
@@ -19,6 +19,8 @@ import { dueNote, hasReceipt, isWaitingForApproval, showsPayButton } from './pay
 import { canPayHere } from './policy';
 import { Receipt } from './Receipt';
 import { StateBlock } from './StateBlock';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { FactCardSkeleton } from '@/components/skeleton/screens';
 
 /**
  * One payment: the amount, what it is for, where it stands, and — once it has
@@ -41,9 +43,9 @@ export function PaymentDetailPage() {
   let body;
   if (query.isLoading) {
     body = (
-      <div className="flex flex-1 items-center justify-center py-12">
-        <Spinner size={20} />
-      </div>
+      <LoadingPart>
+        <FactCardSkeleton rows={5} />
+      </LoadingPart>
     );
   } else if (!payment) {
     if (isNotConfigured(query.error)) {

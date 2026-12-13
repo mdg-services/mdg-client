@@ -3,7 +3,7 @@ import * as React from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { AppBar } from '@/components/AppBar';
-import { Avatar, EmptyState, Spinner } from '@/components/ui';
+import { Avatar, EmptyState } from '@/components/ui';
 import { ChatAvatar } from '@/features/chat/ChatAvatar';
 import { conversationTitle, isSharedChat } from '@/features/chat/conversationLabel';
 import { useConversationMedia } from '@/hooks/api/useConversationMedia';
@@ -16,6 +16,9 @@ import type {
   ConversationMediaItem,
   ConversationParticipant,
 } from '@dk/shared/types';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { Bone, BoneCircle } from '@/components/skeleton/Bone';
+import { RowsSkeleton } from '@/components/skeleton/screens';
 
 /** How many of the newest pictures the media row shows. */
 const PEEK_COUNT = 4;
@@ -55,9 +58,14 @@ export function ChatInfoPage() {
     return (
       <>
         {bar}
-        <div className="flex flex-1 items-center justify-center">
-          <Spinner size={20} />
-        </div>
+        <LoadingPart className="px-4 py-6">
+          <div className="flex flex-col items-center gap-3">
+            <BoneCircle size={88} />
+            <Bone w={170} h={18} r={9} />
+            <Bone w={110} h={12} r={6} />
+          </div>
+          <div className="pt-6"><RowsSkeleton count={2} art={36} /></div>
+        </LoadingPart>
       </>
     );
   }
@@ -136,9 +144,9 @@ export function ChatInfoPage() {
             <ChevronRight width={20} strokeWidth={1.75} className="shrink-0 text-wa-meta rtl:-scale-x-100" />
           </button>
           {media.isLoading ? (
-            <div className="flex h-[88px] items-center justify-center">
-              <Spinner size={18} />
-            </div>
+            <LoadingPart className="flex h-[88px] items-center gap-1.5 px-4">
+              <div className="flex gap-1.5">{[0, 1, 2, 3].map((i) => <Bone key={i} w={76} h={76} r={8} />)}</div>
+            </LoadingPart>
           ) : media.isError ? (
             // The row above still opens the gallery, which can retry. What is
             // wrong here is only the peek, and it says so instead of vanishing.

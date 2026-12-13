@@ -21,6 +21,9 @@ import { useLang, useT } from '@/lib/i18n';
 import { markFirstScreen } from '@/lib/perfReport';
 import { useAuthStore } from '@/store/auth';
 import { OWNER_ONLY_REPORT_KINDS } from '@dk/shared';
+import { Bone } from '@/components/skeleton/Bone';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { ReportCardsSkeleton } from '@/components/skeleton/screens';
 
 /**
  * The Reports tab (ADR 0056 §4): every report of the last 30 days, newest first, grouped by the
@@ -135,11 +138,11 @@ export function ReportsPage() {
       <ul role="status" aria-busy="true" data-testid="reports-skeleton" className="flex flex-col">
         <li className="sr-only">{t('report.loading')}</li>
         {Array.from({ length: 6 }, (_, i) => (
-          <li key={i} className="flex h-[72px] items-center gap-3 border-b border-border px-4">
-            <span className="h-11 w-11 shrink-0 animate-pulse rounded-[10px] bg-surface-2" />
+          <li key={i} aria-hidden className="flex h-[72px] items-center gap-3 border-b border-border px-4">
+            <Bone w={44} h={44} r={10} />
             <span className="flex flex-1 flex-col gap-2">
-              <span className="h-4 w-1/2 animate-pulse rounded bg-surface-2" />
-              <span className="h-4 w-3/4 animate-pulse rounded bg-surface-2" />
+              <Bone w="50%" h={14} r={7} />
+              <Bone w="75%" h={12} r={6} />
             </span>
           </li>
         ))}
@@ -222,7 +225,7 @@ export function ReportsPage() {
       <FeatureState kind="error" art="service-office" title={t(parked ? 'report.offline.title' : 'reports.error.title')} description={t(parked ? 'report.offline.desc' : 'reports.error.desc')}
         action={<Button size="lg" onClick={() => void q.refetch()} loading={q.isFetching} leftIcon={<RefreshCw size={17} aria-hidden />}>{t('report.retry')}</Button>} />
     ) : (q.isPending && q.fetchStatus !== 'idle') || keepLooking ? (
-      <div data-testid="reports-skeleton"><FeatureState kind="loading" art="forecourt" title={t('report.loading')} /></div>
+      <LoadingPart testId="reports-skeleton" label={t('report.loading')}><ReportCardsSkeleton count={5} /></LoadingPart>
     ) : rows.length === 0 ? (
       <FeatureState art="paperwork" title={t(group === 'all' ? 'reports.empty.title' : 'reports.emptyFiltered', { group: groupName })}
         description={group === 'all' ? t('reports.empty.desc') : undefined}

@@ -1,4 +1,5 @@
 import { iconSrcSet, iconUrl, type IconArt } from '@/lib/art';
+import { pictureArrived } from '@/components/skeleton/pictureWait';
 
 /**
  * One of the 3D pictures (lib/art), square, beside the thing's own words: decoration for
@@ -21,6 +22,9 @@ export function ArtIcon({ name, size = 28, className, lazy = false }: { name: Ic
       height={size}
       className={className}
       data-art={name}
+      data-wait=""
+      onLoad={pictureArrived}
+      onError={pictureArrived}
       style={{ width: size, height: size, objectFit: 'contain', flex: 'none' }}
     />
   );

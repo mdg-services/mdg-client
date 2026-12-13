@@ -1,0 +1,214 @@
+/*
+ * Loading screens (components/skeleton). Part of the first stylesheet, because index.html
+ * draws them before any script has run. Sizes follow the real screens on a 390 px phone.
+ */
+
+:root {
+  --bone: #e2e6f3;
+  --bone-on-card: #e9ecf5;
+  --bone-shine: rgb(255 255 255 / 0.8);
+  --sk-card: #fff;
+  --sk-card-border: #e7e9f3;
+}
+.dark {
+  --bone: #223047;
+  --bone-on-card: #26344c;
+  --bone-shine: rgb(255 255 255 / 0.07);
+  --sk-card: #172236;
+  --sk-card-border: #2c3a52;
+}
+
+/* ── The block and its sweep ── */
+.bone {
+  position: relative;
+  display: block;
+  flex: none;
+  overflow: hidden;
+  max-width: 100%;
+  border-radius: 8px;
+  background: var(--bone);
+  /* Its own layer, so the sweep below never repaints the page. */
+  isolation: isolate;
+}
+.sk-card .bone { background: var(--bone-on-card); }
+.bone::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(90deg, transparent 0, var(--bone-shine) 50%, transparent 100%);
+  animation: bone-sweep 1.6s cubic-bezier(0.4, 0, 0.2, 1) infinite;
+  will-change: transform;
+}
+/* Every block's sweep starts at the same moment, top to bottom a touch later, so the
+   light reads as one wave down the page rather than many blinking blocks. */
+.sk-screen__inner > * > :nth-child(2) .bone::after, .sk-stack > :nth-child(2) .bone::after { animation-delay: 0.08s; }
+.sk-screen__inner > * > :nth-child(3) .bone::after, .sk-stack > :nth-child(3) .bone::after { animation-delay: 0.16s; }
+.sk-screen__inner > * > :nth-child(n + 4) .bone::after, .sk-stack > :nth-child(n + 4) .bone::after { animation-delay: 0.24s; }
+@keyframes bone-sweep {
+  to { transform: translateX(100%); }
+}
+html[dir='rtl'] .bone::after { animation-name: bone-sweep-rtl; transform: translateX(100%); }
+@keyframes bone-sweep-rtl {
+  to { transform: translateX(-100%); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .bone::after { display: none; }
+}
+
+.bone-lines { display: flex; flex-direction: column; min-width: 0; }
+
+.sk-card {
+  border: 1px solid var(--sk-card-border);
+  border-radius: 16px;
+  background: var(--sk-card);
+}
+
+/* A loading part inside a screen that is already up: it appears only if the wait is long
+   enough to notice, so a quick answer never flashes grey blocks. */
+.sk-delayed { animation: sk-appear 0.2s ease-out 0.15s both; }
+@keyframes sk-appear {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .sk-delayed { animation: none; }
+}
+
+/* A picture still on its way: a soft block where it will be, gone the moment it arrives
+   (pictureWait.ts). No sweep: a screen full of moving pictures would be noise. */
+img[data-wait]:not([data-ready]) { border-radius: 12px; background: var(--bone); }
+
+/* ── Layout helpers ── */
+.sk-stack { display: flex; flex-direction: column; gap: 14px; min-width: 0; }
+.sk-stack--tight { gap: 8px; }
+.sk-stack--rows { gap: 6px; }
+.sk-pad { padding-inline: 13px; }
+
+/* ── The frame (before the app's own frame has arrived) ── */
+.sk-frame { display: flex; flex-direction: column; min-height: 100%; min-height: 100dvh; }
+.sk-frame__main { display: flex; flex: 1; flex-direction: column; width: 100%; max-width: 28rem; margin-inline: auto; }
+.sk-frame[data-screen='thread'] { height: 100dvh; }
+.sk-frame[data-screen='thread'] .sk-frame__main { min-height: 0; overflow: hidden; }
+.sk-screen { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+.sk-screen__inner { display: flex; flex: 1; flex-direction: column; min-width: 0; }
+
+.sk-page {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 14px;
+  min-width: 0;
+  padding-bottom: 24px;
+  background: linear-gradient(#f0f0fb, #fafaff 380px);
+}
+.sk-page--today { background: radial-gradient(18rem 14rem at 100% 0, #ece4fb, transparent 70%), radial-gradient(16rem 12rem at 0 6rem, #fdf1ea, transparent 70%), linear-gradient(#fbf9ff, #f7f6fc); }
+.sk-page--chats { background: linear-gradient(#faf8fe, #f0f2fc); }
+.sk-page--reports { background: linear-gradient(#fff8f3, #fcfbfe 34rem); }
+.sk-page--kavach { background: linear-gradient(#eaeefa, #f7f7fc 20rem); }
+.sk-page--feature, .sk-page--login { background: #f7f9ff; }
+.dark .sk-page { background: var(--color-bg); }
+
+/* ── Headers ── */
+.sk-hero { display: flex; flex-direction: column; gap: 10px; padding: 6px 13px 0; }
+.sk-hero__main { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 104px; }
+.sk-hero__copy { display: flex; flex: 1; flex-direction: column; gap: 12px; min-width: 0; }
+.sk-hero__art { opacity: 0.75; }
+.sk-hero__actions { display: flex; justify-content: space-between; order: 2; }
+.sk-brand-row { display: flex; align-items: center; gap: 9px; min-height: 44px; }
+.sk-brand-row__tools { display: flex; gap: 6px; margin-inline-start: auto; }
+.sk-back { margin: 7px 0 0 2px; }
+
+/* ── Today ── */
+.sk-today-header { position: relative; display: flex; flex-direction: column; gap: 6px; padding: 4px 15px 6px; }
+.sk-today-header .sk-brand-row { min-height: 40px; }
+.sk-today-header__avatar { position: absolute; top: 7px; inset-inline-end: 15px; }
+.sk-today-greeting { display: flex; flex-direction: column; gap: 8px; }
+.sk-page--today .sk-today-body { padding-inline: 13px; }
+.sk-today-scene { position: relative; display: flex; align-items: center; gap: 12px; min-height: 111px; padding: 12px; border-radius: 20px; background: linear-gradient(100deg, #f3effd, #eeebfb 48%, #e9f0f9); border-color: #e4def6; }
+.sk-today-scene .bone { background: rgb(255 255 255 / 0.65); }
+.sk-today-scene__art { margin-inline-start: auto; }
+.sk-row { display: flex; align-items: center; gap: 10px; min-height: 58px; padding: 8px 10px; border-radius: 12px; }
+.sk-row__copy { display: flex; flex: 1; flex-direction: column; gap: 7px; min-width: 0; }
+.sk-row__chevron { opacity: 0.7; }
+.sk-today-task { min-height: 64px; border-radius: 17px; }
+.sk-section-title { display: flex; align-items: center; justify-content: space-between; min-height: 25px; padding-inline: 1px; }
+.sk-today-attention { display: grid; grid-template-columns: minmax(0, 1.55fr) minmax(0, 1fr); gap: 9px; }
+.sk-today-alerts { display: flex; flex-direction: column; min-height: 192px; border-radius: 18px; }
+.sk-today-alert { display: flex; flex: 1; align-items: center; gap: 10px; padding: 8px 9px; }
+.sk-today-alert + .sk-today-alert { border-top: 1px solid var(--sk-card-border); }
+.sk-today-video { display: flex; flex-direction: column; gap: 10px; padding: 6px; border-radius: 18px; }
+.sk-today-video__dots { display: flex; justify-content: center; gap: 6px; }
+.sk-today-tank { display: flex; flex-direction: column; gap: 14px; min-height: 137px; padding: 14px; border-radius: 17px; }
+.sk-today-tank__figures { display: flex; gap: 26px; }
+.sk-today-tiles { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+.sk-today-tile { display: flex; flex-direction: column; gap: 16px; min-height: 154px; padding: 12px 10px; border-radius: 17px; }
+
+/* ── Chats ── */
+.sk-page--chats .sk-hero { gap: 4px; }
+.sk-chips { display: flex; gap: 8px; padding: 0 12px; }
+.sk-rooms { gap: 11px; }
+.sk-room { display: flex; flex-direction: column; min-height: 121px; border-radius: 15px; }
+.sk-room__head { display: flex; align-items: center; gap: 10px; padding: 13px 10px 12px; }
+.sk-room__head .bone-lines { flex: 1; }
+.sk-room__preview { display: flex; align-items: center; justify-content: space-between; margin-top: auto; padding: 12px 10px 14px; border-top: 1px solid var(--sk-card-border); }
+
+/* ── Reports ── */
+.sk-page--reports .sk-hero__main { min-height: 120px; }
+.sk-families { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 6px; }
+.sk-family { display: flex; flex-direction: column; align-items: center; gap: 9px; min-height: 84px; padding: 9px 4px; border-radius: 12px; }
+.sk-report { align-items: flex-start; min-height: 90px; border-radius: 14px; }
+.sk-report .sk-row__copy { gap: 8px; padding-top: 2px; }
+
+/* ── Kavach ── */
+.sk-kavach-body { gap: 11px; }
+.sk-page--kavach .sk-kavach-body { padding-inline: 11px; }
+.sk-kavach-progress { min-height: 69px; border-radius: 13px; }
+.sk-switch { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); align-items: center; justify-items: center; min-height: 51px; padding: 4px; border: 1px solid #dcdfee; border-radius: 16px; background: #eef0fa; }
+.sk-switch__on { justify-self: stretch; background: #fff !important; }
+.sk-kavach-task { display: flex; flex-direction: column; gap: 8px; padding: 9px; border-radius: 14px; }
+.sk-kavach-task__top { display: flex; gap: 8px; min-height: 70px; }
+.sk-kavach-task__top .sk-row__copy { gap: 6px; }
+
+/* ── A chat ── */
+.sk-page--thread { gap: 0; padding: 0; background: #f8f7fc; }
+.sk-thread-bar { display: flex; align-items: center; gap: 12px; min-height: 57px; padding: 0 14px; border-bottom: 1px solid var(--sk-card-border); background: var(--sk-card); }
+.sk-thread { display: flex; flex: 1; flex-direction: column; gap: 12px; min-height: 0; overflow: hidden; padding: 14px 12px; }
+.sk-thread__day { align-self: center; }
+.sk-bubble { display: flex; align-items: flex-start; gap: 6px; }
+.sk-bubble__body { display: flex; flex-direction: column; gap: 10px; width: 84%; padding: 9px; border-radius: 14px; }
+.sk-bubble__body--short { width: 70%; }
+.sk-bubble__body--out { width: 66%; margin-inline-start: auto; border-radius: 14px; background: #e3ecfb; }
+.sk-bubble__body--out .bone { background: rgb(255 255 255 / 0.6); }
+.sk-bubble__buttons { display: flex; justify-content: space-between; }
+.sk-composer { display: flex; align-items: center; gap: 8px; padding: 10px 10px calc(10px + env(safe-area-inset-bottom, 0px)); border-top: 1px solid var(--sk-card-border); background: #f8f8fd; }
+.sk-composer > .bone:first-child { flex: 1; }
+
+/* ── Smaller parts ── */
+.sk-media { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 3px; padding: 3px; }
+.sk-media__tile { width: 100%; aspect-ratio: 1; }
+.sk-video-card { display: flex; flex-direction: column; gap: 12px; padding: 8px 8px 14px; border-radius: 16px; }
+.sk-video-row { display: flex; gap: 10px; padding: 8px; border-radius: 16px; }
+.sk-fact-card { display: flex; flex-direction: column; gap: 14px; padding: 16px; border-radius: 18px; }
+.sk-fact-card__head { display: flex; align-items: center; gap: 12px; }
+.sk-fact-card__line { display: flex; justify-content: space-between; }
+.sk-detail { padding-block: 4px; }
+.sk-chatlist .sk-chips { padding-top: 8px; }
+.sk-chatlist .sk-rooms { padding-inline: 12px; }
+
+/* ── Settings and inner pages ── */
+.sk-settings { gap: 12px; }
+.sk-page--feature { padding-inline: 3px; }
+
+/* ── Sign in ── */
+.sk-page--login { gap: 16px; padding: 13px 16px 24px; width: 100%; max-width: 24rem; margin-inline: auto; }
+.sk-login__brand { display: flex; align-items: center; justify-content: center; gap: 9px; min-height: 44px; }
+.sk-page--login > .bone:nth-child(2) { margin-top: 48px; }
+.sk-login__card { display: flex; flex-direction: column; gap: 18px; padding: 20px; margin-bottom: 8px; border-radius: 16px; }
+.sk-login__field { display: flex; flex-direction: column; gap: 10px; }
+
+/* ── The bottom bar's stand-in (the real one: .dk-tab-bar) ── */
+.sk-tabbar { position: sticky; bottom: 0; z-index: 30; padding: calc(0.25rem + 4px) 0.75rem calc(0.15rem + env(safe-area-inset-bottom, 0px)); background: linear-gradient(to top, #f8f6fc 55%, transparent); }
+.sk-tabbar__pill { display: flex; gap: 0.3rem; max-width: 28rem; margin-inline: auto; padding: 0.4rem 0.45rem; border: 1px solid #e6e0f2; border-radius: 1.6rem; background: #fff; box-shadow: 0 10px 24px -12px rgb(40 30 80 / 0.35), 0 1px 3px rgb(40 30 80 / 0.06); }
+.sk-tabbar__tab { display: flex; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 0.45rem; min-height: 4.1rem; border-radius: 1.15rem; }
+.sk-tabbar__tab[data-on] { background: linear-gradient(170deg, #eef4ff, #e2ecfd); }

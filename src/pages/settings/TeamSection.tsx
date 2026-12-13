@@ -5,14 +5,7 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import {
-  Button,
-  Card,
-  CardContent,
-  Input,
-  Spinner,
-  useToast,
-} from '@/components/ui';
+import { Button, Card, CardContent, Input, useToast } from '@/components/ui';
 import { UserAvatar } from '@/components/UserAvatar';
 import { toMobile } from '@/features/register/enroll';
 import { ApiError, api } from '@/lib/api';
@@ -23,6 +16,8 @@ import { useAuthStore } from '@/store/auth';
 import type { User } from '@dk/shared/types';
 
 import { RoleBadge, StatusDot } from './RoleBadge';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { RowsSkeleton } from '@/components/skeleton/screens';
 
 type InviteValues = { name: string; mobile: string; email: string; password: string };
 /** Who the invite is for: a manager (a pump may have several), or a partner who is another owner. */
@@ -259,9 +254,7 @@ export function TeamSection({ mobile = false }: { mobile?: boolean }) {
         ) : null}
 
         {teamQuery.isLoading ? (
-          <div className="flex justify-center py-6">
-            <Spinner size={16} />
-          </div>
+          <LoadingPart className="py-2"><RowsSkeleton count={2} art={40} artShape="circle" chevron={false} /></LoadingPart>
         ) : teamQuery.isError ? (
           // NOT "No teammates yet". That is a confident statement about the
           // dealer's own staff, and a wrong one when the request simply failed —

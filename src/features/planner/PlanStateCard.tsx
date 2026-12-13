@@ -16,6 +16,9 @@ import { planButtonKey, planLines, planSendable, planSummary, showPlanPrice, typ
 import { usePlannerView } from './usePlanner';
 import { usePlanSend } from './usePlanSend';
 import './mobilePlanner.css';
+import { Bone } from '@/components/skeleton/Bone';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { DetailLinesSkeleton } from '@/components/skeleton/screens';
 
 const STATE_WORDS: Record<PlanState, MessageKey> = {
   active: 'planner.state.active',
@@ -63,11 +66,11 @@ export function PlanStateCard({ presentation = 'default' }: { presentation?: Pre
     );
   }
   return (
-    <section className={CARD} role="status" aria-busy="true">
-      <span className="sr-only">{t('planner.loading')}</span>
-      <div aria-hidden className="h-5 w-28 animate-pulse rounded bg-surface-2" />
-      <div aria-hidden className="mt-3 h-4 w-full animate-pulse rounded bg-surface-2" />
-      <div aria-hidden className="mt-2 h-4 w-2/3 animate-pulse rounded bg-surface-2" />
+    <section className={CARD}>
+      <LoadingPart label={t('planner.loading')}>
+        <Bone w={112} h={18} r={9} />
+        <DetailLinesSkeleton lines={['100%', '66%']} />
+      </LoadingPart>
     </section>
   );
 }

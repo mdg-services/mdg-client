@@ -16,17 +16,19 @@ import { PaymentCard } from './PaymentCard';
 import { splitPayments } from './paymentView';
 import { canPayHere } from './policy';
 import { StateBlock } from './StateBlock';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { FactCardSkeleton } from '@/components/skeleton/screens';
 
 /** Two grey blocks the shape of the cards, while the list comes down the wire. */
 function ListSkeleton() {
   const t = useT();
   return (
-    <div role="status" aria-busy="true" className="flex flex-col gap-3">
-      <span className="sr-only">{t('common.loading')}</span>
-      {[0, 1].map((i) => (
-        <div key={i} className="h-36 animate-pulse rounded-2xl bg-surface-2" aria-hidden />
-      ))}
-    </div>
+    <LoadingPart label={t('common.loading')}>
+      <div className="flex flex-col gap-3">
+        <FactCardSkeleton />
+        <FactCardSkeleton />
+      </div>
+    </LoadingPart>
   );
 }
 

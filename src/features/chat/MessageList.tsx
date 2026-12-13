@@ -31,6 +31,8 @@ import {
 import { pickedChoice } from './ReplyChoices';
 import { chatAttachments, isReportBubble } from './reportBubble';
 import { SwipeToReply } from './SwipeToReply';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { ThreadBubblesSkeleton } from '@/components/skeleton/screens';
 
 /** What the jump-to-quote loop needs back from fetching one older page. */
 export interface FetchOlderResult {
@@ -811,9 +813,9 @@ export function MessageList({
   let body: React.ReactNode;
   if (loading && messages.length === 0) {
     body = (
-      <div className="relative z-10 flex flex-1 items-center justify-center">
-        <Spinner size={20} />
-      </div>
+      <LoadingPart label={t('common.loadingShort')} className="relative z-10 flex min-h-0 flex-1 flex-col overflow-hidden">
+        <ThreadBubblesSkeleton />
+      </LoadingPart>
     );
   } else if (failed && messages.length === 0) {
     // A THREAD THAT FAILED TO LOAD IS NOT A NEW THREAD.

@@ -5,7 +5,7 @@ import { SceneArt } from '@/components/mobile/SceneArt';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { cn } from '@/lib/cn';
 import { PhotoThumb } from '@/components/PhotoViewer';
-import { Button, Spinner } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useKavachCheck } from '@/hooks/api/useKavach';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
@@ -13,6 +13,8 @@ import type { KavachDealerItem, KavachFile } from '@dk/shared/types';
 
 import { clockWords, dayWords, howToOf, lineOf, titleOf, whoSendsLine, type KavachSections } from './kavachView';
 import './mobileKavach.css';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { DetailLinesSkeleton } from '@/components/skeleton/screens';
 
 const HISTORY_WORDS = new Set([
   'opened',
@@ -100,10 +102,9 @@ export function KavachDetailSheet({
         ) : null}
 
         {item.checkId && q.isPending ? (
-          <p role="status" aria-busy="true" className="flex items-center gap-2 text-body text-text-muted">
-            <Spinner size={18} />
-            {t('kavach.detail.loading')}
-          </p>
+          <LoadingPart label={t('kavach.detail.loading')}>
+            <DetailLinesSkeleton />
+          </LoadingPart>
         ) : null}
 
         {item.checkId && q.isError ? (

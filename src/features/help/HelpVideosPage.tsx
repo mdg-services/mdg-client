@@ -4,7 +4,7 @@ import * as React from 'react';
 
 import { MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { SubPageBar } from '@/components/SubPage';
-import { Button, Spinner } from '@/components/ui';
+import { Button } from '@/components/ui';
 import { useOwnerAutopay } from '@/features/autopay/api';
 import { AutopayCard } from '@/features/autopay/AutopayCard';
 import { AutopayHelpRow } from '@/features/autopay/AutopayHelpRow';
@@ -18,6 +18,8 @@ import { guidePoster, durationLabel, playableVideos, videoSummary, videoTitle } 
 import { GuideLibraryIntro, GuideSupport, MobileGuideCards } from './MobileGuideLibrary';
 import { NarrationLine } from './NarrationLine';
 import { useGuideVideos } from './useGuideVideos';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { RowsSkeleton, VideoCardsSkeleton } from '@/components/skeleton/screens';
 
 /**
  * Settings → Help videos: MDG's short videos, played right here.
@@ -70,7 +72,7 @@ export function HelpVideosPage() {
         <Notice title={t('help.loadFailed')} description={t('help.loadFailedDesc')} action={
           <Button variant="secondary" onClick={() => void q.refetch()}>{t('common.retry')}</Button>
         } />
-      ) : <div className="flex justify-center py-16"><Spinner size={22} /></div>}
+      ) : <LoadingPart><VideoCardsSkeleton /></LoadingPart>}
       <GuideSupport onOpen={openChat} />
       {player}
     </MobileFeaturePage>
@@ -108,9 +110,9 @@ export function HelpVideosPage() {
             }
           />
         ) : (
-          <div className="flex flex-1 items-center justify-center py-20">
-            <Spinner size={22} />
-          </div>
+          <LoadingPart className="px-4 py-4">
+            <RowsSkeleton count={4} art={{ w: 112, h: 63 }} />
+          </LoadingPart>
         )}
 
         <ul className="mt-2 border-t border-wa-divider">

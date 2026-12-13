@@ -149,12 +149,12 @@ describe('ChatInfoPage — media, links and docs', () => {
     expect(await screen.findByText('MEDIA PAGE')).toBeInTheDocument();
   });
 
-  it('shows a spinner, and no count, while it loads', async () => {
+  it('shows the loading shapes, and no count, while it loads', async () => {
     const { container } = mount({ media: 'pending' });
     await screen.findByRole('heading', { name: 'Owner chat' });
     const row = screen.getByRole('button', { name: /Media, links and docs/ });
     expect(within(row).queryByText(/^\d/)).toBeNull();
-    expect(container.querySelector('.animate-spin')).toBeTruthy();
+    expect(container.querySelector('[role="status"][aria-busy="true"] .bone')).toBeTruthy();
   });
 });
 

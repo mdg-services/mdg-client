@@ -22,7 +22,7 @@ import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeatu
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { PhotoViewer } from '@/components/PhotoViewer';
 import { SubPage } from '@/components/SubPage';
-import { Avatar, Button, EmptyState, Spinner, useToast } from '@/components/ui';
+import { Avatar, Button, EmptyState, useToast } from '@/components/ui';
 import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
 import { AddEmployeeForm } from '@/features/staff/AddEmployeeForm';
 import { EditWorkerDialog } from '@/features/staff/EditWorkerDialog';
@@ -44,6 +44,9 @@ import { useStaffDraftStore } from '@/store/staffDraft';
 import { STAFF_DAILY_POINT_TARGET } from '@dk/shared/types';
 import type { EmployeeWithPoints } from '@dk/shared/types';
 import '@/features/staff/mobileStaff.css';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { Bone } from '@/components/skeleton/Bone';
+import { RowsSkeleton } from '@/components/skeleton/screens';
 
 function WindowToggle({
   value,
@@ -248,9 +251,7 @@ function PastSubmissions({ dealerId }: { dealerId: string | undefined }) {
       </button>
       {open ? (
         batchesQuery.isLoading ? (
-          <div className="flex justify-center py-4">
-            <Spinner size={16} />
-          </div>
+          <LoadingPart className="py-2"><RowsSkeleton count={2} artShape="none" chevron={false} /></LoadingPart>
         ) : batchesQuery.isError ? (
           // NOT "no past submissions". A dealer who has submitted every day for
           // a month, told there is no record of any of it, has been given a
@@ -381,9 +382,10 @@ export function StaffPage() {
       </div>
 
       {employeesQuery.isLoading ? (
-        <div className="flex flex-1 items-center justify-center py-12">
-          <Spinner size={20} />
-        </div>
+        <LoadingPart className="flex flex-col gap-3">
+          <div className="flex gap-2"><Bone w="50%" h={46} r={23} /><Bone w="50%" h={46} r={23} /></div>
+          <RowsSkeleton count={3} art={44} artShape="circle" lines={['40%', '28%']} />
+        </LoadingPart>
       ) : employeesQuery.isError ? (
         <div className="flex flex-1 flex-col gap-4">
           <EmptyState

@@ -11,16 +11,16 @@ import { useLogins } from '@/hooks/api/useLogins';
 import { useT } from '@/lib/i18n';
 
 import { LoginCard, StatusChip } from './LoginCard';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { RowsSkeleton } from '@/components/skeleton/screens';
 
 /** Grey blocks the shape of the cards, while the answer comes down the wire. */
 function Skeleton() {
   const t = useT();
   return (
-    <div role="status" aria-busy="true" className="flex flex-col gap-3">
-      <span className="sr-only">{t('common.loading')}</span>
-      <div className="h-44 animate-pulse rounded-2xl bg-surface-2" aria-hidden />
-      <div className="h-44 animate-pulse rounded-2xl bg-surface-2" aria-hidden />
-    </div>
+    <LoadingPart label={t('common.loading')}>
+      <RowsSkeleton count={3} art={40} />
+    </LoadingPart>
   );
 }
 
@@ -37,6 +37,12 @@ export function LoginsPage() {
   const [opened, setOpened] = useState<LoginRow['portal'] | null>(null);
   const close = useCallback(() => setOpened(null), []);
   const selected = q.data?.rows.find((row) => row.portal === opened);
+  if (mobile && q.isPending) return (
+    <div className="mobile-settings">
+      <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="account-lock" />
+      <div className="mobile-settings__content"><Skeleton /></div>
+    </div>
+  );
   if (mobile && q.data && !q.isError) return (
     <div className="mobile-settings">
       <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="account-lock" />

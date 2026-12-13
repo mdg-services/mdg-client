@@ -1,10 +1,11 @@
 import { Navigate } from 'react-router-dom';
 
-import { Spinner } from '@/components/ui';
 import { useMyConversations } from '@/hooks/api/useMyConversations';
 import { useAuthStore } from '@/store/auth';
 
 import { ownConversation } from './useOpenMyChat';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { ThreadSkeleton } from '@/components/skeleton/screens';
 
 /**
  * What the old addresses `/asks`, `/documents` and `/density` show now:
@@ -38,9 +39,9 @@ export function OpenMyChat() {
   if (failed) return <Navigate to="/chat" replace />;
   if (!q.data) {
     return (
-      <div className="flex flex-1 items-center justify-center py-20">
-        <Spinner size={22} />
-      </div>
+      <LoadingPart className="flex min-h-0 flex-1 flex-col">
+        <ThreadSkeleton />
+      </LoadingPart>
     );
   }
   const own = ownConversation(q.data, userId);

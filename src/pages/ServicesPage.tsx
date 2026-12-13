@@ -2,9 +2,9 @@ import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Clock, MessageCircle, Wrench, XCircle } from 'lucide-react';
-import { MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { SubPage } from '@/components/SubPage';
-import { Button, Card, CardContent, EmptyState, Spinner } from '@/components/ui';
+import { Button, Card, CardContent, EmptyState } from '@/components/ui';
 import { ServiceCatalog } from '@/features/help/ServiceCatalog';
 import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
 import { api } from '@/lib/api';
@@ -15,6 +15,8 @@ import { useAuthStore } from '@/store/auth';
 import type { Lang } from '@/store/lang';
 import { serviceLabel } from '@dk/shared';
 import type { Cadence, DealerService } from '@dk/shared/types';
+import { LoadingPart } from '@/components/skeleton/LoadingPart';
+import { RowsSkeleton } from '@/components/skeleton/screens';
 
 function formatDate(lang: Lang, iso?: string): string {
   if (!iso) return '—';
@@ -92,6 +94,15 @@ export function ServicesPage() {
 
   const failed = servicesQuery.isError || (mobile && !servicesQuery.data && servicesQuery.fetchStatus === 'paused');
 
+  if (mobile && !failed && !servicesQuery.data) {
+    return (
+      <MobileFeaturePage>
+        <FeatureIntro title={t('services.title')} description={t('services.mobile.intro')} art="forecourt" />
+        <LoadingPart><RowsSkeleton count={3} art={36} lines={['48%', '30%', '70%']} /></LoadingPart>
+      </MobileFeaturePage>
+    );
+  }
+
   if (mobile && !failed && servicesQuery.data?.length) {
     return (
       <MobileFeaturePage>
@@ -112,9 +123,7 @@ export function ServicesPage() {
   return (
     <SubPage title={t('services.title')} className="gap-3">
       {servicesQuery.isLoading ? (
-        <div className="flex flex-1 items-center justify-center py-12">
-          <Spinner size={20} />
-        </div>
+        <LoadingPart className="py-2"><RowsSkeleton count={3} /></LoadingPart>
       ) : servicesQuery.isError ? (
         <EmptyState
           icon={<Wrench width={28} strokeWidth={1.5} />}
