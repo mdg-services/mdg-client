@@ -1,8 +1,9 @@
-import { ArrowRight, BarChart3, Check, ChevronRight, CircleHelp, Coins, Droplet, FlaskConical, Fuel, LayoutGrid, ListChecks, RefreshCw, ShieldCheck, Sparkles, TriangleAlert, Truck, Users, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BarChart3, Check, ChevronRight, CircleHelp, Coins, Droplet, FlaskConical, Fuel, LayoutGrid, ListChecks, RefreshCw, Sparkles, TriangleAlert, Truck, Users, type LucideIcon } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
+import { KavachMark } from '@/components/KavachMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
@@ -167,7 +168,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
                 {overview.filter(({ slot }) => slot.id === 'water').map((item) => (
                   <Quick key={item.slot.id} tone="sky" icon={Droplet} label={sayWords(kindStyle(item.kind).names, lang)} onClick={() => onOpenReport(item.report)} />
                 ))}
-                {kavach ? <Quick tone="green" icon={ShieldCheck} label={t('tabs.kavach')} to="/kavach" /> : null}
+                {kavach ? <Quick tone="blue" art={<KavachMark size={28} />} label={t('tabs.kavach')} to="/kavach" /> : null}
                 <Quick tone="grey" icon={LayoutGrid} label={t('services.title')} to="/services" />
                 {density ? <Quick tone="sky" icon={FlaskConical} label={sayWords(kindStyle('tanker_density').names, lang)} onClick={() => onOpenReport(density)} /> : null}
                 <Quick tone="lavender" icon={Users} label={t('staff.title')} to="/staff" />
@@ -371,7 +372,7 @@ function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) 
   return (
     <li className="mobile-today__tile" data-tone="orchid" data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile="kavach">
       <Link to="/kavach">
-        <span className="mobile-today__tile-title"><ShieldCheck size={18} strokeWidth={2.2} aria-hidden />{t('tabs.kavach')}</span>
+        <span className="mobile-today__tile-title"><KavachMark size={20} />{t('tabs.kavach')}</span>
         <span className="mobile-today__tile-main"><bdi data-tile-value>{pct === null ? '–' : `${pct}%`}</bdi></span>
         {pct !== null ? <span className="mobile-today__progress" aria-hidden><span style={{ width: `${fill}%` }} /></span> : null}
         <span className="mobile-today__tile-facts"><span>{today.length > 0 ? t('kavach.today.sub', { n: today.length }) : t('kavach.today.subClear')}</span></span>
@@ -383,8 +384,8 @@ function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) 
 
 const quickTones = ['peach', 'blue', 'lavender', 'sky', 'green', 'grey'] as const;
 
-function Quick({ tone, icon: Icon, label, to, onClick }: { tone: (typeof quickTones)[number]; icon: LucideIcon; label: string; to?: string; onClick?: () => void }) {
-  const inner = <><Icon size={24} strokeWidth={2} aria-hidden /><span>{label}</span></>;
+function Quick({ tone, icon: Icon, art, label, to, onClick }: { tone: (typeof quickTones)[number]; icon?: LucideIcon; art?: React.ReactNode; label: string; to?: string; onClick?: () => void }) {
+  const inner = <>{art ?? (Icon ? <Icon size={24} strokeWidth={2} aria-hidden /> : null)}<span>{label}</span></>;
   return <li data-tone={tone}>{to ? <Link to={to}>{inner}</Link> : <button type="button" onClick={onClick}>{inner}</button>}</li>;
 }
 

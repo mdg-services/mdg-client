@@ -1,4 +1,4 @@
-import { ShieldCheck } from 'lucide-react';
+import { KavachMark } from '@/components/KavachMark';
 
 import { pctOf, todayOf } from '@/features/kavach/kavachView';
 import { StatusBadge } from '@/features/reports/StatusBadge';
@@ -38,7 +38,7 @@ export function KavachTile({ view, onOpen }: { view: KavachDealerView; onOpen: (
       >
         <span className="flex items-center gap-2">
           <span className="flex h-6 shrink-0 items-center text-kind-kavach-ink" aria-hidden>
-            <ShieldCheck width={20} strokeWidth={1.75} />
+            <KavachMark size={22} />
           </span>
           <span className="min-w-0 break-words text-meta font-medium text-text-muted">{t('tabs.kavach')}</span>
         </span>

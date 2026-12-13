@@ -1,6 +1,7 @@
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { onlineManager } from '@tanstack/react-query';
-import { CheckCircle2, ChevronDown, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
+import { CheckCircle2, ChevronDown, RefreshCw, WifiOff } from 'lucide-react';
+import { KavachMark } from '@/components/KavachMark';
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -135,7 +136,7 @@ export function KavachPage() {
   if ((q.isError || parked) && !view) {
     body = (
       <EmptyState
-        icon={<ShieldCheck width={28} strokeWidth={1.5} />}
+        icon={<KavachMark size={40} />}
         title={t('kavach.error.title')}
         description={t('kavach.error.desc')}
         cta={
@@ -150,7 +151,7 @@ export function KavachPage() {
   } else if (!view.on) {
     body = (
       <EmptyState
-        icon={<ShieldCheck width={28} strokeWidth={1.5} />}
+        icon={<KavachMark size={40} />}
         title={t('kavach.off.title')}
         description={t('kavach.off.desc')}
         cta={

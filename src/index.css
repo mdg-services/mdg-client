@@ -1014,19 +1014,21 @@ html[dir='rtl'] .dk-ltr {
   }
   .dk-tab-bar [role='tablist'] {
     max-width: 28rem;
-    padding: .2rem .35rem;
+    gap: .3rem;
+    padding: .4rem .45rem;
     border: 1px solid #e6e0f2;
     border-radius: 1.6rem;
     background: #fff;
     box-shadow: 0 10px 24px -12px rgb(40 30 80 / .35), 0 1px 3px rgb(40 30 80 / .06);
   }
-  .dk-tab-bar [role='tab'] { position: relative; margin-block: .15rem; padding-block-end: .55rem; border-radius: 1.1rem; }
+  .dk-tab-bar [role='tab'] { position: relative; min-height: 4.1rem; gap: .2rem; padding: .5rem .25rem .7rem; border-radius: 1.15rem; }
+  .dk-tab-bar [role='tab'] > span:last-child { font-size: .6875rem; line-height: 1.1; letter-spacing: .005em; }
   .dk-tab-bar [role='tab'][aria-selected='true'] { font-weight: 700; color: #1f4fbf; background: linear-gradient(170deg, #eef4ff, #e2ecfd); }
-  .dk-tab-bar [role='tab'][aria-selected='true']::after { content: ''; position: absolute; inset-block-end: .22rem; inset-inline: 50%; width: 1.6rem; height: .2rem; margin-inline-start: -.8rem; border-radius: 1rem; background: #2b5fd9; }
-  .dk-tab-bar .dk-tab-icon, .dk-tab-bar [role='tab'][aria-selected='true'] .dk-tab-icon { padding: .1rem .6rem 0; background: transparent; }
+  .dk-tab-bar [role='tab'][aria-selected='true']::after { content: ''; position: absolute; inset-block-end: .3rem; inset-inline: 50%; width: 1.4rem; height: .18rem; margin-inline-start: -.7rem; border-radius: 1rem; background: #2b5fd9; }
+  .dk-tab-bar .dk-tab-icon, .dk-tab-bar [role='tab'][aria-selected='true'] .dk-tab-icon { padding: 0 .6rem; background: transparent; }
 }
 
 /* The drawn tab pictures, on every screen size. */
-.dk-tab-art { display: block; width: 2rem; height: 2rem; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(30 40 90 / .15)); transition: transform 160ms cubic-bezier(.2,.75,.3,1); }
+.dk-tab-art { display: block; width: 2.6rem; height: 2.6rem; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(30 40 90 / .15)); transition: transform 160ms cubic-bezier(.2,.75,.3,1); }
 [role='tab'][aria-selected='true'] .dk-tab-art { transform: translateY(-1px) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .dk-tab-art { transition: none; } [role='tab'][aria-selected='true'] .dk-tab-art { transform: none; } }

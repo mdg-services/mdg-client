@@ -1,4 +1,4 @@
-import { Check, ChevronRight, Clock, ListChecks, ShieldCheck, UserRound } from 'lucide-react';
+import { Check, ChevronRight, Clock, ListChecks, UserRound } from 'lucide-react';
 import { useState, type ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -13,7 +13,7 @@ import './mobileKavach.css';
 export function MobileKavachHeader() {
   const t = useT();
   return <header className="mobile-kavach__hero">
-    <SceneArt subject="kavach-shield" priority />
+    <img src="/artwork/mobile/kavach-mark.webp" alt="" aria-hidden draggable={false} className="mobile-kavach__mark" fetchPriority="high" />
     <div><p><BrandMark size={25} />{t('app.brand')}</p><Link to="/settings" aria-label={t('settings.title')}><UserRound size={21} aria-hidden /></Link></div>
     <h1>{t('kavach.title')}</h1>
     <p>{t('kavach.mobile.lead')}</p>

@@ -2,6 +2,9 @@
 .mobile-kavach__hero { isolation: isolate; position: relative; overflow: hidden; padding: .34rem .83rem 1.08rem; min-height: 8.75rem; }
 .mobile-kavach__hero > img { position: absolute; z-index: -1; right: -.16rem; bottom: 0; width: 55%; height: 94%; object-fit: contain; object-position: bottom; }
 [dir='rtl'] .mobile-kavach__hero > img { right: auto; left: -.16rem; }
+/* Kavach's own mark stands at the side of the heading, the same picture as the bottom bar's. */
+.mobile-kavach__hero > img.mobile-kavach__mark { right: 3.4rem; bottom: .7rem; width: 30%; height: 70%; filter: drop-shadow(0 10px 16px rgb(30 60 140 / .25)); }
+[dir='rtl'] .mobile-kavach__hero > img.mobile-kavach__mark { right: auto; left: 3.4rem; }
 .mobile-kavach__hero > div { display: flex; align-items: center; justify-content: space-between; }
 .mobile-kavach__hero > div p { display: flex; align-items: center; gap: .33rem; font-size: .82rem; font-weight: 760; }
 .mobile-kavach__hero a { display: grid; place-items: center; border-radius: 50%; color: #303577; background: #fff9; width: 44px; height: 44px; }
