@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { MessageCircle, PlayCircle, VideoOff } from 'lucide-react';
 import * as React from 'react';
 
@@ -13,7 +14,7 @@ import type { Lang } from '@/store/lang';
 import type { GuideVideoListItem } from '@dk/shared/types';
 
 import { GuideVideoSheet } from './GuideVideoSheet';
-import { durationLabel, playableVideos, videoSummary, videoTitle } from './helpView';
+import { guidePoster, durationLabel, playableVideos, videoSummary, videoTitle } from './helpView';
 import { GuideLibraryIntro, GuideSupport, MobileGuideCards } from './MobileGuideLibrary';
 import { NarrationLine } from './NarrationLine';
 import { useGuideVideos } from './useGuideVideos';
@@ -43,6 +44,7 @@ import { useGuideVideos } from './useGuideVideos';
  * The bar is on every state, including a failed load, so there is always a way out.
  */
 export function HelpVideosPage() {
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const q = useGuideVideos();
@@ -57,7 +59,7 @@ export function HelpVideosPage() {
   // false for both, and a spinner waiting on a network that is not there never ends.
   const failed = !q.data && (q.isError || (q.status === 'pending' && q.fetchStatus === 'paused'));
 
-  const player = playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={playing.posterUrl ?? undefined} description={videoSummary(playing, lang)} onClose={closePlayer} /> : null;
+  const player = playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={guidePoster(playing)} description={videoSummary(playing, lang)} onClose={closePlayer} /> : null;
   if (mobile) return (
     <MobileFeaturePage>
       <GuideLibraryIntro />

@@ -130,7 +130,7 @@ export function PaymentsPage() {
     </MobileFeaturePage>
   );
   return (
-    <SubPage illustration="credit_dod" title={t('payments.title')} fallback={fallback} className="gap-6 pb-10">
+    <SubPage title={t('payments.title')} fallback={fallback} className="gap-6 pb-10">
       {content}
     </SubPage>
   );

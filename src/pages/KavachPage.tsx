@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { onlineManager } from '@tanstack/react-query';
 import { CheckCircle2, ChevronDown, RefreshCw, ShieldCheck, WifiOff } from 'lucide-react';
 import * as React from 'react';
@@ -43,6 +44,7 @@ const UPCOMING_LIMIT = 5;
  * Where Kavach is not started for the pump the tab is not shown, and this address says so calmly.
  */
 export function KavachPage() {
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const navigate = useNavigate();

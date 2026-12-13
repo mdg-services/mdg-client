@@ -41,6 +41,11 @@ export function guideArtwork(service: GuideVideoListItem['service']): SceneSubje
   return (service && guideScenes[service]) || 'guide-cover';
 }
 
+/** Some catalogue versions also send a poster with the list item. */
+export function guidePoster(video: GuideVideoListItem): string | undefined {
+  return 'posterUrl' in video && typeof video.posterUrl === 'string' ? video.posterUrl : undefined;
+}
+
 /** The video's own words follow the dealer's language; the voice in it is Hindi either way. */
 export function videoTitle(v: GuideVideoListItem, lang: Lang): string {
   return sayIn(v.title, lang);

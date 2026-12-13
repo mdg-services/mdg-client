@@ -4,7 +4,7 @@ import type { ReactNode } from 'react';
 
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { GuideFeature } from '@/features/help/GuideFeature';
-import { playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
+import { guidePoster, playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
 import { useGuideVideos } from '@/features/help/useGuideVideos';
 import { useLang, useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
@@ -128,7 +128,7 @@ function ReceiptSummary({ data, lang }: { data: TtAckData; lang: Lang }) {
 
 function WaterSummary({ data, lang, headline, status }: { data: WaterIngressData; lang: Lang; headline: string; status: ReportStatusKey }) {
   const t = useT();
-  const guides = useGuideVideos(true);
+  const guides = useGuideVideos();
   const guide = playableVideos(guides.data).find(({ id }) => id === 'svc_water_ingress');
   const [playing, setPlaying] = useState<GuideVideoListItem | null>(null);
   const close = useCallback(() => setPlaying(null), []);
@@ -166,7 +166,7 @@ function WaterSummary({ data, lang, headline, status }: { data: WaterIngressData
     ) : null}
     {data.missedSlots > 0 ? <p className="operating-reader__info"><Info size={18} aria-hidden />{t('report.enhance.missedNote', { n: data.missedSlots })}</p> : null}
     {guide ? <div className="operating-reader__guide"><GuideFeature guide={guide} onOpen={() => setPlaying(guide)} /></div> : null}
-    {playing ? <div data-report-subdialog><GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={playing.posterUrl ?? undefined} description={videoSummary(playing, lang)} onClose={close} /></div> : null}
+    {playing ? <div data-report-subdialog><GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={guidePoster(playing)} description={videoSummary(playing, lang)} onClose={close} /></div> : null}
   </>;
 }
 

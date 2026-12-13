@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { Images, Search } from 'lucide-react';
 import * as React from 'react';
@@ -56,6 +57,7 @@ import type { Message } from '@dk/shared/types';
 import '@/features/chat/mobileChat.css';
 
 export function ChatPage() {
+  const mobile = useMobileExperience();
   const toast = useToast();
   const t = useT();
   const navigate = useNavigate();

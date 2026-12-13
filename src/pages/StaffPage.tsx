@@ -506,7 +506,7 @@ export function StaffPage() {
     </MobileFeaturePage>
   );
   return (
-    <SubPage illustration="checklist" title={t('staff.title')} className="gap-4">
+    <SubPage title={t('staff.title')} className="gap-4">
       {body}
     </SubPage>
   );

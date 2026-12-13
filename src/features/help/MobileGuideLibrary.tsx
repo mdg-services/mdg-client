@@ -7,7 +7,7 @@ import { Button } from '@/components/ui';
 import { useLang, useT } from '@/lib/i18n';
 import type { GuideVideoListItem } from '@dk/shared/types';
 
-import { durationLabel, guideArtwork, videoSummary, videoTitle } from './helpView';
+import { guidePoster, durationLabel, guideArtwork, videoSummary, videoTitle } from './helpView';
 import { NarrationLine } from './NarrationLine';
 import './mobileGuide.css';
 
@@ -28,7 +28,8 @@ function GuideCard({ video, featured, onPlay }: { video: GuideVideoListItem; fea
   const summary = videoSummary(video, lang);
   const length = durationLabel(video.durationMs);
   const [failed, setFailed] = useState<string | null>(null);
-  const poster = video.posterUrl && failed !== video.posterUrl ? video.posterUrl : null;
+  const source = guidePoster(video);
+  const poster = source && failed !== source ? source : null;
   const art = guideArtwork(video.service);
   return (
     <button className="mobile-guides__card" type="button" data-featured={featured} onClick={onPlay} aria-label={t('help.play', { title })}>

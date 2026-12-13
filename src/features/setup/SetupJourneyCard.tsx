@@ -65,7 +65,7 @@ export function SetupJourneyCard({
   const lang = useLang();
   const mobile = useMobileExperience();
   const titleId = React.useId();
-  const videos = useGuideVideos(mobile);
+  const videos = useGuideVideos();
   const video = videos.data?.find((v) => v.id === SETUP_VIDEO_ID && v.available) ?? null;
   const [playing, setPlaying] = React.useState(false);
 

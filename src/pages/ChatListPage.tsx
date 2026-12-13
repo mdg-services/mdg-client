@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { ArrowLeft, MessageCircle, RefreshCw, Search, X } from 'lucide-react';
 import * as React from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
@@ -53,6 +54,7 @@ export function ChatListPage() {
 }
 
 function ChatList() {
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const navigate = useNavigate();

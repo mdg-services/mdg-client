@@ -5,7 +5,7 @@ import { Link } from 'react-router-dom';
 import { BrandMark } from '@/components/BrandMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
-import { playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
+import { guidePoster, playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
 import { GuideFeature } from '@/features/help/GuideFeature';
 import { useGuideVideos } from '@/features/help/useGuideVideos';
 import { pctOf, todayOf } from '@/features/kavach/kavachView';
@@ -65,9 +65,9 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
   const [allDone, setAllDone] = React.useState(false);
   const [playing, setPlaying] = React.useState<GuideVideoListItem | null>(null);
   const closeVideo = React.useCallback(() => setPlaying(null), []);
-  const guides = playableVideos(useGuideVideos(true).data);
+  const guides = playableVideos(useGuideVideos().data);
   const contextVideos = new Set(data?.alerts.map(({ report }) => reportGuide[report.kind]));
-  const guide = guides.find((video) => contextVideos.has(video.id)) ?? guides.find((video) => video.posterUrl) ?? guides[0];
+  const guide = guides.find((video) => contextVideos.has(video.id)) ?? guides.find(guidePoster) ?? guides[0];
   const tasks = data?.tasks ?? [];
   const alerts = data?.alerts ?? [];
   const done = data?.done ?? [];
@@ -185,7 +185,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
           </>
         )}
       </div>
-      {playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={playing.posterUrl ?? undefined} description={videoSummary(playing, lang)} onClose={closeVideo} /> : null}
+      {playing ? <GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={guidePoster(playing)} description={videoSummary(playing, lang)} onClose={closeVideo} /> : null}
     </div>
   );
 }

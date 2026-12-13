@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import {
   ArrowLeftRight,
   BatteryWarning,

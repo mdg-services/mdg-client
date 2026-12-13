@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'react-router-dom';
 import { CheckCircle2, Clock, MessageCircle, Wrench, XCircle } from 'lucide-react';
@@ -69,6 +70,8 @@ function StatusPill({
 }
 
 export function ServicesPage() {
+  const mobile = useMobileExperience();
+  const openChat = useOpenMyChat();
   const t = useT();
   const lang = useLang();
   const user = useAuthStore((s) => s.user);

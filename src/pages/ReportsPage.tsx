@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { onlineManager } from '@tanstack/react-query';
 import { Check, FileText, RefreshCw, WifiOff } from 'lucide-react';
 import * as React from 'react';
@@ -32,6 +33,8 @@ import { OWNER_ONLY_REPORT_KINDS } from '@dk/shared';
  * its one job is to open a report.
  */
 export function ReportsPage() {
+  const mobile = useMobileExperience();
+  const manager = useAuthStore((s) => s.user?.role) === 'dealer-staff';
   const t = useT();
   const lang = useLang();
   const navigate = useNavigate();

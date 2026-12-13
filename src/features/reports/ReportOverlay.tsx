@@ -22,6 +22,7 @@ import { reloadInto, useOutlets, useSwitchOutlet } from '@/features/outlets/useO
 import { cn } from '@/lib/cn';
 import { useAttachmentDownload } from '@/lib/downloadAttachment';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
+import { MobileIllustration } from '@/components/MobileIllustration';
 import { FeatureState } from '@/components/mobile/MobileFeature';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useAuthStore } from '@/store/auth';
@@ -93,6 +94,7 @@ export interface ReportOverlayProps {
   onNavigate?: ((to: string) => void) | undefined;
   /** The pump code a link carried (`?outlet=12E`), for a report this login cannot open. */
   outletHint?: string | undefined;
+  compact?: boolean;
 }
 
 // ── focus ────────────────────────────────────────────────────────────────────
@@ -429,7 +431,9 @@ export function ReportOverlay({
   onOpenChat,
   onNavigate,
   outletHint,
+  compact = false,
 }: ReportOverlayProps) {
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const toast = useToast();

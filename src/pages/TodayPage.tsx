@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { CalendarCheck, ChevronRight, RefreshCw } from 'lucide-react';
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
@@ -78,6 +79,7 @@ import type { ReportKind, TodayReport, TodayTask } from '@dk/shared/types';
  * (`App`'s `Home`) turns it into the report's overlay route, so it needs nothing here.
  */
 export function TodayPage() {
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const navigate = useNavigate();

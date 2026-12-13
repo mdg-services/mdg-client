@@ -1,3 +1,4 @@
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import * as React from 'react';
 import { Navigate, Route, Routes, useLocation, useSearchParams } from 'react-router-dom';
 
@@ -299,6 +300,12 @@ function KavachRoute() {
   return planner ? <Navigate to="/" replace /> : <KavachPage />;
 }
 
+function MobileOwnerOnly({ children }: { children: React.ReactNode }) {
+  const mobile = useMobileExperience();
+  const role = useAuthStore((s) => s.user?.role);
+  return mobile && role !== 'dealer-owner' ? <Navigate to="/" replace /> : <>{children}</>;
+}
+
 export function App() {
   useMonitoringIdentity();
   // The panel has no Sign in and no Register: both addresses go to the chat, which
@@ -310,11 +317,13 @@ export function App() {
   // chat, Today or the Reports list stays mounted, where it was, underneath. The overlay
   // itself is mounted by the shell, which reads the real address from the context.
   const background = backgroundOf(location);
+  const mobile = useMobileExperience();
 
   return (
     // Keyed on the address, so a screen that failed does not keep the whole app
     // on the error page: Back, or any other screen, draws again.
     <ChunkErrorBoundary resetKey={location.pathname}>
+      <div className={mobile ? "dk-mobile contents" : "contents"}>
       <NavigationProgress />
       <RealLocationContext.Provider value={location}>
         <React.Suspense fallback={<RouteFallback className="min-h-full" />}>
@@ -390,8 +399,8 @@ export function App() {
                   only. Inside the Android app both screens are read-only (no Pay
                   button, no link on to a payment page) — that rule lives in
                   features/payments/policy.ts. */}
-              <Route path="/payments" element={<PaymentsPage />} />
-              <Route path="/payments/:id" element={<PaymentDetailPage />} />
+              <Route path="/payments" element={<MobileOwnerOnly><PaymentsPage /></MobileOwnerOnly>} />
+              <Route path="/payments/:id" element={<MobileOwnerOnly><PaymentDetailPage /></MobileOwnerOnly>} />
               {/* ASKS LIVE IN THE CHAT NOW. The paper list (`/asks`, `/documents`),
                   and the density register screen (`/density`)
                   are gone: MDG asks for each thing in the chat, on a
@@ -411,6 +420,7 @@ export function App() {
           </Routes>
         </React.Suspense>
       </RealLocationContext.Provider>
+      </div>
     </ChunkErrorBoundary>
   );
 }
