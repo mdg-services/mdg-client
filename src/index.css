@@ -1001,3 +1001,25 @@ html[dir='rtl'] .dk-ltr {
 .dk-mobile .dk-history-row > span:last-child {
   flex: 1 0 min(100%, 12rem);
 }
+
+/*
+ * The bottom bar on a phone: a floating rounded pill on the page, the current tab on a lavender
+ * pill, the badges in navy. Wide screens and the extension keep the flat bar.
+ */
+@media (max-width: 767px) {
+  .dk-tab-bar {
+    border-top: 0;
+    background: linear-gradient(to top, #f8f6fc 55%, transparent);
+    padding: .25rem .75rem .15rem;
+  }
+  .dk-tab-bar [role='tablist'] {
+    max-width: 28rem;
+    padding: .2rem .35rem;
+    border: 1px solid #e6e0f2;
+    border-radius: 1.6rem;
+    background: #fff;
+    box-shadow: 0 10px 24px -12px rgb(40 30 80 / .35), 0 1px 3px rgb(40 30 80 / .06);
+  }
+  .dk-tab-bar [role='tab'][aria-selected='true'] { color: #4d2ab7; }
+  .dk-tab-bar [role='tab'][aria-selected='true'] .dk-tab-icon { background: #e9e2fb; }
+}

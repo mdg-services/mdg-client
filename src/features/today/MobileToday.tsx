@@ -1,11 +1,11 @@
-import { ArrowRight, BarChart3, CalendarCheck, CalendarDays, Check, CheckCheck, ChevronRight, CircleHelp, Coins, Droplet, FlaskConical, Fuel, Gauge, History, ListChecks, OctagonAlert, RefreshCw, ShieldCheck, TriangleAlert, Truck, Users, Zap, type LucideIcon } from 'lucide-react';
+import { ArrowRight, BarChart3, Check, ChevronRight, CircleHelp, Coins, Droplet, FlaskConical, Fuel, LayoutGrid, ListChecks, RefreshCw, ShieldCheck, Sparkles, TriangleAlert, Truck, Users, type LucideIcon } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
 import { BrandMark } from '@/components/BrandMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
-import { guidePoster, playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
+import { playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
 import { GuideFeature } from '@/features/help/GuideFeature';
 import { useGuideVideos } from '@/features/help/useGuideVideos';
 import { pctOf, todayOf } from '@/features/kavach/kavachView';
@@ -15,7 +15,7 @@ import { sayWords } from '@/features/reports/types';
 import { useLang, useT } from '@/lib/i18n';
 import type { GuideVideoListItem, KavachDealerView, TodayReport, TodayTask } from '@dk/shared/types';
 
-import { KindPlate } from './KindPlate';
+import { TileBackdrop } from './TileBackdrop';
 import { tileIsWide, tileLines } from './PumpTile';
 import { DoneRow, EarlierRow, MoreButton, Sheet } from './TodayRows';
 import { headlineOf, type AlertItem } from './todayModel';
@@ -64,10 +64,9 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
   const [allAlerts, setAllAlerts] = React.useState(false);
   const [allDone, setAllDone] = React.useState(false);
   const [playing, setPlaying] = React.useState<GuideVideoListItem | null>(null);
+  const [guideIndex, setGuideIndex] = React.useState(0);
   const closeVideo = React.useCallback(() => setPlaying(null), []);
-  const guides = playableVideos(useGuideVideos().data);
-  const contextVideos = new Set(data?.alerts.map(({ report }) => reportGuide[report.kind]));
-  const guide = guides.find((video) => contextVideos.has(video.id)) ?? guides.find(guidePoster) ?? guides[0];
+  const allGuides = playableVideos(useGuideVideos(true).data);
   const tasks = data?.tasks ?? [];
   const alerts = data?.alerts ?? [];
   const done = data?.done ?? [];
@@ -79,16 +78,25 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
   const showsOverview = state === 'ready' && (tiles.length > 0 || kavach != null);
   const layout = tileLayout(overview, sales, kavach != null);
 
+  // The video beside the alerts: the one about what is flagged first, then the others, up to four dots.
+  const contextVideos = new Set(alerts.map(({ report }) => reportGuide[report.kind]));
+  const guides = [
+    ...allGuides.filter((video) => contextVideos.has(video.id)),
+    ...allGuides.filter((video) => !contextVideos.has(video.id) && video.posterUrl),
+    ...allGuides.filter((video) => !contextVideos.has(video.id) && !video.posterUrl),
+  ].slice(0, 4);
+  const guide = guides[Math.min(guideIndex, Math.max(0, guides.length - 1))];
+
   return (
     <div className="mobile-today" data-testid="today-page">
       <header className="mobile-today__header">
         <div className="mobile-today__brand">
-          <BrandMark size={26} />
+          <BrandMark size={34} />
           <p>{t('app.brand')}<small>MDG Services</small></p>
         </div>
         <Link aria-label={t('settings.title')} to="/settings" className="mobile-today__profile"><SceneArt subject="warrior-avatar" priority /></Link>
         <div className="mobile-today__greeting">
-          <h1 data-testid="today-greeting">{greeting.title}</h1>
+          <h1 data-testid="today-greeting">{greeting.title}<span aria-hidden> 👋</span></h1>
           <p data-testid="today-date-line">{greeting.line}</p>
         </div>
       </header>
@@ -106,78 +114,85 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
             {!setup ? <DayScene tasks={tasks.length} alerts={alerts.length} ready={state === 'ready'} /> : null}
             {tasks.length > 0 ? (
               <section aria-labelledby="today-work">
-                <SectionTitle id="today-work" icon={ListChecks} tone="indigo" count={tasks.length} more={tasks.length > 1 ? { expanded: allTasks, toggle: () => setAllTasks((value) => !value), total: tasks.length - 1 } : undefined}>
+                <SectionTitle id="today-work" count={tasks.length} more={tasks.length > 1 ? { expanded: allTasks, toggle: () => setAllTasks((value) => !value), total: tasks.length - 1 } : undefined}>
                   {t('today.work.title')}
                 </SectionTitle>
-                <ul className="mobile-today__cards">
+                <ul className="mobile-today__tasks">
                   {(allTasks ? tasks : tasks.slice(0, 1)).map((task) => <TaskRow key={task.id} task={task} work={work} />)}
                 </ul>
               </section>
             ) : null}
-            {alerts.length > 0 ? (
+            {alerts.length > 0 && data ? (
               <section aria-labelledby="today-attention">
-                <SectionTitle id="today-attention" icon={TriangleAlert} tone="amber" count={alerts.length} more={alerts.length > 3 ? { expanded: allAlerts, toggle: () => setAllAlerts((value) => !value), total: alerts.length - 3 } : undefined}>
+                <SectionTitle id="today-attention" count={alerts.length} more={alerts.length > 3 ? { expanded: allAlerts, toggle: () => setAllAlerts((value) => !value), total: alerts.length - 3 } : undefined}>
                   {t('today.attention.title')}
                 </SectionTitle>
                 <div className={guide ? 'mobile-today__attention mobile-today__attention--guide' : 'mobile-today__attention'}>
-                  <ul className="mobile-today__cards">
-                    {(allAlerts ? alerts : alerts.slice(0, 3)).map((alert) => <AttentionRow key={alert.report.messageId} item={alert} onOpen={onOpenReport} />)}
+                  <ul className="mobile-today__alerts" data-worst={alerts.some((a) => a.severity === 'problem') ? 'problem' : 'attention'}>
+                    {(allAlerts ? alerts : alerts.slice(0, 3)).map((alert) => <AttentionRow key={alert.report.messageId} item={alert} today={data.day} onOpen={onOpenReport} />)}
                   </ul>
-                  {guide ? <GuideFeature guide={guide} onOpen={() => setPlaying(guide)} /> : null}
+                  {guide ? <VideoCard guide={guide} guides={guides} onOpen={() => setPlaying(guide)} onPick={setGuideIndex} index={guideIndex} /> : null}
                 </div>
               </section>
             ) : null}
             {showsOverview ? (
               <section aria-labelledby="today-pump">
-                <SectionTitle id="today-pump" icon={Gauge} tone="teal">{t('today.pump.title')}</SectionTitle>
+                <SectionTitle id="today-pump">{t('today.pump.title')}</SectionTitle>
                 <ul className="mobile-today__tiles">
                   {layout.map((cell) => cell.kavach
-                    ? <KavachOverview key="kavach" view={kavach!} wide={cell.wide} />
-                    : <OverviewTile key={cell.item.slot.id} item={cell.item} wide={cell.wide} day={data?.day} onOpen={onOpenReport} />)}
+                    ? <KavachOverview key="kavach" view={kavach!} cell={cell} />
+                    : <OverviewTile key={cell.item.slot.id} item={cell.item} cell={cell} day={data?.day} onOpen={onOpenReport} />)}
                 </ul>
               </section>
             ) : setup ? <p className="mobile-today__aside">{t('today.pump.ghost')}</p> : null}
-            {guide && alerts.length === 0 ? <GuideFeature guide={guide} onOpen={() => setPlaying(guide)} /> : null}
-            <section className="mobile-today__services">
+            {guide && alerts.length === 0 ? <div className="mobile-today__video-solo"><VideoCard guide={guide} guides={guides} onOpen={() => setPlaying(guide)} onPick={setGuideIndex} index={guideIndex} /></div> : null}
+            <section className="mobile-today__services" aria-labelledby="today-services">
               <SceneArt subject="service-guide" />
               <div>
-                <p>MDG Services</p>
-                <h2>{t('services.title')}</h2>
-                <Link to="/services">{t('today.mobile.browseServices')} <ArrowRight size={16} aria-hidden /></Link>
+                <p><Sparkles size={15} aria-hidden /> MDG Services</p>
+                <h2 id="today-services">{t('services.title')}</h2>
+                <Link to="/services">{t('today.mobile.browseServices')} <ArrowRight size={15} aria-hidden /></Link>
               </div>
             </section>
             <nav className="mobile-today__shortcuts" aria-labelledby="today-shortcuts">
-              <SectionTitle id="today-shortcuts" icon={Zap} tone="violet">{t('today.mobile.shortcuts')}</SectionTitle>
+              <SectionTitle id="today-shortcuts">{t('today.mobile.shortcuts')}</SectionTitle>
               <ul>
-                <li data-tone="blue"><Link to="/reports"><span className="mobile-today__shortcut-chip"><BarChart3 size={21} aria-hidden /></span>{t('tabs.reports')}</Link></li>
-                {overview.filter(({ slot }) => slot.id === 'water' || slot.id === 'dues' || slot.id === 'tanker').map((item) => {
-                  const { Icon, tone } = tileVisuals[item.slot.id];
-                  return <li key={item.slot.id} data-tone={tone}><button type="button" onClick={() => onOpenReport(item.report)}><span className="mobile-today__shortcut-chip"><Icon size={21} aria-hidden /></span>{sayWords(kindStyle(item.kind).names, lang)}</button></li>;
-                })}
-                {density ? <li data-tone="aqua"><button type="button" onClick={() => onOpenReport(density)}><span className="mobile-today__shortcut-chip"><FlaskConical size={21} aria-hidden /></span>{sayWords(kindStyle('tanker_density').names, lang)}</button></li> : null}
-                <li data-tone="orchid"><Link to="/staff"><span className="mobile-today__shortcut-chip"><Users size={21} aria-hidden /></span>{t('staff.title')}</Link></li>
-                <li data-tone="slate"><Link to="/settings/help"><span className="mobile-today__shortcut-chip"><CircleHelp size={21} aria-hidden /></span>{t('help.title')}</Link></li>
+                {overview.filter(({ slot }) => slot.id === 'tanker').map((item) => (
+                  <Quick key={item.slot.id} tone="peach" icon={Truck} label={sayWords(kindStyle(item.kind).names, lang)} onClick={() => onOpenReport(item.report)} />
+                ))}
+                <Quick tone="blue" icon={BarChart3} label={t('tabs.reports')} to="/reports" />
+                {overview.filter(({ slot }) => slot.id === 'dues').map((item) => (
+                  <Quick key={item.slot.id} tone="lavender" icon={Coins} label={sayWords(kindStyle(item.kind).names, lang)} onClick={() => onOpenReport(item.report)} />
+                ))}
+                {overview.filter(({ slot }) => slot.id === 'water').map((item) => (
+                  <Quick key={item.slot.id} tone="sky" icon={Droplet} label={sayWords(kindStyle(item.kind).names, lang)} onClick={() => onOpenReport(item.report)} />
+                ))}
+                {kavach ? <Quick tone="green" icon={ShieldCheck} label={t('tabs.kavach')} to="/kavach" /> : null}
+                <Quick tone="grey" icon={LayoutGrid} label={t('services.title')} to="/services" />
+                {density ? <Quick tone="sky" icon={FlaskConical} label={sayWords(kindStyle('tanker_density').names, lang)} onClick={() => onOpenReport(density)} /> : null}
+                <Quick tone="lavender" icon={Users} label={t('staff.title')} to="/staff" />
+                <Quick tone="grey" icon={CircleHelp} label={t('help.title')} to="/settings/help" />
               </ul>
             </nav>
             {data && done.length > 0 ? (
               <section aria-labelledby="today-done">
-                <SectionTitle id="today-done" icon={CheckCheck} tone="green" count={done.length}>{t('today.done.title')}</SectionTitle>
-                <Sheet labelledBy="today-done">
+                <SectionTitle id="today-done" count={done.length}>{t('today.done.title')}</SectionTitle>
+                <div className="mobile-today__done"><Sheet labelledBy="today-done">
                   {(allDone ? done : done.slice(0, DONE_LIMIT)).map((report) => (
                     <DoneRow key={report.messageId} report={report} today={data.day} headline={headlineOf(report, usableData(report, owner), lang)} onOpen={onOpenReport} />
                   ))}
-                </Sheet>
+                </Sheet></div>
                 {done.length > DONE_LIMIT ? <MoreButton hiddenCount={done.length - DONE_LIMIT} expanded={allDone} onToggle={() => setAllDone((value) => !value)} about={t('today.done.title')} /> : null}
               </section>
             ) : null}
             {data && data.earlier.length > 0 ? (
               <section aria-labelledby="today-earlier">
-                <SectionTitle id="today-earlier" icon={History} tone="slate">{t('today.pump.earlier')}</SectionTitle>
-                <Sheet labelledBy="today-earlier">
+                <SectionTitle id="today-earlier">{t('today.pump.earlier')}</SectionTitle>
+                <div className="mobile-today__done"><Sheet labelledBy="today-earlier">
                   {data.earlier.slice(0, EARLIER_LIMIT).map((report) => (
                     <EarlierRow key={report.messageId} report={report} today={data.day} onOpen={onOpenReport} onSeeInChat={(source) => onOpenMessage(source.conversationId, source.messageId)} />
                   ))}
-                </Sheet>
+                </Sheet></div>
               </section>
             ) : null}
             {state === 'ready' && !hasWork && !showsOverview && !setup ? <p className="mobile-today__aside">{t('today.pump.empty')}</p> : null}
@@ -190,51 +205,39 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
 }
 
 /**
- * The first thing a dealer reads: the two numbers that decide the day, not a sentence about it.
- * "Your work" is what is waiting for them, "Needs a look" is what the reports flagged. Each number
- * scrolls to its list. With nothing open the card says so in words and a tick; it never says the
- * pump is fine, because a quiet feed is not proof of that.
+ * The banner under the greeting. With nothing open it is the green "all clear" card with a tick; it
+ * says the day's work is done and never that the pump is fine, because a quiet feed is not proof.
+ * With work open it keeps the same card and shows the two counts, each a link to its list.
  */
 function DayScene({ tasks, alerts, ready }: { tasks: number; alerts: number; ready: boolean }) {
   const t = useT();
   const hasItems = tasks + alerts > 0;
-  const Icon = ready ? Check : CalendarCheck;
   return (
     <section className="mobile-today__scene" data-active={hasItems} aria-labelledby="today-status">
       <SceneArt subject="forecourt" priority />
       <div className="mobile-today__status">
-        {hasItems ? (
-          <>
-            <h2 id="today-status" className="mobile-today__eyebrow">{t('today.mobile.status')}</h2>
-            <div className="mobile-today__counts">
-              {tasks > 0 ? <a href="#today-work" data-tone="indigo"><b>{tasks}</b><span>{t('today.work.title')}</span></a> : null}
-              {alerts > 0 ? <a href="#today-attention" data-tone="amber"><b>{alerts}</b><span>{t('today.attention.title')}</span></a> : null}
-            </div>
-          </>
-        ) : (
-          <>
-            <span className="mobile-today__status-icon"><Icon size={22} aria-hidden /></span>
-            <h2 id="today-status">{ready ? t('today.work.clear') : t('today.empty.title')}</h2>
-            <p>{ready ? t('today.attention.clear') : t('today.empty.desc')}</p>
-          </>
-        )}
+        <span className="mobile-today__seal" aria-hidden>{hasItems ? <ListChecks size={22} strokeWidth={2.2} /> : <Check size={24} strokeWidth={3} />}</span>
+        <div>
+          <h2 id="today-status">{hasItems ? t('today.mobile.status') : ready ? t('today.work.clear') : t('today.empty.title')}</h2>
+          {hasItems ? (
+            <p className="mobile-today__counts">
+              {tasks > 0 ? <a href="#today-work"><b>{tasks}</b> {t('today.work.title')}</a> : null}
+              {alerts > 0 ? <a href="#today-attention"><b>{alerts}</b> {t('today.attention.title')}</a> : null}
+            </p>
+          ) : <p>{ready ? t('today.attention.clear') : t('today.empty.desc')}</p>}
+        </div>
       </div>
+      {!hasItems && ready ? <span className="mobile-today__scene-check" aria-hidden><Check size={22} strokeWidth={3.2} /></span> : null}
     </section>
   );
 }
 
-type Tone = 'indigo' | 'amber' | 'teal' | 'violet' | 'green' | 'slate';
-
-function SectionTitle({ id, children, count, icon: Icon, tone = 'indigo', more }: { id: string; children: React.ReactNode; count?: number; icon?: LucideIcon; tone?: Tone; more?: { expanded: boolean; toggle: () => void; total: number } }) {
+function SectionTitle({ id, children, count, more }: { id: string; children: React.ReactNode; count?: number; more?: { expanded: boolean; toggle: () => void; total: number } }) {
   const t = useT();
   return (
-    <div className="mobile-today__section-title" data-tone={tone}>
-      <h2 id={id}>
-        {Icon ? <span className="mobile-today__marker"><Icon size={17} aria-hidden /></span> : null}
-        {children}
-        {count !== undefined ? <span className="mobile-today__count">{count}</span> : null}
-      </h2>
-      {more ? <button type="button" aria-expanded={more.expanded} onClick={more.toggle}>{more.expanded ? t('today.less') : t('today.more', { n: more.total })} <ArrowRight size={14} aria-hidden /></button> : null}
+    <div className="mobile-today__section-title">
+      <h2 id={id}>{children}{count !== undefined ? <span> ({count})</span> : null}</h2>
+      {more ? <button type="button" aria-expanded={more.expanded} onClick={more.toggle}>{more.expanded ? t('today.less') : t('today.more', { n: more.total })} <ArrowRight size={15} aria-hidden /></button> : null}
     </div>
   );
 }
@@ -245,7 +248,7 @@ function TaskRow({ task, work }: { task: TodayTask; work: MobileTodayProps['work
   const Icon = TASK_ICONS[task.kind] ?? ListChecks;
   return (
     <li className="mobile-today__task" data-task-id={task.id} data-task-kind={task.kind}>
-      <span className="mobile-today__task-icon"><Icon size={22} aria-hidden /></span>
+      <span className="mobile-today__task-icon"><Icon size={20} aria-hidden /></span>
       <div className="mobile-today__row-copy">
         <p>{task.title}</p>
         {task.subtitle ? <span>{task.subtitle}</span> : null}
@@ -256,114 +259,133 @@ function TaskRow({ task, work }: { task: TodayTask; work: MobileTodayProps['work
   );
 }
 
-/** One flagged report: its own card, the kind's colour plate, a severity mark on the plate's corner. */
-function AttentionRow({ item, onOpen }: { item: AlertItem; onOpen: MobileTodayProps['onOpenReport'] }) {
+/** One flagged report, as in the reference: a soft tinted plate with the kind's drawing, the headline, then "Kind · day". */
+function AttentionRow({ item, today, onOpen }: { item: AlertItem; today: string; onOpen: MobileTodayProps['onOpenReport'] }) {
   const t = useT();
   const lang = useLang();
-  const name = sayWords(kindStyle(item.report.kind).names, lang);
-  const Mark = item.severity === 'problem' ? OctagonAlert : TriangleAlert;
+  const style = kindStyle(item.report.kind);
+  const name = sayWords(style.names, lang);
+  const when = reportDayLabel(item.report, today, lang, t);
+  const { Icon } = style;
   return (
-    <li className="mobile-today__alert" data-report-id={item.report.messageId} data-report-kind={item.report.kind} data-severity={item.severity}>
-      <button type="button" className="mobile-today__attention-row" onClick={() => onOpen(item.report)} aria-label={`${t('today.seeDetails')}: ${item.headline}`}>
-        <span className="mobile-today__alert-plate">
-          <KindPlate kind={item.report.kind} size="lg" />
-          <span className="mobile-today__severity"><Mark size={13} strokeWidth={2.4} aria-hidden /></span>
-        </span>
+    <li data-report-id={item.report.messageId} data-report-kind={item.report.kind} data-severity={item.severity}>
+      <button type="button" className="mobile-today__attention-row" onClick={() => onOpen(item.report)} aria-label={[t('today.seeDetails'), item.headline, item.line].filter(Boolean).join('. ')}>
+        <span className="mobile-today__alert-plate" aria-hidden><Icon width={20} height={20} strokeWidth={2} /></span>
         <span className="mobile-today__row-copy">
           <strong>{item.headline}</strong>
-          <span>{item.line || name}</span>
+          <span>{[name, when].filter(Boolean).join(' · ')}</span>
         </span>
-        <ChevronRight size={18} className="mobile-today__chevron" aria-hidden />
+        <ChevronRight size={16} className="mobile-today__chevron" aria-hidden />
       </button>
     </li>
   );
 }
 
-interface TileCell { item: TileItem; wide: boolean; kavach?: false }
-type Cell = TileCell | { item?: undefined; wide: boolean; kavach: true };
-
-/**
- * Where each pump card goes: ledgers (stock, anything with two fuels) first at full width, then
- * the single-figure cards two to a row, then daily sales at full width. When the single-figure
- * cards come to an odd number, the last one takes the full row so the grid never has a hole.
- */
-function tileLayout(overview: TileItem[], sales: TileItem | undefined, hasKavach: boolean): Cell[] {
-  const isWide = (item: TileItem) => tileIsWide(item) || item.slot.id === 'stock';
-  const wideFirst: Cell[] = overview.filter(isWide).map((item) => ({ item, wide: true }));
-  const halves: Cell[] = overview.filter((item) => !isWide(item)).map((item) => ({ item, wide: false }));
-  if (hasKavach) halves.push({ kavach: true, wide: false });
-  if (halves.length % 2 === 1) halves[halves.length - 1] = { ...halves[halves.length - 1], wide: true } as Cell;
-  return [...wideFirst, ...halves, ...(sales ? [{ item: sales, wide: true } as Cell] : [])];
+/** The help video beside the alerts: poster, length, play, title, and one dot per video it can show. */
+function VideoCard({ guide, guides, index, onOpen, onPick }: { guide: GuideVideoListItem; guides: GuideVideoListItem[]; index: number; onOpen: () => void; onPick: (index: number) => void }) {
+  const t = useT();
+  return (
+    <div className="mobile-today__video">
+      <GuideFeature guide={guide} onOpen={onOpen} />
+      {guides.length > 1 ? (
+        <div className="mobile-today__dots" role="group" aria-label={t('help.title')}>
+          {guides.map((video, i) => <button key={video.id} type="button" aria-label={`${i + 1} / ${guides.length}`} aria-current={i === Math.min(index, guides.length - 1)} onClick={() => onPick(i)} />)}
+        </div>
+      ) : null}
+    </div>
+  );
 }
 
-const tileVisuals: Record<TileSlotId, { Icon: typeof Fuel; tone: string; subject: SceneSubject }> = {
-  sales: { Icon: BarChart3, tone: 'orchid', subject: 'fuel-nozzle' },
-  stock: { Icon: Fuel, tone: 'amber', subject: 'pastel-stock' },
-  variation: { Icon: BarChart3, tone: 'mint', subject: 'fuel-stock' },
-  dues: { Icon: Coins, tone: 'orchid', subject: 'pastel-credit' },
-  water: { Icon: Droplet, tone: 'aqua', subject: 'pastel-water' },
-  tanker: { Icon: Truck, tone: 'mint', subject: 'pastel-tanker' },
+interface TileCell { item: TileItem; wide: boolean; last?: 'one' | 'two'; odd?: boolean; kavach?: false }
+type Cell = TileCell | { item?: undefined; wide: boolean; last?: 'one' | 'two'; odd?: boolean; kavach: true };
+
+/**
+ * Where each pump card goes, on a grid of three. Ledgers (stock with two fuels, sales) take the full
+ * row. The single-figure cards go three to a row; a last row of one takes the full width and a last
+ * row of two shares it, so the grid never has a hole. On a narrow phone the CSS goes two to a row.
+ */
+function tileLayout(overview: TileItem[], sales: TileItem | undefined, hasKavach: boolean): Cell[] {
+  const isWide = (item: TileItem) => tileIsWide(item);
+  const wideFirst: Cell[] = overview.filter(isWide).map((item) => ({ item, wide: true }));
+  const singles: Cell[] = overview.filter((item) => !isWide(item)).map((item) => ({ item, wide: false }));
+  if (hasKavach) singles.push({ kavach: true, wide: false });
+  const rest = singles.length % 3;
+  singles.forEach((cell, i) => {
+    if (singles.length % 2 === 1 && i === singles.length - 1) cell.odd = true;
+    if (rest === 1 && i === singles.length - 1) cell.last = 'one';
+    if (rest === 2 && i >= singles.length - 2) cell.last = 'two';
+  });
+  return [...wideFirst, ...singles, ...(sales ? [{ item: sales, wide: true } as Cell] : [])];
+}
+
+const tileVisuals: Record<TileSlotId, { Icon: LucideIcon; tone: string; art?: SceneSubject }> = {
+  sales: { Icon: BarChart3, tone: 'orchid' },
+  stock: { Icon: Fuel, tone: 'amber' },
+  variation: { Icon: BarChart3, tone: 'mint' },
+  dues: { Icon: Coins, tone: 'orchid', art: 'pastel-credit' },
+  water: { Icon: Droplet, tone: 'aqua' },
+  tanker: { Icon: Truck, tone: 'mint', art: 'pastel-tanker' },
 };
 
 /**
- * One pump figure as a card with three bands: who (icon chip and name, with the drawing in the
- * corner), what it says (the big figure, or one figure per fuel), and the small facts. A ledger
- * (two fuels, sales, stock) takes the full width with the drawing at its side; everything else
- * sits two to a row with the drawing above the words, so the two never overlap.
+ * One pump figure, as in the reference: the kind's icon and name, the figure large, one or two small
+ * facts, and a soft drawing behind its corner (oil, hills, coins, ripples, a tanker). A green tick
+ * follows a figure that is fine; anything else carries its status word and shape.
  */
-function OverviewTile({ item, wide, day, onOpen }: { item: TileItem; wide: boolean; day?: string; onOpen: MobileTodayProps['onOpenReport'] }) {
+function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileCell; day?: string; onOpen: MobileTodayProps['onOpenReport'] }) {
   const t = useT();
   const lang = useLang();
-  const { Icon, tone, subject } = tileVisuals[item.slot.id];
+  const { Icon, tone, art } = tileVisuals[item.slot.id];
   const name = sayWords(kindStyle(item.kind).names, lang);
   const { tile } = item;
   const dayLabel = day && item.day !== day ? reportDayLabel({ day: item.day, sentAt: item.report.sentAt }, day, lang, t) : '';
-  const facts = tileLines(tile);
+  const facts = tileLines(tile).slice(0, cell.wide ? 3 : 2);
   // The facts sometimes already say the day ("23 Nov"); say it once.
   const showDay = dayLabel !== '' && !facts.some((fact) => dayLabel.toLowerCase().startsWith(fact.toLowerCase()));
+  const fine = tile.status === 'ok';
+  const flagged = tile.status && tile.status !== 'info' && tile.status !== 'ok';
   return (
-    <li className="mobile-today__tile" data-tone={tone} data-wide={wide} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
+    <li className="mobile-today__tile" data-tone={tone} data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
       <button type="button" onClick={() => onOpen(item.report)}>
-        <span className="mobile-today__tile-chip"><Icon size={18} aria-hidden /></span>
-        <span className="mobile-today__tile-title">{name}</span>
-        <SceneArt subject={subject} />
-        <span className="mobile-today__tile-body">
-          {tile.rows?.length ? <span className="mobile-today__tile-figures">{tile.rows.map((row, index) => (
-            <span key={index}><small>{row.label}</small><bdi data-tile-value>{row.value}</bdi></span>
-          ))}</span> : <bdi data-tile-value>{tile.value}</bdi>}
-          {tile.status && tile.status !== 'info' && tile.status !== 'ok' ? <StatusBadge status={tile.status} lang={lang} /> : null}
-          {facts.length > 0 ? <span className="mobile-today__tile-facts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</span> : null}
-          {showDay ? <span className="mobile-today__tile-day" data-tile-day><CalendarDays size={13} aria-hidden />{dayLabel}</span> : null}
-        </span>
+        <TileBackdrop slot={item.slot.id} />
+        {art ? <SceneArt subject={art} className="mobile-today__tile-art" /> : null}
+        <span className="mobile-today__tile-title"><Icon size={18} strokeWidth={2.2} aria-hidden />{name}</span>
+        {tile.rows?.length ? <span className="mobile-today__tile-figures">{tile.rows.map((row, index) => (
+          <span key={index}><small>{row.label}</small><bdi data-tile-value>{row.value}</bdi></span>
+        ))}</span> : <span className="mobile-today__tile-main"><bdi data-tile-value>{tile.value}</bdi>{fine ? <span className="mobile-today__ok" aria-hidden><Check size={11} strokeWidth={3.4} /></span> : null}</span>}
+        {facts.length > 0 ? <span className="mobile-today__tile-facts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</span> : null}
+        {showDay ? <span className="mobile-today__tile-day" data-tile-day>{dayLabel}</span> : null}
+        {flagged ? <StatusBadge status={tile.status!} lang={lang} /> : null}
       </button>
     </li>
   );
 }
 
-/** Kavach: the percentage is drawn as a ring that fills to the real figure, not a decorative bar. */
-function KavachOverview({ view, wide }: { view: KavachDealerView; wide: boolean }) {
+/** Kavach: the percentage, a bar that fills to it, how many are left today and a Late mark when something is. */
+function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) {
   const t = useT();
   const today = todayOf(view);
   const pct = pctOf(view);
   const late = today.some((item) => item.late);
   const fill = pct === null ? 0 : Math.max(0, Math.min(100, pct));
   return (
-    <li className="mobile-today__tile" data-tone="orchid" data-wide={wide} data-tile="kavach">
+    <li className="mobile-today__tile" data-tone="orchid" data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile="kavach">
       <Link to="/kavach">
-        <span className="mobile-today__tile-chip"><ShieldCheck size={18} aria-hidden /></span>
-        <span className="mobile-today__tile-title">{t('tabs.kavach')}</span>
-        <span className="mobile-today__ring" aria-hidden>
-          <svg className="mobile-today__ring-svg" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" /><circle cx="32" cy="32" r="26" pathLength={100} strokeDasharray={`${fill} 100`} /></svg>
-          <ShieldCheck size={24} />
-        </span>
-        <span className="mobile-today__tile-body">
-          <bdi data-tile-value>{pct === null ? '–' : `${pct}%`}</bdi>
-          {late ? <span className="mobile-today__late"><TriangleAlert size={14} aria-hidden /> {t('kavach.tag.late')}</span> : null}
-          <span className="mobile-today__tile-facts"><span>{today.length > 0 ? t('kavach.today.sub', { n: today.length }) : t('kavach.today.subClear')}</span></span>
-        </span>
+        <span className="mobile-today__tile-title"><ShieldCheck size={18} strokeWidth={2.2} aria-hidden />{t('tabs.kavach')}</span>
+        <span className="mobile-today__tile-main"><bdi data-tile-value>{pct === null ? '–' : `${pct}%`}</bdi></span>
+        {pct !== null ? <span className="mobile-today__progress" aria-hidden><span style={{ width: `${fill}%` }} /></span> : null}
+        <span className="mobile-today__tile-facts"><span>{today.length > 0 ? t('kavach.today.sub', { n: today.length }) : t('kavach.today.subClear')}</span></span>
+        {late ? <span className="mobile-today__late"><TriangleAlert size={13} aria-hidden /> {t('kavach.tag.late')}</span> : null}
       </Link>
     </li>
   );
+}
+
+const quickTones = ['peach', 'blue', 'lavender', 'sky', 'green', 'grey'] as const;
+
+function Quick({ tone, icon: Icon, label, to, onClick }: { tone: (typeof quickTones)[number]; icon: LucideIcon; label: string; to?: string; onClick?: () => void }) {
+  const inner = <><Icon size={24} strokeWidth={2} aria-hidden /><span>{label}</span></>;
+  return <li data-tone={tone}>{to ? <Link to={to}>{inner}</Link> : <button type="button" onClick={onClick}>{inner}</button>}</li>;
 }
 
 function TodaySkeleton() {

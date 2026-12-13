@@ -114,7 +114,7 @@ function Bar({ active }: { active: Tab }) {
   return (
     <nav
       aria-label={t('tabs.label')}
-      className="sticky bottom-0 z-30 shrink-0 border-t border-border bg-surface"
+      className="dk-tab-bar sticky bottom-0 z-30 shrink-0 border-t border-border bg-surface"
     >
       <div
         role="tablist"
@@ -137,7 +137,7 @@ function Bar({ active }: { active: Tab }) {
               )}
             >
               {/* The current tab's icon sits on a soft pill: seen at a glance, not by colour alone. */}
-              <span className={cn('relative rounded-full px-5 py-1 transition-colors duration-150', on ? 'bg-surface-2' : '')}>
+              <span className={cn('dk-tab-icon relative rounded-full px-5 py-1 transition-colors duration-150', on ? 'bg-surface-2' : '')}>
                 {tab.icon}
                 {tab.badge > 0 ? (
                   <span
