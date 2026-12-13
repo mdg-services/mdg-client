@@ -42,6 +42,7 @@ import {
   feedIsEmpty,
   ghostSlots,
   isPhotoTask,
+  newestFirst,
   usableData,
   workTasks,
 } from '@/features/today/todayView';
@@ -121,6 +122,7 @@ export function TodayPage() {
       tiles: buildTiles(feed, lang, isOwner),
       earlier: earlierReports(feed, isOwner, alertWords),
       done: doneReports(feed),
+      density: newestFirst(feed.reports).find((report) => report.kind === 'tanker_density' && usableData(report, isOwner)),
     };
   }, [feed, lang, isOwner, setupShown, kindName]);
 

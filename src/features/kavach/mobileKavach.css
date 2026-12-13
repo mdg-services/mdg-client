@@ -45,3 +45,15 @@
 .mobile-kavach__guide small { font-size: .74rem; color: #425c59; }
 @keyframes kavach-sweep { from { stroke-dasharray: 0 100; } }
 @media (prefers-reduced-motion: reduce) { .mobile-kavach__ring circle + circle { animation: none; } }
+.mobile-kavach-detail{width:min(100%,37rem);border-radius:23px 23px 0 0;background:#f8faff;color:#182849;padding-top:10px;animation:kavach-detail-in .24s ease-out both}
+.mobile-kavach-detail__handle{flex:none;width:36px;height:4px;border-radius:10px;background:#8b9ab6;margin:0 auto -5px}
+.mobile-kavach-detail__header{display:grid;grid-template-columns:minmax(0,1fr) minmax(76px,28%) auto;align-items:center;gap:4px;flex:none}
+.mobile-kavach-detail__header h2{font-size:1.25rem;font-weight:780}
+.mobile-kavach-detail__header img{height:82px;width:100%;object-fit:contain;mix-blend-mode:multiply}
+.mobile-kavach-detail__header button{align-self:start}
+.mobile-kavach-detail>section{background:#fff;border:1px solid #e2e8f5;border-radius:13px;padding:11px 13px}
+.mobile-kavach-detail__evidence ul>li:has(img){flex:1 1 120px}
+.mobile-kavach-detail__evidence button:has(img){width:100%;max-width:200px;min-height:95px}
+.mobile-kavach-detail__evidence img{width:100%;height:100%;object-fit:cover}
+@keyframes kavach-detail-in{from{opacity:.75;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
+@media(prefers-reduced-motion:reduce){.mobile-kavach-detail{animation:none}}

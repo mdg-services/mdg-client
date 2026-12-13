@@ -1,6 +1,8 @@
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
+import { MobileRequest } from '@/features/chat/MobileRequest';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { useLang, useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
@@ -42,6 +44,8 @@ export function FlowCardMessage({
    */
   onSay?: (text: string, replyToMessageId?: string) => void;
 }) {
+  const mobile = useMobileExperience();
+  const lang = useLang();
   const marker = message.flowCard!;
   const q = useFlowCard(marker.flow, marker.ref);
   const card = q.data;
@@ -51,9 +55,12 @@ export function FlowCardMessage({
   }
   // Painted only on the message the card names live (and on the only one, before any is named).
   if (card.liveMessageId && card.liveMessageId !== message.id) return null;
+  const content = <FlowCardBody card={card} onSay={onSay ? (text) => onSay(text, message.id) : undefined} />;
   return (
     <div className="w-[92%] max-w-[22.5rem]">
-      <FlowCardBody card={card} onSay={onSay ? (text) => onSay(text, message.id) : undefined} />
+      {mobile && card.flow === 'fuel_order'
+        ? <MobileRequest title={sayIn(card.title, lang)} art="tanker">{content}</MobileRequest>
+        : content}
     </div>
   );
 }

@@ -40,6 +40,7 @@ interface TodayData {
   tiles: TileItem[];
   done: TodayReport[];
   earlier: TodayReport[];
+  density?: TodayReport;
 }
 
 interface MobileTodayProps {
@@ -73,6 +74,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
   const tiles = data?.tiles ?? [];
   const overview = tiles.filter(({ slot }) => slot.id !== 'sales');
   const sales = tiles.find(({ slot }) => slot.id === 'sales');
+  const density = data?.density;
   const hasWork = tasks.length + alerts.length > 0;
   const showsOverview = state === 'ready' && (tiles.length > 0 || kavach != null);
 
@@ -151,6 +153,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
                   const { Icon } = tileVisuals[item.slot.id];
                   return <li key={item.slot.id}><button type="button" onClick={() => onOpenReport(item.report)}><Icon size={20} />{sayWords(kindStyle(item.kind).names, lang)}</button></li>;
                 })}
+                {density ? <li><button type="button" onClick={() => onOpenReport(density)}><Truck size={20} aria-hidden />{sayWords(kindStyle('tanker_density').names, lang)}</button></li> : null}
                 {kavach ? <li><Link to="/kavach"><ShieldCheck size={20} />{t('tabs.kavach')}</Link></li> : null}
                 <li><Link to="/services"><LayoutGrid size={20} />{t('services.title')}</Link></li>
                 <li><Link to="/staff"><Users size={20} />{t('staff.title')}</Link></li>

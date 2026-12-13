@@ -14,6 +14,7 @@ import { auditState } from './kinds/electrical_audit';
 import { groupEvents } from './kinds/du_otp';
 import { fuelName, litres } from './kinds/dsr_sales/fmt';
 import { railOf, stageWords } from './kinds/fuel_order';
+import { planIsOld } from './kinds/load_plan';
 import { docName, itemSentence, leafStatus, liveData } from './kinds/paper_expiry';
 import { photoUrl, usePhotoViewer, fmtDayTime, fmtMinutes } from './kinds/_paperwork';
 import { rowText as supplyConditionText, verdictOf } from './kinds/ro_supply';
@@ -38,14 +39,39 @@ function Row({ title, secondary, value, Icon = FileText }: { title: ReactNode; s
 }
 
 function PlanSummary({ data, lang, headline }: { data: LoadPlanData; lang: Lang; headline: string }) {
+  const t = useT();
+  const old = planIsOld(data);
   const quantities = new Map<string, number>();
   for (const truck of data.order?.trucks ?? []) for (const { product, litres: amount } of truck.chambers ?? []) {
     if (product && Number.isFinite(amount) && amount > 0) quantities.set(product, (quantities.get(product) ?? 0) + amount);
   }
-  return <>
-    <Outcome tone={data.severity === 'calm' ? 'mint' : 'sand'} Icon={CalendarDays}><strong>{headline}</strong>{data.order?.orderOn ? <p>{dayWords(data.order.orderOn, lang)}</p> : null}</Outcome>
-    {[...quantities].length ? <div className="operating-reader__metrics">{[...quantities].map(([product, amount]) => <Fact key={product} label={fuelName(product, lang)} value={litres(amount)} Icon={Fuel} />)}</div> : null}
-  </>;
+  const projection = data.projection ?? [];
+  return (
+    <>
+      <Outcome tone={old ? 'sky' : data.severity === 'calm' ? 'mint' : 'sand'} Icon={CalendarDays}>
+        <strong>{old ? t('report.specialist.savedPlan', { date: dayWords(data.planDay, lang) }) : headline}</strong>
+        {data.order?.orderOn ? <p>{t('report.specialist.plannedOrder', { date: dayWords(data.order.orderOn, lang) })}</p> : null}
+      </Outcome>
+      {quantities.size ? <div className="operating-reader__metrics">{[...quantities].map(([product, amount]) => <Fact key={product} label={fuelName(product, lang)} value={litres(amount)} Icon={Fuel} />)}</div> : null}
+      {projection.length ? (
+        <section className="operating-reader__projection">
+          <h3>{t('report.specialist.projection')}</h3>
+          <ul className="operating-reader__fact-list">
+            {projection.map((day) => {
+              const fuel = Object.entries(day.litresByProduct ?? {})
+                .filter(([, amount]) => Number.isFinite(amount) && amount > 0)
+                .map(([key, amount]) => `${fuelName(key, lang)} ${litres(amount)}`);
+              return <li key={day.date}>
+                <Row Icon={CalendarDays} title={dayWords(day.date, lang)}
+                  secondary={day.depotClosed ? t('report.specialist.depotClosed') : day.tankers === 0 ? t('report.specialist.noPlannedOrder') : fuel.join(' · ')}
+                  value={day.tankers > 0 ? t('report.specialist.plannedTankers', { n: day.tankers }) : undefined} />
+              </li>;
+            })}
+          </ul>
+        </section>
+      ) : null}
+    </>
+  );
 }
 
 function OrderSummary({ data, lang, headline }: { data: FuelOrderData; lang: Lang; headline: string }) {

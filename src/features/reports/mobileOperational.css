@@ -99,3 +99,6 @@
 .operating-reader__credit .operating-reader__metrics { grid-template-columns: repeat(auto-fit,minmax(min(100%,9rem),1fr)); }
 .operating-reader__credit .operating-reader__metric strong { font-size: 1.02rem; letter-spacing: -.035em; }
 .operating-reader__credit .operating-reader__metric--wide strong { font-size: 1.37rem; }
+.operating-reader__projection{display:grid;gap:7px}
+.operating-reader__projection h3{font-size:1rem;font-weight:770;margin-inline:2px}
+.operating-reader__projection li+li{border-block-start:1px solid #e1e8f6}

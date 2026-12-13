@@ -1,6 +1,9 @@
 import { FileText, RefreshCw, X } from 'lucide-react';
 import * as React from 'react';
 
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import { cn } from '@/lib/cn';
 import { PhotoThumb } from '@/components/PhotoViewer';
 import { Button, Spinner } from '@/components/ui';
 import { useKavachCheck } from '@/hooks/api/useKavach';
@@ -9,6 +12,7 @@ import { useDialog } from '@/lib/useDialog';
 import type { KavachDealerItem, KavachFile } from '@dk/shared/types';
 
 import { clockWords, dayWords, howToOf, lineOf, titleOf, whoSendsLine, type KavachSections } from './kavachView';
+import './mobileKavach.css';
 
 const HISTORY_WORDS = new Set([
   'opened',
@@ -39,6 +43,7 @@ export function KavachDetailSheet({
   onClose: () => void;
 }) {
   const t = useT();
+  const mobile = useMobileExperience();
   const lang = useLang();
   const panelRef = useDialog(onClose);
   const q = useKavachCheck(item.checkId);
@@ -65,14 +70,16 @@ export function KavachDetailSheet({
         aria-label={title}
         tabIndex={-1}
         data-testid="kavach-detail"
-        className="safe-bottom relative mx-auto flex max-h-[85vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-2xl bg-surface p-4 outline-none animate-in md:max-w-2xl"
+        className={cn("dk-evidence-sheet safe-bottom relative mx-auto flex max-h-[85vh] w-full max-w-md flex-col gap-4 overflow-y-auto rounded-t-2xl bg-surface p-4 outline-none animate-in md:max-w-2xl", mobile && "mobile-kavach-detail")}
       >
-        <div className="flex items-start gap-3">
+        {mobile ? <span className="mobile-kavach-detail__handle" aria-hidden /> : null}
+        <div className={mobile ? "mobile-kavach-detail__header" : "flex items-start gap-3"}>
           <div className="flex min-w-0 flex-1 flex-col gap-1">
             <h2 className="break-words text-heading text-text">{title}</h2>
             {line ? <p className="break-words text-body text-text-muted">{line}</p> : null}
             {who ? <p className="break-words text-body font-medium text-text">{who}</p> : null}
           </div>
+          {mobile ? <SceneArt subject={item.how === 'photo' ? 'safety-kit' : 'paperwork'} /> : null}
           <button
             type="button"
             onClick={onClose}
@@ -116,7 +123,7 @@ export function KavachDetailSheet({
         ) : null}
 
         {data?.submission && data.submission.files.length > 0 ? (
-          <section aria-labelledby="kavach-detail-sent">
+          <section aria-labelledby="kavach-detail-sent" className={mobile ? "mobile-kavach-detail__evidence" : undefined}>
             <h3 id="kavach-detail-sent" className="mb-2 text-subheading text-text">
               {t('kavach.detail.sent')}
             </h3>
@@ -125,7 +132,7 @@ export function KavachDetailSheet({
         ) : null}
 
         {data?.lastApproved && data.lastApproved.files.length > 0 ? (
-          <section aria-labelledby="kavach-detail-last">
+          <section aria-labelledby="kavach-detail-last" className={mobile ? "mobile-kavach-detail__evidence" : undefined}>
             <h3 id="kavach-detail-last" className="mb-2 text-subheading text-text">
               {t('kavach.detail.last')}
               <span className="ms-2 text-meta font-normal text-text-muted">{dayWords(data.lastApproved.at, lang)}</span>
