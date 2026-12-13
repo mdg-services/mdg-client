@@ -4,6 +4,7 @@ import ReactDOM from 'react-dom/client';
 import { BrowserRouter } from 'react-router-dom';
 
 import { App, warmStartScreen } from './App';
+import { seedOnline, watchReach } from './features/network/network';
 import { ToastProvider } from './components/ui';
 import { loadEmbedBridge } from './features/embed/loadEmbedBridge';
 import { isEmbedded } from './lib/embedMode';
@@ -66,6 +67,10 @@ void refreshEnabledLangs();
   }
 }
 
+// Know from the first moment whether the phone can reach us (features/network).
+seedOnline();
+watchReach(queryClient);
+
 async function start(rootElement: HTMLElement): Promise<void> {
   // The words, and whether this phone draws the lighter AVIF pictures (lib/art), side by side.
   await Promise.all([bootLang(), artFormatReady()]);
@@ -87,3 +92,12 @@ async function start(rootElement: HTMLElement): Promise<void> {
 }
 
 void start(rootEl);
+
+// A copy of the app itself on the phone (public/sw.js), so it opens with no internet and shows the
+// screens saved last time. Not inside the extension's side panel, where nothing is kept, and not in
+// development, where files change under the same names.
+if (import.meta.env.PROD && 'serviceWorker' in navigator && !isEmbedded()) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('/sw.js').catch(() => {});
+  });
+}

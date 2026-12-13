@@ -298,7 +298,8 @@ export function KavachPage() {
       />}
       {!mobile && outletsOpen ? <OutletSheet onClose={closeOutlets} /> : null}
 
-      {(!online || q.isError) && view ? (
+      {/* No internet is said by the strip at the top of every screen (NetworkStrip). */}
+      {online && q.isError && view ? (
         <p
           role="status"
           data-testid="kavach-offline"

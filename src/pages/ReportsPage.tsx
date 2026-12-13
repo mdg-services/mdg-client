@@ -209,7 +209,9 @@ export function ReportsPage() {
     );
   }
 
-  const offlineBanner = (!online || q.isError) && rows.length > 0 ? (
+  // No internet is said once, by the strip at the top of every screen (NetworkStrip); this note
+  // is for a refresh that failed while the phone was online.
+  const offlineBanner = online && q.isError && rows.length > 0 ? (
         <p
           role="status"
           data-testid="reports-offline"

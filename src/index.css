@@ -1032,3 +1032,26 @@ html[dir='rtl'] .dk-ltr {
 .dk-tab-art { display: block; width: 2.6rem; height: 2.6rem; object-fit: contain; filter: drop-shadow(0 2px 3px rgb(30 40 90 / .15)); transition: transform 160ms cubic-bezier(.2,.75,.3,1); }
 [role='tab'][aria-selected='true'] .dk-tab-art { transform: translateY(-1px) scale(1.06); }
 @media (prefers-reduced-motion: reduce) { .dk-tab-art { transition: none; } [role='tab'][aria-selected='true'] .dk-tab-art { transform: none; } }
+
+/* The "No internet" / "Updating…" line at the top of every screen (NetworkStrip). In the page's
+   flow, under the phone's status bar (the body already keeps clear of it), so it pushes the screen
+   down rather than covering its top bar. */
+.network-strip {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+  text-align: center;
+}
+.network-strip--offline {
+  background: #2b3245;
+  color: #f4f6fb;
+}
+.network-strip--updating {
+  background: var(--status-info-soft);
+  color: var(--status-info-ink);
+}

@@ -1258,6 +1258,14 @@ export const messages = {
   'kavach.error.title': { en: 'Kavach could not load', hi: 'कवच नहीं खुल सका' },
   'kavach.error.desc': { en: 'Check your network and try again.', hi: 'नेटवर्क जाँचकर फिर कोशिश करें।' },
   'kavach.offline': { en: 'No network. This may be old.', hi: 'नेटवर्क नहीं है। यह पुराना हो सकता है।' },
+  // The strip at the top of every screen while the phone has no internet (NetworkStrip), and
+  // the page shown when there is nothing saved to show instead.
+  'net.offline': { en: 'No internet. Last updated {time}.', hi: 'इंटरनेट नहीं है। {time} तक की जानकारी दिख रही है।' },
+  'net.offlineNoTime': { en: 'No internet. Showing what was saved.', hi: 'इंटरनेट नहीं है। जो सेव है वही दिख रहा है।' },
+  'net.updating': { en: 'Back online. Updating…', hi: 'इंटरनेट वापस आ गया। जानकारी ताज़ा हो रही है…' },
+  'net.page.title': { en: "You're offline", hi: 'आप ऑफ़लाइन हैं' },
+  'net.page.desc': { en: 'No internet connection. Try again once you are connected.', hi: 'इंटरनेट नहीं मिल रहा है। इंटरनेट मिलने के बाद फिर से कोशिश करें।' },
+  'net.page.retry': { en: 'Try again', hi: 'फिर से कोशिश करें' },
   'kavach.loading': { en: 'Loading Kavach', hi: 'कवच खुल रहा है' },
   'kavach.allDone': { en: 'All done for today', hi: 'आज का सारा काम हो गया' },
   'kavach.today.sub': { en: '{n} to do today', hi: 'आज {n} काम बाकी' },

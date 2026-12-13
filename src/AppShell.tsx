@@ -1,4 +1,5 @@
 import * as React from 'react';
+import { useIsRestoring, useQueryClient } from '@tanstack/react-query';
 import { Outlet, useMatch } from 'react-router-dom';
 
 import { ChooseLanguageScreen, mustChooseLanguage } from '@/components/ChooseLanguageScreen';
@@ -11,6 +12,9 @@ import { useMockDrillSocket } from '@/features/chat/useMockDrillSocket';
 import { useWorkPermitsSocket } from '@/features/chat/useWorkPermitsSocket';
 import { useFlowCardSocket } from '@/features/flowCard/useFlowCard';
 import { useKavachSocket } from '@/features/kavach/useKavachSocket';
+import { NetworkStrip } from '@/features/network/NetworkStrip';
+import { OfflinePage } from '@/features/network/OfflinePage';
+import { newestSavedAt, useOffline } from '@/features/network/network';
 import { ReportHost } from '@/features/reports/lazy';
 import { parseReportPath, useRealLocation } from '@/features/reports/reportNav';
 import { useOutletSetupSocket } from '@/features/setup/useOutletSetupSocket';
@@ -96,6 +100,12 @@ export function AppShell() {
   // An open report is drawn over whatever screen is on show; `useMatch` above sees that
   // screen, so the overlay's own address is read from the app's real location.
   const reportOpen = parseReportPath(useRealLocation().pathname) !== null;
+  // No internet and nothing saved to show: one clear page instead of screens of grey boxes.
+  // While the saved copy is still being read back, it is not yet known that there is none.
+  const offline = useOffline();
+  const restoring = useIsRestoring();
+  const client = useQueryClient();
+  const nothingToShow = offline && !restoring && newestSavedAt(client) === null;
 
   // A returning member lands in their saved language (unless they've already
   // made an explicit local pick). Guarded inside the store, so this is idempotent.
@@ -108,6 +118,8 @@ export function AppShell() {
       className={cn('flex flex-col bg-bg', !inConversation && 'min-h-full')}
       style={inConversation ? { height: 'var(--vvh, 100dvh)' } : undefined}
     >
+      {/* The offline page says it all by itself. */}
+      {mustChooseLanguage(user) || nothingToShow ? null : <NetworkStrip />}
       <main
         className={cn(
           'mx-auto flex w-full max-w-md flex-col md:max-w-2xl lg:max-w-3xl',
@@ -124,6 +136,8 @@ export function AppShell() {
         {/* Before anything else, once: which language everything comes in. */}
         {mustChooseLanguage(user) ? (
           <ChooseLanguageScreen />
+        ) : nothingToShow ? (
+          <OfflinePage />
         ) : (
           <React.Suspense fallback={<RouteFallback className="flex-1 py-20" />}>
             <Outlet />

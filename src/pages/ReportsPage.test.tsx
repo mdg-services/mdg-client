@@ -346,14 +346,17 @@ describe('when there is nothing, or it will not load', () => {
     }
   });
 
-  it('says "No internet. Showing what we saved" over a list it already has', async () => {
+  it('keeps the list it has when the internet goes, and leaves saying so to the app-wide strip', async () => {
     apiGet.mockResolvedValue(page([row()]));
     renderPage();
     await screen.findByTestId('report-history-row');
-    expect(screen.queryByTestId('reports-offline')).toBeNull();
     act(() => onlineManager.setOnline(false));
-    expect(await screen.findByTestId('reports-offline')).toHaveTextContent('No internet. Showing what we saved.');
-    expect(screen.getByTestId('report-history-row')).toBeInTheDocument();
+    try {
+      expect(screen.getByTestId('report-history-row')).toBeInTheDocument();
+      expect(screen.queryByTestId('reports-offline')).toBeNull();
+    } finally {
+      act(() => onlineManager.setOnline(true));
+    }
   });
 });
 
