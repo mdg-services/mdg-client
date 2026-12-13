@@ -1577,6 +1577,7 @@ export const messages = {
   },
   // ── end billing ──
   // ── guide-site retirement: the Help videos screen (Settings → Help videos) ──
+  'help.mobile.intro': { en: 'Short guides for using Dealer Kavach and its services.', hi: 'Dealer Kavach और इसकी सेवाओं के छोटे वीडियो गाइड।' },
   'help.mobile.chapters': { en: 'Chapters', hi: 'अध्याय' },
   'help.title': { en: 'Help videos', hi: 'मदद के वीडियो' },
   'help.intro': {

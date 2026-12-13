@@ -902,6 +902,7 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'settings.helpDesc': 'Chhote videos se app chalana seekhiye',
   'settings.payments': 'Payments aur receipts',
   'settings.paymentsDesc': 'Aapke bill, receipts aur GST invoices',
+  'help.mobile.intro': 'Dealer Kavach aur iski services ke chhote video guides.',
   'help.mobile.chapters': 'Chapters',
   'help.title': 'Madad ke videos',
   'help.intro': 'Hindi mein chhote videos. Dekhne ke liye kisi par dabaiye.',

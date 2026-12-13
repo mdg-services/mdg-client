@@ -40,7 +40,7 @@ function GuideCard({ video, featured, onPlay }: { video: GuideVideoListItem; fea
   const [failed, setFailed] = useState<string | null>(null);
   const poster = video.posterUrl && failed !== video.posterUrl ? video.posterUrl : null;
   const fallback = video.service ? GUIDE_SCENES[video.service] : undefined;
-  const art = fallback ?? (featured ? 'guide-cover' : 'learning-guides');
+  const art = featured ? 'guide-cover' : fallback ?? 'learning-guides';
   return (
     <button className="mobile-guides__card" type="button" data-featured={featured} onClick={onPlay} aria-label={t('help.play', { title })}>
       <span className="mobile-guides__cover">
@@ -59,7 +59,7 @@ function GuideCard({ video, featured, onPlay }: { video: GuideVideoListItem; fea
 
 export function GuideLibraryIntro() {
   const t = useT();
-  return <FeatureIntro title={t('help.title')} description={t('help.intro')} art="learning-guides" />;
+  return <FeatureIntro title={t('help.title')} description={t('help.mobile.intro')} art="learning-guides" />;
 }
 
 export function GuideSupport({ onOpen }: { onOpen: () => void }) {
