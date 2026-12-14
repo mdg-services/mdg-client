@@ -860,6 +860,8 @@ export const messages = {
   'planner.mobile.convert': { en: 'Enter your working outlet’s details to start setup.', hi: 'सेटअप शुरू करने के लिए अपने चालू पंप की जानकारी भरें।' },
   'staff.mobile.intro': { en: 'Manage your warriors, record their work and track points.', hi: 'अपने योद्धाओं, उनके काम और पॉइंट का रिकॉर्ड रखें।' },
   'staff.mobile.roster': { en: 'Your warriors ({n})', hi: 'आपके योद्धा ({n})' },
+  'staff.mobile.teamToday': { en: 'Team points today', hi: 'आज टीम के पॉइंट' },
+  'staff.mobile.teamMonth': { en: 'Team points this month', hi: 'इस महीने टीम के पॉइंट' },
   'staff.mobile.worker': { en: 'Choose worker', hi: 'योद्धा चुनें' },
   'staff.mobile.work': { en: 'Choose work', hi: 'काम चुनें' },
   'staff.mobile.review': { en: 'Review points', hi: 'पॉइंट देखें' },

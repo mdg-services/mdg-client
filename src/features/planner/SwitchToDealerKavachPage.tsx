@@ -1,5 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
-import { Check } from 'lucide-react';
+import { ArtIcon } from '@/components/ArtIcon';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import type { IconArt } from '@/lib/art';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { Navigate, useNavigate } from 'react-router-dom';
@@ -90,11 +92,12 @@ export function SwitchToDealerKavachPage() {
 
   // Inside the phone apps no amount sits just above "Switch now", which leads to a bill
   // (ADR 0022 §1); the plan's terms in the app state it in full.
-  const changes = [
-    t('switch.sameLogin'),
-    t(plannerFreeOffer() ? 'switch.guideStopsFree' : 'switch.guideStops'),
-    t(canPayHere() ? 'switch.dkPrice' : 'switch.dkPriceApp'),
-    t('switch.billedInSetup'),
+  // Each change with its own 3D picture (owner's design, 15 Dec 2026): same chat, the guide stops, the price, the bill.
+  const changes: Array<[IconArt, string]> = [
+    ['change-chat', t('switch.sameLogin')],
+    ['change-pause', t(plannerFreeOffer() ? 'switch.guideStopsFree' : 'switch.guideStops')],
+    ['change-coin', t(canPayHere() ? 'switch.dkPrice' : 'switch.dkPriceApp')],
+    ['bill-doc', t('switch.billedInSetup')],
   ];
 
   const companyField = (<RadioCards
@@ -106,12 +109,12 @@ export function SwitchToDealerKavachPage() {
             />);
   const siteField = (<RadioCards
               legend={t('switch.siteType')}
-              options={SWITCH_SITE_TYPES.map((v) => ({ value: v, label: t(v === 'A' ? 'switch.siteA' : 'switch.siteB') }))}
+              options={SWITCH_SITE_TYPES.map((v) => ({ value: v, label: t(v === 'A' ? 'switch.siteA' : 'switch.siteB'), ...(mobile ? { art: 'site-type' as const } : {}) }))}
               value={siteType}
               error={errors.siteType?.message}
               register={register('siteType')}
             />);
-  const outletField = (<Field id="switch-pump" label={t('switch.pumpName')} error={errors.pumpName?.message}>
+  const outletField = (<Field id="switch-pump" art={mobile ? 'field-pump' : undefined} label={t('switch.pumpName')} error={errors.pumpName?.message}>
               <Input
                 id="switch-pump"
                 className="h-12"
@@ -122,7 +125,7 @@ export function SwitchToDealerKavachPage() {
                 {...register('pumpName')}
               />
             </Field>);
-  const codeField = (<Field id="switch-sap" label={t('switch.sapCode')} error={errors.sapCode?.message}>
+  const codeField = (<Field id="switch-sap" art={mobile ? 'field-barcode' : undefined} label={t('switch.sapCode')} error={errors.sapCode?.message}>
               <Input
                 id="switch-sap"
                 className="h-12"
@@ -143,9 +146,9 @@ export function SwitchToDealerKavachPage() {
             {t('switch.lead')}
           </h2>
           <ul className="mt-3 flex flex-col gap-2.5">
-            {changes.map((line) => (
-              <li key={line} className="flex items-start gap-2.5 text-body leading-relaxed text-text">
-                <Check className="mt-1 size-4 shrink-0 text-brand" strokeWidth={2.2} aria-hidden />
+            {changes.map(([art, line]) => (
+              <li key={line} className="mobile-switch__change flex items-center gap-3 text-body leading-relaxed text-text">
+                <ArtIcon name={art} size={40} />
                 <span>{line}</span>
               </li>
             ))}
@@ -181,6 +184,8 @@ export function SwitchToDealerKavachPage() {
   if (mobile) return (
     <MobileFeaturePage fallback="/">
       <FeatureIntro title={t('switch.title')} description={t('planner.mobile.convert')} />
+      {/* Owner's design (15 Dec 2026): the finished pump with the switch mark, full width above the form. */}
+      <SceneArt subject="switch-hero" className="mobile-switch__hero" priority />
       {form}
     </MobileFeaturePage>
   );

@@ -23,3 +23,7 @@
 .mobile-planner__questions{gap:6px}
 .mobile-planner__convert-fields fieldset:first-child label{padding:7px;gap:4px}
 .mobile-planner__convert-fields fieldset:first-child label>span{font-size:.86rem;overflow-wrap:anywhere}
+/* Switch to Dealer Kavach, to the owner's design (15 Dec 2026): a picture per field and per change, navy button. */
+.mobile-switch__change { padding: .45rem .55rem; border-radius: .9rem; background: #f6f7fc; }
+.mobile-planner__convert-fields ~ button[type='submit']:not([disabled]), form:has(.mobile-planner__convert-fields) button[type='submit']:not([disabled]) { background: linear-gradient(180deg, #2d4f96, #1c3670) !important; color: #fff !important; }
+.mobile-switch__hero { display: block; inline-size: 100%; block-size: 9rem; object-fit: contain; margin-block: -.25rem .25rem; }

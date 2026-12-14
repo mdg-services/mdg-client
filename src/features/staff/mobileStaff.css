@@ -41,3 +41,16 @@
 .mobile-staff__avatar { width: 2.75rem; height: 2.75rem; flex: 0 0 2.75rem; border-radius: 50%; border: 1px solid #dbe5fa; background: #eaf0fc; object-fit: cover; }
 .mobile-staff__company { display: flex; align-items: center; gap: .55rem; padding: .42rem .65rem; border: 1px solid #e0e5f0; border-radius: .8rem; background: #fff; color: #263861; font-size: .82rem; font-weight: 720; }
 .mobile-staff__company img { width: 2.4rem; height: 2.4rem; object-fit: contain; }
+/* Warriors, to the owner's design (15 Dec 2026): the team's points first, a 3D face per warrior. */
+.mobile-staff__team { display: flex; align-items: center; gap: .9rem; padding: .9rem 1rem; border-radius: 1.3rem; background: linear-gradient(120deg, #fffaf0, #fdecc8); border: 1px solid #f3e0b8; box-shadow: 0 16px 30px -26px rgb(140 90 10 / .6); }
+.mobile-staff__team p { font-size: .92rem; font-weight: 760; color: #6a4f1c; }
+.mobile-staff__team strong { display: block; font-size: 2.5rem; line-height: 1.05; font-weight: 900; letter-spacing: -.03em; color: #141c38; font-variant-numeric: tabular-nums; }
+.mobile-staff__team strong small { font-size: 1.1rem; font-weight: 800; letter-spacing: 0; }
+.mobile-staff__avatar { inline-size: 3.25rem !important; block-size: 3.25rem !important; flex: 0 0 3.25rem !important; object-fit: cover; }
+.mobile-staff__person { padding: .65rem .7rem; border-radius: 1.1rem; box-shadow: 0 10px 22px -20px rgb(30 40 90 / .45); }
+.mobile-staff__actions button:not([disabled]):first-child { background: #22427f !important; }
+.mobile-staff__window button[aria-checked='true'] { background: #22427f !important; color: #fff !important; }
+.mobile-points__trophy { flex: none; }
+.mobile-points__face { flex: none; border-radius: 50%; }
+.mobile-points__body [data-worker-choice] { min-height: 64px; border-radius: 1rem; box-shadow: 0 10px 22px -20px rgb(30 40 90 / .45); }
+.mobile-points__domain { text-transform: none; letter-spacing: 0; font-size: .9rem; color: #273457; }

@@ -14,6 +14,10 @@ import { SettingsProfilePage } from '@/pages/settings/ProfileInfoPage';
 import { SettingsTeamPage } from '@/pages/settings/TeamPage';
 import { LoginsPage } from '@/features/logins/LoginsPage';
 import { useAuthStore } from '@/store/auth';
+import { NewPumpRegisterPage } from '@/pages/NewPumpRegisterPage';
+import { SwitchToDealerKavachPage } from '@/features/planner/SwitchToDealerKavachPage';
+import { DeclarationsBox } from '@/features/chat/Declarations/DeclarationsBox';
+import { StaffPage } from '@/pages/StaffPage';
 import { MockDrillBox } from '@/features/chat/MockDrill/MockDrillBox';
 import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
 import { ReportsPage } from '@/pages/ReportsPage';
@@ -39,7 +43,7 @@ import { PAGE_API, SAMPLE_USER } from './pageData';
 
 const LETTER = { id: 'm1', attachments: [{ kind: 'file', contentType: 'application/pdf', filename: 'letter.pdf', storageKey: 'k1' }], ask: { variant: 'sign-letter' } };
 
-const PAGES: Record<string, { at: string; path: string; element: React.ReactElement; signedIn: boolean }> = {
+const PAGES: Record<string, { at: string; path: string; element: React.ReactElement; signedIn: boolean; planner?: boolean }> = {
   welcome: { at: '/welcome', path: '/welcome', element: <WelcomePage />, signedIn: false },
   login: { at: '/login', path: '/login', element: <LoginPage />, signedIn: false },
   register: { at: '/register', path: '/register', element: <RegisterPage />, signedIn: false },
@@ -67,6 +71,10 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   reports: { at: '/reports', path: '/reports', element: <ReportsPage />, signedIn: true },
   totals: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Monthly sales totals" art="totals-hero"><DsrMonthTotalCard /></MobileRequest></SheetStack>, signedIn: true },
   drill: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Mock drill report" art="drill-hero"><MockDrillBox /></MobileRequest></SheetStack>, signedIn: true },
+  warriors: { at: '/staff', path: '/staff', element: <StaffPage />, signedIn: true },
+  newpump: { at: '/new-pump', path: '/new-pump', element: <NewPumpRegisterPage />, signedIn: false },
+  switch: { at: '/switch', path: '/switch', element: <SwitchToDealerKavachPage />, signedIn: true, planner: true },
+  washroom: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Washroom cleanliness" art="washroom-hero"><DeclarationsBox /></MobileRequest></SheetStack>, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };
 
@@ -102,7 +110,7 @@ export function pageScreen(name: string): React.ReactElement | null {
   const page = PAGES[name];
   if (!page) return null;
   installServer();
-  if (page.signedIn) useAuthStore.setState({ token: 'sample.token.value', user: SAMPLE_USER });
+  if (page.signedIn) useAuthStore.setState({ token: 'sample.token.value', user: page.planner ? { ...SAMPLE_USER, dealerStatus: 'PLANNING' } : SAMPLE_USER });
   else useAuthStore.setState({ token: null, user: null });
   return (
     <MemoryRouter initialEntries={[page.at]}>

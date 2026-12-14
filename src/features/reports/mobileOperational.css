@@ -665,3 +665,7 @@ li[data-mark='NO'] > .supply-check { border-color: #f6d3d8; background: linear-g
 .rp-audits__points b { font-size: 1.8rem; font-weight: 900; color: #3b1a86; }
 .rp-audits__points small { font-size: .72rem; font-weight: 750; color: #5a4c86; }
 .rp-note > p { color: #26304f; font-weight: 700; }
+/* News from MDG, to the owner's design (15 Dec 2026): a big headline, the link as a card with a 3D globe. */
+.mobile-announcement [data-testid='announcement-title'] { font-size: 1.6rem; line-height: 1.15; font-weight: 870; letter-spacing: -.02em; }
+.mobile-announcement article { border-radius: 1.2rem; box-shadow: 0 14px 28px -24px rgb(40 40 100 / .45); }
+.mobile-announcement__link { display: flex; align-items: center; gap: .8rem; min-height: 64px; padding: .6rem .9rem .6rem .7rem; border-radius: 1.1rem; border: 1px solid #d9e3f6; background: linear-gradient(120deg, #f4f8ff, #e6eefc); color: #14213d; font-weight: 800; }

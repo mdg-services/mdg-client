@@ -1,0 +1,4 @@
+/* Kavach Shuruaat sign-up, to the owner's design (15 Dec 2026). */
+.new-pump__hero { display: block; inline-size: 100%; block-size: 9.5rem; object-fit: contain; margin-block: .5rem .25rem; }
+.new-pump__sale { border: 1px solid #cfe9d2; background: linear-gradient(120deg, #f2fbf3, #def3e1); }
+.new-pump__submit:not([disabled]) { background: linear-gradient(180deg, #2d4f96, #1c3670) !important; color: #fff !important; }

@@ -34,6 +34,9 @@ import {
   type EnrollAccount,
 } from '@/features/register/enroll';
 import { Field } from '@/features/register/Field';
+import { ArtIcon } from '@/components/ArtIcon';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import './newPump.css';
 import { useSubmissionId } from '@/features/register/submissionId';
 import { TermsSheet } from '@/features/register/TermsSheet';
 import { WelcomeBackCard } from '@/features/register/WelcomeBackCard';
@@ -195,6 +198,9 @@ export function NewPumpRegisterPage() {
           </button>
         </div>
 
+        {/* Owner's design (15 Dec 2026): a pump being built, before the form. */}
+        {sentTo ? null : <SceneArt subject="newpump-hero" className="new-pump__hero" priority />}
+
         {sentTo?.account === 'existing' && chosenPassword.current ? (
           <WelcomeBackCard
             mobile={sentTo.mobile}
@@ -256,9 +262,12 @@ export function NewPumpRegisterPage() {
             {freeOffer ? (
               <>
                 <p className="mt-2 text-body leading-relaxed text-text-muted">{t('newPump.introFree')}</p>
-                <p className="mt-3 rounded-lg bg-success-soft px-3 py-2 text-body text-text">
-                  <FreeOfferPrice />
-                  <span className="mt-0.5 block text-meta text-text-muted">{t('newPump.offerNote')}</span>
+                <p className="new-pump__sale mt-3 flex items-center gap-3 rounded-2xl bg-success-soft px-3 py-2.5 text-body text-text">
+                  <ArtIcon name="sale-tag" size={56} />
+                  <span>
+                    <FreeOfferPrice />
+                    <span className="mt-0.5 block text-meta text-text-muted">{t('newPump.offerNote')}</span>
+                  </span>
                 </p>
               </>
             ) : (
@@ -284,7 +293,7 @@ export function NewPumpRegisterPage() {
                   className="flex flex-col gap-5"
                   noValidate
                 >
-                  <Field id="np-name" label={t('register.name')} error={errors.name?.message}>
+                  <Field id="np-name" art="field-person" label={t('register.name')} error={errors.name?.message}>
                     <Input
                       id="np-name"
                       className="h-12"
@@ -296,7 +305,7 @@ export function NewPumpRegisterPage() {
                     />
                   </Field>
 
-                  <Field id="np-mobile" label={t('register.mobile')} error={errors.mobile?.message}>
+                  <Field id="np-mobile" art="field-phone" label={t('register.mobile')} error={errors.mobile?.message}>
                     <Input
                       id="np-mobile"
                       className="h-12"
@@ -312,6 +321,7 @@ export function NewPumpRegisterPage() {
 
                   <Field
                     id="np-password"
+                    art="field-lock"
                     label={t('register.password')}
                     hint={t('register.passwordHint')}
                     error={errors.password?.message}
@@ -327,7 +337,7 @@ export function NewPumpRegisterPage() {
                     />
                   </Field>
 
-                  <Field id="np-confirm" label={t('register.confirmPassword')} error={errors.confirmPassword?.message}>
+                  <Field id="np-confirm" art="field-lock" label={t('register.confirmPassword')} error={errors.confirmPassword?.message}>
                     <PasswordInput
                       id="np-confirm"
                       className="h-12"
@@ -341,6 +351,7 @@ export function NewPumpRegisterPage() {
 
                   <Field
                     id="np-state"
+                    art="field-pin"
                     label={t('newPump.state')}
                     hint={t('newPump.stateHint')}
                     error={errors.stateCode?.message}
@@ -364,6 +375,7 @@ export function NewPumpRegisterPage() {
 
                   <Field
                     id="np-district"
+                    art="field-pin"
                     label={t('newPump.district')}
                     optional={t('register.optional')}
                     error={errors.district?.message}
@@ -398,6 +410,7 @@ export function NewPumpRegisterPage() {
 
                   <Field
                     id="np-email"
+                    art="field-email"
                     label={t('register.email')}
                     optional={t('register.optional')}
                     error={errors.email?.message}
@@ -473,7 +486,7 @@ export function NewPumpRegisterPage() {
                     {t(freeOffer ? 'newPump.afterSubmitFree' : payHere ? 'newPump.afterSubmit' : 'newPump.afterSubmitApp')}
                   </p>
 
-                  <Button type="submit" size="lg" fullWidth loading={enroll.isPending}>
+                  <Button type="submit" size="lg" fullWidth loading={enroll.isPending} className="new-pump__submit">
                     {t('newPump.submit')}
                   </Button>
                 </form>

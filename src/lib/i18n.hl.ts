@@ -403,6 +403,8 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'planner.mobile.convert': 'Setup shuru karne ke liye apne chalu pump ki jaankari bharein.',
   'staff.mobile.intro': 'Apne warriors, unke kaam aur points ka record rakhein.',
   'staff.mobile.roster': 'Aapke warriors ({n})',
+  'staff.mobile.teamToday': 'Aaj team ke points',
+  'staff.mobile.teamMonth': 'Is mahine team ke points',
   'staff.mobile.worker': 'Warrior chunein',
   'staff.mobile.work': 'Kaam chunein',
   'staff.mobile.review': 'Points dekhein',

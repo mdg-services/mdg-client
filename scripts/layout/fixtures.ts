@@ -447,6 +447,9 @@ const auditBase = {
   audits: [{ auditNo: 'EA-2026-118', auditDate: '2026-12-02', points: 9, confirmed: true }, { auditNo: 'EA-2026-131', auditDate: '2026-12-09', points: 5, confirmed: true }],
 };
 const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
+  news: {
+    new: () => ({ kind: 'announcement', v: 1, announcementId: 'an-1', title: 'TT Acknowledgement: from today our team will do it at night', tone: 'new', body: 'Our team will now do the TT acknowledgement at night.\nDetail: https://mdgservices.in/guide/tt-ack', serviceId: null, videoId: null, sentAt: '2026-12-12T04:17:00.000Z', ackable: false }),
+  },
   paper: {
     tanker: () => paperBase,
     lapsed: () => ({ ...paperBase, allLapsed: true, items: paperBase.items.map((i) => ({ ...i, daysLeft: -4 })) }),
@@ -484,7 +487,7 @@ const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
     short: () => ({ ...ttBase, anyShort: true, rows: [{ ...ttBase.rows[0], short: 'short', totalShortL: 60, claimShortL: 35, products: [{ code: 'HSD', totalShortL: 60, claimShortL: 35 }, { code: 'MS', totalShortL: 0, claimShortL: 0 }] }] }),
   },
 };
-const FIVE_KIND: Record<string, string> = { paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack' };
+const FIVE_KIND: Record<string, string> = { news: 'announcement', paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack' };
 /** The report status the server sends for a state, where it is not 'ok' (drives the date bar's pill). */
 const FIVE_STATUS: Record<string, string> = { 'drill.returned': 'attention', 'ttack.short': 'attention', 'order.refused': 'problem', 'order.cancelled': 'info', 'paper.lapsed': 'problem', 'paper.tanker': 'attention', 'ledger.alert': 'attention', 'duotp.pending': 'attention', 'duotp.blocked': 'problem', 'decl.late': 'attention', 'audit.partly': 'attention', 'audit.failed': 'problem' };
 export function fiveKinds(): string[] { return Object.keys(FIVE); }

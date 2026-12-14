@@ -898,7 +898,7 @@ export const MessageBubble = React.memo(function MessageBubble({
             request(t('chat.workPermitPdfTitle'), 'permit-tools', <WorkPermitBox permitId={workPermit.permitId} messageId={message.id} />)
           ) : null}
 
-          {declarations ? request(t('chat.declTitle'), 'paperwork', <DeclarationsBox />) : null}
+          {declarations ? request(t('chat.declTitle'), 'washroom-hero', <DeclarationsBox />) : null}
 
           {outletDetails ? request(t('chat.mobile.outletDetails'), 'outlet-pin', <OutletDetailsCard />) : null}
           {dsrMonthTotal ? request(t('chat.mobile.monthTotal'), 'totals-hero', <DsrMonthTotalCard />) : null}

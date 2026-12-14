@@ -1,6 +1,7 @@
+import { ArtIcon } from '@/components/ArtIcon';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { useMobileExperience } from '@/lib/useMobileExperience';
-import { ExternalLink, Play } from 'lucide-react';
+import { ChevronRight, ExternalLink, Play } from 'lucide-react';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -193,7 +194,9 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
   const links = linksIn(data.body ?? '').slice(0, MAX_LINKS);
   const sent = istParts(data.sentAt);
   const sentOn = sent ? dayWords(sent.day, lang) : '';
-  const body = data.body ?? '';
+  // On the phone a web address in the text shows as its site name; the link card under the letter opens it
+  // (owner's design, 15 Dec 2026: no long underlined address in the middle of the words).
+  const body = mobile ? links.reduce((text, url) => text.split(url).join(hostOf(url)), data.body ?? '') : data.body ?? '';
   const service = data.serviceId ? serviceLabel(data.serviceId) : null;
   const serviceName = service ? (lang === 'hi' ? service.hi : service.en) : '';
   // On an Urdu page a title or text the admin wrote in English reads left to right where it stands, so
@@ -239,13 +242,14 @@ function Overlay({ data, lang }: OverlayProps<'announcement'>): React.ReactEleme
                 target="_blank"
                 rel="noopener noreferrer"
                 aria-label={`${sayWords(W.openLink, lang)}: ${hostOf(url)} (${sayWords(W.opensInBrowser, lang)})`}
-                className="flex min-h-[48px] items-center justify-between gap-3 rounded-[10px] border border-border-strong bg-surface px-4 py-2 text-cta text-text active:bg-surface-2"
+                className={mobile ? 'mobile-announcement__link' : 'flex min-h-[48px] items-center justify-between gap-3 rounded-[10px] border border-border-strong bg-surface px-4 py-2 text-cta text-text active:bg-surface-2'}
               >
-                <span className="min-w-0">
+                {mobile ? <ArtIcon name="news-globe" size={44} /> : null}
+                <span className="min-w-0 flex-1">
                   <span className="block">{sayWords(W.openLink, lang)}</span>
                   <span className="block break-all text-body font-normal text-text-muted">{hostOf(url)}</span>
                 </span>
-                <ExternalLink aria-hidden="true" className="h-5 w-5 shrink-0" />
+                {mobile ? <ChevronRight aria-hidden="true" className="h-5 w-5 shrink-0 rtl:rotate-180" /> : <ExternalLink aria-hidden="true" className="h-5 w-5 shrink-0" />}
               </a>
             </li>
           ))}

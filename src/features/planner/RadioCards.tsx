@@ -1,3 +1,5 @@
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import * as React from 'react';
 import type { UseFormRegisterReturn } from 'react-hook-form';
 
@@ -21,7 +23,7 @@ export function RadioCards<V extends string>({
   columns = 2,
 }: {
   legend: string;
-  options: ReadonlyArray<{ value: V; label: string; company?: OilCompanyId }>;
+  options: ReadonlyArray<{ value: V; label: string; company?: OilCompanyId; art?: IconArt }>;
   value: string;
   error?: string;
   register: UseFormRegisterReturn;
@@ -51,6 +53,7 @@ export function RadioCards<V extends string>({
           >
             <input type="radio" value={o.value} className="h-5 w-5 shrink-0 accent-brand" {...register} />
             {o.company ? <OilCompanyMark company={o.company} className="h-9 w-8 shrink-0 object-contain" /> : null}
+            {o.art ? <ArtIcon name={o.art} size={40} /> : null}
             <span className="min-w-0 text-body font-medium text-text">{o.label}</span>
           </label>
         ))}

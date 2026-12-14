@@ -14,6 +14,7 @@ import * as React from 'react';
 
 
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { OilCompanyMark } from '@/components/mobile/OilCompanyMark';
 import { companyLabel } from '@/features/setup/cardView';
@@ -119,7 +120,7 @@ function LeaderboardRow({
         onLeaveToday && 'bg-surface-2/50',
       )}
     >
-      {mobile ? <SceneArt subject="warrior-avatar" className="mobile-staff__avatar" sizes="48px" /> : <Avatar name={employee.name} size={44} />}
+      {mobile ? <ArtIcon name="warrior-face" size={52} className="mobile-staff__avatar" /> : <Avatar name={employee.name} size={44} />}
       <div className="min-w-0 flex-1">
         <p className="truncate text-subheading text-text">
           {employee.name}
@@ -377,6 +378,16 @@ export function StaffPage() {
 
   const body = (
     <>
+      {mobile && hasActiveWorkers ? (
+        // The team's points for the chosen window: the page's one big figure (owner's design, 15 Dec 2026).
+        <section className="mobile-staff__team" aria-live="polite">
+          <ArtIcon name="warriors-trophy" size={92} />
+          <div>
+            <p>{t(window === 'today' ? 'staff.mobile.teamToday' : 'staff.mobile.teamMonth')}</p>
+            <strong>{fmtPoints(activeEmployees.reduce((sum, e) => sum + e.pointsInWindow, 0))} <small>{t('staff.points')}</small></strong>
+          </div>
+        </section>
+      ) : null}
       <div className="flex items-center justify-end gap-2">
         <WindowToggle value={window} onChange={setWindow} mobile={mobile} />
       </div>
@@ -424,7 +435,7 @@ export function StaffPage() {
             <Button
               fullWidth
               size="lg"
-              leftIcon={mobile ? <Trophy width={17} aria-hidden /> : <Plus width={18} strokeWidth={2} />}
+              leftIcon={mobile ? <ArtIcon name="warriors-trophy" size={28} /> : <Plus width={18} strokeWidth={2} />}
               disabled={!hasActiveWorkers}
               onClick={() => setGiveOpen(true)}
             >
@@ -433,7 +444,7 @@ export function StaffPage() {
             <Button
               size="lg"
               variant="secondary"
-              leftIcon={<UserPlus width={18} strokeWidth={1.75} />}
+              leftIcon={mobile ? <ArtIcon name="warriors-add" size={28} /> : <UserPlus width={18} strokeWidth={1.75} />}
               onClick={() => setAddOpen((v) => !v)}
             >
               {t('staff.addWorker')}
@@ -502,7 +513,7 @@ export function StaffPage() {
   );
   if (mobile) return (
     <MobileFeaturePage>
-      <FeatureIntro title={t('staff.title')} description={t('staff.mobile.intro')} art="forecourt-team" />
+      <FeatureIntro title={t('staff.title')} description={t('staff.mobile.intro')} art="warriors-hero" />
       {company ? <div className="mobile-staff__company"><OilCompanyMark company={company} />{companyLabel(company, lang)}</div> : null}
       {body}
     </MobileFeaturePage>

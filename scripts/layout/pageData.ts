@@ -1,6 +1,7 @@
 /** Sample answers for the app screens in pages.tsx, keyed by "METHOD /v1/path" (a regular expression). */
 import type { User } from '@dk/shared/types';
 import { makeCollecting, makeMockDrillDependent } from '@/test/mockDrillFixtures';
+import { makeCollect } from '@/test/declarationsFixtures';
 import { kItem, kView } from '@/features/kavach/kavachFixtures';
 
 export const SAMPLE_USER = {
@@ -82,7 +83,15 @@ const KAVACH = kView({ now: [
 done: [kItem({ checkId: 'k5', code: 'fire-extinguisher-refill', titleEn: 'Fire extinguisher refill', state: 'done', validUntil: '2027-03-14T00:00:00.000Z' })],
 upcoming: [kItem({ checkId: 'k6', code: 'safety-audit', titleEn: 'Safety audit papers', state: 'done', opensAt: '2026-12-20T00:00:00.000Z' })] });
 
+const EMP = (id: string, name: string, pts: number) => ({ id, dealerId: 'd1', name, designation: 'Attendant', status: 'ACTIVE', createdByUserId: 'u1', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', pointsInWindow: pts, totalPoints: pts * 9, leaveDaysInWindow: 0, onLeaveToday: false });
+const WORK = (code: string, en: string, points: number) => ({ code, srNo: 1, labelEn: en, labelHi: en, points, distribution: 'each', pricingMode: 'fixed', domain: 'forecourt', requiresApproval: false, active: true, source: 'default' });
+
 export const PAGE_API: Record<string, unknown> = {
+  'GET /v1/me/declarations': makeCollect(0),
+  'GET /v1/dealers/d1/employees': [EMP('e1', 'Sam Example', 13), EMP('e2', 'Nila Example', 12)],
+  'GET /v1/dealers/d1/work-items': [WORK('clean_forecourt', 'Clean forecourt', 5), WORK('help_customer', 'Helped a customer', 10), WORK('on_time', 'On time', 5)],
+  'GET /v1/dealers/d1/staff-draft': null,
+  'GET /v1/dealers/d1/staff-batches': [],
   'GET /v1/me/mock-drill': makeCollecting('photos', { dependent: makeMockDrillDependent({ photos: [] }) }),
   'GET /v1/me/dsr-month-total': { month: '2026-12', title: W('Sales earlier this month'), intro: W('Add litres sold before the reports started.'), fuels: [
     { key: 'HSD', label: W('Diesel'), through: '2026-12-09', throughLabel: W('9 Dec'), value: null },

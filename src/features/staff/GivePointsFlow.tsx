@@ -2,8 +2,10 @@ import { Check, ChevronLeft, Minus, Plus, Search, X } from 'lucide-react';
 import * as React from 'react';
 
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Avatar, Button, Input, Spinner, useToast } from '@/components/ui';
 import { useDealerWorkItems } from '@/hooks/api/useDealerWorkItems';
+import type { IconArt } from '@/lib/art';
 import { cn } from '@/lib/cn';
 import { pick, useLang, useT } from '@/lib/i18n';
 import {
@@ -22,6 +24,7 @@ import type {
   EffectiveWorkItem,
   EmployeeWithPoints,
   StaffPointDraftEntry,
+  StaffWorkDomain,
 } from '@dk/shared/types';
 import { STAFF_WORK_DOMAINS, WORK_NOTE_MAX, requiresDescription } from '@dk/shared/types';
 
@@ -323,6 +326,7 @@ export function GivePointsFlow({
             <ChevronLeft size={22} className="rtl:rotate-180" aria-hidden />
           </button>
           <h2>{t('staff.givePoints')}</h2>
+          <ArtIcon name="warriors-trophy" size={44} className="mobile-points__trophy" />
           {step === 'worker' ? null : <button type="button" onClick={onClose} aria-label={t('common.cancel')}><X size={19} aria-hidden /></button>}
         </header>
         <ol className="mobile-points__steps">
@@ -393,6 +397,7 @@ function WorkerPicker({
   onPick: (id: string) => void;
   t: ReturnType<typeof useT>;
 }) {
+  const mobile = useMobileExperience();
   if (employees.length === 0) {
     return (
       <p className="py-8 text-center text-meta text-text-muted">
@@ -410,7 +415,7 @@ function WorkerPicker({
             data-worker-choice
             className="flex min-h-[56px] w-full items-center gap-3 rounded-2xl border border-border bg-surface px-3 text-start active:bg-surface-2"
           >
-            <Avatar name={e.name} size={40} />
+            {mobile ? <ArtIcon name="warrior-face" size={44} className="mobile-points__face" /> : <Avatar name={e.name} size={40} />}
             <span className="min-w-0 flex-1">
               <span className="block truncate text-meta font-medium text-text">
                 {e.name}
@@ -429,6 +434,21 @@ function WorkerPicker({
 }
 
 /* ───────────────────────────── step 2: work (multi-select) ─────────────────── */
+
+/** A 3D picture per kind of work, beside its group heading on the phone (owner's design, 15 Dec 2026). */
+const DOMAIN_ART: Record<StaffWorkDomain, IconArt> = {
+  cleaning: 'kavach-forecourt',
+  du: 'claim-dispenser',
+  equipment: 'permit-toolbox',
+  automation: 'supply-automation',
+  tanker: 'tanker',
+  'mobile-dispenser': 'fuel-order',
+  sales: 'rep-sales',
+  office: 'bill-doc',
+  customer: 'work-helped',
+  kitchen: 'decl-washroom',
+  misc: 'work-ontime',
+};
 
 function WorkPicker({
   items,
@@ -449,6 +469,7 @@ function WorkPicker({
   lang: ReturnType<typeof useLang>;
   t: ReturnType<typeof useT>;
 }) {
+  const mobile = useMobileExperience();
   const selected = new Set(selectedCodes);
   const q = search.trim().toLowerCase();
   const groups = React.useMemo(() => {
@@ -510,7 +531,8 @@ function WorkPicker({
       ) : (
         groups.map((g) => (
           <section key={g.domain} className="flex flex-col gap-1.5">
-            <h3 className="px-1 text-meta font-semibold uppercase tracking-wide text-text-subtle">
+            <h3 className="mobile-points__domain flex items-center gap-2 px-1 text-meta font-semibold uppercase tracking-wide text-text-subtle">
+              {mobile ? <ArtIcon name={DOMAIN_ART[g.domain]} size={30} /> : null}
               {t(DOMAIN_LABEL_KEY[g.domain])}
             </h3>
             {g.items.map((item) => {

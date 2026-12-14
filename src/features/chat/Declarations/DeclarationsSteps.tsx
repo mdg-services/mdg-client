@@ -1,6 +1,9 @@
 import { Camera, Check, Send } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { PhotoThumb } from '@/components/PhotoViewer';
 import { Spinner } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -84,6 +87,7 @@ function PhotoSlot({
   onPhoto: (slot: WashroomPhotoSlot, file: File) => void;
 }) {
   const t = useT();
+  const mobile = useMobileExperience();
   const label = t(SLOT_LABEL_KEY[slot]);
   return (
     <div
@@ -91,7 +95,8 @@ function PhotoSlot({
       data-photo-stale={stale ? '' : undefined}
       className="flex items-center gap-2.5"
     >
-      <PhotoThumb url={photo?.url} label={label} />
+      {/* Owner's design (15 Dec 2026): until a photo is in, the slot shows what to photograph, in 3D. */}
+      {photo?.url || !mobile ? <PhotoThumb url={photo?.url} label={label} /> : <SceneArt subject={slot === 'outside' ? 'washroom-outside' : 'washroom-inside'} className="decl-slot__art" />}
       <div className="flex min-w-0 flex-1 flex-col gap-1">
         <p className="flex flex-wrap items-center gap-x-1.5 text-meta font-medium leading-snug">
           {label}
@@ -132,7 +137,7 @@ function PhotoSlot({
           {uploading ? (
             <Spinner size={16} />
           ) : (
-            <Camera width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+            mobile ? <ArtIcon name="photo-camera" size={28} className="shrink-0" /> : <Camera width={16} strokeWidth={2} className="shrink-0" aria-hidden />
           )}
           <span className="min-w-0 break-words">
             {uploading
@@ -233,6 +238,7 @@ export function CollectScreen({
   onSend,
 }: CollectProps) {
   const t = useT();
+  const mobile = useMobileExperience();
   // The owner's word that the photos were taken today of their own washroom. It is
   // asked for again whenever a photo changes, so it always covers the pair as it stands.
   const [fresh, setFresh] = React.useState(false);
@@ -290,6 +296,7 @@ export function CollectScreen({
           onChange={(e) => setFresh(e.target.checked)}
           className="h-5 w-5 shrink-0 accent-wa-accent"
         />
+        {mobile ? <ArtIcon name="decl-shield" size={34} className="shrink-0" /> : null}
         <span className="min-w-0 break-words">
           {t(anyPhotoReused(view) ? 'chat.declFreshSame' : 'chat.declFresh')}
         </span>

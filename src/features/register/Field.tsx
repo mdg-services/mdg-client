@@ -1,3 +1,5 @@
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import * as React from 'react';
 
 /**
@@ -10,6 +12,7 @@ import * as React from 'react';
 export function Field({
   id,
   label,
+  art,
   optional,
   hint,
   error,
@@ -17,6 +20,8 @@ export function Field({
 }: {
   id: string;
   label: string;
+  /** A 3D picture beside the label (owner's design, 15 Dec 2026). */
+  art?: IconArt;
   optional?: string;
   /** A line under the box, shown while there is no error to show instead. */
   hint?: string;
@@ -25,7 +30,8 @@ export function Field({
 }) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-subheading text-text" htmlFor={id}>
+      <label className={art ? 'flex items-center gap-2 text-subheading text-text' : 'text-subheading text-text'} htmlFor={id}>
+        {art ? <ArtIcon name={art} size={30} /> : null}
         {label}
         {optional ? <span className="ms-1 font-normal text-text-subtle">{optional}</span> : null}
       </label>
