@@ -160,6 +160,17 @@ describe('the one line under a title', () => {
     expect(lineOf(item, 'now', 'hl', NOW)).toBe('10:00 am tak');
   });
 
+  it('says a point sent again holds till its old approval ends, or that it ran out', () => {
+    const soon = kItem({ everyDays: 365, dueAt: '2026-12-01T10:00:00.000Z', lastValidUntil: '2026-12-01T10:00:00.000Z' });
+    expect(lineOf(soon, 'now', 'en', NOW)).toBe('Valid till 1 Dec. Send the new one.');
+    const over = kItem({ everyDays: 365, late: true, dueAt: '2026-11-20T10:00:00.000Z', lastValidUntil: '2026-11-20T10:00:00.000Z' });
+    expect(lineOf(over, 'now', 'en', NOW)).toBe('Ran out on 20 Nov. Send a new one.');
+    expect(lineOf(over, 'now', 'hi', NOW)).toContain('नया भेजें');
+    // Sent back, the reason wins; a first-time point reads as before.
+    expect(lineOf({ ...over, state: 'sent_back', sentBack: { reason: 'other', note: 'Blurred', at: NOW.toISOString() } }, 'now', 'en', NOW)).not.toContain('Ran out');
+    expect(lineOf(kItem({ everyDays: 365, dueAt: '2026-12-03T10:00:00.000Z' }), 'now', 'en', NOW)).toBe('By 3 Dec');
+  });
+
   it('says the day when it is due another day', () => {
     const item = kItem({ everyDays: 30, dueAt: '2026-12-03T10:00:00.000Z' });
     expect(lineOf(item, 'now', 'en', NOW)).toBe('By 3 Dec');

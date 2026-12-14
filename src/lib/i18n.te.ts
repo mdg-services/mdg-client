@@ -1548,6 +1548,8 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'దయచేసి మళ్లీ పంపండి: {reason}',
   'kavach.line.sentBackPlain': 'దయచేసి మళ్లీ పంపండి',
   'kavach.line.valid': '{date} వరకు చెల్లుతుంది',
+  'kavach.line.renewSoon': '{date} వరకు చెల్లుతుంది. కొత్తది పంపండి.',
+  'kavach.line.renewOver': '{date} న గడువు ముగిసింది. కొత్తది పంపండి.',
   'kavach.line.doneToday': 'ఈ రోజు పూర్తయింది',
   'kavach.line.sentAt': '{time} కి పంపాము',
   'kavach.line.sentOn': '{date} న పంపాము',

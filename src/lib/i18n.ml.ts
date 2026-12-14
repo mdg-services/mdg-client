@@ -1061,6 +1061,8 @@ export const ml: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'ദയവായി വീണ്ടും അയയ്ക്കൂ: {reason}',
   'kavach.line.sentBackPlain': 'ദയവായി ഇത് വീണ്ടും അയയ്ക്കൂ',
   'kavach.line.valid': '{date} വരെ സാധുവാണ്',
+  'kavach.line.renewSoon': '{date} വരെ സാധുവാണ്. പുതിയത് അയയ്ക്കൂ.',
+  'kavach.line.renewOver': '{date}-ന് കാലാവധി കഴിഞ്ഞു. പുതിയത് അയയ്ക്കൂ.',
   'kavach.line.doneToday': 'ഇന്ന് കഴിഞ്ഞു',
   'kavach.line.sentAt': '{time}-ന് അയച്ചു',
   'kavach.line.sentOn': '{date}-ന് അയച്ചു',

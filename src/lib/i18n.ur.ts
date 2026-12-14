@@ -1548,6 +1548,8 @@ export const ur: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'براہ کرم دوبارہ بھیجیں: {reason}',
   'kavach.line.sentBackPlain': 'براہ کرم اسے دوبارہ بھیجیں',
   'kavach.line.valid': '{date} تک درست',
+  'kavach.line.renewSoon': '{date} تک درست۔ نیا بھیجیں۔',
+  'kavach.line.renewOver': '{date} کو ختم ہو گیا۔ نیا بھیجیں۔',
   'kavach.line.doneToday': 'آج ہو گیا',
   'kavach.line.sentAt': '{time} پر بھیجا گیا',
   'kavach.line.sentOn': '{date} کو بھیجا گیا',

@@ -1536,6 +1536,8 @@ export const bn: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'দয়া করে আবার পাঠান: {reason}',
   'kavach.line.sentBackPlain': 'দয়া করে আবার পাঠান',
   'kavach.line.valid': '{date} পর্যন্ত বৈধ',
+  'kavach.line.renewSoon': '{date} পর্যন্ত বৈধ। নতুনটা পাঠান।',
+  'kavach.line.renewOver': '{date} তারিখে শেষ হয়ে গেছে। নতুন পাঠান।',
   'kavach.line.doneToday': 'আজ হয়ে গেছে',
   'kavach.line.sentAt': 'পাঠানো হয়েছে {time}',
   'kavach.line.sentOn': 'পাঠানো হয়েছে {date}',

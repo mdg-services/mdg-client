@@ -1027,6 +1027,8 @@ export const gu: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'મહેરબાની કરીને ફરીથી મોકલો: {reason}',
   'kavach.line.sentBackPlain': 'મહેરબાની કરીને તે ફરીથી મોકલો',
   'kavach.line.valid': '{date} સુધી માન્ય',
+  'kavach.line.renewSoon': '{date} સુધી માન્ય. નવું મોકલો.',
+  'kavach.line.renewOver': '{date} એ પૂરું થયું. નવું મોકલો.',
   'kavach.line.doneToday': 'આજે પૂરું થયું',
   'kavach.line.sentAt': '{time} એ મોકલ્યું',
   'kavach.line.sentOn': '{date} એ મોકલ્યું',

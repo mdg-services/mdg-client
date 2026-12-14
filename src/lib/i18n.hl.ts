@@ -610,6 +610,8 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'kavach.line.sentBack': 'Phir se bhejein: {reason}',
   'kavach.line.sentBackPlain': 'Kripya phir se bhejein',
   'kavach.line.valid': '{date} tak maanya',
+  'kavach.line.renewSoon': '{date} tak maanya. Naya bhejein.',
+  'kavach.line.renewOver': '{date} ko khatam ho gaya. Naya bhejein.',
   'kavach.line.doneToday': 'Aaj ho gaya',
   'kavach.line.sentAt': '{time} par bheja',
   'kavach.line.sentOn': '{date} ko bheja',

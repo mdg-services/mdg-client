@@ -1039,6 +1039,8 @@ export const pa: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'ਕਿਰਪਾ ਕਰਕੇ ਦੁਬਾਰਾ ਭੇਜੋ: {reason}',
   'kavach.line.sentBackPlain': 'ਕਿਰਪਾ ਕਰਕੇ ਇਹ ਦੁਬਾਰਾ ਭੇਜੋ',
   'kavach.line.valid': 'ਮਿਆਦ {date} ਤੱਕ',
+  'kavach.line.renewSoon': 'ਮਿਆਦ {date} ਤੱਕ। ਨਵਾਂ ਭੇਜੋ।',
+  'kavach.line.renewOver': '{date} ਨੂੰ ਮਿਆਦ ਮੁੱਕ ਗਈ। ਨਵਾਂ ਭੇਜੋ।',
   'kavach.line.doneToday': 'ਅੱਜ ਹੋ ਗਿਆ',
   'kavach.line.sentAt': '{time} ਨੂੰ ਭੇਜਿਆ',
   'kavach.line.sentOn': '{date} ਨੂੰ ਭੇਜਿਆ',

@@ -1620,6 +1620,8 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'தயவுசெய்து மீண்டும் அனுப்புங்கள்: {reason}',
   'kavach.line.sentBackPlain': 'தயவுசெய்து மீண்டும் அனுப்புங்கள்',
   'kavach.line.valid': '{date} வரை செல்லும்',
+  'kavach.line.renewSoon': '{date} வரை செல்லும். புதியதை அனுப்புங்கள்.',
+  'kavach.line.renewOver': '{date} அன்று முடிந்தது. புதியதை அனுப்புங்கள்.',
   'kavach.line.doneToday': 'இன்று முடிந்தது',
   'kavach.line.sentAt': '{time} அனுப்பப்பட்டது',
   'kavach.line.sentOn': '{date} அனுப்பப்பட்டது',

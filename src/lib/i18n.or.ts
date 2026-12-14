@@ -1560,6 +1560,8 @@ export const or: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'ଦୟାକରି ପୁଣି ପଠାନ୍ତୁ: {reason}',
   'kavach.line.sentBackPlain': 'ଦୟାକରି ଏହାକୁ ପୁଣି ପଠାନ୍ତୁ',
   'kavach.line.valid': '{date} ପର୍ଯ୍ୟନ୍ତ ବୈଧ',
+  'kavach.line.renewSoon': '{date} ପର୍ଯ୍ୟନ୍ତ ବୈଧ। ନୂଆଟି ପଠାନ୍ତୁ।',
+  'kavach.line.renewOver': '{date} ରେ ଶେଷ ହୋଇଗଲା। ନୂଆ ପଠାନ୍ତୁ।',
   'kavach.line.doneToday': 'ଆଜି ହୋଇଗଲା',
   'kavach.line.sentAt': '{time} ରେ ପଠାଯାଇଛି',
   'kavach.line.sentOn': '{date} ରେ ପଠାଯାଇଛି',

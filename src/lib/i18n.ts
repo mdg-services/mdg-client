@@ -1205,6 +1205,8 @@ export const messages = {
   'kavach.line.sentBack': { en: 'Please send again: {reason}', hi: 'फिर से भेजें: {reason}' },
   'kavach.line.sentBackPlain': { en: 'Please send it again', hi: 'कृपया फिर से भेजें' },
   'kavach.line.valid': { en: 'Valid till {date}', hi: '{date} तक मान्य' },
+  'kavach.line.renewSoon': { en: 'Valid till {date}. Send the new one.', hi: '{date} तक मान्य। नया भेजें।' },
+  'kavach.line.renewOver': { en: 'Ran out on {date}. Send a new one.', hi: '{date} को खत्म हो गया। नया भेजें।' },
   'kavach.line.doneToday': { en: 'Done today', hi: 'आज हो गया' },
   'kavach.line.sentAt': { en: 'Sent {time}', hi: '{time} पर भेजा' },
   'kavach.line.sentOn': { en: 'Sent {date}', hi: '{date} को भेजा' },

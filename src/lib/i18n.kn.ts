@@ -1043,6 +1043,8 @@ export const kn: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'ದಯವಿಟ್ಟು ಮತ್ತೆ ಕಳುಹಿಸಿ: {reason}',
   'kavach.line.sentBackPlain': 'ದಯವಿಟ್ಟು ಮತ್ತೆ ಕಳುಹಿಸಿ',
   'kavach.line.valid': '{date} ವರೆಗೆ ಮಾನ್ಯ',
+  'kavach.line.renewSoon': '{date} ವರೆಗೆ ಮಾನ್ಯ. ಹೊಸದನ್ನು ಕಳುಹಿಸಿ.',
+  'kavach.line.renewOver': '{date} ರಂದು ಮುಗಿದಿದೆ. ಹೊಸದನ್ನು ಕಳುಹಿಸಿ.',
   'kavach.line.doneToday': 'ಇಂದು ಮುಗಿದಿದೆ',
   'kavach.line.sentAt': '{time} ಕ್ಕೆ ಕಳುಹಿಸಲಾಗಿದೆ',
   'kavach.line.sentOn': '{date} ರಂದು ಕಳುಹಿಸಲಾಗಿದೆ',

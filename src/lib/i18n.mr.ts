@@ -527,6 +527,8 @@ export const mr: Readonly<Partial<Record<MessageKey, string>>> = {
   'kavach.line.sentBack': 'कृपया पुन्हा पाठवा: {reason}',
   'kavach.line.sentBackPlain': 'कृपया पुन्हा पाठवा',
   'kavach.line.valid': '{date} पर्यंत वैध',
+  'kavach.line.renewSoon': '{date} पर्यंत वैध. नवीन पाठवा.',
+  'kavach.line.renewOver': '{date} रोजी संपले. नवीन पाठवा.',
   'kavach.line.doneToday': 'आज झाले',
   'kavach.line.sentAt': '{time} ला पाठवले',
   'kavach.line.sentOn': '{date} ला पाठवले',

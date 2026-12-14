@@ -237,7 +237,8 @@ export function whoSendsLine(item: KavachDealerItem, lang: Lang): string | null 
 
 /**
  * The one line under a row's title, by what the row needs:
- * sent back → why; late → how late; due → when; sent → when it went; done → how long it holds;
+ * sent back → why; sent again after an approval → until when the old one holds, or when it ran out;
+ * late → how late; due → when; sent → when it went; done → how long it holds;
  * data → our words; coming up → when it opens. `now` is passed in so the words can be tested.
  */
 export function lineOf(item: KavachDealerItem, section: keyof KavachSections, lang: Lang, now: Date = new Date()): string {
@@ -256,6 +257,12 @@ export function lineOf(item: KavachDealerItem, section: keyof KavachSections, la
     return item.validUntil
       ? translate(lang, 'kavach.line.valid', { date: dayWords(item.validUntil, lang) })
       : translate(lang, 'kavach.line.doneToday');
+  }
+  // A longer point asked for again: say whether the last approved one still holds or has run out, so it does not
+  // read as a first-time point (owner, 15 Dec 2026).
+  if (item.state === 'todo' && item.lastValidUntil) {
+    const over = Date.parse(item.lastValidUntil) <= now.getTime();
+    return translate(lang, over ? 'kavach.line.renewOver' : 'kavach.line.renewSoon', { date: dayWords(item.lastValidUntil, lang) });
   }
   if (item.how === 'data') {
     const words = (dataTplLine(item.dataTpl, lang) ?? pick(lang, item.dataEn ?? '', item.dataHi ?? '')).trim();
