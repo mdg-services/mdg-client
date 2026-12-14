@@ -1,6 +1,7 @@
-import { FileText, ImageOff, Mic, Pause, Play, VideoOff, X } from 'lucide-react';
+import { Download, FileText, ImageOff, Mic, Pause, Play, VideoOff, X } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Avatar, Spinner } from '@/components/ui';
 import { playableSrc } from '@/features/help/helpView';
 import { useWatchReport } from '@/features/yourVideos/useYourVideos';
@@ -12,6 +13,7 @@ import {
   type AttachmentSource,
 } from '@/lib/downloadAttachment';
 import { useT } from '@/lib/i18n';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { formatBytes, formatDuration } from '@/lib/uploadAttachment';
 import { useFreshImageSrc } from '@/lib/useFreshImageSrc';
 import { WAVEFORM_BARS, pseudoPeaks } from '@/lib/waveform';
@@ -276,6 +278,7 @@ export function VoiceMessage({
    */
   showTranscript?: boolean;
 }) {
+  const mobileView = useMobileExperience();
   const t = useT();
   // A note of mine has no `senderName` on it (the optimistic copy never had one),
   // and an avatar with "?" in it is not a good look for the dealer's own voice.
@@ -425,7 +428,12 @@ export function VoiceMessage({
     }
   };
 
-  const avatar = (
+  // Owner's design (15 Dec 2026): on the phone a white chip with a 3D mic, not the initials.
+  const avatar = mobileView ? (
+    <span className="mobile-voice__mic" data-testid="voice-mic" data-played={played ? 'true' : 'false'}>
+      <ArtIcon name="voice-mic" size={30} />
+    </span>
+  ) : (
     <span className="relative shrink-0">
       <Avatar name={mine ? (senderName ?? myName) : senderName} size={40} />
       <span
@@ -468,7 +476,7 @@ export function VoiceMessage({
           type="button"
           onClick={toggle}
           aria-label={playing ? t('chat.pauseVoice') : t('chat.playVoice')}
-          className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-wa-bar-icon"
+          className={mobileView ? 'mobile-voice__play' : 'flex h-9 w-9 shrink-0 items-center justify-center rounded-full text-wa-bar-icon'}
         >
           {busy ? (
             <Spinner size={20} />
@@ -934,10 +942,50 @@ function DocumentAttachment({
   attachment: Attachment;
   source?: AttachmentSource;
 }) {
+  const t = useT();
   const download = useAttachmentDownload();
   const [reading, setReading] = React.useState(false);
   const unsent = !source || source.messageId.startsWith('temp-');
   const pdf = isPdfAttachment(attachment);
+  // Owner's design (15 Dec 2026): a 3D PDF page, the name bold, a download chip.
+  const mobile = useMobileExperience();
+  if (mobile) return (
+    <>
+      <button
+        type="button"
+        disabled={unsent}
+        onClick={() => {
+          if (!source) return;
+          if (pdf) setReading(true);
+          else void download(attachment, source);
+        }}
+        className="mobile-doc"
+      >
+        {pdf ? <ArtIcon name="doc-pdf" size={48} /> : <FileTypeBadge filename={attachment.filename} contentType={attachment.contentType} />}
+        <span className="min-w-0 flex-1">
+          <strong className="line-clamp-2 break-words">{attachment.filename}</strong>
+          <small>
+            {fileTypeLabel(attachment.filename, attachment.contentType)} · {formatBytes(attachment.size)}
+          </small>
+        </span>
+        {source && !unsent ? (
+          <span
+            role="button"
+            tabIndex={0}
+            aria-label={t('chat.download')}
+            className="mobile-doc__save"
+            onClick={(e) => { e.stopPropagation(); void download(attachment, source); }}
+            onKeyDown={(e) => { if (e.key === 'Enter') { e.stopPropagation(); void download(attachment, source); } }}
+          >
+            <Download size={20} aria-hidden />
+          </span>
+        ) : null}
+      </button>
+      {reading && source ? (
+        <AttachmentPdfViewer attachment={attachment} source={source} onClose={() => setReading(false)} />
+      ) : null}
+    </>
+  );
   return (
     <>
       <button

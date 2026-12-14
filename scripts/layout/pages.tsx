@@ -130,6 +130,7 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   langchoose: { at: '/', path: '/', element: <ChooseLanguageScreen />, signedIn: true },
   photoconfirm: { at: '/', path: '/', element: <PhotoConfirmSheet pending={{ item: { file: new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))], 'register-page.png', { type: 'image/png' }), kind: 'image', contentType: 'image/png' }, title: 'Photo of the stock register page', acceptsFile: true } as never} onSend={() => {}} onReplace={() => {}} onClose={() => {}} />, signedIn: true },
   chunkerror: { at: '/', path: '/', element: <ChunkErrorBoundary onReload={() => {}}><Boom /></ChunkErrorBoundary>, signedIn: true },
+  thread3: { at: '/chat/conv3', path: '/chat/:id', element: <ChatPage />, signedIn: true },
   thread2: { at: '/chat/conv2', path: '/chat/:id', element: <ChatPage />, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };

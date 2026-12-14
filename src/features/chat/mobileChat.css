@@ -127,3 +127,37 @@
 .mobile-thread mark { padding: 0 3px; border-radius: 5px; background: #ffe6a3; color: inherit; }
 .mobile-thread [role='menu'] { min-width: 17rem; }
 .mobile-thread [role='menuitem'] > span:last-child { white-space: normal; overflow: visible; }
+/* Message kinds in the chat, to the owner's design (15 Dec 2026): photos with
+   rounded corners, a soft quote box, a white reaction chip, a big PDF row,
+   and a voice note with a navy play button and a 3D mic. */
+.mobile-thread__bubble img:not(.mobile-quote img) { border-radius: 14px; }
+.mobile-quote { display: flex; align-items: center; gap: 10px; width: 100%; margin-bottom: 6px; padding: 8px 10px; border-radius: 14px; background: #d6e3f8; text-align: start; }
+.mobile-thread__bubble:not([data-mine='true']) .mobile-quote { background: #eef1f8; }
+.mobile-quote > span:first-of-type { padding: 0; }
+.mobile-quote > span:first-of-type > span:first-child { font-size: .95rem; font-weight: 850; color: #142347; }
+.mobile-quote > span:first-of-type > span + span { font-size: .95rem; color: #3c4768; }
+.mobile-quote > img { order: -1; width: 56px; height: 56px; border-radius: 10px; }
+.mobile-reactions > span { min-height: 34px; padding: 2px 10px; border: 0 !important; border-radius: 999px; background: #fff !important; box-shadow: 0 2px 6px #24306a1f; font-size: 1.15rem; }
+.mobile-doc { display: flex; align-items: center; gap: 12px; width: 100%; min-width: 15rem; padding: 10px 10px 10px 8px; border-radius: 16px; background: #f1f4fb; text-align: start; }
+.mobile-doc > img { flex: none; }
+.mobile-doc strong { display: block; font-size: 1.04rem; font-weight: 850; color: #142347; }
+.mobile-doc small { display: block; font-size: .92rem; color: #4a5576; }
+.mobile-doc__save { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 12px; background: #fff; color: #2f6fe0; box-shadow: 0 1px 4px #24306a1a; }
+.mobile-voice__play { flex: none; display: grid; place-items: center; width: 52px; height: 52px; border-radius: 50%; background: #22427f; color: #fff; box-shadow: 0 3px 10px #22427f40; }
+.mobile-voice__play svg { width: 22px; height: 22px; }
+.mobile-voice__mic { flex: none; display: grid; place-items: center; width: 44px; height: 44px; border-radius: 14px; background: #fff; box-shadow: 0 1px 4px #24306a1a; }
+.mobile-thread__bubble .tabular-nums.text-meta { font-size: .95rem; font-weight: 700; color: #1c2950; }
+/* Whose message is whose, to the owner's design (15 Dec 2026): MDG on the left with a
+   face on the first of a run and its name inside; the dealer's own on the right with
+   room on the left. Neither side is wider than about three quarters of the screen. */
+.mobile-thread__row { gap: .4rem; padding-inline: .1rem; }
+.mobile-thread__face { flex: 0 0 2.25rem; height: 2.25rem; display: grid; place-items: center; overflow: hidden; border-radius: 50%; background: #dce6fb; }
+.mobile-thread__face[data-empty='true'] { background: transparent; }
+.mobile-thread__col { max-width: 78% !important; }
+.mobile-thread__col--wide { width: 78% !important; }
+.mobile-thread__row[data-mine='true'] .mobile-thread__col { max-width: 80% !important; }
+.mobile-thread__row[data-mine='true'] .mobile-thread__col--wide { width: 80% !important; }
+.mobile-thread__name { display: block; padding: 2px 2px 4px; font-size: .92rem; font-weight: 850; color: #1d3f8f; }
+.mobile-thread__bubble:has(img, .mobile-doc, .mobile-voice__play) > .mobile-thread__name { padding: 4px 8px 6px; }
+.mobile-thread__bubble[data-first][data-mine='true'] { border-start-end-radius: 6px; }
+.mobile-thread__bubble[data-first]:not([data-mine='true']) { border-start-start-radius: 6px; }

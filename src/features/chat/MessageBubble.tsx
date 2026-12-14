@@ -1,6 +1,7 @@
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { Camera, Check, CheckCheck, ChevronRight, Clock, FileText, Mic, Video } from 'lucide-react';
 import * as React from 'react';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useInRouterContext } from 'react-router-dom';
 
 import { Spinner } from '@/components/ui';
@@ -130,6 +131,8 @@ function QuoteBlock({
   onJumpTo?: (targetId: string, fromId: string) => void;
 }) {
   const t = useT();
+  // Owner's design (15 Dec 2026): a soft tinted box with no stripe, the photo as a rounded thumbnail.
+  const mobile = useMobileExperience();
   const rc = message.replyTo!;
   const preview = replyPreview(rc, t);
   const Icon = preview.icon ? QUOTE_ICONS[preview.icon] : null;
@@ -137,9 +140,9 @@ function QuoteBlock({
     <button
       type="button"
       onClick={() => onJumpTo?.(rc.messageId, message.id)}
-      className="mb-1 flex w-full items-stretch overflow-hidden rounded-md bg-black/[0.06] text-start active:bg-black/10"
+      className={mobile ? 'mobile-quote' : 'mb-1 flex w-full items-stretch overflow-hidden rounded-md bg-black/[0.06] text-start active:bg-black/10'}
     >
-      <span className="w-1 shrink-0 bg-wa-accent" aria-hidden />
+      {mobile ? null : <span className="w-1 shrink-0 bg-wa-accent" aria-hidden />}
       <span className="min-w-0 flex-1 px-2 py-1">
         <span className="block truncate text-meta font-medium leading-tight text-wa-accent-strong">
           {replySenderLabel(rc, currentUserId, t, dealerSideIds)}
@@ -717,8 +720,10 @@ export const MessageBubble = React.memo(function MessageBubble({
   const showName = !!showSender && !mine && first && !!senderLabel;
 
   return (
-    <div className={cn('flex w-full', mine ? 'justify-end' : 'justify-start', mobile && 'mobile-thread__row')}>
-      {mobile && !mine && fromMdg ? <span aria-hidden className="mobile-thread__badge" data-empty={!first}>{t('chat.senderMdg')}</span> : null}
+    <div className={cn('flex w-full', mine ? 'justify-end' : 'justify-start', mobile && 'mobile-thread__row')} data-mine={mobile ? mine : undefined}>
+      {/* Owner's design (15 Dec 2026): MDG's messages hug the left with a small face on the
+          first of a run; the dealer's own hug the right. Whose is whose shows at a glance. */}
+      {mobile && !mine && fromMdg ? <span aria-hidden className="mobile-thread__face" data-empty={!first}>{first ? <ArtIcon name="chat-owner" size={36} /> : null}</span> : null}
       <div
         className={cn(
           'flex flex-col',
@@ -727,12 +732,14 @@ export const MessageBubble = React.memo(function MessageBubble({
           // worth pressing.
           wide ? 'w-[min(80%,330px)]' : 'max-w-[80%]',
           structured && !mobile && 'dk-structured-message',
-          mobile && wide && 'min-w-0 flex-1',
+          mobile && 'mobile-thread__col',
+          mobile && wide && 'mobile-thread__col--wide',
         )}
       >
         <div
           {...longPress}
           data-mine={mobile ? mine : undefined}
+          data-first={mobile && first ? true : undefined}
           className={cn(
             'relative min-w-0 rounded-md text-wa-bubble-text shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]',
             wide && 'w-full',
@@ -743,6 +750,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           )}
         >
           {first && !mobile ? <Tail mine={mine} /> : null}
+          {mobile && first && !mine && fromMdg && !showName ? <span className="mobile-thread__name">{t('chat.senderMdg')}</span> : null}
 
           {showName ? (
             <span
@@ -950,6 +958,7 @@ export const MessageBubble = React.memo(function MessageBubble({
               // Hangs off the bubble's bottom edge, half over it, like WhatsApp's.
               'relative z-10 -mt-2.5 mb-1 flex items-center gap-1',
               mine ? 'me-2' : 'ms-2',
+              mobile && 'mobile-reactions',
             )}
           >
             {reactionGroups.map((g) => (
