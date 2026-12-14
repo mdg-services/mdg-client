@@ -1,8 +1,9 @@
-import { ChevronRight, ClipboardCheck, Fuel, Map, MessageCircleQuestion, Store } from 'lucide-react';
+import { ChevronRight, MessageCircleQuestion, Store } from 'lucide-react';
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 
 import { AppBar, type AppBarMenuItem } from '@/components/AppBar';
+import { ArtIcon } from '@/components/ArtIcon';
 import { FeatureIntro } from '@/components/mobile/MobileFeature';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { useMobileExperience } from '@/lib/useMobileExperience';
@@ -18,7 +19,8 @@ import { useAskInChat } from './useAskInChat';
 import { usePlannerView } from './usePlanner';
 import './mobilePlanner.css';
 
-const EXAMPLE_ICONS = [Map, Fuel, ClipboardCheck, Store] as const;
+/** Owner's design (15 Dec 2026): a soft 3D picture per question on the phone. */
+const EXAMPLE_ART = ['q-highway', 'q-land', 'q-licence', 'q-oilco'] as const;
 
 /** A few questions people planning a pump ask, to show what kind of thing to ask. */
 const EXAMPLES: MessageKey[] = [
@@ -67,20 +69,17 @@ export function PlannerHome() {
           <PlanStateCard presentation="summary" />
           <section className="mobile-planner__questions" aria-labelledby="planner-ask">
             <h2 id="planner-ask">{t('planner.mobile.questions')}</h2>
-            {EXAMPLES.map((key, index) => {
-              const Icon = EXAMPLE_ICONS[index] ?? ClipboardCheck;
-              return (
+            {EXAMPLES.map((key, index) => (
                 <button key={key} type="button" className="mobile-planner__question" onClick={() => ask(t(key))}>
-                  <span className="feature-plate" data-tone={index === 0 ? 'warning' : index === 2 ? 'success' : 'accent'}><Icon size={16} aria-hidden /></span>
+                  <ArtIcon name={EXAMPLE_ART[index] ?? 'q-licence'} size={48} className="mobile-planner__q-art" />
                   {t(key)}
                   <ChevronRight size={16} className="rtl:rotate-180" aria-hidden />
                 </button>
-              );
-            })}
+            ))}
           </section>
-          <Button size="lg" fullWidth onClick={() => ask()} leftIcon={<MessageCircleQuestion size={19} aria-hidden />}>{t('planner.askButton')}</Button>
+          <Button size="lg" fullWidth className="mobile-planner__ask" onClick={() => ask()} leftIcon={<ArtIcon name="ask-bubble" size={30} />}>{t('planner.askButton')}</Button>
           <button type="button" className="mobile-planner__jump" onClick={() => navigate('/switch-to-dealer-kavach')}>
-            <Fuel size={19} aria-hidden />{t('switch.title')}<ChevronRight size={16} className="rtl:rotate-180" aria-hidden />
+            <ArtIcon name="plan-switch" size={44} />{t('switch.title')}<ChevronRight size={16} className="rtl:rotate-180" aria-hidden />
           </button>
           <p className="text-meta leading-relaxed text-text-subtle">{t('planner.notAdvice')}</p>
         </div>
@@ -148,6 +147,20 @@ export function PlannerHome() {
 export function PumpOpenCard() {
   const t = useT();
   const navigate = useNavigate();
+  const mobile = useMobileExperience();
+  if (mobile) return (
+    // Owner's design (15 Dec 2026): the pump-with-switch picture beside the words.
+    <section aria-labelledby="planner-open" className="mobile-planner__open">
+      <div>
+        <ArtIcon name="plan-open-pump" size={96} />
+        <span>
+          <h2 id="planner-open">{t('planner.openTitle')}</h2>
+          <p>{t('planner.openBody')}</p>
+        </span>
+      </div>
+      <button type="button" onClick={() => navigate('/switch-to-dealer-kavach')}>{t('planner.openButton')}</button>
+    </section>
+  );
   return (
     <section aria-labelledby="planner-open" className="rounded-xl border border-border bg-surface p-4">
       <div className="flex items-start gap-3">

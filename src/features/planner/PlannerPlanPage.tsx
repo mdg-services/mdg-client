@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/ArtIcon';
 import { Navigate } from 'react-router-dom';
 
 import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
@@ -26,7 +27,7 @@ export function PlannerPlanPage() {
       <FeatureIntro title={t('planner.title')} description={t('planner.mobile.intro')} />
       <PlanStateCard presentation="detail" />
       <PumpOpenCard />
-      <p className="feature-notice">{t('planner.notAdvice')}</p>
+      <p className="feature-notice mobile-planner__note"><ArtIcon name="decl-shield" size={30} /><span>{t('planner.notAdvice')}</span></p>
     </MobileFeaturePage>
   );
   return (

@@ -86,7 +86,20 @@ upcoming: [kItem({ checkId: 'k6', code: 'safety-audit', titleEn: 'Safety audit p
 const EMP = (id: string, name: string, pts: number) => ({ id, dealerId: 'd1', name, designation: 'Attendant', status: 'ACTIVE', createdByUserId: 'u1', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', pointsInWindow: pts, totalPoints: pts * 9, leaveDaysInWindow: 0, onLeaveToday: false });
 const WORK = (code: string, en: string, points: number) => ({ code, srNo: 1, labelEn: en, labelHi: en, points, distribution: 'each', pricingMode: 'fixed', domain: 'forecourt', requiresApproval: false, active: true, source: 'default' });
 
+const PLANNER = { active: true, paidThrough: '2026-12-30', bill: { state: 'paid', amountPaise: 23482, autopay: false }, resendInApp: false, freeOffer: false, feeRemoved: false, priceBeforeGstPaise: 19900, priceTotalPaise: 23482, stateCode: 'HR', district: 'Karnal', oilCompany: 'iocl', stage: 'exploring', questionsToday: 0, convertedAt: null };
+const MEDIA = (i: number, name: string) => ({ messageId: `m${i}`, senderId: 'mdg', createdAt: '2026-12-12T06:00:00.000Z', attachment: { storageKey: `k${i}`, filename: name, contentType: 'image/png', size: 2048, kind: 'image' } });
+
+const MSG = (id: string, mine: boolean, body: string, at: string) => ({ id, conversationId: 'conv1', senderId: mine ? 'u1' : 'mdg', senderRole: mine ? 'dealer-owner' : 'admin', body, createdAt: at, updatedAt: at, attachments: [], readBy: [], deliveredTo: [] });
+
 export const PAGE_API: Record<string, unknown> = {
+  'GET /v1/conversations/conv1/messages': [
+    MSG('t1', false, 'Good morning. Yesterday’s sales report is ready.', '2026-12-14T03:30:00.000Z'),
+    MSG('t2', true, 'Thanks. Please check the diesel variation.', '2026-12-14T04:10:00.000Z'),
+    MSG('t3', false, 'Checked: the tanker on 11 Dec was counted twice. It is fixed now.', '2026-12-14T04:40:00.000Z'),
+    MSG('t4', true, 'Ok 👍', '2026-12-14T04:42:00.000Z'),
+  ],
+  'GET /v1/auth/outlets': { current: { userId: 'u1', dealerId: 'd1', code: '1E', role: 'dealer-owner' }, outlets: [{ userId: 'u7', dealerId: 'd2', code: '12E', role: 'dealer-owner' }, { userId: 'u8', dealerId: 'd3', code: '29E', role: 'dealer-owner' }] },
+  'GET /v1/me/planner': PLANNER,
   'GET /v1/me/declarations': makeCollect(0),
   'GET /v1/dealers/d1/employees': [EMP('e1', 'Sam Example', 13), EMP('e2', 'Nila Example', 12)],
   'GET /v1/dealers/d1/work-items': [WORK('clean_forecourt', 'Clean forecourt', 5), WORK('help_customer', 'Helped a customer', 10), WORK('on_time', 'On time', 5)],
@@ -115,5 +128,5 @@ export const PAGE_API: Record<string, unknown> = {
     { id: 'conv1', dealerId: 'd1', kind: 'owner', title: 'Owner chat', participants: [], unreadCount: 3, lastMessageAt: '2026-12-12T06:00:00.000Z', lastMessage: { body: 'The sample report is ready.', senderId: 'mdg', createdAt: '2026-12-12T06:00:00.000Z' } },
     { id: 'conv2', dealerId: 'd1', kind: 'manager', title: 'Manager chat', participants: [], unreadCount: 1, lastMessageAt: '2026-12-12T09:00:00.000Z', lastMessage: { body: 'We uploaded the register.', senderId: 'mdg', createdAt: '2026-12-12T09:00:00.000Z' } },
   ],
-  'GET /v1/conversations/conv1/media': [],
+  'GET /v1/conversations/conv1/media': [MEDIA(1, 'tank-reading.png'), MEDIA(2, 'second-reading.png')],
 };

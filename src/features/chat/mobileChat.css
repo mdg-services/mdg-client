@@ -80,3 +80,29 @@
 /* Chats list, to the owner's design (15 Dec 2026): a 3D face per chat. */
 .mobile-inbox__face { flex: none; border-radius: 1rem; }
 .mobile-inbox__hero > img { object-fit: contain; height: 92%; }
+/* Chat conversation, to the owner's design (15 Dec 2026): calm and easy to read.
+   Bigger words, soft white for MDG and soft blue for you, a clear MDG tag,
+   a white message box with 3D clip and camera, and a big navy mic. */
+.mobile-thread__timeline { background: linear-gradient(#f3f3fc, #eef0fa); }
+.mobile-thread [data-day-chip] > span { padding: .32rem .95rem; border-radius: 999px; background: #fff; color: #2a3354; font-size: .92rem; font-weight: 600; box-shadow: 0 1px 4px #24306a14; }
+.mobile-thread [data-unread-band] { width: auto; margin: .55rem .8rem; padding: .45rem .8rem; border-radius: 999px; background: #e3e7f6; color: #1f2b55; font-size: .95rem; font-weight: 600; }
+.mobile-thread__row { gap: .45rem; padding-inline: .15rem; }
+.mobile-thread__badge { flex: 0 0 auto; width: auto; height: 1.7rem; padding-inline: .45rem; margin-block-start: .2rem; border-radius: .6rem; font-size: .74rem; font-weight: 850; letter-spacing: .01em; color: #1d3f8f; background: #dde6fb; }
+.mobile-thread__bubble { border: 1px solid #e6e8f3; border-radius: 1.1rem; background: #fff; box-shadow: 0 2px 8px #24306a10; }
+.mobile-thread__bubble:not(:has(img, video, .mobile-thread__report, [data-wide])) { padding: .6rem .85rem .5rem; }
+.mobile-thread__bubble[data-mine='true'] { border-color: #cfdff6; background: #e3eefc; }
+.mobile-thread__bubble .text-body { font-size: 1.08rem; line-height: 1.42; color: #16203d; }
+.mobile-thread__bubble .text-micro { font-size: .82rem; color: #4d587a; }
+.mobile-thread__bubble .text-body > span.inline-block[aria-hidden] { width: 64px; }
+.mobile-thread__bubble[data-mine='true'] .text-body > span.inline-block[aria-hidden] { width: 86px; }
+.mobile-thread__composer { border-top: 0; background: #eef0fa; padding-block-end: .3rem; }
+.mobile-thread__composer .rounded-3xl.bg-wa-chip { border-radius: 1.6rem; background: #fff; box-shadow: 0 2px 10px #24306a14; }
+.mobile-thread__composer textarea { font-size: 1.06rem; }
+.mobile-thread__composer textarea::placeholder { color: #6b7494; }
+.mobile-thread__tool { display: block; filter: drop-shadow(0 2px 3px #2a4fa622); }
+.mobile-thread__mic { width: 3.5rem; height: 3.5rem; background: #22427f; box-shadow: 0 4px 12px #22427f40, inset 0 1px 0 #ffffff33; }
+.mobile-thread__mic svg { width: 26px; height: 26px; }
+.mobile-attach__choices { gap: 10px; }
+.mobile-attach__choices button { min-height: 118px; gap: 6px; border-radius: 18px; font-size: 1rem; font-weight: 800; color: #1c2950; }
+.mobile-attach__choices button[data-choice=gallery], .mobile-attach__choices button[data-choice=document] { color: #1c2950; }
+.mobile-attach__sheet h2 { font-size: 1.45rem; font-weight: 850; }

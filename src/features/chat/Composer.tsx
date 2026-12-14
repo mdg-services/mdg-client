@@ -11,6 +11,7 @@ import {
   X,
 } from 'lucide-react';
 import * as React from 'react';
+import { ArtIcon } from '@/components/ArtIcon';
 
 import { Spinner, useToast } from '@/components/ui';
 import { cn } from '@/lib/cn';
@@ -1864,8 +1865,11 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
 
   // The round green button beside the box, and the one control it is at a time:
   // send when there is something to send, the mic when there is not.
-  const roundButton =
-    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-wa-accent text-white';
+  const roundButton = cn(
+    'flex h-12 w-12 shrink-0 items-center justify-center rounded-full bg-wa-accent text-white',
+    // Owner's design (15 Dec 2026): a bigger navy round button on the phone.
+    mobile && 'mobile-thread__mic',
+  );
 
   return (
     // The wallpaper's own colour, not a bar of its own: the box floats on the
@@ -2113,7 +2117,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
                 className="flex h-12 w-11 shrink-0 items-center justify-center text-wa-bar-icon active:opacity-60 disabled:opacity-40"
                 disabled={disabled}
               >
-                <Paperclip width={22} strokeWidth={1.75} />
+                {mobile ? <ArtIcon name="chat-clip" size={30} className="mobile-thread__tool" /> : <Paperclip width={22} strokeWidth={1.75} />}
               </button>
               {/* Gone the moment there is a character in the box, as WhatsApp's
                   is: the camera is for starting a message, not finishing one. */}
@@ -2128,7 +2132,7 @@ export const Composer = React.forwardRef<ComposerHandle, ComposerProps>(function
                   className="flex h-12 w-11 shrink-0 items-center justify-center pe-1 text-wa-bar-icon active:opacity-60 disabled:opacity-40"
                   disabled={disabled}
                 >
-                  <Camera width={22} strokeWidth={1.75} />
+                  {mobile ? <ArtIcon name="chat-camera" size={30} className="mobile-thread__tool" /> : <Camera width={22} strokeWidth={1.75} />}
                 </button>
               ) : null}
             </div>

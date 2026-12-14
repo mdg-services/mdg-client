@@ -3,6 +3,7 @@ import * as React from 'react';
 
 import { Link } from 'react-router-dom';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { FeatureFact } from '@/components/mobile/MobileFeature';
 import { Button } from '@/components/ui';
 import { canPayHere } from '@/features/payments/policy';
@@ -96,7 +97,11 @@ export function PlanStateCardView({ view, presentation = 'default' }: { view: Pl
           <FreeOfferPrice />
         </p>
       ) : null}
-      {showPlanPrice(plan, payHere) ? <p className="mt-2 text-meta text-text-muted">{t('planner.price')}</p> : null}
+      {showPlanPrice(plan, payHere) ? (
+        presentation !== 'default'
+          ? <p className="mobile-planner__price"><ArtIcon name="plan-tag" size={26} />{t('planner.price')}</p>
+          : <p className="mt-2 text-meta text-text-muted">{t('planner.price')}</p>
+      ) : null}
       {button ? (
         <div className="mt-3">
           <Button
@@ -124,7 +129,9 @@ export function PlanStateCardView({ view, presentation = 'default' }: { view: Pl
     const stateLabel = t(STATE_WORDS[plan.state]);
     const status = (
       <>
-        <span className="feature-plate" data-tone={plan.state === 'active' ? 'success' : 'warning'}><Icon size={24} aria-hidden /></span>
+        {plan.state === 'active'
+          ? <ArtIcon name="plan-shield" size={detail ? 84 : 58} className="mobile-planner__shield" />
+          : <span className="feature-plate" data-tone="warning"><Icon size={24} aria-hidden /></span>}
         <span><strong>{stateLabel}</strong><small>{lines[0] ?? t('planner.title')}</small></span>
       </>
     );
@@ -134,12 +141,12 @@ export function PlanStateCardView({ view, presentation = 'default' }: { view: Pl
           <Link to="/settings/new-pump-guide" className="mobile-planner__status" data-state={plan.state}>{status}<ChevronRight size={18} className="rtl:rotate-180" aria-hidden /></Link>}
         {detail ? (
           <dl className="feature-facts">
-            <FeatureFact art="flag" label={t('planner.mobile.stage')} value={t(`newPump.stage.${view.stage}`)} />
-            <FeatureFact icon={Icon} label={t('planner.planTitle')} value={t('planner.title')} />
-            {date && !plan.free ? <FeatureFact art="calendar" label={t('autopay.mobile.through')} value={date} /> : null}
+            <FeatureFact art="stage-flag" artSize={40} label={t('planner.mobile.stage')} value={t(`newPump.stage.${view.stage}`)} />
+            <FeatureFact art="q-licence" artSize={40} label={t('planner.planTitle')} value={t('planner.title')} />
+            {date && !plan.free ? <FeatureFact art="plan-calendar" artSize={40} label={t('autopay.mobile.through')} value={date} /> : null}
           </dl>
         ) : null}
-        {lines.length > 1 && (detail || plan.state !== 'active' || plan.free) ? <div className="feature-notice">{lines.slice(1).map((line) => <p key={line}>{line}</p>)}</div> : null}
+        {lines.length > 1 && (detail || plan.state !== 'active' || plan.free) ? <div className="feature-notice mobile-planner__note"><ArtIcon name="plan-info" size={30} /><span>{lines.slice(1).map((line) => <p key={line}>{line}</p>)}</span></div> : null}
         {detail || plan.state !== 'active' || plan.free ? actions : null}
       </section>
     );

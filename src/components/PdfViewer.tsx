@@ -9,6 +9,7 @@ import { MAX_PDF_PAGES, openPdf, PDF_ZOOMS, pageRenderScale } from '@/lib/pdf';
 import { useDialog } from '@/lib/useDialog';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import '../features/chat/mobileMedia.css';
+import { ArtIcon } from '@/components/ArtIcon';
 
 export interface PdfViewerProps {
   /** The file's name, shown at the top. */
@@ -195,7 +196,7 @@ export function PdfViewer({ title, load, onSave, onClose }: PdfViewerProps) {
             <button type="button" disabled={zoomIdx <= 0} onClick={() => setZoomIdx(zoomIdx - 1)} aria-label={t('pdf.zoomOut')}><ZoomOut size={18} aria-hidden /></button>
             <button type="button" disabled={zoomIdx >= PDF_ZOOMS.length - 1} onClick={() => setZoomIdx(zoomIdx + 1)} aria-label={t('pdf.zoomIn')}><ZoomIn size={18} aria-hidden /></button>
           </div>
-          {onSave ? <Button size="lg" fullWidth onClick={onSave} leftIcon={<Download size={18} aria-hidden />}>{t('pdf.save')}</Button> : null}
+          {onSave ? <Button size="lg" fullWidth className="mobile-pdf__save" onClick={onSave} leftIcon={<ArtIcon name="save-down" size={30} />}>{t('pdf.save')}</Button> : null}
         </footer>
       ) : null}
       {!mobile && state.status === 'ready' ? (

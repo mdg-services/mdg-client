@@ -27,3 +27,22 @@
 .mobile-switch__change { padding: .45rem .55rem; border-radius: .9rem; background: #f6f7fc; }
 .mobile-planner__convert-fields ~ button[type='submit']:not([disabled]), form:has(.mobile-planner__convert-fields) button[type='submit']:not([disabled]) { background: linear-gradient(180deg, #2d4f96, #1c3670) !important; color: #fff !important; }
 .mobile-switch__hero { display: block; inline-size: 100%; block-size: 9rem; object-fit: contain; margin-block: -.25rem .25rem; }
+/* Kavach Shuruaat home and plan, to the owner's design (15 Dec 2026). */
+.mobile-planner__question { gap: 12px; min-height: 64px; padding: 8px 12px 8px 8px; border-radius: 16px; font-size: .98rem; font-weight: 750; color: #152145; box-shadow: 0 1px 4px #24306a0d; }
+.mobile-planner__question > .mobile-planner__q-art { flex: none; width: 48px; height: 48px; object-fit: contain; }
+.mobile-planner__jump { gap: 12px; min-height: 64px; border-radius: 16px; font-size: 1rem; font-weight: 800; color: #152145; }
+.mobile-planner__ask { background: #22427f !important; border-color: #22427f !important; min-height: 54px; border-radius: 16px; font-size: 1.08rem; }
+.mobile-planner__status { gap: 12px; }
+.mobile-planner__status .mobile-planner__shield { flex: none; filter: drop-shadow(0 3px 6px #2a5fb222); }
+.mobile-planner__plan .feature-facts .feature-fact img { width: 40px; height: 40px; object-fit: contain; }
+.feature-page .mobile-planner__status strong { font-size: 1.7rem; font-weight: 880; color: #1b7a3a; letter-spacing: -.02em; }
+.feature-page .mobile-planner__status small { font-size: .95rem; }
+.mobile-planner__note { display: flex; align-items: center; gap: 10px; }
+.mobile-planner__note > img { flex: none; }
+.mobile-planner__price { display: flex; align-items: center; gap: 9px; margin-top: 8px; padding: 8px 12px; border-radius: 12px; background: #eef1fb; color: #1d2850; font-size: .95rem; font-weight: 650; }
+.mobile-planner__open { display: grid; gap: 12px; padding: 14px; border-radius: 18px; border: 1px solid #e2e7f3; background: #fff; box-shadow: 0 2px 8px #24306a0d; }
+.mobile-planner__open > div { display: flex; align-items: center; gap: 12px; }
+.mobile-planner__open > div > img { flex: none; }
+.mobile-planner__open h2 { font-size: 1.12rem; font-weight: 850; color: #152145; }
+.mobile-planner__open p { margin-top: 4px; font-size: .92rem; line-height: 1.4; color: #4a5576; }
+.mobile-planner__open > button { min-height: 50px; border-radius: 14px; border: 2px solid #22427f; color: #22427f; background: #fff; font-size: 1.02rem; font-weight: 800; }

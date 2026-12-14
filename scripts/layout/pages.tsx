@@ -17,6 +17,15 @@ import { useAuthStore } from '@/store/auth';
 import { NewPumpRegisterPage } from '@/pages/NewPumpRegisterPage';
 import { SwitchToDealerKavachPage } from '@/features/planner/SwitchToDealerKavachPage';
 import { DeclarationsBox } from '@/features/chat/Declarations/DeclarationsBox';
+import { PlannerHome } from '@/features/planner/PlannerHome';
+import { PlannerPlanPage } from '@/features/planner/PlannerPlanPage';
+import { ChatMediaPage } from '@/pages/ChatMediaPage';
+import { OutletSheet } from '@/features/outlets/OutletSheet';
+import { LanguageSheet } from '@/components/LanguageSheet';
+import { EditWorkerDialog } from '@/features/staff/EditWorkerDialog';
+import { ChatPage } from '@/pages/ChatPage';
+import { PdfViewer } from '@/components/PdfViewer';
+import { MediaViewer } from '@/features/chat/MediaViewer';
 import { StaffPage } from '@/pages/StaffPage';
 import { MockDrillBox } from '@/features/chat/MockDrill/MockDrillBox';
 import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
@@ -75,6 +84,15 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   newpump: { at: '/new-pump', path: '/new-pump', element: <NewPumpRegisterPage />, signedIn: false },
   switch: { at: '/switch', path: '/switch', element: <SwitchToDealerKavachPage />, signedIn: true, planner: true },
   washroom: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Washroom cleanliness" art="washroom-hero"><DeclarationsBox /></MobileRequest></SheetStack>, signedIn: true },
+  plannerhome: { at: '/', path: '/', element: <PlannerHome />, signedIn: true, planner: true },
+  plannerplan: { at: '/settings/new-pump-guide', path: '/settings/new-pump-guide', element: <PlannerPlanPage />, signedIn: true, planner: true },
+  media: { at: '/chat/conv1/media', path: '/chat/:id/media', element: <ChatMediaPage />, signedIn: true },
+  outletsheet: { at: '/', path: '/', element: <OutletSheet onClose={() => {}} />, signedIn: true },
+  langsheet: { at: '/', path: '/', element: <LanguageSheet onClose={() => {}} />, signedIn: true },
+  editwarrior: { at: '/staff', path: '/staff', element: <EditWorkerDialog dealerId="d1" employee={{ id: 'e1', dealerId: 'd1', name: 'Sam Example', designation: 'Attendant', phone: '9000000003', status: 'ACTIVE', createdByUserId: 'u1', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', pointsInWindow: 13, totalPoints: 120, leaveDaysInWindow: 0, onLeaveToday: false }} onClose={() => {}} />, signedIn: true },
+  thread: { at: '/chat/conv1', path: '/chat/:id', element: <ChatPage />, signedIn: true },
+  pdfview: { at: '/', path: '/', element: <PdfViewer title="example-test-record.pdf" load={() => fetch('data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA0MjAgNTk1XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA3IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMzggPj4Kc3RyZWFtCkJUIC9GMSAyMCBUZiA0MCA1MjAgVGQgKEZJQ1RJT05BTCBERUFMRVIgS0FWQUNIIFJFQ09SRCkgVGogRVQgQlQgL0YxIDExIFRmIDQwIDQ5NSBUZCAoU2FtcGxlIGF0dGFjaG1lbnQgZm9yIHByb2R1Y3QgZGlzY292ZXJ5IG9ubHkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA0MjAgNTk1XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA3IDAgUiA+PiA+PiAvQ29udGVudHMgNiAwIFIgPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA5NyA+PgpzdHJlYW0KQlQgL0YxIDIwIFRmIDQwIDUyMCBUZCAoUEFHRSBUV08pIFRqIEVUIEJUIC9GMSAxMSBUZiA0MCA0OTUgVGQgKFNlY29uZCBwYWdlIG9mIHRoZSBzYW1wbGUuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjcgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwNDM2IDAwMDAwIG4gCjAwMDAwMDA1NjIgMDAwMDAgbiAKMDAwMDAwMDcwOSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjc4NAolJUVPRg==').then((r) => r.arrayBuffer())} onSave={() => {}} onClose={() => {}} />, signedIn: true },
+  photoview: { at: '/', path: '/', element: <MediaViewer items={[{ key: 'p1', attachment: { storageKey: 'p1', filename: 'first.png', contentType: 'image/svg+xml', size: 2048, kind: 'image', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNTYwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjU2MCIgZmlsbD0iIzIyMzQ2YSIvPjxyZWN0IHg9IjYwIiB5PSI2MCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI0NDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHJlY3QgeD0iMTEwIiB5PSIxNDAiIHdpZHRoPSI1MjAiIGhlaWdodD0iMTgiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIxMTAiIHk9IjIwMCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIxOCIgZmlsbD0iI2NmZDhmZiIvPjxyZWN0IHg9IjExMCIgeT0iMjYwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjE4IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMTEwIiB5PSIzMjAiIHdpZHRoPSIzODAiIGhlaWdodD0iMTgiIGZpbGw9IiNjZmQ4ZmYiLz48L3N2Zz4=' }, source: { messageId: 'p1', conversationId: 'conv1' } as never, senderLabel: 'MDG', createdAt: '2026-12-12T05:00:00.000Z' },{ key: 'p2', attachment: { storageKey: 'p2', filename: 'second.png', contentType: 'image/svg+xml', size: 2048, kind: 'image', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNTYwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjU2MCIgZmlsbD0iIzFmNWM1NSIvPjxyZWN0IHg9IjYwIiB5PSI2MCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI0NDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHJlY3QgeD0iMTEwIiB5PSIyMDAiIHdpZHRoPSI1NjAiIGhlaWdodD0iMTgiIGZpbGw9IiNhZWYwZDQiLz48cmVjdCB4PSIxMTAiIHk9IjI3MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSIxOCIgZmlsbD0iI2U5Y2Y4ZSIvPjwvc3ZnPg==' }, source: { messageId: 'p2', conversationId: 'conv1' } as never, senderLabel: 'MDG', createdAt: '2026-12-12T05:00:00.000Z' }]} initialKey="p2" onClose={() => {}} onDownload={() => {}} />, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };
 

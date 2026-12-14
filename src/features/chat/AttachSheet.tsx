@@ -1,6 +1,8 @@
 import { Camera, FileText, Image as ImageIcon, X } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import { useT, type MessageKey } from '@/lib/i18n';
 import { detectPlatform } from '@/lib/nativeBridge';
 import { useDialog } from '@/lib/useDialog';
@@ -30,6 +32,9 @@ const CHOICES: {
   { choice: 'gallery', labelKey: 'composer.attachGallery', tone: 'bg-wa-accent', Icon: ImageIcon },
 ];
 
+/** Owner's design (15 Dec 2026): a soft 3D picture on each choice. */
+const MOBILE_ART: Record<AttachChoice, IconArt> = { camera: 'attach-camera', gallery: 'attach-gallery', document: 'attach-doc' };
+
 export function AttachSheet({
   onClose,
   onChoose,
@@ -50,9 +55,9 @@ export function AttachSheet({
         <span className="mobile-attach__handle" aria-hidden />
         <header><h2>{t('composer.attach')}</h2><button type="button" aria-label={t('common.dismiss')} onClick={onClose}><X size={20} aria-hidden /></button></header>
         <div className="mobile-attach__choices">
-          {[CHOICES[1], CHOICES[2], CHOICES[0]].map(({ choice, labelKey, Icon }) => (
+          {[CHOICES[1], CHOICES[2], CHOICES[0]].map(({ choice, labelKey }) => (
             <button key={choice} type="button" data-choice={choice} onClick={() => onChoose(choice)}>
-              <Icon size={28} strokeWidth={1.75} aria-hidden />
+              <ArtIcon name={MOBILE_ART[choice]} size={64} />
               {t(choice === 'gallery' && ios ? 'composer.attachPhotos' : labelKey)}
             </button>
           ))}

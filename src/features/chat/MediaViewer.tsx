@@ -18,6 +18,7 @@ import {
 import { useDialog } from '@/lib/useDialog';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import './mobileMedia.css';
+import { ArtIcon } from '@/components/ArtIcon';
 import { useFreshImageSrc } from '@/lib/useFreshImageSrc';
 import type { Attachment } from '@dk/shared/types';
 
@@ -539,7 +540,7 @@ export function MediaViewer({
                 </button>
               ))}
             </div> : null}
-            {onDownload ? <button type="button" className="mobile-media-viewer__save" onClick={() => onDownload(current.attachment, current.source)}><Download size={18} aria-hidden />{t('chat.download')}</button> : null}
+            {onDownload ? <button type="button" className="mobile-media-viewer__save" onClick={() => onDownload(current.attachment, current.source)}><ArtIcon name="save-down" size={30} />{t('chat.download')}</button> : null}
           </footer>
         ) : null}
 

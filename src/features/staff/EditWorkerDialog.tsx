@@ -5,7 +5,10 @@ import { useForm } from 'react-hook-form';
 
 
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button, Input, useToast } from '@/components/ui';
+import type { IconArt } from '@/lib/art';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import {
   useRemoveEmployeeLeave,
   useSetEmployeeLeave,
@@ -15,6 +18,7 @@ import { useT } from '@/lib/i18n';
 import { istDate } from '@/lib/staff';
 import { useBackToClose } from '@/lib/useBackToClose';
 import { useScrollLock } from '@/lib/useScrollLock';
+import './mobileStaff.css';
 import { createEmployeeSchema } from '@dk/shared/schemas';
 import type { EmployeeWithPoints } from '@dk/shared/types';
 
@@ -43,6 +47,11 @@ export function EditWorkerDialog({
   const setLeave = useSetEmployeeLeave(dealerId);
   const removeLeave = useRemoveEmployeeLeave(dealerId);
   const [confirmRemove, setConfirmRemove] = React.useState(false);
+  // Owner's design (15 Dec 2026): on the phone a bottom sheet with a 3D face,
+  // 3D pictures on the leave buttons and fields, navy Save, soft red Remove.
+  const mobile = useMobileExperience();
+  const field = (art: IconArt, input: React.ReactNode) =>
+    mobile ? <div className="mobile-edit-worker__field"><ArtIcon name={art} size={30} />{input}</div> : input;
   // Lock the StaffPage behind the dialog so its backdrop doesn't scroll the page.
   useScrollLock();
   // The phone's Back button closes the sheet, not the screen behind it.
@@ -126,7 +135,7 @@ export function EditWorkerDialog({
   const leaveBusy = setLeave.isPending || removeLeave.isPending;
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className={mobile ? 'mobile-edit-worker fixed inset-0 z-50 flex items-end justify-center' : 'fixed inset-0 z-50 flex items-center justify-center p-4'}>
       <button
         type="button"
         aria-label={t('common.cancel')}
@@ -134,11 +143,13 @@ export function EditWorkerDialog({
         className="absolute inset-0 bg-black/40"
       />
 
-      <div className="animate-in relative w-full max-w-sm rounded-2xl border border-border bg-surface p-4 shadow-lg">
-        <div className="mb-3 flex items-center justify-between">
-          <h2 className="text-meta font-semibold text-text">
+      <div className={mobile ? 'mobile-edit-worker__sheet animate-in relative w-full safe-bottom' : 'animate-in relative w-full max-w-sm rounded-2xl border border-border bg-surface p-4 shadow-lg'}>
+        {mobile ? <span className="mobile-edit-worker__handle" aria-hidden /> : null}
+        <div className={mobile ? 'mobile-edit-worker__head' : 'mb-3 flex items-center justify-between'}>
+          <h2 className={mobile ? undefined : 'text-meta font-semibold text-text'}>
             {t('staff.editWorker')}
           </h2>
+          {mobile ? <ArtIcon name="warrior-face" size={84} className="mobile-edit-worker__face" /> : null}
           <button
             type="button"
             aria-label={t('common.cancel')}
@@ -151,7 +162,7 @@ export function EditWorkerDialog({
 
         {/* Leave (छुट्टी) first — a resistant owner glancing at a "0" row needs to
             find this immediately, not scroll past the Save button. */}
-        <div className="mb-3 rounded-xl border border-border bg-surface-2/40 p-3">
+        <div className={mobile ? 'mobile-edit-worker__leave' : 'mb-3 rounded-xl border border-border bg-surface-2/40 p-3'}>
           {employee.onLeaveToday ? (
             <div className="flex items-center justify-between gap-2">
               <div className="flex min-w-0 items-center gap-2">
@@ -182,15 +193,18 @@ export function EditWorkerDialog({
                   size="sm"
                   fullWidth
                   loading={leaveBusy}
+                  leftIcon={mobile ? <ArtIcon name="leave-cal" size={28} /> : undefined}
                   onClick={() => markLeave()}
                 >
                   {t('staff.markLeave')}
                 </Button>
                 <Button
                   type="button"
-                  variant="ghost"
+                  variant={mobile ? 'secondary' : 'ghost'}
                   size="sm"
+                  fullWidth={mobile}
                   loading={leaveBusy}
+                  leftIcon={mobile ? <ArtIcon name="leave-cal" size={28} /> : undefined}
                   onClick={() => markLeave(yesterdayIST)}
                 >
                   {t('staff.markLeaveYesterday')}
@@ -204,7 +218,7 @@ export function EditWorkerDialog({
           <label className="px-1 text-subheading text-text-muted">
             {t('staff.workerName')}
           </label>
-          <Input
+          {field('field-person', <Input
             autoFocus
             autoCapitalize="words"
             autoComplete="off"
@@ -212,7 +226,7 @@ export function EditWorkerDialog({
             invalid={!!errors.name}
             placeholder={t('staff.form.namePlaceholder')}
             {...register('name')}
-          />
+          />)}
           {errors.name ? (
             <p className="px-1 text-meta text-danger">
               {t('staff.form.nameRequired')}
@@ -222,35 +236,36 @@ export function EditWorkerDialog({
           <label className="mt-1 px-1 text-subheading text-text-muted">
             {t('staff.workerDesignation')}
           </label>
-          <Input
+          {field('role-vest', <Input
             placeholder={t('staff.form.designationPlaceholder')}
             autoCapitalize="words"
             spellCheck={false}
             {...register('designation')}
-          />
+          />)}
 
           <label className="mt-1 px-1 text-subheading text-text-muted">
             {t('staff.workerPhone')}
           </label>
-          <Input
+          {field('field-phone', <Input
             type="tel"
             inputMode="tel"
             placeholder={t('staff.form.phonePlaceholder')}
             {...register('phone')}
-          />
+          />)}
 
           <Button
             type="submit"
-            size="md"
+            size={mobile ? 'lg' : 'md'}
             fullWidth
-            className="mt-2"
+            className={mobile ? 'mobile-edit-worker__save mt-3' : 'mt-2'}
+            leftIcon={mobile ? <ArtIcon name="save-tick" size={28} /> : undefined}
             loading={update.isPending && !confirmRemove}
           >
             {t('staff.saveChanges')}
           </Button>
         </form>
 
-        <div className="mt-3 border-t border-border pt-3">
+        <div className={mobile ? 'mt-2' : 'mt-3 border-t border-border pt-3'}>
           {confirmRemove ? (
             <div className="flex flex-col gap-2">
               <p className="text-meta text-text-muted">
@@ -283,7 +298,8 @@ export function EditWorkerDialog({
               variant="ghost"
               size="md"
               fullWidth
-              className="text-danger"
+              className={mobile ? 'mobile-edit-worker__remove' : 'text-danger'}
+              leftIcon={mobile ? <ArtIcon name="remove-bin" size={24} /> : undefined}
               onClick={() => setConfirmRemove(true)}
             >
               {t('staff.removeWorker')}

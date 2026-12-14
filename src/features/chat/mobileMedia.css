@@ -57,3 +57,22 @@
 .mobile-send-preview__actions textarea { border: 1px solid #dce5f1; background: #fff; color: #192d50; }
 .mobile-send-preview__actions textarea::placeholder { color: #536786; }
 .mobile-send-preview__actions textarea:focus-visible { outline: 2px solid #527bcc; }
+/* PDF and photo viewers, to the owner's design (15 Dec 2026): soft light page,
+   white raised buttons big enough to press, a navy Save / Download. */
+.mobile-pdf, .mobile-media-viewer { background: #eef1fa; }
+.mobile-pdf__header, .mobile-media-viewer[data-showing=true] .mobile-media-viewer__top, .mobile-media-viewer[data-showing=true] .mobile-media-viewer__backdrop { background: #eef1fa; }
+.mobile-pdf__header > button, .mobile-media-viewer[data-showing=true] .mobile-media-viewer__top button { width: 48px; height: 48px; border-radius: 14px; background: #fff; box-shadow: 0 2px 6px #24306a1a; }
+.mobile-pdf__header p:first-child, .mobile-media-viewer[data-showing=true] .mobile-media-viewer__top p:first-child { font-size: 1.1rem; font-weight: 850; color: #142347; }
+.mobile-pdf__header p + p, .mobile-media-viewer[data-showing=true] .mobile-media-viewer__top p + p { font-size: .92rem; color: #3c4768; }
+.mobile-pdf__viewport { margin: 8px 12px 0; border-radius: 16px; background: #e3e8f5; }
+.mobile-pdf__pager { gap: 8px; }
+.mobile-pdf__pager button { width: 52px; height: 52px; border-radius: 15px; background: #fff; color: #1f3f78; box-shadow: 0 2px 6px #24306a1a; }
+.mobile-pdf__pager button svg { width: 22px; height: 22px; }
+.mobile-pdf__pager span { min-height: 52px; display: grid; place-items: center; border-radius: 15px; background: #fff; box-shadow: 0 2px 6px #24306a1a; font-size: 1.1rem; font-weight: 850; color: #142347; }
+.mobile-pdf__save, .mobile-media-viewer__save { min-height: 56px !important; border: 0 !important; border-radius: 16px !important; background: #22427f !important; color: #fff !important; font-size: 1.12rem !important; font-weight: 850 !important; gap: .6rem !important; box-shadow: 0 4px 12px #22427f33; }
+.mobile-media-viewer__position { width: max-content; margin-inline: auto; padding: .3rem .9rem; border-radius: 999px; background: #fff; box-shadow: 0 2px 6px #24306a14; font-size: 1.05rem; font-weight: 850; color: #142347; }
+.mobile-media-viewer__arrows button { width: 52px; height: 52px; border: 0; background: #ffffffe6; }
+.mobile-media-viewer__footer { background: transparent; gap: 10px; }
+.mobile-media-viewer__strip { gap: 10px; min-height: 64px; }
+.mobile-media-viewer__strip button { width: 76px; height: 60px; border-radius: 12px; border-width: 3px; }
+.mobile-media-viewer__strip button[aria-current=true] { border-color: #22427f; }
