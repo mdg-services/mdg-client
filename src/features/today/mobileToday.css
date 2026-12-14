@@ -142,6 +142,17 @@
 .mobile-today__tile-art { position: absolute; z-index: 0; inset-block-end: .1rem; inset-inline-end: .05rem; width: 3.4rem; height: 3.4rem; object-fit: contain; filter: drop-shadow(0 5px 6px rgb(40 30 80 / .18)); pointer-events: none; }
 .mobile-today__tile[data-tile='tanker'] .mobile-today__tile-art { width: 3.9rem; height: 3.9rem; inset-inline-end: -.35rem; inset-block-end: -.2rem; }
 .mobile-today__tile[data-art] :is(.mobile-today__tile-facts, .mobile-today__tile-foot) { max-width: calc(100% - 3.4rem); }
+/* Kavach: the clipboard sits in the top corner beside the name; the Late chip rides beside the percentage. */
+.mobile-today__tile[data-tile='kavach'] .mobile-today__kavach-art { inset-block: .35rem auto; inset-inline-end: .3rem; width: 2.6rem; height: 2.6rem; }
+.mobile-today__tile[data-tile='kavach'] .mobile-today__tile-title { padding-inline-end: 2.6rem; }
+.mobile-today__tile[data-tile='kavach']:not([data-size='third']) .mobile-today__kavach-art { width: 3.4rem; height: 3.4rem; }
+.mobile-today__tile[data-tile='kavach']:not([data-size='third']) .mobile-today__tile-title { padding-inline-end: 3.4rem; }
+.mobile-today__kavach-main { flex-wrap: wrap; row-gap: .25rem; column-gap: .3rem; }
+.mobile-today__tile[data-size='third'] .mobile-today__kavach-main { --fig-max: 1.3rem; }
+.mobile-today__tile[data-size='third'] .mobile-today__kavach-main :is([role='status'], [data-status]) { padding: .08rem .3rem .08rem .22rem; gap: .14rem; font-size: .625rem; }
+.mobile-today__tile[data-size='third'] .mobile-today__kavach-main :is([role='status'], [data-status]) svg { width: .65rem; height: .65rem; }
+.mobile-today__kavach-main :is([role='status'], [data-status]) { padding: .1rem .38rem .1rem .28rem; gap: .18rem; font-size: .6875rem; }
+.mobile-today__kavach-main :is([role='status'], [data-status]) svg { width: .75rem; height: .75rem; }
 .mobile-today__tile[data-art] > :is(button, a) { min-height: 8.6rem; }
 
 /* A third of a row: closer padding, the picture above the name. */

@@ -472,7 +472,11 @@ function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileC
   );
 }
 
-/** Kavach: the percentage, a bar that fills to it, how many are left today and a Late chip when something is. */
+/**
+ * Kavach (owner's design, 14 Dec 2026): the shield and name, the clipboard picture in the top
+ * corner, the percentage with the Late chip beside it, a bar that fills to it, and how many are left
+ * today. Sized down to sit three to a row.
+ */
 function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) {
   const t = useT();
   const lang = useLang();
@@ -483,11 +487,14 @@ function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) 
   return (
     <li className="mobile-today__tile" data-tone="orchid" data-wide="false" data-size={cell.size} data-span={cell.span} data-odd={cell.odd || undefined} data-tile="kavach">
       <Link to="/kavach">
+        <SceneArt subject="pastel-kavach" className="mobile-today__tile-art mobile-today__kavach-art" sizes="56px" />
         <span className="mobile-today__tile-title"><KavachMark size={22} /><span data-tile-name>{t('tabs.kavach')}</span></span>
-        <span className="mobile-today__tile-main"><TileValue value={pct === null ? '–' : `${pct}%`} /></span>
+        <span className="mobile-today__tile-main mobile-today__kavach-main">
+          <TileValue value={pct === null ? '–' : `${pct}%`} />
+          {late ? <StatusBadge status="problem" lang={lang} word={t('kavach.tag.late')} /> : null}
+        </span>
         {pct !== null ? <span className="mobile-today__progress" aria-hidden><span style={{ width: `${fill}%` }} /></span> : null}
         <span className="mobile-today__tile-facts"><span>{today.length > 0 ? t('kavach.today.sub', { n: today.length }) : t('kavach.today.subClear')}</span></span>
-        {late ? <span className="mobile-today__tile-foot"><StatusBadge status="problem" lang={lang} word={t('kavach.tag.late')} /></span> : null}
       </Link>
     </li>
   );
