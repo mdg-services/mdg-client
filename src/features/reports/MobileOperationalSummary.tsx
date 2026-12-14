@@ -1,25 +1,34 @@
 import { ArrowDownRight, ArrowUpRight, CalendarDays, ChevronRight, Droplet, FileText, Info, Fuel, Landmark } from 'lucide-react';
 import type { CSSProperties, ReactNode } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import { BrandMark } from '@/components/BrandMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
+import type { IconArt } from '@/lib/art';
 import { useLang, useT } from '@/lib/i18n';
-import type { CreditDodData, DsrSalesData, DsrVariationData, ReportData, ReportDetail, StockCheckData } from '@dk/shared/types';
+import type { CreditDodData, DsrVariationData, ReportData, ReportDetail, StockCheckData } from '@dk/shared/types';
 
 import { MobileSpecialistSummary } from './MobileSpecialistSummary';
 import { WaterReader } from './WaterReader';
 import { kindStyle } from './kindStyle';
 import { isLocked, liveCredit } from './kinds/credit_dod';
-import { compareWords, isSold } from './kinds/dsr_sales';
+import { DsrTables } from './kinds/dsr_sales';
 import { fuelName, litres, signed } from './kinds/dsr_sales/fmt';
-import { positionWords } from './kinds/dsr_variation';
+import { deviationWords, rangeWords, VariationDetails } from './kinds/dsr_variation';
+
 import { hasNoReading } from './kinds/stock_check';
 import { clockWords, dayWords } from './reportView';
 import { StatusBadge } from './StatusBadge';
 import { type ReportStatusKey } from './types';
 import './mobileOperational.css';
 
+/** The 3D nozzle for a fuel: green diesel, yellow petrol, pink XP95. */
+function nozzleOf(key: string): IconArt | undefined {
+  return key === 'HSD' || key === 'XG' ? 'nozzle-diesel' : key === 'MS' ? 'nozzle-petrol' : key === 'XP' ? 'nozzle-xp95' : undefined;
+}
+
 const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
-  dsr_sales: 'forecourt',
+  dsr_sales: 'ledger',
   dsr_variation: 'storage-tanks',
   stock_check: 'pastel-stock',
   credit_dod: 'pastel-credit',
@@ -40,6 +49,8 @@ const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
 };
 
 const explanations = {
+  dsr_variation: 'report.enhance.variationIntro',
+  dsr_sales: 'report.enhance.salesIntro',
   stock_check: 'report.enhance.stockIntro',
   credit_dod: 'report.enhance.creditIntro',
   load_plan: 'report.enhance.planIntro',
@@ -82,7 +93,11 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
     <div className="operating-reader" data-kind={data.kind}>
       <div className="operating-reader__hero" data-testid="report-title-band" style={{ '--report-visual': kindStyle(data.kind).soft } as CSSProperties}>
         {subject ? <SceneArt subject={subject} priority /> : null}
-        <div className="operating-reader__hero-copy"><h1 id={titleId}>{name}</h1>{intro ? <p>{t(intro)}</p> : null}</div>
+        <div className="operating-reader__hero-copy">
+          <p className="operating-reader__brand"><BrandMark size={22} />{t('app.brand')}</p>
+          <h1 id={titleId}>{name}</h1>
+          {intro ? <p>{t(intro)}</p> : null}
+        </div>
       </div>
       <div className="operating-reader__content">
         {when.length > 0 || overviewStatus !== 'info' || statusWord ? (
@@ -91,83 +106,19 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
             {overviewStatus !== 'info' || statusWord ? <StatusBadge status={overviewStatus} lang={lang} word={statusWord} /> : null}
           </div>
         ) : null}
-        {data.kind === 'dsr_sales' ? <SalesOverview data={data} /> : null}
         {data.kind === 'dsr_variation' ? <VariationOverview data={data} /> : null}
         {data.kind === 'stock_check' ? <StockOverview data={data} /> : null}
         {data.kind === 'credit_dod' ? <CreditOverview snapshot={data} /> : null}
         <MobileSpecialistSummary data={data} report={report} status={status} />
-        {data.kind === 'announcement' ? details : <details className="operating-reader__details">
-          <summary><FileText size={20} aria-hidden /> <span>{detailText}</span> <ChevronRight size={19} aria-hidden /></summary>
-          {details}
-        </details>}
+        {data.kind === 'announcement' ? details
+          // The DSR page is its table, straight away (owner, 14 Dec 2026).
+          : data.kind === 'dsr_sales' ? <div className="operating-reader__dsr"><DsrTables data={data} lang={lang} /></div>
+          : <details className="operating-reader__details">
+            <summary><FileText size={20} aria-hidden /> <span>{detailText}</span> <ChevronRight size={19} aria-hidden /></summary>
+            {data.kind === 'dsr_variation' ? <VariationDetails data={data} lang={lang} /> : details}
+          </details>}
       </div>
     </div>
-  );
-}
-
-function SalesOverview({ data }: { data: DsrSalesData }) {
-  const t = useT();
-  const lang = useLang();
-  const products = Array.isArray(data.products) ? data.products.filter((product) => product.sales) : [];
-  const series = products.map((product, index) => ({
-    label: fuelName(product.key, lang),
-    index,
-    values: (product.sales.trend ?? [])
-      .filter((point) => Number.isFinite(point.soldL) && Number.isFinite(Date.parse(point.day)))
-      .filter((point) => point.day !== product.sales.closedDay || (isSold(product.sales) && point.soldL === product.sales.soldL))
-      .slice(-7),
-  })).filter((line) => line.values.length > 1);
-  const days = [...new Set(series.flatMap((line) => line.values.map(({ day }) => day)))].sort().slice(-7);
-  return (
-    <>
-      <div className="operating-reader__metrics">
-        {products.map(({ key, sales }, index) => {
-          const change = compareWords(sales, lang);
-          return (
-            <div key={key} className="operating-reader__metric" data-tone={index % 2 ? 'sky' : 'mint'}>
-              <Fuel size={21} aria-hidden />
-              <p>{fuelName(key, lang)}</p>
-              <strong><bdi>{isSold(sales) ? litres(sales.soldL) : t('report.overview.pendingSales')}</bdi></strong>
-              {change ? <small>{change}</small> : null}
-              {sales.closedDay ? <small>{dayWords(sales.closedDay, lang)}</small> : null}
-            </div>
-          );
-        })}
-      </div>
-      {days.length > 1 ? <SalesTrend series={series} days={days} /> : null}
-    </>
-  );
-}
-
-function SalesTrend({ series, days }: {
-  series: { label: string; index: number; values: { day: string; soldL: number }[] }[];
-  days: string[];
-}) {
-  const t = useT();
-  const lang = useLang();
-  const ceiling = Math.max(1, ...series.flatMap((line) => line.values.map(({ soldL }) => soldL)));
-  const max = Math.ceil(ceiling / 1000) * 1000;
-  const start = Date.parse(days[0]!);
-  const span = Date.parse(days.at(-1)!) - start;
-  return (
-    <figure className="operating-reader__trend">
-      <figcaption>{t('report.overview.salesTrend')}</figcaption>
-      <div className="operating-reader__plot"><div className="operating-reader__trend-scale"><small>{litres(max)}</small><small>0</small></div>
-      <svg viewBox="0 0 300 96" aria-hidden="true" preserveAspectRatio="none">
-        {[4, 33, 62, 90].map((y) => <line key={y} x1="5" x2="295" y1={y} y2={y} stroke="#e0e2ee" strokeWidth="1" />)}
-        {series.map(({ label, index, values }) => {
-          const points = values.filter(({ day }) => day >= days[0]!).map(({ day, soldL }) => [5 + ((Date.parse(day) - start) / span) * 290, 90 - Math.max(0, soldL) / max * 84]);
-          return (
-            <g key={label} data-series={index % 3}>
-              <polyline points={points.map(([x, y]) => `${x},${y}`).join(' ')} fill="none" strokeWidth="2.8" stroke="currentColor" pathLength="1" />
-              {points.map(([x, y]) => <circle key={`${x}-${y}`} cx={x} cy={y} r="3.2" fill="currentColor" />)}
-            </g>
-          );
-        })}
-      </svg></div>
-      <p className="operating-reader__trend-dates"><span>{dayWords(days[0], lang)}</span><span>{dayWords(days.at(-1), lang)}</span></p>
-      <ul aria-label={t('report.overview.salesTrend')}>{series.map(({ label, index }) => <li key={label} data-series={index % 3}>{label}</li>)}</ul>
-    </figure>
   );
 }
 
@@ -181,13 +132,28 @@ function VariationOverview({ data }: { data: DsrVariationData }) {
       {products.map(({ key, variation: v }) => {
         const width = v.highEdgeL - v.lowEdgeL;
         const dot = width > 0 ? Math.max(0, Math.min(100, (v.variationL - v.lowEdgeL) / width * 100)) : null;
+        const zero = width > 0 && v.lowEdgeL < 0 && v.highEdgeL > 0 ? (-v.lowEdgeL / width) * 100 : null;
         return (
-          <section key={key} className="operating-reader__range" data-tone={v.tone === 'ok' ? 'mint' : 'rose'}>
-            <div><Fuel size={22} aria-hidden /><h2>{fuelName(key, lang)}</h2><strong><bdi>{signed(v.variationL)} L</bdi></strong></div>
-            <p>{positionWords(v, lang)}</p>
+          <section key={key} className="operating-reader__range" data-tone={v.tone === 'ok' ? 'mint' : 'rose'} data-fuel={key}>
+            <div className="operating-reader__range-head">
+              <span className="operating-reader__fuel-art" aria-hidden>{nozzleOf(key) ? <ArtIcon name={nozzleOf(key)!} size={46} /> : <Fuel size={24} />}</span>
+              <div className="operating-reader__range-copy">
+                <h2>{fuelName(key, lang)}</h2>
+                <p>{deviationWords(v, lang)}</p>
+                <p>{rangeWords(v, lang)}</p>
+              </div>
+              <strong><bdi>{signed(v.variationL)} L</bdi></strong>
+            </div>
             {dot !== null ? <>
-              <span className="operating-reader__range-track" aria-hidden><span style={{ insetInlineStart: `${dot}%` }} /></span>
-              <span className="operating-reader__range-labels" aria-hidden><bdi>{signed(v.lowEdgeL)} L</bdi><bdi>{signed(v.highEdgeL)} L</bdi></span>
+              <span className="operating-reader__range-track" aria-hidden style={zero !== null ? ({ '--zero': `${zero}%` } as CSSProperties) : undefined}>
+                {zero !== null ? <i /> : null}
+                <span style={{ insetInlineStart: `${dot}%` }} />
+              </span>
+              <span className="operating-reader__range-labels" aria-hidden>
+                <bdi>{signed(v.lowEdgeL)} L</bdi>
+                {zero !== null ? <bdi className="operating-reader__range-zero" style={{ insetInlineStart: `${zero}%` }}>0 L</bdi> : null}
+                <bdi>{signed(v.highEdgeL)} L</bdi>
+              </span>
             </> : null}
           </section>
         );

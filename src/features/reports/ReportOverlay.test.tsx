@@ -135,7 +135,7 @@ describe('the shell of a report: header, body, actions', () => {
     apiGet.mockReturnValue(new Promise(() => undefined));
     setup();
     expect(screen.getByTestId('report-skeleton')).toHaveAttribute('aria-busy', 'true');
-    expect(screen.getByTestId('report-close')).toHaveTextContent('Close');
+    expect(screen.getByTestId('report-close')).toHaveAccessibleName('Close this report');
     // Nothing to share or see in chat yet.
     expect(screen.queryByTestId('report-share')).toBeNull();
     expect(screen.queryByTestId('report-see-in-chat')).toBeNull();
@@ -198,13 +198,13 @@ describe('the shell of a report: header, body, actions', () => {
     const hi = setup();
     await screen.findByTestId('kind-overlay');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('बिक्री रिपोर्ट (DSR)');
-    expect(screen.getByTestId('report-close')).toHaveTextContent('बंद करें');
+    expect(screen.getByTestId('report-close')).toHaveAccessibleName('यह रिपोर्ट बंद करें');
     hi.unmount();
     useLangStore.setState({ lang: 'hl', explicit: true });
     setup();
     await screen.findByTestId('kind-overlay');
     expect(screen.getByRole('heading', { level: 1 })).toHaveTextContent('Bikri report (DSR)');
-    expect(screen.getByTestId('report-close')).toHaveTextContent('Band karein');
+    expect(screen.getByTestId('report-close')).toHaveAccessibleName('Yeh report band karein');
   });
 
   describe('how it stands: a shape and a word, never colour alone', () => {

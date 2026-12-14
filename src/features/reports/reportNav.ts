@@ -28,8 +28,20 @@ import type { TodayReport } from '@dk/shared/types';
 const REPORT_PATH = /^\/report\/([^/?#]+)\/([^/?#]+)\/?$/;
 
 /** `/report/<conversationId>/<messageId>`, both ids encoded. */
-export function reportPath(conversationId: string, messageId: string): string {
-  return `/report/${encodeURIComponent(conversationId)}/${encodeURIComponent(messageId)}`;
+export function reportPath(conversationId: string, messageId: string, sheet?: ReportSheet): string {
+  return `/report/${encodeURIComponent(conversationId)}/${encodeURIComponent(messageId)}${sheet ? `?sheet=${sheet}` : ''}`;
+}
+
+/**
+ * Which page of a message that carries two (owner, 14 Dec 2026). The daily DSR message holds the
+ * sales sheet and the variation sheet and is tagged as the variation; it opens on its DSR page
+ * (the sales table) unless the dealer came from the variation (`?sheet=variation`).
+ */
+export type ReportSheet = 'variation';
+
+/** The sheet an address asks for (`?sheet=variation`), or none. */
+export function sheetOf(search: string): ReportSheet | undefined {
+  return new URLSearchParams(search).get('sheet') === 'variation' ? 'variation' : undefined;
 }
 
 export interface ReportTarget {
@@ -201,6 +213,8 @@ export function reportDeepLink(
 /** What the caller knows about the report it opens. */
 export interface OpenReportArgs extends ReportTarget {
   report?: TodayReport;
+  /** The variation page of a DSR message. A row tagged as the variation asks for it by itself. */
+  sheet?: ReportSheet;
 }
 
 /**
@@ -216,8 +230,9 @@ export function useOpenReport(): (args: OpenReportArgs) => void {
     (args: OpenReportArgs) => {
       const at = hereRef.current;
       const open = parseReportPath(at.pathname);
-      if (open && open.conversationId === args.conversationId && open.messageId === args.messageId) return;
-      navigate(reportPath(args.conversationId, args.messageId), openReportOptions(at, args.report, args.messageId));
+      const sheet = args.sheet ?? (args.report?.kind === 'dsr_variation' ? 'variation' : undefined);
+      if (open && open.conversationId === args.conversationId && open.messageId === args.messageId && sheetOf(at.search) === sheet) return;
+      navigate(reportPath(args.conversationId, args.messageId, sheet), openReportOptions(at, args.report, args.messageId));
     },
     [navigate],
   );

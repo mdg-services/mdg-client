@@ -16,6 +16,8 @@ import {
   useRealLocation,
   type ReportRouteState,
   type ReportTarget,
+  sheetOf,
+  type ReportSheet,
 } from './reportNav';
 import { ReportOverlay } from './ReportOverlay';
 
@@ -48,8 +50,9 @@ export function ReportHost() {
   // Keyed by the message: an overlay replaced by another one starts with a clean state.
   return (
     <RouteOverlay
-      key={target.messageId}
+      key={`${target.messageId}:${sheetOf(real.search) ?? ''}`}
       target={target}
+      sheet={sheetOf(real.search)}
       state={readReportState(real.state)}
       outletHint={outletHintOf(real.search, real.state)}
     />
@@ -58,10 +61,12 @@ export function ReportHost() {
 
 function RouteOverlay({
   target,
+  sheet,
   state,
   outletHint,
 }: {
   target: ReportTarget;
+  sheet: ReportSheet | undefined;
   state: ReportRouteState;
   outletHint: string | undefined;
 }) {
@@ -114,6 +119,7 @@ function RouteOverlay({
     <ReportOverlay
       conversationId={target.conversationId}
       messageId={target.messageId}
+      {...(sheet ? { sheet } : {})}
       placeholder={state.report}
       onClose={close}
       onOpenNewer={(to) => open(to)}

@@ -32,10 +32,11 @@ import type { ReportData, ReportDetail, ReportKind, TodayReport } from '@dk/shar
 import { familyVar } from './familyVar';
 import { kindStyle } from './kindStyle';
 import { MobileOperationalSummary, operationalKind } from './MobileOperationalSummary';
+import { salesSheetOf } from '@/features/today/todayView';
 import { PictureFallback } from './PictureFallback';
 import { viewOfData } from './registry';
 import { ReportActionsProvider, useReportActionContext, type ChatTarget } from './reportActions';
-import { reportPath, type ReportTarget } from './reportNav';
+import { reportPath, type ReportSheet, type ReportTarget } from './reportNav';
 import { headerPumpCode, otherPumpOf, pumpFactsOf, type OtherPump } from './reportPump';
 import {
   asOfInstant,
@@ -96,6 +97,8 @@ export interface ReportOverlayProps {
   onNavigate?: ((to: string) => void) | undefined;
   /** The pump code a link carried (`?outlet=12E`), for a report this login cannot open. */
   outletHint?: string | undefined;
+  /** The variation page of a DSR message that carries both sheets; without it, its DSR page. */
+  sheet?: ReportSheet | undefined;
 }
 
 // ── focus ────────────────────────────────────────────────────────────────────
@@ -434,6 +437,7 @@ export function ReportOverlay({
   onOpenChat,
   onNavigate,
   outletHint,
+  sheet,
 }: ReportOverlayProps) {
   const mobile = useMobileExperience();
   const t = useT();
@@ -458,13 +462,17 @@ export function ReportOverlay({
   const paused = q.fetchStatus === 'paused' && !detail;
   const problem: ReportLoadProblem | null = q.isError ? reportLoadProblem(q.error) : paused ? 'offline' : null;
 
-  // The kind this overlay is about, even before the answer (a placeholder names it).
-  const kind: ReportKind | undefined = detail?.kind ?? placeholder?.kind;
-  const style = kind ? kindStyle(kind) : undefined;
-
   // Not the viewer's to read: the server said so, or the snapshot is the owner's and this is a manager.
   const rawData = detail ? reportDataOf(detail.data, detail.kind) : undefined;
-  const data: ReportData | undefined = rawData ? reportDataForViewer(rawData, viewerRoleOf(role)) : undefined;
+  const viewerData: ReportData | undefined = rawData ? reportDataForViewer(rawData, viewerRoleOf(role)) : undefined;
+  // The daily DSR message carries both sheets and is tagged as the variation. It opens on its DSR
+  // page (the sales sheet alone) unless the dealer came from the variation.
+  const salesPage = sheet !== 'variation' && viewerData?.kind === 'dsr_variation' ? salesSheetOf(viewerData) : undefined;
+  const data: ReportData | undefined = salesPage ?? viewerData;
+
+  // The kind this overlay is about, even before the answer (a placeholder names it).
+  const kind: ReportKind | undefined = salesPage ? 'dsr_sales' : (detail?.kind ?? placeholder?.kind);
+  const style = kind ? kindStyle(kind) : undefined;
   const blockedLocally = !!rawData && !data;
   const blocked = problem === 'not_available' || blockedLocally || detail?.live.ownerOnlyBlocked === true;
 
@@ -507,7 +515,8 @@ export function ReportOverlay({
     } else if (alert) {
       status = alert.severity;
     } else {
-      status = detail.status;
+      // The message's own tag is the variation's verdict: it says nothing about the DSR page.
+      status = salesPage ? 'info' : detail.status;
     }
   }
 
@@ -635,10 +644,15 @@ export function ReportOverlay({
         tabIndex={-1}
         data-testid="report-overlay"
         data-kind={kind}
+        data-float={operational ? 'true' : undefined}
         className="fixed inset-0 z-40 flex flex-col bg-bg outline-none"
       >
         {/* The family is a 3 px rule along the top edge: the report is recognised, the screen stays calm. */}
-        <header className="shrink-0 border-b border-border bg-surface text-text" style={{ boxShadow: `inset 0 3px 0 ${family}` }}>
+        {/* A phone page's picture runs to the top edge, the X floating on it (owner, 14 Dec 2026). */}
+        <header
+          className={operational ? 'dk-report-float-bar text-text' : 'shrink-0 border-b border-border bg-surface text-text'}
+          style={operational ? undefined : { boxShadow: `inset 0 3px 0 ${family}` }}
+        >
           <div className="mx-auto w-full max-w-md md:max-w-2xl lg:max-w-3xl">
             {/* Only the Close row and the badge stay pinned (the title scrolls with the report, so large text never squeezes the body to nothing); the row clears the notch and the status bar. */}
             <div
@@ -650,10 +664,9 @@ export function ReportOverlay({
                 data-testid="report-close"
                 onClick={onClose}
                 aria-label={t('report.closeLabel')}
-                className="flex min-h-14 min-w-14 items-center gap-1.5 ps-3 pe-4 text-body font-medium text-text active:bg-surface-2"
+                className="dk-report-close flex min-h-14 min-w-14 items-center justify-center text-text active:bg-surface-2"
               >
                 <X width={24} strokeWidth={2.25} aria-hidden />
-                {t('report.close')}
               </button>
               {(!operational || kind === 'water_ingress') && detail && !emptyState && (status !== 'info' || statusWord) ? (
                 <span data-testid="report-status">

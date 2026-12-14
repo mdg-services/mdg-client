@@ -9,7 +9,9 @@
  *   fuels, three fuels out of limit, missed water checks, a long tanker number). Nothing may spill
  *   out of a card even here.
  */
-import type { GuideVideoListItem, KavachDealerView, TodayFeed } from '@dk/shared/types';
+import type { GuideVideoListItem, KavachDealerView, ReportDetail, TodayFeed } from '@dk/shared/types';
+
+import { salesData, variationData, variationBlock } from '@/features/reports/kinds/dsr_sales/fixtures';
 
 import feedSeed from './feed.seed.json';
 import kavachSeed from './kavach.seed.json';
@@ -170,6 +172,31 @@ export function guides(): GuideVideoListItem[] {
       posterUrl: null,
     },
   ];
+}
+
+/** The daily DSR message as the server sends it: one report carrying both sheets, tagged as the variation. */
+export function dsrDetail(): ReportDetail {
+  const sales = salesData().products;
+  const data = variationData({
+    sheets: ['variation', 'sales'],
+    products: [
+      { key: 'HSD', tankNos: [4, 6, 8], variation: variationBlock({ tone: 'ok', variationL: -200 }), sales: sales[0]!.sales },
+      { key: 'MS', tankNos: [1], variation: variationBlock(), sales: sales[1]!.sales },
+    ],
+  });
+  return {
+    id: 'dsr1',
+    kind: 'dsr_variation',
+    status: 'ok',
+    day: '2026-11-23',
+    sentAt: '2026-11-24T01:32:00.000Z',
+    headline: 'Your DSR for 23 Nov is ready.',
+    attachments: [],
+    conversationId: 'conv1',
+    messageId: 'dsr1',
+    data,
+    live: {},
+  } as unknown as ReportDetail;
 }
 
 export const CASES = { owner: ownerFeed, stress: stressFeed } as const;

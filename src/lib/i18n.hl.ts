@@ -708,6 +708,8 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'report.enhance.orderIntro': 'Portal par darj order ka status.',
   'report.enhance.densityIntro': 'Tanker invoice par darj density readings.',
   'report.enhance.receiptIntro': 'Portal par darj tanker receipts.',
+  'report.enhance.variationIntro': 'Tanki ka asli stock, kitaabi stock aur maanya seema.',
+  'report.enhance.salesIntro': 'Har din ki dip, meter aur bikri, DSR jaisi.',
   'report.enhance.waterIntro': 'Dekhein ki kaun si checks record hui hain.',
   'report.enhance.supplyIntro': 'Woh checks jo fuel supply par asar kar sakti hain.',
   'report.enhance.drillIntro': 'Drill ka status aur bheje gaye saboot.',

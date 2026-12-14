@@ -489,7 +489,7 @@ function LedgerRow({
 }
 
 /** One fuel's block, as the card drew it: the fuel's band, the three figures, then the sheet. */
-function FuelSales({ product, lang }: { product: SalesProduct; lang: Lang }): ReactElement {
+function FuelSales({ product, lang, glance = true }: { product: SalesProduct; lang: Lang; glance?: boolean }): ReactElement {
   const s = product.sales;
   const sold = isSold(s);
   const day = s.closedDay ? dayWords(s.closedDay, lang) : '';
@@ -510,16 +510,18 @@ function FuelSales({ product, lang }: { product: SalesProduct; lang: Lang }): Re
   return (
     <div className="space-y-3">
       <FuelBand fuelKey={product.key} tankNos={product.tankNos} lang={lang} />
-      <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border [&>*:last-child:nth-child(odd)]:col-span-2">
-        <Glance label={soldLabel} value={sold ? litres(s.soldL) : '—'} note={note} noteIcon={arrow} lang={lang} />
-        <Glance label={t(W.stockMorning, lang)} value={s.stockNowL !== null ? litres(s.stockNowL) : '—'} lang={lang} />
-        <Glance
-          label={recvLabel}
-          value={s.receiptL !== null ? litres(s.receiptL) : '—'}
-          note={s.receiptL !== null ? receiptSourceWords(s.receiptSource, lang) : null}
-          lang={lang}
-        />
-      </div>
+      {glance ? (
+        <div className="grid grid-cols-2 gap-px overflow-hidden rounded-lg border border-border bg-border [&>*:last-child:nth-child(odd)]:col-span-2">
+          <Glance label={soldLabel} value={sold ? litres(s.soldL) : '—'} note={note} noteIcon={arrow} lang={lang} />
+          <Glance label={t(W.stockMorning, lang)} value={s.stockNowL !== null ? litres(s.stockNowL) : '—'} lang={lang} />
+          <Glance
+            label={recvLabel}
+            value={s.receiptL !== null ? litres(s.receiptL) : '—'}
+            note={s.receiptL !== null ? receiptSourceWords(s.receiptSource, lang) : null}
+            lang={lang}
+          />
+        </div>
+      ) : null}
       <Ledger product={product} lang={lang} />
     </div>
   );
@@ -534,11 +536,14 @@ export function SalesSheet({
   lang,
   revised = false,
   showLead = true,
+  glance = true,
 }: {
   products: readonly SalesProduct[];
   lang: Lang;
   revised?: boolean;
   showLead?: boolean;
+  /** The figure cards above each table. The phone's DSR page leaves them out: the table holds them. */
+  glance?: boolean;
 }): ReactElement {
   const uid = useId().replace(/:/g, '');
   const anchor = (i: number): string => `${uid}-fuel-${i}`;
@@ -570,7 +575,7 @@ export function SalesSheet({
       ) : null}
       {products.map((p, i) => (
         <section key={p.key} id={anchor(i)} className="scroll-mt-4">
-          <FuelSales product={p} lang={lang} />
+          <FuelSales product={p} lang={lang} glance={glance} />
         </section>
       ))}
       {hasRemarks || retired.length > 0 ? (
@@ -586,6 +591,14 @@ export function SalesSheet({
       ) : null}
     </div>
   );
+}
+
+/**
+ * The phone's DSR page (owner, 14 Dec 2026): the day in one line, then each fuel's table. The table
+ * is the page; nothing under it says the same figures again.
+ */
+export function DsrTables({ data, lang }: { data: DsrSalesData; lang: Lang }): ReactElement {
+  return <SalesSheet products={productsOf(data)} lang={lang} revised={data.revised} glance={false} />;
 }
 
 /** The sales sheet's products from a snapshot. */

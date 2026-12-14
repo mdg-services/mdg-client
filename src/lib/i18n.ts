@@ -1305,6 +1305,8 @@ export const messages = {
   'report.enhance.orderIntro': { en: 'Order status as reported by the portal.', hi: 'पोर्टल पर दर्ज ऑर्डर की स्थिति।' },
   'report.enhance.densityIntro': { en: 'Density readings from the tanker invoice.', hi: 'टैंकर के बिल में दर्ज डेंसिटी।' },
   'report.enhance.receiptIntro': { en: 'Receipt entries from the portal.', hi: 'पोर्टल पर दर्ज टैंकर रसीदें।' },
+  'report.enhance.variationIntro': { en: 'Your tank stock against the book stock, and the allowed limit.', hi: 'टंकी का असली स्टॉक, किताबी स्टॉक और मान्य सीमा।' },
+  'report.enhance.salesIntro': { en: 'Each day\'s dip, meter and sales, as on the DSR.', hi: 'हर दिन की डिप, मीटर और बिक्री, DSR जैसी।' },
   'report.enhance.waterIntro': { en: 'See which scheduled checks are recorded.', hi: 'देखें कि तय समय की कौन सी जाँच दर्ज हुई।' },
   'report.enhance.supplyIntro': { en: 'Checks that can affect fuel supply.', hi: 'वे जाँच जो ईंधन की सप्लाई पर असर डालती हैं।' },
   'report.enhance.drillIntro': { en: 'Drill status and submitted evidence.', hi: 'ड्रिल की स्थिति और भेजे गए प्रमाण।' },

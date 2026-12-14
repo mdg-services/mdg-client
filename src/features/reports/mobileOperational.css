@@ -168,3 +168,40 @@
 .operating-reader__order-lines header h2 { font-size: .85rem; font-weight: 750; }
 .operating-reader__order-lines header strong { font-size: 1.26rem; font-weight: 830; }
 .operating-reader__order-lines header img { width: 4.6rem; height: 3.1rem; object-fit: contain; }
+
+/* ── Phone report pages (owner, 14 Dec 2026) ─────────────────────────────
+ * The picture band runs to the very top, under the clock; the close button is a round X floating
+ * on it (no word, no bar, no line under it). */
+.dk-report-float-bar { position: absolute; z-index: 5; inset: 0 0 auto; padding-top: var(--sat, 0px); pointer-events: none; }
+.dk-report-float-bar [data-testid='report-header-row'] { padding-top: .35rem; }
+.dk-report-float-bar button, .dk-report-float-bar [data-testid='report-status'] { pointer-events: auto; }
+.dk-report-float-bar .dk-report-close { min-width: 2.75rem; min-height: 2.75rem; margin-inline-start: .55rem; border-radius: 999px; background: rgb(255 255 255 / .72); box-shadow: 0 1px 2px rgb(20 30 60 / .08), 0 4px 14px -6px rgb(20 30 60 / .25); -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px); }
+[data-float='true'] .operating-reader__hero { padding-top: calc(var(--sat, 0px) + 3.6rem); }
+[data-float='true'] .water-reader { padding-top: calc(var(--sat, 0px) + 3.6rem); }
+body:has([data-testid='report-overlay'][data-float='true'])::before { opacity: 0; }
+
+/* The hero: the app's name, the page's name, one line on what it shows, the picture on the right. */
+.operating-reader__brand { display: flex; align-items: center; gap: .4rem; margin: 0 0 .35rem; font-size: .82rem; font-weight: 720; color: #1d2747; }
+.operating-reader[data-kind] .operating-reader__hero { align-items: flex-end; min-height: calc(var(--sat, 0px) + 12rem); padding-bottom: 1.15rem; background: linear-gradient(180deg, #e9f0fc 0%, #f1f4fc 55%, var(--color-bg) 100%); }
+.operating-reader[data-kind] .operating-reader__hero img { width: 46%; height: auto; max-height: 80%; inset-inline-end: -.3rem; bottom: .3rem; }
+.operating-reader__hero-copy { max-width: 55%; }
+.operating-reader__hero-copy h1 { font-size: 1.85rem; overflow-wrap: break-word; }
+
+/* A variation card: the fuel's nozzle in a soft tile, its name and two short lines, the figure in a
+ * pill; under it the allowed range with zero marked. */
+.operating-reader__range { background: #fff; border-color: #e6e9f2; border-radius: 1.1rem; padding: .8rem .85rem .7rem; box-shadow: 0 1px 2px rgb(20 30 60 / .04), 0 10px 22px -14px rgb(20 30 60 / .22); }
+.operating-reader__range-head { display: grid !important; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: .7rem; }
+.operating-reader__fuel-art { display: grid; place-items: center; width: 3.6rem; height: 3.6rem; border-radius: .95rem; background: #e3f5e8; color: #1a7a4b; }
+.operating-reader__range[data-fuel='MS'] .operating-reader__fuel-art { background: #fff1cf; }
+.operating-reader__range[data-fuel='XP'] .operating-reader__fuel-art { background: #fde3ee; }
+.operating-reader__range-copy { min-width: 0; }
+.operating-reader__range-copy h2 { margin: 0 0 .1rem; font-size: 1.02rem; font-weight: 800; color: #14193a; }
+.operating-reader__range-copy p { margin: 0; font-size: .76rem; line-height: 1.35; color: var(--reader-subtle); }
+.operating-reader__range-head strong { padding: .3rem .6rem; border-radius: .8rem; background: #e3f5e8; font-size: 1.3rem; white-space: nowrap; }
+.operating-reader__range[data-tone='rose'] .operating-reader__range-head strong { background: #fde4e4; }
+.operating-reader__range-track { margin: .95rem .5rem .3rem; background: linear-gradient(90deg, #f6c9c9 0%, #b9e5c6 30%, #9fdcb0 calc(var(--zero, 50%)), #b9e5c6 70%, #f6c9c9 100%); }
+.operating-reader__range-track > i { position: absolute; inset-block: -.22rem; inset-inline-start: var(--zero, 50%); width: 2px; border-radius: 2px; background: #5c6a86; transform: translateX(-50%); }
+.operating-reader__range-labels { position: relative; align-items: flex-start; margin-inline: 0; }
+.operating-reader__range-zero { position: absolute; top: 0; transform: translateX(-50%); padding: .05rem .45rem; border-radius: 1rem; background: #eef0f6; color: #47526e; font-size: .7rem; }
+[dir='rtl'] .operating-reader__range-zero { transform: translateX(50%); }
+.operating-reader__dsr { margin-top: .2rem; }

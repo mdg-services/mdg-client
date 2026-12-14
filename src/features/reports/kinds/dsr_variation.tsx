@@ -192,35 +192,31 @@ function summarySentence(data: DsrVariationData, lang: Lang): string {
 }
 
 /** The pointer's position written as words: "310 L short of zero". */
-export function positionWords(v: DsrVariationBlock, lang: Lang): string {
+/** Where the stock stands against zero: "286 L short of zero". */
+export function deviationWords(v: DsrVariationBlock, lang: Lang): string {
   const n = Math.abs(Math.round(v.variationL));
+  if (v.variationL === 0 || n === 0) return lang === 'hi' ? 'ठीक शून्य पर' : lang === 'hl' ? 'Theek zero par' : 'Exactly at zero';
+  if (v.variationL < 0) return lang === 'hi' ? `शून्य से ${indian(n)} L कम` : lang === 'hl' ? `Zero se ${indian(n)} L kam` : `${indian(n)} L short of zero`;
+  return lang === 'hi' ? `शून्य से ${indian(n)} L ज़्यादा` : lang === 'hl' ? `Zero se ${indian(n)} L zyada` : `${indian(n)} L over zero`;
+}
+
+/** The allowed range as two signed ends: "Allowed range: −731 L to +682 L". */
+export function rangeWords(v: DsrVariationBlock, lang: Lang): string {
+  const low = `${signed(v.lowEdgeL)}\u00a0L`;
+  const high = `${signed(v.highEdgeL)}\u00a0L`;
+  return lang === 'hi' ? `मान्य सीमा: ${low} से ${high}` : lang === 'hl' ? `Maanya seema: ${low} se ${high}` : `Allowed range: ${low} to ${high}`;
+}
+
+export function positionWords(v: DsrVariationBlock, lang: Lang): string {
   const low = Math.abs(Math.round(v.lowEdgeL));
   const high = Math.round(v.highEdgeL);
-  const where =
-    v.variationL === 0 || n === 0
-      ? lang === 'hi'
-        ? 'ठीक शून्य पर'
-        : lang === 'hl'
-          ? 'Theek zero par'
-          : 'Exactly at zero'
-      : v.variationL < 0
-        ? lang === 'hi'
-          ? `शून्य से ${indian(n)} L कम`
-          : lang === 'hl'
-            ? `Zero se ${indian(n)} L kam`
-            : `${indian(n)} L short of zero`
-        : lang === 'hi'
-          ? `शून्य से ${indian(n)} L ज़्यादा`
-          : lang === 'hl'
-            ? `Zero se ${indian(n)} L zyada`
-            : `${indian(n)} L over zero`;
   const range =
     lang === 'hi'
       ? `मान्य सीमा: ${indian(low)} L कम से ${indian(high)} L ज़्यादा तक।`
       : lang === 'hl'
         ? `Maanya seema: ${indian(low)} L kam se ${indian(high)} L zyada tak.`
         : `Allowed range: from ${indian(low)} L short to ${indian(high)} L over.`;
-  return `${where}. ${range}`;
+  return `${deviationWords(v, lang)}. ${range}`;
 }
 
 /**
@@ -392,10 +388,13 @@ function FuelVariation({
   product,
   lang,
   revisionLine,
+  compact = false,
 }: {
   product: VarProduct & { variation: DsrVariationBlock };
   lang: Lang;
   revisionLine: string | null;
+  /** Without the bar, the sentence and the big figure: the phone's page shows them above. */
+  compact?: boolean;
 }): ReactElement {
   const v = product.variation;
   const tone = toneOf(v);
@@ -410,24 +409,30 @@ function FuelVariation({
     <article className="space-y-3 rounded-lg border border-border bg-surface p-3" data-fuel={product.key} data-tone={tone}>
       <FuelBand fuelKey={product.key} tankNos={product.tankNos} lang={lang} />
       {revisionLine ? <p className="text-body leading-relaxed text-text-muted">{figure(revisionLine, lang)}</p> : null}
-      <div className="rounded-md bg-kind-dsr-soft p-2">
-        <BalanceBar v={v} label={`${name} (${fuelLetters(product.key)})`} lang={lang} />
-      </div>
-      <p className="text-body leading-relaxed text-text-muted">{figure(positionWords(v, lang), lang)}</p>
-      <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
-        <span className={`text-[40px] font-semibold tabular-nums leading-tight ${numberColor}`} data-testid="big-number">
-          <bdi dir="ltr">{signed(v.variationL)} L</bdi>
-        </span>
-        <StatusBadge status={statusOf(tone)} lang={lang} word={word} />
-      </div>
+      {compact ? null : (
+        <>
+          <div className="rounded-md bg-kind-dsr-soft p-2">
+            <BalanceBar v={v} label={`${name} (${fuelLetters(product.key)})`} lang={lang} />
+          </div>
+          <p className="text-body leading-relaxed text-text-muted">{figure(positionWords(v, lang), lang)}</p>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-2">
+            <span className={`text-[40px] font-semibold tabular-nums leading-tight ${numberColor}`} data-testid="big-number">
+              <bdi dir="ltr">{signed(v.variationL)} L</bdi>
+            </span>
+            <StatusBadge status={statusOf(tone)} lang={lang} word={word} />
+          </div>
+        </>
+      )}
       {consequence ? <p className="text-subheading leading-relaxed text-text">{consequence}</p> : null}
       <table className="w-full border-collapse">
         <tbody>
-          <tr>
-            <th scope="row" className={th}>{t(W.rowVariation, lang)}</th>
-            <td className={td}><bdi dir="ltr">{signedLitres(v.variationL)}</bdi></td>
-          </tr>
-          <tr className={row}>
+          {compact ? null : (
+            <tr>
+              <th scope="row" className={th}>{t(W.rowVariation, lang)}</th>
+              <td className={td}><bdi dir="ltr">{signedLitres(v.variationL)}</bdi></td>
+            </tr>
+          )}
+          <tr className={compact ? undefined : row}>
             <th scope="row" className={th}>
               {t(W.rowPermissible, lang)}
               <PermissibleParts v={v} lang={lang} />
@@ -558,6 +563,32 @@ function Overlay({ data, lang }: OverlayProps<'dsr_variation'>): ReactElement {
           <SalesSheet products={sales} lang={lang} />
         </section>
       ) : null}
+    </div>
+  );
+}
+
+/**
+ * The phone's "full report" box under the variation page (owner, 14 Dec 2026): only what the page
+ * above does not already show. Each fuel's working (variation, allowed limit and its parts, beyond
+ * the limit), what to do, and the totals since the inspection. No summary line, bar or big figure
+ * (the page shows them) and no sales sheet (the DSR has its own page).
+ */
+export function VariationDetails({ data, lang }: { data: DsrVariationData; lang: Lang }): ReactElement {
+  const shown = data.beforeInspection ? [] : withVariation(data);
+  const revisedWithoutLines = data.revised && !(data.revision && data.revision.changed.length > 0);
+  return (
+    <div className="space-y-4 p-4" data-kind="dsr_variation">
+      {revisedWithoutLines ? (
+        <p className="rounded-md border border-border bg-surface-2 p-3 text-body leading-relaxed text-text">{t(W.revised, lang)}</p>
+      ) : null}
+      {data.beforeInspection ? (
+        <Callout status="info" testId="before-inspection">
+          <p>{t(W.beforeInspection, lang)}</p>
+        </Callout>
+      ) : null}
+      {shown.map((p) => (
+        <FuelVariation key={p.key} product={p} lang={lang} revisionLine={revisionLineFor(data, p.key, lang)} compact />
+      ))}
     </div>
   );
 }

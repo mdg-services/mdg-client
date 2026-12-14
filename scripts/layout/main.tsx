@@ -4,6 +4,8 @@
  *
  * ?lang=hl&case=owner   lang: any dealer language; case: a name in fixtures.ts
  * &view=water           the phone water-check report of that data instead of Today
+ * &view=report&sheet=   the daily DSR message (both sheets) on the report screen; sheet=variation
+ *                       opens its variation page, nothing its DSR page
  */
 import '@/index.css';
 import '@/styles/statusBar.css';
@@ -13,9 +15,13 @@ import * as React from 'react';
 import ReactDOM from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 
+import { ToastProvider } from '@/components/ui';
+
 import { guideVideosKey } from '@/features/help/useGuideVideos';
 import { MobileToday } from '@/features/today/MobileToday';
 import { WaterReader } from '@/features/reports/WaterReader';
+import { ReportOverlay } from '@/features/reports/ReportOverlay';
+import { reportKey } from '@/features/reports/useReport';
 import '@/features/reports/waterReader.css';
 import { buildAlertsAndCovered, buildTiles } from '@/features/today/todayModel';
 import { doneReports, earlierReports, workTasks } from '@/features/today/todayView';
@@ -25,7 +31,7 @@ import { loadCatalog } from '@/lib/i18n';
 import { useLangStore, type Lang } from '@/store/lang';
 import type { ReportKind } from '@dk/shared/types';
 
-import { CASES, guides, kavachView, type CaseName } from './fixtures';
+import { CASES, dsrDetail, guides, kavachView, type CaseName } from './fixtures';
 
 async function start() {
   const params = new URLSearchParams(window.location.search);
@@ -49,8 +55,21 @@ async function start() {
   client.setQueryData(guideVideosKey, guides());
   const noop = () => {};
   const water = feed.reports.find((r) => r.kind === 'water_ingress');
+  const dsr = dsrDetail();
+  client.setQueryData(reportKey(dsr.messageId), dsr);
+  const sheet = params.get('sheet');
   const screen =
-    params.get('view') === 'water' && water ? (
+    params.get('view') === 'report' ? (
+      <ReportOverlay
+        conversationId={dsr.conversationId}
+        messageId={dsr.messageId}
+        {...(sheet ? { sheet: sheet as 'sales' | 'variation' } : {})}
+        onClose={noop}
+        onOpenNewer={noop}
+        onSeeInChat={noop}
+        onGoToday={noop}
+      />
+    ) : params.get('view') === 'water' && water ? (
       <WaterReader
         data={(water as unknown as { data: React.ComponentProps<typeof WaterReader>['data'] }).data}
         name={kindName('water_ingress')}
@@ -61,6 +80,7 @@ async function start() {
     ) : null;
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={client}>
+      <ToastProvider>
       <MemoryRouter>
         {screen ?? <MobileToday
           greeting={{ title: 'Namaste, Aryan ji', line: 'Monday, 14 December' }}
@@ -76,6 +96,7 @@ async function start() {
           onOpenMessage={noop}
         />}
       </MemoryRouter>
+      </ToastProvider>
     </QueryClientProvider>,
   );
   document.documentElement.dataset.ready = 'true';
