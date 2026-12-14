@@ -10,8 +10,8 @@
  *   then a no-op.
  * - The body keeps the page's content below the clock (index.css: `padding-top: env(...)`), so a
  *   screen's own words never start under it.
- * - A screen with a soft coloured top lets the PAGE paint that colour instead, so it runs up under
- *   the clock in one piece (the screen's own background would start below it and leave a seam).
+ * - A screen with a soft coloured top keeps its own background; the page paints a copy of it
+ *   behind, shifted down by the strip, which carries the colour up behind the clock seamlessly.
  * - Bars that stay put while the page scrolls stop just below the clock (`top: var(--sat)`).
  * - Once the page is scrolled, a strip in the top colour covers the clock area, so text never runs
  *   under the clock. A screen with a fixed top bar keeps that strip on all the time, in the bar's
@@ -41,35 +41,31 @@ body:has([data-top-bar]) {
   --top-tint: var(--wa-bar);
 }
 
-/* Screens with a coloured top: the page paints it, from the top of the glass. */
+/*
+ * Screens with a coloured top. Each screen keeps painting its own background (the app frame
+ * under it is a plain colour, so it must). The page paints the SAME background behind it, moved
+ * down by the strip's height, so where the screen starts the two meet exactly, and above that
+ * the page's copy carries the colour on up behind the clock.
+ */
 body:has(.mobile-today) {
   --top-tint: #fbf7fb;
   background:
-    radial-gradient(ellipse 18rem 14rem at 100% 0, #e6dcfb 0, transparent 70%),
-    radial-gradient(ellipse 16rem 12rem at 0 6rem, #fdeee6 0, transparent 70%),
-    linear-gradient(180deg, #fcf8fb 0, #f7f4fd 22rem, #f8f6fc);
+    radial-gradient(ellipse 18rem 14rem at 100% var(--sat), #e6dcfb 0, transparent 70%),
+    radial-gradient(ellipse 16rem 12rem at 0 calc(6rem + var(--sat)), #fdeee6 0, transparent 70%),
+    linear-gradient(180deg, #fcf8fb var(--sat), #f7f4fd calc(22rem + var(--sat)), #f8f6fc);
 }
-body:has(.mobile-inbox) { --top-tint: #faf8fe; background: linear-gradient(#faf8fe, #f0f2fc 40rem); }
-body:has(.mobile-history) { --top-tint: #fff8f3; background: linear-gradient(#fff8f3, #fcfbfe 34rem); }
-body:has(.mobile-kavach) { --top-tint: #eaeefa; background: linear-gradient(#eaeefa 0, #f7f7fc 20rem); }
-body:has(.mobile-settings) { --top-tint: #efeffa; background: linear-gradient(#efeffa, #fbfaff 24rem); }
-body:has(.mobile-language) { --top-tint: #eeedf9; background: linear-gradient(#eeedf9, #fbfbfe 15rem); }
+/* Chats: its header sits on the frame's plain colour, above the list's own gradient. */
+body:has(.mobile-inbox) { --top-tint: #f6f7fa; background: #f6f7fa; }
+body:has(.mobile-history) { --top-tint: #fff8f3; background: linear-gradient(#fff8f3 var(--sat), #fcfbfe calc(34rem + var(--sat))); }
+body:has(.mobile-kavach) { --top-tint: #eaeefa; background: linear-gradient(#eaeefa var(--sat), #f7f7fc calc(20rem + var(--sat))); }
+body:has(.mobile-settings) { --top-tint: #efeffa; background: linear-gradient(#efeffa var(--sat), #fbfaff calc(24rem + var(--sat))); }
+body:has(.mobile-language) { --top-tint: #eeedf9; background: linear-gradient(#eeedf9 var(--sat), #fbfbfe calc(15rem + var(--sat))); }
 body:has(.mobile-planner) { --top-tint: #f7f9ff; background: #f7f9ff; }
 body:has(.mobile-enroll) {
   --top-tint: #fcf8f8;
   background:
-    radial-gradient(ellipse at right 10%, #e9e5fa, transparent 25rem),
+    radial-gradient(ellipse at right calc(10% + var(--sat)), #e9e5fa, transparent 25rem),
     linear-gradient(160deg, #fffaf6, #fbfafe 60%, #fff4e7);
-}
-body:has(.mobile-today) .mobile-today,
-body:has(.mobile-inbox) .mobile-inbox,
-body:has(.mobile-history) .mobile-history,
-body:has(.mobile-kavach) .mobile-kavach,
-body:has(.mobile-settings) .mobile-settings,
-body:has(.mobile-language) .mobile-language,
-body:has(.mobile-planner) .mobile-planner,
-body:has(.mobile-enroll) .mobile-enroll {
-  background: none;
 }
 
 /* Full-screen layers drawn over everything: their top bars keep clear of the clock. */
