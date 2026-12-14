@@ -4,6 +4,8 @@ import { cn } from '@/lib/cn';
 
 export interface EmptyStateProps {
   icon?: React.ReactNode;
+  /** The icon is a picture that brings its own look (a 3D scene): no grey circle behind it. */
+  bare?: boolean;
   title: string;
   description?: string;
   cta?: React.ReactNode;
@@ -12,6 +14,7 @@ export interface EmptyStateProps {
 
 export function EmptyState({
   icon,
+  bare = false,
   title,
   description,
   cta,
@@ -24,7 +27,9 @@ export function EmptyState({
         className,
       )}
     >
-      {icon ? (
+      {icon && bare ? (
+        <div className="mb-2 flex items-center justify-center" aria-hidden>{icon}</div>
+      ) : icon ? (
         <div
           className="mb-2 flex h-16 w-16 items-center justify-center rounded-full bg-surface-2 text-text-muted"
           aria-hidden

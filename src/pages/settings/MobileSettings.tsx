@@ -1,4 +1,4 @@
-import { ArrowLeft, ChevronRight, Fuel, MessageCircle, X, type LucideIcon } from 'lucide-react';
+import { ArrowLeft, ChevronRight, MessageCircle, X, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
@@ -39,8 +39,8 @@ export function OutletOverview({ code, onClose }: { code: string; onClose: () =>
     <button type="button" className="mobile-settings__backdrop" aria-label={t('common.dismiss')} tabIndex={-1} onClick={onClose} />
     <div className="mobile-settings__sheet safe-bottom" role="dialog" aria-modal="true" aria-label={t('settings.mobile.outlet')} ref={panel} tabIndex={-1}>
       <header><h2>{t('settings.mobile.outlet')}</h2><button type="button" onClick={onClose} aria-label={t('common.dismiss')}><X size={21} aria-hidden /></button></header>
-      <div className="mobile-settings__outlet"><SceneArt subject="forecourt" /><Fuel size={20} aria-hidden /><p>{t('settings.mobile.outletCode', { code })}</p></div>
-      <SettingsDestination title={t('settings.messageUs')} subtitle={t('settings.mobile.outletHelp')} Icon={MessageCircle} onOpen={() => { onClose(); afterOverlayCloses(openChat); }} />
+      <div className="mobile-settings__outlet"><SceneArt subject="forecourt" /><ArtIcon name="pump-details" size={30} /><p>{t('settings.mobile.outletCode', { code })}</p></div>
+      <SettingsDestination title={t('settings.messageUs')} subtitle={t('settings.mobile.outletHelp')} Icon={MessageCircle} art="help" onOpen={() => { onClose(); afterOverlayCloses(openChat); }} />
     </div>
   </div>);
 }

@@ -1,6 +1,7 @@
-import { Check, CircleAlert, Clock, Droplet, Fuel, Info, Play, Video } from 'lucide-react';
+import { Check, CircleAlert, Clock, Play } from 'lucide-react';
 import { useCallback, useState } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { durationLabel, guideArtwork, guidePoster, playableVideos, videoSummary, videoTitle } from '@/features/help/helpView';
@@ -58,7 +59,7 @@ export function WaterReader({ data, name, titleId, when }: {
       <header className="water-reader__hero" data-testid="report-title-band">
         <SceneArt subject="forecourt" className="water-reader__scene" priority />
         <SceneArt subject="pastel-water" className="water-reader__tank" priority />
-        <span className="water-reader__plate" aria-hidden><Droplet size={24} strokeWidth={2} /></span>
+        <span className="water-reader__plate" aria-hidden><ArtIcon name="water-checks" size={36} /></span>
         <div className="water-reader__title">
           <h1 id={titleId}>{name}</h1>
           {when.length ? <p data-testid="report-when">{when.join(' · ')}</p> : null}
@@ -89,10 +90,10 @@ export function WaterReader({ data, name, titleId, when }: {
             ))}
           </ol>
         </section>
-      ) : slots.length > 0 ? <p className="water-reader__note"><Info size={18} aria-hidden />{t('report.specialist.waterUncertain')}</p> : null}
+      ) : slots.length > 0 ? <p className="water-reader__note"><ArtIcon name="info" size={24} />{t('report.specialist.waterUncertain')}</p> : null}
 
       <section className="water-reader__last">
-        <span className="water-reader__last-plate" aria-hidden><Fuel size={22} /></span>
+        <span className="water-reader__last-plate" aria-hidden><ArtIcon name="clock" size={32} /></span>
         <div>
           <h3>{sayWords(W.title, lang)}</h3>
           {data.lastCheckAt ? <p>{sayWords(W.lastChecked(stampWords(data.lastCheckAt, lang)), lang)}</p> : null}
@@ -101,9 +102,9 @@ export function WaterReader({ data, name, titleId, when }: {
         <SceneArt subject="water-check" className="water-reader__ripple" />
       </section>
 
-      {missed > 0 ? <p className="water-reader__note" data-tone="missed"><Info size={18} aria-hidden />{sayWords(missed === 1 ? W.missedOne : W.missedMany(missed), lang)}</p> : null}
-      {data.lastCheckFailed ? <p className="water-reader__note"><Info size={18} aria-hidden />{sayWords(W.checkFailed(stampWords(data.lastCheckAt, lang)), lang)}</p> : null}
-      {data.dayState === 'running' && total > 0 ? <p className="water-reader__note"><Info size={18} aria-hidden />{sayWords(W.notFinal, lang)}</p> : null}
+      {missed > 0 ? <p className="water-reader__note" data-tone="missed"><ArtIcon name="info" size={24} />{sayWords(missed === 1 ? W.missedOne : W.missedMany(missed), lang)}</p> : null}
+      {data.lastCheckFailed ? <p className="water-reader__note"><ArtIcon name="info" size={24} />{sayWords(W.checkFailed(stampWords(data.lastCheckAt, lang)), lang)}</p> : null}
+      {data.dayState === 'running' && total > 0 ? <p className="water-reader__note"><ArtIcon name="info" size={24} />{sayWords(W.notFinal, lang)}</p> : null}
 
       {guide ? <GuideRow guide={guide} onOpen={() => setPlaying(guide)} /> : null}
 
@@ -131,7 +132,7 @@ function GuideRow({ guide, onOpen }: { guide: GuideVideoListItem; onOpen: () => 
         {duration ? <span className="water-reader__guide-time">{duration}</span> : null}
       </span>
       <span className="water-reader__guide-copy">
-        <small><Video size={14} aria-hidden /> {t('help.title')}</small>
+        <small><ArtIcon name="help" size={18} /> {t('help.title')}</small>
         <strong>{title}</strong>
         <NarrationLine langs={guide.langs} lang={lang} />
       </span>

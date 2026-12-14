@@ -1,5 +1,6 @@
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { ArrowLeft, MessageCircle, RefreshCw, Search, X } from 'lucide-react';
+import { SceneArt } from '@/components/mobile/SceneArt';
 import * as React from 'react';
 import { Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 
@@ -158,7 +159,8 @@ function ChatList() {
         {bar}
         <div className="flex flex-1 items-center justify-center px-4">
           <EmptyState
-            icon={<MessageCircle width={28} strokeWidth={1.5} />}
+            icon={mobile ? <SceneArt subject="help-team" className="h-28 w-auto object-contain" /> : <MessageCircle width={28} strokeWidth={1.5} />}
+            bare={mobile}
             title={t('chat.listErrorTitle')}
             description={t('chat.listErrorDesc')}
             cta={
@@ -201,7 +203,8 @@ function ChatList() {
         {bar}
         <div className="flex flex-1 items-center justify-center px-4">
           <EmptyState
-            icon={<MessageCircle width={28} strokeWidth={1.5} />}
+            icon={mobile ? <SceneArt subject="help-team" className="h-28 w-auto object-contain" /> : <MessageCircle width={28} strokeWidth={1.5} />}
+            bare={mobile}
             title={t('chat.noConversations')}
             description={t('chat.noConversationsDesc')}
           />

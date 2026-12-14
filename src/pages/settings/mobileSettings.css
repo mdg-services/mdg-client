@@ -35,8 +35,8 @@
 .mobile-settings__sheet header button { display: grid; width: 44px; height: 44px; place-items: center; }
 .mobile-settings__sheet h2 { font-size: 1.2rem; font-weight: 800; }
 .mobile-settings__outlet { isolation: isolate; position: relative; min-height: 6rem; overflow: hidden; padding: .7rem; border-radius: .74rem; background: #e9f2fe; margin-bottom: .55rem; }
-.mobile-settings__outlet img { position: absolute; z-index: -1; inset-inline-end: 0; top: 0; width: 49%; height: 100%; object-fit: cover; mask-image: linear-gradient(to right,transparent,#000 34%); }
-[dir='rtl'] .mobile-settings__outlet img { mask-image: linear-gradient(to left,transparent,#000 34%); }
+.mobile-settings__outlet img:not([data-art]) { position: absolute; z-index: -1; inset-inline-end: 0; top: 0; width: 49%; height: 100%; object-fit: cover; mask-image: linear-gradient(to right,transparent,#000 34%); }
+[dir='rtl'] .mobile-settings__outlet img:not([data-art]) { mask-image: linear-gradient(to left,transparent,#000 34%); }
 .mobile-settings__outlet p { width: 70%; margin-block-start: .35rem; }
 .mobile-settings__group details > summary { display: flex; justify-content: space-between; align-items: center; list-style: none; min-height: 48px; cursor: pointer; background: white; border: 1px solid #dfe3f2; border-radius: .65rem; padding: .5rem; font-weight: 720; }
 .mobile-settings__group details[open] > summary svg { transform: rotate(90deg); }

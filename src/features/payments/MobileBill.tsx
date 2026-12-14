@@ -1,7 +1,8 @@
-import { CalendarDays, ChevronRight, FileText, IndianRupee, Tag } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { FeatureFact } from '@/components/mobile/MobileFeature';
 import { useLang, useT } from '@/lib/i18n';
 import { formatPaise } from '@dk/shared';
@@ -17,8 +18,8 @@ export function BillIdentity({ payment, heading = false }: { payment: DealerPaym
   const Title = heading ? 'h2' : 'strong';
   return (
     <div className="mobile-bill__identity">
-      <span className="feature-plate" data-tone={hasReceipt(payment.status) ? 'success' : 'warning'}>
-        <FileText size={23} strokeWidth={1.8} aria-hidden />
+      <span className="feature-plate" data-tone="plain">
+        <ArtIcon name="payments-bills" size={34} />
       </span>
       <span><Title>{t(hasReceipt(payment.status) ? 'payments.receiptNo' : 'payments.mobile.number', { number: payment.number })}</Title><small>{payment.title}</small></span>
       <PaymentStatusChip status={payment.status} />
@@ -83,9 +84,9 @@ export function MobileBillDetail({ payment, children }: { payment: DealerPayment
     <>
       <div className="mobile-bill__banner" data-status={payment.status}><BillIdentity payment={payment} heading /></div>
       <dl className="feature-facts">
-        <FeatureFact icon={IndianRupee} label={t('payments.mobile.amount')} value={amount} />
-        <FeatureFact icon={CalendarDays} label={dateLabel} value={date} />
-        <FeatureFact icon={Tag} label={t('payments.mobile.reason')} value={reason} />
+        <FeatureFact art="rupee" label={t('payments.mobile.amount')} value={amount} />
+        <FeatureFact art="calendar" label={dateLabel} value={date} />
+        <FeatureFact art="tag" label={t('payments.mobile.reason')} value={reason} />
       </dl>
       {payment.note ? <p className="feature-notice whitespace-pre-line">{payment.note}</p> : null}
       {children}

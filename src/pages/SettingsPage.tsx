@@ -164,9 +164,9 @@ export function SettingsPage() {
         </SettingsSection>
         <SettingsSection>
           <SettingsDestination art="help" Icon={GraduationCap} title={t('settings.help')} subtitle={t('settings.helpDesc')} onOpen={() => navigate('/settings/help')} />
-          <SettingsDestination Icon={ShieldCheck} tone="green" title={t('legal.privacyPolicy')} onOpen={() => openWebPage(PRIVACY_URL)} />
-          <SettingsDestination Icon={FileText} title={t('legal.termsOfService')} onOpen={() => openWebPage(TERMS_URL)} />
-          <SettingsDestination Icon={LogOut} tone="danger" title={t('settings.logout')} onOpen={() => setConfirmingLogout(true)} />
+          <SettingsDestination art="privacy-shield" Icon={ShieldCheck} tone="green" title={t('legal.privacyPolicy')} onOpen={() => openWebPage(PRIVACY_URL)} />
+          <SettingsDestination art="sign-a-letter" Icon={FileText} title={t('legal.termsOfService')} onOpen={() => openWebPage(TERMS_URL)} />
+          <SettingsDestination art="exit-door" Icon={LogOut} tone="danger" title={t('settings.logout')} onOpen={() => setConfirmingLogout(true)} />
         </SettingsSection>
       </div>
       {currentOutletOpen && outletCode ? <OutletOverview code={outletCode} onClose={closeCurrentOutlet} /> : null}

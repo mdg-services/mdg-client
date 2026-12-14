@@ -1,5 +1,7 @@
+import { ArtIcon } from '@/components/ArtIcon';
 import { SceneArt } from '@/components/mobile/SceneArt';
-import { ArrowDownRight, ArrowUpRight, CalendarDays, Check, ChevronRight, CircleAlert, ClipboardCheck, Clock, Droplets, FileCheck, FileText, Fuel, Info, Truck, type LucideIcon } from 'lucide-react';
+import type { IconArt } from '@/lib/art';
+import { Check, ChevronRight, CircleAlert, Clock, type LucideIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
@@ -11,6 +13,7 @@ import type { Lang } from '@/store/lang';
 import type { FuelOrderData, GuideVideoListItem, LoadPlanData, ReportData, ReportDetail, TtAckData, WaterIngressData } from '@dk/shared/types';
 import { useCallback, useState } from 'react';
 
+import { fuelArt } from './nozzle';
 import { auditState } from './kinds/electrical_audit';
 import { groupEvents } from './kinds/du_otp';
 import { fuelName, litres } from './kinds/dsr_sales/fmt';
@@ -28,16 +31,19 @@ import { sayWords, type ReportStatusKey } from './types';
 
 const money = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
 
-function Outcome({ children, tone = 'sky', Icon = FileText }: { children: ReactNode; tone?: string; Icon?: LucideIcon }) {
-  return <div className="operating-reader__outcome" data-tone={tone}><Icon size={24} aria-hidden /><div>{children}</div></div>;
+/** A 3D picture by name; a line icon only for the tick and alert marks of status rows. */
+type Mark = { art?: IconArt; Icon?: LucideIcon };
+
+function Outcome({ children, tone = 'sky', art = 'reports' }: { children: ReactNode; tone?: string; art?: IconArt }) {
+  return <div className="operating-reader__outcome" data-tone={tone}><ArtIcon name={art} size={34} /><div>{children}</div></div>;
 }
 
-function Fact({ label, value, tone = 'sky', Icon = FileText }: { label: string; value: ReactNode; tone?: string; Icon?: LucideIcon }) {
-  return <div className="operating-reader__metric" data-tone={tone}><Icon size={19} aria-hidden /><p>{label}</p><strong><bdi>{value}</bdi></strong></div>;
+function Fact({ label, value, tone = 'sky', art = 'reports' }: { label: string; value: ReactNode; tone?: string; art?: IconArt }) {
+  return <div className="operating-reader__metric" data-tone={tone}><ArtIcon name={art} size={28} /><p>{label}</p><strong><bdi>{value}</bdi></strong></div>;
 }
 
-function Row({ title, secondary, value, Icon = FileText }: { title: ReactNode; secondary?: ReactNode; value?: ReactNode; Icon?: LucideIcon }) {
-  return <div className="operating-reader__fact-row"><Icon size={19} aria-hidden /><div><strong>{title}</strong>{secondary ? <p>{secondary}</p> : null}</div>{value ? <bdi>{value}</bdi> : null}</div>;
+function Row({ title, secondary, value, art = 'reports', Icon }: { title: ReactNode; secondary?: ReactNode; value?: ReactNode } & Mark) {
+  return <div className="operating-reader__fact-row">{Icon ? <Icon size={19} aria-hidden /> : <ArtIcon name={art} size={26} />}<div><strong>{title}</strong>{secondary ? <p>{secondary}</p> : null}</div>{value ? <bdi>{value}</bdi> : null}</div>;
 }
 
 function PlanSummary({ data, lang, headline }: { data: LoadPlanData; lang: Lang; headline: string }) {
@@ -56,15 +62,15 @@ function PlanSummary({ data, lang, headline }: { data: LoadPlanData; lang: Lang;
   });
   return (
     <>
-      <Outcome tone={old ? 'sky' : data.severity === 'calm' ? 'mint' : 'sand'} Icon={CalendarDays}>
+      <Outcome tone={old ? 'sky' : data.severity === 'calm' ? 'mint' : 'sand'} art="calendar">
         <strong>{old ? t('report.specialist.savedPlan', { date: dayWords(data.planDay, lang) }) : headline}</strong>
         {data.order?.orderOn ? <p>{t('report.specialist.plannedOrder', { date: dayWords(data.order.orderOn, lang) })}</p> : null}
       </Outcome>
-      {quantities.size ? <div className="operating-reader__metrics">{[...quantities].map(([product, amount]) => <Fact key={product} label={fuelName(product, lang)} value={litres(amount)} Icon={Fuel} />)}</div> : null}
+      {quantities.size ? <div className="operating-reader__metrics">{[...quantities].map(([product, amount]) => <Fact key={product} label={fuelName(product, lang)} value={litres(amount)} art={fuelArt(product)} />)}</div> : null}
       {projectedPools.length > 0 && arrival ? <section className="operating-reader__projection">
         <h3>{t('report.enhance.projectedStock', { day: dayWords(arrival, lang) })}</h3>
         <div className="operating-reader__metrics">{projectedPools.map(({ pool, amount }) =>
-          <Fact key={pool.key} label={fuelName(pool.product, lang)} value={litres(amount)} tone="mint" Icon={Fuel} />,
+          <Fact key={pool.key} label={fuelName(pool.product, lang)} value={litres(amount)} tone="mint" art={fuelArt(pool.product)} />,
         )}</div>
       </section> : null}
       {projection.length ? (
@@ -76,7 +82,7 @@ function PlanSummary({ data, lang, headline }: { data: LoadPlanData; lang: Lang;
                 .filter(([, amount]) => Number.isFinite(amount) && amount > 0)
                 .map(([key, amount]) => `${fuelName(key, lang)} ${litres(amount)}`);
               return <li key={day.date}>
-                <Row Icon={CalendarDays} title={dayWords(day.date, lang)}
+                <Row art="calendar" title={dayWords(day.date, lang)}
                   secondary={day.depotClosed ? t('report.specialist.depotClosed') : day.tankers === 0 ? t('report.specialist.noPlannedOrder') : fuel.join(' · ')}
                   value={day.tankers > 0 ? t('report.specialist.plannedTankers', { n: day.tankers }) : undefined} />
               </li>;
@@ -93,14 +99,14 @@ function OrderSummary({ data, lang, headline }: { data: FuelOrderData; lang: Lan
   const { current, stopped } = railOf(data.stage, data.ttNo);
   const stages = ['waiting', 'tanker_assigned', 'invoiced', 'closed'] as const;
   return <>
-    <Outcome Icon={Truck}><strong>{headline}</strong>{data.orderNo || data.ttNo ? <p>{[data.orderNo, data.ttNo].filter(Boolean).join(' · ')}</p> : null}</Outcome>
+    <Outcome art="tanker"><strong>{headline}</strong>{data.orderNo || data.ttNo ? <p>{[data.orderNo, data.ttNo].filter(Boolean).join(' · ')}</p> : null}</Outcome>
     {!stopped && current >= 0 ? <ol className="operating-reader__milestones">{stages.map((stage, index) => {
       const stamp = index === 2 && current >= 2 ? data.loadAt ?? data.shipmentAt : undefined;
-      return <li key={stage} aria-current={index === current ? 'step' : undefined} data-state={index < current ? 'past' : index === current ? 'current' : 'future'}><span>{index < current ? <Check size={15} aria-hidden /> : index === current ? <Truck size={14} aria-hidden /> : null}</span><div><strong>{stage === 'closed' ? t('report.specialist.closedOnPortal') : sayWords(stageWords(stage, data.ttNo), lang)}</strong>{stamp ? <small>{stamp}</small> : null}</div></li>;
+      return <li key={stage} aria-current={index === current ? 'step' : undefined} data-state={index < current ? 'past' : index === current ? 'current' : 'future'}><span>{index < current ? <Check size={15} aria-hidden /> : index === current ? <ArtIcon name="tanker" size={18} /> : null}</span><div><strong>{stage === 'closed' ? t('report.specialist.closedOnPortal') : sayWords(stageWords(stage, data.ttNo), lang)}</strong>{stamp ? <small>{stamp}</small> : null}</div></li>;
     })}</ol> : null}
     {data.lines.length ? <section className="operating-reader__order-lines">
       <header><div><h2>{t('report.enhance.orderFuel')}</h2>{data.totalKl !== null ? <strong><bdi>{data.totalKl} KL</bdi></strong> : null}</div><SceneArt subject="pastel-tanker" /></header>
-      <div className="operating-reader__fact-list">{data.lines.map((line, index) => <Row key={index} title={line.product ? fuelName(line.product, lang) : line.material} value={line.kl === null ? undefined : `${line.kl} KL`} Icon={Fuel} />)}</div>
+      <div className="operating-reader__fact-list">{data.lines.map((line, index) => <Row key={index} title={line.product ? fuelName(line.product, lang) : line.material} value={line.kl === null ? undefined : `${line.kl} KL`} art={fuelArt(line.product)} />)}</div>
     </section> : null}
   </>;
 }
@@ -109,7 +115,7 @@ function ReceiptSummary({ data, lang }: { data: TtAckData; lang: Lang }) {
   const t = useT();
   const { outcome } = summarise(data);
   return <>
-    <Outcome Icon={FileCheck} tone={outcome === 'ok' ? 'mint' : 'sand'}>
+    <Outcome art="declaration-filed" tone={outcome === 'ok' ? 'mint' : 'sand'}>
       <strong>{t('report.specialist.receiptEntered')}</strong>
       <p>{[data.vehicleNo, fmtDayTime(data.ackedAt, lang)].filter(Boolean).join(' · ')}</p>
     </Outcome>
@@ -119,7 +125,7 @@ function ReceiptSummary({ data, lang }: { data: TtAckData; lang: Lang }) {
         {data.rows.map((row) => {
           const short = row.short === 'short' ? rowShortLitres(row) : null;
           const state = row.short === 'none' ? t('report.enhance.noShortage') : row.short === 'unknown' ? t('report.overview.noReading') : t('report.enhance.shortage');
-          return <Row key={row.invoiceNo} Icon={FileText} title={row.invoiceNo} secondary={dayWords(row.invoiceDate, lang)} value={short === null ? state : `${state} · ${litres(short)}`} />;
+          return <Row key={row.invoiceNo} art="payments-bills" title={row.invoiceNo} secondary={dayWords(row.invoiceDate, lang)} value={short === null ? state : `${state} · ${litres(short)}`} />;
         })}
       </div>
     </section> : null}
@@ -140,7 +146,7 @@ function WaterSummary({ data, lang, headline, status }: { data: WaterIngressData
   return <>
     <section className="water-check" aria-label={t('report.specialist.waterSlots')}>
       <header className="water-check__summary" data-status={status}>
-        <div><Droplets size={20} aria-hidden /><h2>{t('report.specialist.waterSlots')}</h2></div>
+        <div><ArtIcon name="water-checks" size={28} /><h2>{t('report.specialist.waterSlots')}</h2></div>
         {data.totalSlots > 0 ? <div className="water-check__counts">
           <div><strong><bdi>{data.recordedSlots} / {data.totalSlots}</bdi></strong><span>{t('report.specialist.recorded')}</span></div>
           {data.missedSlots > 0 ? <div data-state="missed"><strong>{data.missedSlots}</strong><span>{t('report.specialist.missed')}</span></div> : null}
@@ -157,14 +163,14 @@ function WaterSummary({ data, lang, headline, status }: { data: WaterIngressData
         </ol>
       </> : slots.length > 0 ? <p className="operating-reader__notice">{t('report.specialist.waterUncertain')}</p> : null}
     </section>
-    {data.lastCheckAt ? <div className="operating-reader__fact-list"><Row title={t('report.specialist.lastCheck')} value={fmtDayTime(data.lastCheckAt, lang)} Icon={Clock} /></div> : null}
+    {data.lastCheckAt ? <div className="operating-reader__fact-list"><Row title={t('report.specialist.lastCheck')} value={fmtDayTime(data.lastCheckAt, lang)} art="clock" /></div> : null}
     {match && slots.length > 0 ? (
         <details className="water-check__times">
           <summary>{t('report.enhance.slotTimes')}</summary>
           <ol>{slots.map((slot, index) => <li key={index}><bdi>{slot.label}</bdi><span data-state={slot.state}>{t(`report.specialist.${slot.state}`)}</span></li>)}</ol>
         </details>
     ) : null}
-    {data.missedSlots > 0 ? <p className="operating-reader__info"><Info size={18} aria-hidden />{t('report.enhance.missedNote', { n: data.missedSlots })}</p> : null}
+    {data.missedSlots > 0 ? <p className="operating-reader__info"><ArtIcon name="info" size={24} />{t('report.enhance.missedNote', { n: data.missedSlots })}</p> : null}
     {guide ? <div className="operating-reader__guide"><GuideFeature guide={guide} onOpen={() => setPlaying(guide)} /></div> : null}
     {playing ? <div data-report-subdialog><GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={guidePoster(playing)} description={videoSummary(playing, lang)} onClose={close} /></div> : null}
   </>;
@@ -194,58 +200,58 @@ export function MobileSpecialistSummary({ data, report, status }: { data: Report
     case 'load_plan': return <PlanSummary data={data} lang={lang} headline={headline} />;
     case 'fuel_order': return <OrderSummary data={data} lang={lang} headline={headline} />;
     case 'tanker_density': return <>
-      <Outcome Icon={Truck}><strong>{data.vehicleNo || headline}</strong><p>{t('report.quick.fromInvoice')} · {dayWords(data.invoiceDate, lang)}</p></Outcome>
+      <Outcome art="tanker"><strong>{data.vehicleNo || headline}</strong><p>{t('report.quick.fromInvoice')} · {dayWords(data.invoiceDate, lang)}</p></Outcome>
       <div className="operating-reader__stack">{readableLines(data).map((line, index) => (
         <section className="operating-reader__density" key={index} data-tone={line.family === 'PETROL' ? 'sand' : 'sky'}>
-          <div><p><Droplets size={18} aria-hidden /> {fuelName(line.productKey, lang) || line.productKey}</p>
+          <div><p><ArtIcon name={fuelArt(line.productKey)} size={24} /> {fuelName(line.productKey, lang) || line.productKey}</p>
           <strong><bdi>{line.density15Raw.trim()}</bdi></strong>
           {line.quantity !== null ? <small><bdi>{line.quantity} {line.unit}</bdi></small> : null}</div>
           <SceneArt subject="pastel-density" />
         </section>
       ))}</div>
-      {readableLines(data).length > 0 ? <p className="operating-reader__info"><Info size={18} aria-hidden />{t('report.enhance.densityAction')}</p> : null}
+      {readableLines(data).length > 0 ? <p className="operating-reader__info"><ArtIcon name="info" size={24} />{t('report.enhance.densityAction')}</p> : null}
     </>;
     case 'tt_ack': return <ReceiptSummary data={data} lang={lang} />;
     case 'water_ingress': return <WaterSummary data={data} lang={lang} headline={headline} status={status} />;
     case 'ro_supply': return <>
-      <Outcome tone={verdictOf(data) === 'clear' && data.read === 'ok' && !data.lastGoodIsOld ? 'mint' : 'sand'} Icon={Truck}>
+      <Outcome tone={verdictOf(data) === 'clear' && data.read === 'ok' && !data.lastGoodIsOld ? 'mint' : 'sand'} art="tanker">
         <strong>{data.read !== 'ok' || data.lastGoodIsOld ? t('report.specialist.partialRead') : headline}</strong>
         {data.blocked === true && (data.read !== 'ok' || data.lastGoodIsOld) ? <p>{headline}</p> : null}
       </Outcome>
       <div className="operating-reader__fact-list">{data.rows.map((row, index) => <Row key={index} Icon={row.mark === 'YES' ? Check : CircleAlert} title={supplyConditionText(row, lang)} value={row.mark === 'UNKNOWN' ? t('report.overview.noReading') : <StatusBadge status={row.mark === 'YES' ? 'ok' : 'attention'} lang={lang} />} />)}</div>
     </>;
     case 'calibration_claim': return <>
-      <div className="operating-reader__metrics"><Fact label={t('report.specialist.includedNozzles')} value={data.nozzlesIncluded} Icon={Fuel} /><Fact label={t('report.specialist.perNozzle')} value={money.format(data.amountPerNozzle)} tone="sand" /></div>
-      <Outcome Icon={ClipboardCheck} tone="sand"><strong className="operating-reader__counter"><bdi>{money.format(data.totalAmount)}</bdi></strong><p>{headline}</p></Outcome>
-      <div className="operating-reader__fact-list"><Row title={t('report.specialist.financialYear')} value={data.financialYear} Icon={CalendarDays} /></div>
+      <div className="operating-reader__metrics"><Fact label={t('report.specialist.includedNozzles')} value={data.nozzlesIncluded} art="calibration-subsidy" /><Fact label={t('report.specialist.perNozzle')} value={money.format(data.amountPerNozzle)} tone="sand" art="rupee" /></div>
+      <Outcome art="calibration-subsidy" tone="sand"><strong className="operating-reader__counter"><bdi>{money.format(data.totalAmount)}</bdi></strong><p>{headline}</p></Outcome>
+      <div className="operating-reader__fact-list"><Row title={t('report.specialist.financialYear')} value={data.financialYear} art="calendar" /></div>
       <p className="operating-reader__notice">{t('report.specialist.filedClaim')}</p>
     </>;
     case 'ledger_watch': return <>
-      <div className="operating-reader__metrics"><Fact label={t('report.specialist.charged')} value={money.format(data.charged)} tone="rose" Icon={ArrowUpRight} /><Fact label={t('report.specialist.received')} value={money.format(data.received)} tone="mint" Icon={ArrowDownRight} /></div>
+      <div className="operating-reader__metrics"><Fact label={t('report.specialist.charged')} value={money.format(data.charged)} tone="rose" art="money-out" /><Fact label={t('report.specialist.received')} value={money.format(data.received)} tone="mint" art="money-in" /></div>
       <p className="operating-reader__notice">{t(data.totalsScope === 'window' ? 'report.specialist.ledgerPeriod' : 'report.specialist.ledgerShown')}</p>
-      <div className="operating-reader__fact-list">{data.movements.slice(0, 3).map((movement, index) => <Row key={index} title={lang === 'hi' ? movement.title.hi : movement.title.en} secondary={dayWords(movement.date, lang)} value={money.format(movement.amount)} Icon={movement.direction === 'CHARGED' ? ArrowUpRight : ArrowDownRight} />)}</div>
+      <div className="operating-reader__fact-list">{data.movements.slice(0, 3).map((movement, index) => <Row key={index} title={lang === 'hi' ? movement.title.hi : movement.title.en} secondary={dayWords(movement.date, lang)} value={money.format(movement.amount)} art={movement.direction === 'CHARGED' ? 'money-out' : 'money-in'} />)}</div>
     </>;
     case 'du_otp': return <>
-      <Outcome tone={data.phase === 'submitted' ? 'mint' : data.supplyBlocked ? 'rose' : 'sand'} Icon={Fuel}><strong>{headline}</strong></Outcome>
-      <div className="operating-reader__fact-list">{groupEvents(data.events).slice(0, 4).map((group) => <Row key={group.key} Icon={Fuel} title={[group.make, group.model, group.serial].filter(Boolean).join(' · ')} secondary={group.events.map((event) => [event.nozzleNo, event.transactionDate ? dayWords(event.transactionDate, lang) : event.transactionDateText, event.portalStatus, event.reasons?.join(', ')].filter(Boolean).join(' · ')).join(' / ')} />)}</div>
+      <Outcome tone={data.phase === 'submitted' ? 'mint' : data.supplyBlocked ? 'rose' : 'sand'} art="maintenance-complaint"><strong>{headline}</strong></Outcome>
+      <div className="operating-reader__fact-list">{groupEvents(data.events).slice(0, 4).map((group) => <Row key={group.key} art="maintenance-complaint" title={[group.make, group.model, group.serial].filter(Boolean).join(' · ')} secondary={group.events.map((event) => [event.nozzleNo, event.transactionDate ? dayWords(event.transactionDate, lang) : event.transactionDateText, event.portalStatus, event.reasons?.join(', ')].filter(Boolean).join(' · ')).join(' / ')} />)}</div>
     </>;
     case 'declaration_filed': return <>
-      <Outcome tone="mint" Icon={FileCheck}><strong>{headline}</strong><p>{fmtDayTime(data.filedAt, lang)}</p></Outcome>
-      <div className="operating-reader__fact-list"><Row title={t('report.specialist.filingDay')} value={dayWords(data.day, lang)} Icon={CalendarDays} />{data.nextDueDay ? <Row title={t('report.specialist.nextDue')} value={dayWords(data.nextDueDay, lang)} Icon={CalendarDays} /> : null}</div>
+      <Outcome tone="mint" art="declaration-filed"><strong>{headline}</strong><p>{fmtDayTime(data.filedAt, lang)}</p></Outcome>
+      <div className="operating-reader__fact-list"><Row title={t('report.specialist.filingDay')} value={dayWords(data.day, lang)} art="calendar" />{data.nextDueDay ? <Row title={t('report.specialist.nextDue')} value={dayWords(data.nextDueDay, lang)} art="calendar" /> : null}</div>
       {data.photos?.length ? <Evidence report={report} photos={data.photos} /> : null}
     </>;
     case 'mock_drill': return <>
-      <Outcome tone={data.portalState === 'returned' ? 'rose' : data.stage === 'filed' ? 'mint' : 'sand'} Icon={ClipboardCheck}><strong>{headline}</strong><p>{[data.scenario.label, data.durationMinutes !== null ? fmtMinutes(data.durationMinutes, lang) : null].filter(Boolean).join(' · ')}</p></Outcome>
+      <Outcome tone={data.portalState === 'returned' ? 'rose' : data.stage === 'filed' ? 'mint' : 'sand'} art="mock-drill"><strong>{headline}</strong><p>{[data.scenario.label, data.durationMinutes !== null ? fmtMinutes(data.durationMinutes, lang) : null].filter(Boolean).join(' · ')}</p></Outcome>
       <Evidence report={report} photos={data.photos} />
     </>;
     case 'electrical_audit': return <>
-      <Outcome Icon={FileCheck} tone={data.outcome === 'submitted' ? 'mint' : 'sand'}><strong>{headline}</strong><p>{fmtDayTime(data.filedAt, lang)}</p></Outcome>
-      <div className="operating-reader__fact-list">{data.audits.map((audit) => <Row key={audit.auditNo} title={audit.auditNo} secondary={audit.auditDate} Icon={auditState(data, audit) === 'done' ? Check : FileText} />)}</div>
+      <Outcome art="electrical-audit" tone={data.outcome === 'submitted' ? 'mint' : 'sand'}><strong>{headline}</strong><p>{fmtDayTime(data.filedAt, lang)}</p></Outcome>
+      <div className="operating-reader__fact-list">{data.audits.map((audit) => <Row key={audit.auditNo} title={audit.auditNo} secondary={audit.auditDate} {...(auditState(data, audit) === 'done' ? { Icon: Check } : { art: 'electrical-audit' as const })} />)}</div>
     </>;
     case 'paper_expiry': {
       const live = liveData(data);
       return <>
-        <Outcome Icon={FileText} tone={live.allLapsed ? 'rose' : 'sand'}><strong>{headline}</strong></Outcome>
+        <Outcome art="papers-running-out" tone={live.allLapsed ? 'rose' : 'sand'}><strong>{headline}</strong></Outcome>
         <div className="operating-reader__fact-list">{live.items.slice(0, 4).map((item, index) => <Row key={index} title={item.vehicleReg ? `${item.vehicleReg} · ${docName(item, lang)}` : docName(item, lang)} secondary={itemSentence(item, lang)} value={<StatusBadge status={leafStatus(item.daysLeft)} lang={lang} />} />)}</div>
       </>;
     }

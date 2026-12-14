@@ -362,7 +362,7 @@ function expectAutopayScreenIsShowAndStopOnly(
   buttons: string[],
 ) {
   // No link and no address anywhere: nothing on the screen leads off it.
-  expect(document.querySelectorAll('a, form, iframe, [href], [src]')).toHaveLength(0);
+  expect(document.querySelectorAll('a, form, iframe, [href], [src]:not(img[data-art])')).toHaveLength(0);
   expect(
     screen.getAllByRole('button').map((b) => b.getAttribute('aria-label') ?? b.textContent),
   ).toEqual(buttons);
@@ -411,7 +411,7 @@ describe('the Autopay screen, rendered as the Android app does', () => {
 
       // Five reasons, the help line, the stop and the keep: and nothing else.
       expect(within(dialog).getAllByRole('button')).toHaveLength(8);
-      expect(document.querySelectorAll('a, form, iframe, [href], [src]')).toHaveLength(0);
+      expect(document.querySelectorAll('a, form, iframe, [href], [src]:not(img[data-art])')).toHaveLength(0);
       const words = (container.textContent ?? '').toLowerCase();
       expect(words).not.toMatch(
         /razorpay|website|web site|browser|payment link|pay (online|here|at|on|via|using|through)|chrome|turn (it )?on|switch (it )?on|set (it )?up|activate|enable/,
@@ -431,7 +431,7 @@ describe('the Autopay screen, rendered as the Android app does', () => {
     expect(api.get).not.toHaveBeenCalledWith(AUTOPAY_PATH);
     expect(container.textContent ?? '').not.toMatch(/₹/);
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual(['Back']);
-    expect(document.querySelectorAll('a, form, iframe, [href], [src]')).toHaveLength(0);
+    expect(document.querySelectorAll('a, form, iframe, [href], [src]:not(img[data-art])')).toHaveLength(0);
   });
 });
 

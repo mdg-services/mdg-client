@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, ListChecks, RefreshCw, Sparkles, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, ListChecks, RefreshCw, type LucideIcon } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -154,7 +154,7 @@ export function MobileToday({ greeting, owner, data, kavach, state, setup, onRet
             <section className="mobile-today__services" aria-labelledby="today-services">
               <SceneArt subject="service-guide" />
               <div>
-                <p><Sparkles size={15} aria-hidden /> MDG Services</p>
+                <p><ArtIcon name="all-services" size={22} /> MDG Services</p>
                 <h2 id="today-services">{t('services.title')}</h2>
                 <Link to="/services">{t('today.mobile.browseServices')} <ArrowRight size={15} aria-hidden /></Link>
               </div>
@@ -221,7 +221,7 @@ function DayScene({ tasks, alerts, ready }: { tasks: number; alerts: number; rea
     <section className="mobile-today__scene" data-active={hasItems} aria-labelledby="today-status">
       <SceneArt subject="forecourt" priority />
       <div className="mobile-today__status">
-        <span className="mobile-today__seal" aria-hidden>{hasItems ? <ListChecks size={22} strokeWidth={2.2} /> : <Check size={24} strokeWidth={3} />}</span>
+        <span className="mobile-today__seal" aria-hidden>{hasItems ? <ArtIcon name="setup-steps" size={30} /> : <Check size={24} strokeWidth={3} />}</span>
         <div>
           <h2 id="today-status">{hasItems ? t('today.mobile.status') : ready ? t('today.work.clear') : t('today.empty.title')}</h2>
           {hasItems ? (

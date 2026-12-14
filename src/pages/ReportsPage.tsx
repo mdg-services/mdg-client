@@ -6,6 +6,7 @@ import { useNavigate } from 'react-router-dom';
 
 import { FeatureState } from '@/components/mobile/MobileFeature';
 import { AppBar, type AppBarMenuItem } from '@/components/AppBar';
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button, EmptyState } from '@/components/ui';
 import { OutletChip } from '@/features/outlets/OutletChip';
 import { OutletSheet } from '@/features/outlets/OutletSheet';
@@ -118,7 +119,8 @@ export function ReportsPage() {
   if ((q.isError || parked) && rows.length === 0) {
     body = (
       <EmptyState
-        icon={<FileText width={28} strokeWidth={1.5} />}
+        icon={<ArtIcon name="reports" size={64} />}
+        bare
         title={t('reports.error.title')}
         description={t('reports.error.desc')}
         cta={
@@ -152,7 +154,8 @@ export function ReportsPage() {
     body =
       group === 'all' ? (
         <EmptyState
-          icon={<FileText width={28} strokeWidth={1.5} />}
+          icon={<ArtIcon name="reports" size={64} />}
+        bare
           title={t('reports.empty.title')}
           description={t('reports.empty.desc')}
           cta={
@@ -166,7 +169,8 @@ export function ReportsPage() {
         />
       ) : (
         <EmptyState
-          icon={<FileText width={28} strokeWidth={1.5} />}
+          icon={<ArtIcon name="reports" size={64} />}
+        bare
           title={t('reports.emptyFiltered', { group: groupName })}
           cta={<Button size="lg" onClick={() => setGroup('all')}>{t('reports.seeAll')}</Button>}
         />

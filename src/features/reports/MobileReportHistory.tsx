@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, History, LayoutGrid, Settings2 } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, Settings2 } from 'lucide-react';
 import type { ReactNode } from 'react';
 import { Link } from 'react-router-dom';
 
@@ -53,10 +53,10 @@ export function MobileHistory({ selection, filters, onSelect, children }: {
         </div>
         <div className="mobile-history__hero-actions">
           <button type="button" data-testid="reports-chip-all" aria-pressed={selection === 'all'} onClick={() => onSelect('all')}>
-            {selection === 'all' ? <Check size={18} aria-hidden /> : <LayoutGrid size={18} aria-hidden />}
+            {selection === 'all' ? <Check size={18} aria-hidden /> : <ArtIcon name="all-reports" size={24} />}
             {t('reports.mobile.all')}
           </button>
-          <a href="#report-history-results"><History size={18} aria-hidden /> {t('reports.mobile.history')} <ArrowRight size={16} className="mobile-history__next" aria-hidden /></a>
+          <a href="#report-history-results"><ArtIcon name="history" size={24} /> {t('reports.mobile.history')} <ArrowRight size={16} className="mobile-history__next" aria-hidden /></a>
         </div>
       </header>
       <section className="mobile-history__families" aria-labelledby="report-families-heading">

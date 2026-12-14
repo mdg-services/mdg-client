@@ -28,8 +28,8 @@
 .mobile-kavach-row[data-priority='true'] { border-color: #efd0d6; background: #fff6f7; }
 .mobile-kavach-row__top { display: flex; justify-content: space-between; align-items: start; gap: .37rem; }
 .mobile-kavach-row__top > button { display: grid; flex: 1; min-width: 0; grid-template-columns: auto minmax(0,1fr) auto; text-align: start; gap: .39rem; align-items: start; min-height: 44px; }
-.mobile-kavach-row__icon { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: .62rem; background: #e7ecff; color: #3452b0; }
-.mobile-kavach-row[data-priority='true'] .mobile-kavach-row__icon { color: #a63845; background: #f8e1e3; }
+.mobile-kavach-row__icon { display: grid; width: 2.25rem; height: 2.25rem; place-items: center; border-radius: .62rem; background: #f4f6fd; color: #3452b0; }
+.mobile-kavach-row[data-priority='true'] .mobile-kavach-row__icon { color: #a63845; background: #fdf1f2; }
 .mobile-kavach-row__top strong { display: block; font-size: .92rem; line-height: 1.17; font-weight: 770; }
 .mobile-kavach-row__top small { display: block; color: #475376; margin-block-start: .15rem; font-size: .75rem; }
 .mobile-kavach-row__top [data-status] { margin-block-start: .29rem; }

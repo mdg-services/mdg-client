@@ -1,6 +1,9 @@
 import type { ReactNode } from 'react';
 import { ArrowLeft, type LucideIcon } from 'lucide-react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+
 import { useT } from '@/lib/i18n';
 import { useGoBack } from '@/lib/useGoBack';
 
@@ -19,10 +22,11 @@ export function FeatureIntro({ title, description, art }: { title: string; descr
   );
 }
 
-export function FeatureFact({ icon: Icon, label, value }: { icon: LucideIcon; label: string; value: ReactNode }) {
+/** A labelled fact: a 3D picture (`art`) or, for a mark that is not a picture, a line icon. */
+export function FeatureFact({ icon: Icon, art, label, value }: { icon?: LucideIcon; art?: IconArt; label: string; value: ReactNode }) {
   return (
     <div className="feature-fact">
-      <Icon size={19} strokeWidth={1.85} aria-hidden />
+      {art ? <ArtIcon name={art} size={28} /> : Icon ? <Icon size={19} strokeWidth={1.85} aria-hidden /> : null}
       <div><dt>{label}</dt><dd>{value}</dd></div>
     </div>
   );

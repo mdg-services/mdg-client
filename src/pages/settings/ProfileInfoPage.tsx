@@ -59,7 +59,7 @@ export function SettingsProfilePage() {
             })}
           </dl>
         </SettingsSection>
-        <SettingsDestination Icon={MessageCircle} title={t('settings.messageUs')} subtitle={t('settings.profileHint')} onOpen={openMyChat} />
+        <SettingsDestination art="help" Icon={MessageCircle} title={t('settings.messageUs')} subtitle={t('settings.profileHint')} onOpen={openMyChat} />
       </div>
     </div>
   );

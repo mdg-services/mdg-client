@@ -1,4 +1,4 @@
-import { CalendarCheck, CheckCircle2, ChevronRight, CircleX, Clock, Flag, PauseCircle, RefreshCw } from 'lucide-react';
+import { CheckCircle2, ChevronRight, CircleX, Clock, PauseCircle, RefreshCw } from 'lucide-react';
 import * as React from 'react';
 
 import { Link } from 'react-router-dom';
@@ -134,9 +134,9 @@ export function PlanStateCardView({ view, presentation = 'default' }: { view: Pl
           <Link to="/settings/new-pump-guide" className="mobile-planner__status" data-state={plan.state}>{status}<ChevronRight size={18} className="rtl:rotate-180" aria-hidden /></Link>}
         {detail ? (
           <dl className="feature-facts">
-            <FeatureFact icon={Flag} label={t('planner.mobile.stage')} value={t(`newPump.stage.${view.stage}`)} />
+            <FeatureFact art="flag" label={t('planner.mobile.stage')} value={t(`newPump.stage.${view.stage}`)} />
             <FeatureFact icon={Icon} label={t('planner.planTitle')} value={t('planner.title')} />
-            {date && !plan.free ? <FeatureFact icon={CalendarCheck} label={t('autopay.mobile.through')} value={date} /> : null}
+            {date && !plan.free ? <FeatureFact art="calendar" label={t('autopay.mobile.through')} value={date} /> : null}
           </dl>
         ) : null}
         {lines.length > 1 && (detail || plan.state !== 'active' || plan.free) ? <div className="feature-notice">{lines.slice(1).map((line) => <p key={line}>{line}</p>)}</div> : null}

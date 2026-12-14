@@ -283,7 +283,7 @@ export function kindsOfGroup(group: KindGroup): readonly ReportKind[] {
 
 /**
  * The 3D picture for each kind of report (lib/art), shown wherever the kind is: its Today card,
- * its row in Reports, its card in chat. Kinds with no picture yet keep their line drawing.
+ * its row in Reports, its card in chat. Every kind has one.
  */
 export const KIND_ART: Partial<Record<ReportKind, IconArt>> = {
   dsr_sales: 'daily-sales',
@@ -292,6 +292,9 @@ export const KIND_ART: Partial<Record<ReportKind, IconArt>> = {
   load_plan: 'next-tanker-plan',
   tanker_density: 'tanker-density',
   fuel_order: 'fuel-order',
+  ro_supply: 'fuel-order',
+  tt_ack: 'tanker',
+  du_otp: 'maintenance-complaint',
   credit_dod: 'credit-dod',
   ledger_watch: 'other-ledger-entries',
   calibration_claim: 'calibration-subsidy',

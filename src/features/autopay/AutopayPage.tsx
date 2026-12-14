@@ -1,4 +1,4 @@
-import { AlertCircle, Ban, CalendarCheck, CalendarDays, CheckCircle2, IndianRupee, ChevronRight, Lock, MessageCircle, Repeat } from 'lucide-react';
+import { AlertCircle, Ban, CheckCircle2, ChevronRight, Lock, MessageCircle, Repeat } from 'lucide-react';
 import * as React from 'react';
 
 import { FeatureFact, FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
@@ -112,9 +112,9 @@ function AutopayDetail({ autopay, mobile }: { autopay: DealerAutopay; mobile: bo
             <div><h2>{t(autopay.state === 'on' ? 'autopay.mobile.on' : AUTOPAY_STATE_KEY[autopay.state])}</h2><p>{t('autopay.pump', { code: dealerCodeLabel(autopay.outletCode) })}</p></div>
           </section>
           <dl className="feature-facts">
-            {autopay.nextDebitOn ? <FeatureFact icon={CalendarDays} label={t('autopay.mobile.next')} value={formatDay(lang, autopay.nextDebitOn)} /> : null}
-            {autopay.paidThrough ? <FeatureFact icon={CalendarCheck} label={t('autopay.mobile.through')} value={formatDay(lang, autopay.paidThrough)} /> : null}
-            <FeatureFact icon={IndianRupee} label={t('autopay.mobile.monthly')} value={<bdi dir="ltr">{formatPaise(autopay.amountPaise)}</bdi>} />
+            {autopay.nextDebitOn ? <FeatureFact art="calendar" label={t('autopay.mobile.next')} value={formatDay(lang, autopay.nextDebitOn)} /> : null}
+            {autopay.paidThrough ? <FeatureFact art="calendar" label={t('autopay.mobile.through')} value={formatDay(lang, autopay.paidThrough)} /> : null}
+            <FeatureFact art="rupee" label={t('autopay.mobile.monthly')} value={<bdi dir="ltr">{formatPaise(autopay.amountPaise)}</bdi>} />
           </dl>
           <p className="feature-notice">{autopayBody(t, lang, autopay)}</p>
         </>

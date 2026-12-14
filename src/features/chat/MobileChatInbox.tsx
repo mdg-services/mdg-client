@@ -1,6 +1,7 @@
-import { ChevronRight, Lock, Search, Settings2, UserRound, Users } from 'lucide-react';
+import { ChevronRight, Search, Settings2, UserRound, Users } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { BrandMark } from '@/components/BrandMark';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { useLang, useT } from '@/lib/i18n';
@@ -34,7 +35,7 @@ export function MobileRoomCard({ conv, myId, onOpen }: { conv: Conversation; myI
       <span className="mobile-inbox__room-heading">
         <span className="mobile-inbox__avatar"><Avatar size={24} aria-hidden /></span>
         <span><strong>{conversationTitle(conv, t)}</strong><small>{t(owner ? 'chatlist.mobile.private' : 'chatlist.mobile.team')}</small></span>
-        {owner ? <Lock size={15} aria-hidden /> : null}
+        {owner ? <ArtIcon name="privacy-shield" size={18} /> : null}
         <ChevronRight className="mobile-chat-next" size={18} aria-hidden />
       </span>
       <span className="mobile-inbox__room-preview">

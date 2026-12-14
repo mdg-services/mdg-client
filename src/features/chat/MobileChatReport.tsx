@@ -1,4 +1,4 @@
-import { ChevronRight, FileText } from 'lucide-react';
+import { ChevronRight } from 'lucide-react';
 
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import { kindArt, kindStyle } from '@/features/reports/kindStyle';
@@ -29,7 +29,7 @@ export function MobileChatReport({ kind, report, onOpen }: { kind: ReportKind; r
   }
   return (
     <div className="mobile-thread__report">
-      <span className="mobile-thread__report-head"><FileText size={18} aria-hidden /><span><strong>{sayWords(style.names, lang)}</strong>{day ? <small>{day}</small> : null}</span></span>
+      <span className="mobile-thread__report-head"><ArtIcon name={kindArt(kind) ?? 'reports'} size={26} /><span><strong>{sayWords(style.names, lang)}</strong>{day ? <small>{day}</small> : null}</span></span>
       {tile ? <div className="mobile-thread__report-body">{kindArt(kind) ? <ArtIcon name={kindArt(kind)!} size={64} /> : <SceneArt subject={subjects[style.group]} />}<ul>
         {tile.rows?.length ? tile.rows.map((row, index) => <li key={index}><span>{row.label}</span><bdi>{row.value}</bdi></li>) : <li><bdi>{tile.value}</bdi></li>}
       </ul></div> : null}

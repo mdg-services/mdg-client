@@ -31,6 +31,7 @@
 .mobile-thread__bubble[data-mine='true'] { border-color: #d9eacc; background: #eef9e7; }
 .mobile-thread__report { display: flex; flex-direction: column; gap: .37rem; margin-block-start: .44rem; padding: .44rem; border: 1px solid #dce4f4; border-radius: .7rem; background: #fff; }
 .mobile-thread__report-head { display: flex; align-items: start; gap: .38rem; }
+.mobile-thread__report-head > img { flex: none; }
 .mobile-thread__report-head > svg { flex-shrink: 0; color: #2855a5; }
 .mobile-thread__report-head strong { display: block; font-size: .82rem; font-weight: 770; }
 .mobile-thread__report-head small { display: block; font-size: .69rem; color: #4f5d7d; }
