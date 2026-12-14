@@ -140,16 +140,16 @@ describe('the "your videos" list in the chat', () => {
     });
     list();
     const fuel = await rowOf('svc_fuel_orders');
-    const picture = fuel.querySelector('img');
+    const picture = fuel.querySelector('img:not([data-art])');
     expect(picture?.getAttribute('src')).toBe('https://bucket.test/guides/fuel.webp?sig=1');
     // The watched one has no poster: no picture, but the tick is there, and it is green.
     const dsr = await rowOf('svc_dsr');
-    expect(dsr.querySelector('img')).toBeNull();
-    expect(within(dsr).getByTestId('your-video-tick').className).toContain('bg-green-600');
+    expect(dsr.querySelector('img:not([data-art])')).toBeNull();
+    expect(within(dsr).getByTestId('your-video-tick').querySelector('[data-art="team-active"]')).toBeTruthy();
     expect(within(fuel).queryByTestId('your-video-tick')).toBeNull();
     // A poster link that has gone stale falls back to the plain block instead of a broken picture.
     fireEvent.error(picture!);
-    await waitFor(() => expect(fuel.querySelector('img')).toBeNull());
+    await waitFor(() => expect(fuel.querySelector('img:not([data-art])')).toBeNull());
   });
 
   it('shows at most two sentences a row, one line each, so a row stays short', async () => {

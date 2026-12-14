@@ -1,4 +1,8 @@
+import { Info } from 'lucide-react';
 import type { ReactElement } from 'react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import { useT } from '@/lib/i18n';
 
 import { isTallScript } from '@/lib/tallScript';
 import { rtlReady } from '@/lib/textDir';
@@ -228,6 +232,84 @@ function Overlay({ data, lang }: OverlayProps<'calibration_claim'>): ReactElemen
         <Line lang={lang} className="text-text-muted">{sayWords(t.noReference, lang)}</Line>
       )}
       <FiledByLine lang={lang} />
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+/**
+ * Calibration subsidy claim as one page (owner's design, 14 Dec 2026): the big status, then the year, the nozzles and
+ * the amount once each, every dispenser with its nozzles, and IndianOil's reference. The detailed-report fold repeated
+ * the amount, the year and the nozzle count.
+ */
+export function ClaimPage({ data, lang }: { data: Data; lang: Lang }): ReactElement {
+  const tr = useT();
+  const units = data.units.slice(0, 12);
+  const partial = data.nozzlesIncluded < data.nozzleCount;
+  return (
+    <div className="rp-page" data-kind="calibration_claim">
+      <section className="rp-big" data-tone="mint" data-testid="claim-big">
+        <ArtIcon name="claim-filed" size={104} />
+        <div>
+          <h2>{tr('report.claim.filed')}</h2>
+          <p>{tr('report.claim.notPaid')}</p>
+        </div>
+      </section>
+
+      <div className="rp-cards">
+        <div className="rp-card" data-tone="sky">
+          <ArtIcon name="claim-year" size={52} />
+          <small>{tr('report.specialist.financialYear')}</small>
+          <strong>{data.financialYear}</strong>
+        </div>
+        <div className="rp-card" data-tone="peach">
+          <ArtIcon name="claim-nozzles" size={52} />
+          <small>{tr('report.claim.nozzles')}</small>
+          <strong>{partial ? `${data.nozzlesIncluded}/${data.nozzleCount}` : data.nozzlesIncluded}</strong>
+        </div>
+        <div className="rp-card" data-tone="lilac">
+          <ArtIcon name="claim-amount" size={52} />
+          <small>{tr('report.claim.amount')}</small>
+          <strong data-testid="claim-total"><bdi>{fmtRs(data.totalAmount, lang)}</bdi></strong>
+          <em>{tr('report.claim.each', { amount: fmtRs(data.amountPerNozzle, lang) })}</em>
+        </div>
+      </div>
+
+      {units.length > 0 ? (
+        <section className="rp-section">
+          <h2>{`${sayWords(t.dispensers, lang)} (${units.length})`}</h2>
+          <ul className="rp-units">
+            {units.map((u) => {
+              const count = Math.min(Math.max(u.nozzles, 0), 16);
+              return (
+                <li key={u.serial} data-included={u.included ? 'yes' : 'no'}>
+                  <ArtIcon name="claim-dispenser" size={64} />
+                  <div className="rp-units__words">
+                    <strong>{[u.serial, u.make].filter(Boolean).join(' · ')}</strong>
+                    <span className="rp-units__nozzles" aria-hidden>
+                      {Array.from({ length: count }, (_, i) => (
+                        <ArtIcon key={i} name={i % 2 === 0 ? 'claim-nozzle-green' : 'claim-nozzle-blue'} size={22} />
+                      ))}
+                    </span>
+                  </div>
+                  <div className="rp-units__side">
+                    <span className="rp-chip">{isRtl(lang) ? rtlReady(fmtNozzles(u.nozzles, lang)) : fmtNozzles(u.nozzles, lang)}</span>
+                    <span className="rp-chip" data-tone={u.included ? 'mint' : 'plain'}>
+                      {u.included ? sayWords(words('दावे में शामिल', 'Claim mein shaamil', 'In this claim'), lang) : sayWords(t.notInClaim, lang)}
+                    </span>
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      <p className="rp-note" data-tone="sky">
+        <Info size={18} aria-hidden />
+        {data.reference ? <ReferenceLine reference={data.reference} lang={lang} /> : <span>{sayWords(t.noReference, lang)}</span>}
+      </p>
     </div>
   );
 }

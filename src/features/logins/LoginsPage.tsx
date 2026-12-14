@@ -1,5 +1,7 @@
 import { useCallback, useState } from 'react';
 import { SettingsHero } from '@/pages/settings/MobileSettings';
+import { ArtIcon } from '@/components/ArtIcon';
+import { portalArt } from './portalArt';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useDialog } from '@/lib/useDialog';
 import type { LoginRow } from './types';
@@ -39,24 +41,24 @@ export function LoginsPage() {
   const selected = q.data?.rows.find((row) => row.portal === opened);
   if (mobile && q.isPending) return (
     <div className="mobile-settings">
-      <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="account-lock" />
+      <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="ids-vault" />
       <div className="mobile-settings__content"><Skeleton /></div>
     </div>
   );
   if (mobile && q.data && !q.isError) return (
     <div className="mobile-settings">
-      <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="account-lock" />
+      <SettingsHero title={t('logins.title')} subtitle={t('logins.intro')} art="ids-vault" />
       <div className="mobile-settings__content">
         {q.data.rows.length ? <ul className="mobile-settings__group">
-          {q.data.rows.map((row) => <li key={row.portal}>
+          {q.data.rows.map((row) => <li key={row.portal} className="mobile-logins__row" data-status={row.status}>
             <button type="button" className="mobile-settings__destination" onClick={() => setOpened(row.portal)}>
-              <span className="mobile-settings__symbol"><KeyRound size={21} aria-hidden /></span>
+              <ArtIcon name={portalArt(row.portal)} size={64} className="mobile-logins__art" />
               <span><strong>{row.name}</strong><span className="mt-1 inline-flex"><StatusChip row={row} /></span></span>
               <ChevronRight size={18} className="rtl:rotate-180" aria-hidden />
             </button>
           </li>)}
         </ul> : <EmptyState icon={<KeyRound size={28} />} title={t('logins.empty')} description={t('logins.emptyDesc')} />}
-        <p className="mobile-settings__copy">{t('logins.safe')}</p>
+        <p className="mobile-settings__copy mobile-logins__safe"><ArtIcon name="ids-safe" size={48} /><span>{t('logins.safe')}</span></p>
         {selected ? <LoginDetail key={selected.portal} row={selected} onClose={close} /> : null}
       </div>
     </div>

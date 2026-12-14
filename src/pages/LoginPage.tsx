@@ -12,6 +12,7 @@ import { z } from 'zod';
 import { BrandMark } from '@/components/BrandMark';
 import { PrivacyLink } from '@/components/PrivacyLink';
 import { Button, Card, CardContent, Input, useToast } from '@/components/ui';
+import { ArtIcon } from '@/components/ArtIcon';
 import { ForgotPasswordSheet } from '@/features/auth/ForgotPasswordSheet';
 import { parseIdentifier } from '@/features/auth/identifier';
 import { PasswordInput } from '@/features/auth/PasswordInput';
@@ -166,7 +167,7 @@ export function LoginPage() {
         {mobile ? <>
           <MobileBrand />
           <header><button type="button" onClick={() => navigate('/welcome')} aria-label={t('common.back')}><ArrowLeft size={21} className="rtl:rotate-180" aria-hidden /></button>
-          <h1>{t('auth.mobile.signInTitle')}</h1><p>{t('auth.subtitle')}</p></header>
+          <div className="mobile-signin__hero"><div><h1>{t('auth.mobile.signInTitle')}</h1><p>{t('auth.subtitle')}</p></div><ArtIcon name="auth-signin" size={150} /></div></header>
         </> : <div className="mb-8 flex flex-col items-center gap-1">
           <BrandMark size={48} className="text-text" />
           <h1 className="mt-3 text-title text-text">

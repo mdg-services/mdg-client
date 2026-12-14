@@ -1,4 +1,5 @@
-import { Check, ChevronDown, ChevronUp, History } from 'lucide-react';
+import { ChevronDown, ChevronUp, History } from 'lucide-react';
+import { ArtIcon } from '@/components/ArtIcon';
 import * as React from 'react';
 
 import { Button, Card, CardContent, Spinner, useToast } from '@/components/ui';
@@ -19,20 +20,22 @@ export function StatusChip({ row }: { row: LoginRow }) {
   if (row.status === 'saved') {
     return (
       <span className="flex items-center gap-1 rounded-full bg-success-soft px-2.5 py-0.5 text-meta font-medium text-text">
-        <Check width={13} strokeWidth={2.5} className="shrink-0 text-success" aria-hidden />
+        <ArtIcon name="team-active" size={16} className="shrink-0" />
         {t('chat.portalSaved')}
       </span>
     );
   }
   if (row.status === 'refused') {
     return (
-      <span className="rounded-full bg-warning-soft px-2.5 py-0.5 text-meta font-medium text-warning-strong">
+      <span className="flex items-center gap-1 rounded-full bg-rose-50 px-2.5 py-0.5 text-meta font-medium text-rose-700">
+        <ArtIcon name="ids-refused" size={16} className="shrink-0" />
         {t('chat.portalRefused')}
       </span>
     );
   }
   return (
-    <span className="rounded-full bg-surface-2 px-2.5 py-0.5 text-meta font-medium text-text-muted">
+    <span className="flex items-center gap-1 rounded-full bg-surface-2 px-2.5 py-0.5 text-meta font-medium text-text-muted">
+      <ArtIcon name="team-paused" size={16} className="shrink-0" />
       {row.needed ? t('logins.status.missing') : t('chat.portalNotNeeded')}
     </span>
   );

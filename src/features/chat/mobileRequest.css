@@ -39,3 +39,8 @@
 [dir=rtl] .mobile-drill__steps li[aria-current=step] { transform-origin: right; }
 @keyframes drill-step-in { from { transform: scaleX(.45); } }
 @media (prefers-reduced-motion: reduce) { .mobile-drill__steps li[aria-current=step] { animation: none; } }
+/* Owner's design (14 Dec 2026): a bigger 3D picture in the sheet's header; the box inside drops its own small one. */
+.mobile-request__sheet>header{grid-template-columns:minmax(0,1fr) minmax(96px,38%) auto}
+.mobile-request__sheet>header img{height:104px}
+.mobile-request__content [data-complaint] > div > div:first-child > span[aria-hidden],
+.mobile-request__content [data-work-permit] > div > div:first-child > span[aria-hidden]{display:none}

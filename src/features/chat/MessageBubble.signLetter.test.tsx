@@ -143,7 +143,7 @@ describe('MessageBubble — a letter to sign', () => {
       const onAnswer = vi.fn();
       const { message } = letter('open', { onAnswer });
       const button = screen.getByRole('button', { name: 'Photo of signed letter' });
-      expect(button.querySelector('.lucide-camera')).toBeTruthy();
+      expect(button.querySelector('img')).toBeTruthy();
       fireEvent.click(button);
       expect(onAnswer).toHaveBeenCalledTimes(1);
       expect(onAnswer).toHaveBeenCalledWith(message, 'camera');

@@ -337,3 +337,163 @@ export function planDetail(state: PlanState = 'today'): ReportDetail {
     conversationId: 'conv1', messageId: 'plan1', data, live: {},
   } as unknown as ReportDetail;
 }
+
+/** RO supply status (view=report&kind=supply&state=pending|stopped|stoppedclean|clear|unclear|old|partial). */
+function supplyOf(over: Record<string, unknown> = {}) {
+  return {
+    kind: 'ro_supply', v: 1, outletCode: '12E', capturedAt: '2026-12-14T02:44:00.000Z', read: 'ok', blocked: false,
+    failingCount: 2, unknownCount: 0, lastGoodIsOld: false,
+    rows: [
+      { cond: 'pending_otp', mark: 'NO', portalText: 'Pending OTP' },
+      { cond: 'mock_drill', mark: 'NO', portalText: 'Quaterly Mock Drill Not Conducted' },
+      { cond: 'automation_data', mark: 'YES', portalText: 'Automation data not received' },
+      { cond: 'sdms_dar_block', mark: 'YES', portalText: 'Blocked in SDMS-DAR' },
+      { cond: 'du_tank_comm', mark: 'YES', portalText: 'DU/Tank Not Comunicated in 24 hrs' },
+      { cond: 'electrical_audit', mark: 'YES', portalText: 'Electrical Audit Not Done' },
+      { cond: 'ro_not_auto', mark: 'YES', portalText: 'RO Not Automated' },
+    ],
+    ...over,
+  };
+}
+const SUPPLY_STATES = {
+  pending: () => supplyOf(),
+  stopped: () => supplyOf({ blocked: true, failingCount: 1, rows: [{ cond: 'sdms_dar_block', mark: 'NO', portalText: 'Blocked in SDMS-DAR' }, ...(supplyOf().rows as unknown[]).slice(0, 1).map((r) => ({ ...(r as object), mark: 'YES' })), { cond: 'other', mark: 'NO', portalText: 'Stock reconciliation pending' }] }),
+  stoppedclean: () => supplyOf({ blocked: true, failingCount: 0, rows: (supplyOf().rows as Array<Record<string, unknown>>).map((r) => ({ ...r, mark: 'YES' })) }),
+  clear: () => supplyOf({ failingCount: 0, rows: (supplyOf().rows as Array<Record<string, unknown>>).map((r) => ({ ...r, mark: 'YES' })) }),
+  unclear: () => supplyOf({ read: 'unclear', blocked: null, failingCount: 0, rows: [] }),
+  old: () => supplyOf({ lastGoodIsOld: true }),
+  partial: () => supplyOf({ read: 'partial', unknownCount: 2, failingCount: 1, rows: [{ cond: 'pending_otp', mark: 'NO', portalText: 'Pending OTP' }, { cond: 'mock_drill', mark: 'UNKNOWN', portalText: 'Quaterly Mock Drill Not Conducted' }, { cond: 'electrical_audit', mark: 'UNKNOWN', portalText: 'Electrical Audit Not Done' }, { cond: 'automation_data', mark: 'YES', portalText: 'Automation data not received' }] }),
+};
+export type SupplyState = keyof typeof SUPPLY_STATES;
+export function supplyDetail(state: SupplyState = 'pending'): ReportDetail {
+  const data = (SUPPLY_STATES[state] ?? SUPPLY_STATES.pending)();
+  return {
+    id: 'sup1', kind: 'ro_supply', status: 'attention', day: '2026-12-14', sentAt: data.capturedAt, headline: 'Supply', attachments: [],
+    conversationId: 'conv1', messageId: 'sup1', data, live: {},
+  } as unknown as ReportDetail;
+}
+
+// ── the next five reports (view=report&kind=drill|claim|order|density|ttack&state=…) ──
+const DAY = '2026-12-14';
+const drillBase = {
+  kind: 'mock_drill', v: 1, outletCode: '12E', stage: 'filed', submissionId: 'md1', mode: 'new',
+  scenario: { id: 'fire-forecourt', family: 'fire', label: 'Fire at the forecourt' },
+  drillDay: DAY, startTime: '06:45', durationMinutes: 35, allClear: `${DAY} 07:20`, level: '1', personsPresent: 4,
+  response: [{ step: 0, expectedSec: 30, actualSec: 25 }, { step: 1, expectedSec: 60, actualSec: 55 }, { step: 3, expectedSec: 120, actualSec: 150 }],
+  photos: [], receivedAt: `${DAY}T01:30:00.000Z`, filedAt: `${DAY}T02:10:00.000Z`, portalState: 'pending_approval',
+};
+const claimBase = {
+  kind: 'calibration_claim', v: 1, financialYear: '2026-27', nozzleCount: 12, nozzlesIncluded: 12, totalAmount: 12600, amountPerNozzle: 1050,
+  reference: '99120', filedAt: `${DAY}T08:00:00.000Z`,
+  units: [
+    { serial: 'DU-101', make: 'Gilbarco', nozzles: 4, included: true },
+    { serial: 'DU-102', make: 'Tokheim', nozzles: 4, included: true },
+    { serial: 'DU-103', make: null, nozzles: 4, included: true },
+  ],
+};
+const orderBase = {
+  kind: 'fuel_order', v: 1, event: 'tanker_assigned', indentId: 'ind1', orderNo: '4500012345', source: 'portal', stage: 'tanker_assigned',
+  asOf: `${DAY}T08:05:00.000Z`, deliveryDay: '2026-12-15', lines: [{ product: 'HSD', material: 'HIGH SPEED DIESEL', kl: 12 }, { product: 'MS', material: 'MOTOR SPIRIT', kl: 4 }],
+  totalKl: 16, ttNo: 'BR01GA1234', shipmentAt: `${DAY} 15:20:00`,
+};
+const densityBase = {
+  kind: 'tanker_density', v: 1, capturedAt: `${DAY}T10:45:00.000Z`, outletCode: '15E', invoiceNo: '7010045406', vehicleNo: 'BR09GC8009', vehicleKey: 'BR09GC8009',
+  invoiceDate: DAY, invoiceTime: '16:10',
+  lines: [
+    { family: 'DIESEL', productKey: 'HSD', density15Raw: '820.500', quantity: 8, unit: 'KL', tankNo: 'T018' },
+    { family: 'PETROL', productKey: 'MS', density15Raw: '742.300', quantity: 4, unit: 'KL', tankNo: 'T011' },
+  ],
+  droppedLines: 0,
+};
+const ttBase = {
+  kind: 'tt_ack', v: 1, capturedAt: `${DAY}T13:35:00.000Z`, outletCode: '15E', vehicleNo: 'BR09GC8009', vehicleKey: 'BR09GC8009', ackedAt: `${DAY}T13:35:00.000Z`,
+  condition: 'Excellent',
+  rows: [{ invoiceNo: '7010045406', invoiceDate: DAY, short: 'none', totalShortL: 0, claimShortL: 0, products: [{ code: 'HSD', totalShortL: 0, claimShortL: 0 }, { code: 'MS', totalShortL: 0, claimShortL: 0 }] }],
+  anyShort: false,
+};
+
+// ── the third five (view=report&kind=paper|ledger|duotp|decl|audit&state=…) ──
+const paperBase = {
+  kind: 'paper_expiry', v: 1, scope: 'tanker', allLapsed: false, moreCount: 0, sentOn: DAY,
+  items: [
+    { vehicleReg: 'BR01GA1234', docType: 'fitness-license', docLabel: 'Fitness certificate', daysLeft: 6, validUntil: '2026-12-20' },
+    { vehicleReg: 'BR01GA1234', docType: 'vehicle-insurance', docLabel: 'Insurance', daysLeft: 12, validUntil: '2026-12-26' },
+    { vehicleReg: 'BR09GC8009', docType: 'explosive-license', docLabel: 'Explosive licence', daysLeft: -3, validUntil: '2026-12-11' },
+  ],
+};
+const ledgerBase = {
+  kind: 'ledger_watch', v: 1, outletCode: '15E', generatedAt: `${DAY}T04:16:00.000Z`, window: null, totalMovements: 3, totalsScope: 'shown',
+  charged: 1652, received: 63877, topSeverity: 'NOTICE',
+  movements: [
+    { date: '2026-12-12', amount: 1062, direction: 'CHARGED', class: 'INTEREST', flagKind: 'OTHER_MOVEMENT', severity: 'NOTICE', title: { en: 'Interest charged on the outstanding', hi: 'बकाया पर ब्याज लगा' } },
+    { date: '2026-12-10', amount: 590, direction: 'CHARGED', class: 'FEE', flagKind: 'OTHER_MOVEMENT', severity: 'INFO', title: { en: 'Card machine rent', hi: 'कार्ड मशीन का किराया' } },
+    { date: '2026-12-09', amount: 63877, direction: 'RECEIVED', class: 'COMMISSION', flagKind: 'OTHER_MOVEMENT', severity: 'INFO', title: { en: 'Commission paid to you', hi: 'आपको कमीशन मिला' } },
+  ],
+};
+const otpEvent = (n: string, serial: string, reason: string) => ({
+  otpId: `otp${n}`, duMake: 'Gilbarco', duModel: 'Encore 500', duSerial: serial, nozzleNo: n, transactionDate: '2026-12-13', transactionDateText: '13-12-2026',
+  portalStatus: 'OTP pending', groupKey: serial, reasons: [reason], papers: { certificate: true, serviceReport: true, other: false }, vcNumber: 'VC-2231', calibrationDate: '2026-12-13',
+});
+const duBase = {
+  kind: 'du_otp', v: 1, outletCode: '12E', phase: 'submitted', supplyBlocked: false, readAt: `${DAY}T03:10:00.000Z`, submittedAt: `${DAY}T03:40:00.000Z`,
+  events: [otpEvent('1', 'GB-44021', 'e_calibration'), otpEvent('2', 'GB-44021', 'e_calibration'), otpEvent('5', 'TK-90113', 'Pulsar Repair')], moreCount: 0, ref: 'OTP-55120',
+};
+const declBase = {
+  kind: 'declaration_filed', v: 1, declaration: 'safety', how: 'submitted', day: DAY, filedAt: `${DAY}T03:05:00.000Z`, late: false, everyDays: 1,
+  nextDueDay: '2026-12-15', outletCode: '12E', streak: 12, recentDays: ['2026-12-08', '2026-12-09', '2026-12-10', '2026-12-11', '2026-12-12', '2026-12-13', DAY], previousDay: '2026-12-13', ref: 'DCL-8812',
+};
+const auditBase = {
+  kind: 'electrical_audit', v: 1, outcome: 'submitted', pointsTotal: 14, filedAt: `${DAY}T05:20:00.000Z`,
+  audits: [{ auditNo: 'EA-2026-118', auditDate: '2026-12-02', points: 9, confirmed: true }, { auditNo: 'EA-2026-131', auditDate: '2026-12-09', points: 5, confirmed: true }],
+};
+const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
+  paper: {
+    tanker: () => paperBase,
+    lapsed: () => ({ ...paperBase, allLapsed: true, items: paperBase.items.map((i) => ({ ...i, daysLeft: -4 })) }),
+    outlet: () => ({ ...paperBase, scope: 'outlet', items: [{ docType: 'calibration-certificate', docLabel: 'Calibration certificate', daysLeft: 20, validUntil: '2027-01-03' }, { docType: 'trade-licence', docLabel: 'License Type - Trade licence', daysLeft: 9, validUntil: '2026-12-23' }] }),
+  },
+  ledger: { notice: () => ledgerBase, alert: () => ({ ...ledgerBase, topSeverity: 'ALERT', movements: [{ ...ledgerBase.movements[0], flagKind: 'DUPLICATE', severity: 'ALERT', title: { en: 'The same charge twice', hi: 'एक ही चार्ज दो बार' } }, ...ledgerBase.movements.slice(1)] }) },
+  duotp: { submitted: () => duBase, pending: () => ({ ...duBase, phase: 'pending', submittedAt: undefined }), blocked: () => ({ ...duBase, phase: 'pending', supplyBlocked: true, submittedAt: undefined }) },
+  decl: { safety: () => declBase, late: () => ({ ...declBase, late: true, streak: 1 }), washroom: () => ({ ...declBase, declaration: 'washroom', everyDays: 7, nextDueDay: '2026-12-21', streak: 4, recentDays: ['2026-11-23', '2026-11-30', '2026-12-07', DAY] }) },
+  audit: {
+    submitted: () => auditBase,
+    nothing: () => ({ ...auditBase, outcome: 'nothing_open', audits: [], pointsTotal: 0 }),
+    partly: () => ({ ...auditBase, outcome: 'partly', audits: [auditBase.audits[0], { ...auditBase.audits[1], confirmed: false }] }),
+    failed: () => ({ ...auditBase, outcome: 'login_rejected', audits: [] }),
+  },
+  drill: {
+    filed: () => drillBase,
+    received: () => ({ ...drillBase, stage: 'received', filedAt: undefined, portalState: 'none' }),
+    returned: () => ({ ...drillBase, portalState: 'returned' }),
+    short: () => ({ ...drillBase, headCountShort: 2, personsPresent: 2 }),
+  },
+  claim: {
+    filed: () => claimBase,
+    partly: () => ({ ...claimBase, nozzlesIncluded: 8, totalAmount: 8400, units: [...claimBase.units.slice(0, 2), { serial: 'DU-103', make: null, nozzles: 4, included: false }] }),
+  },
+  order: {
+    assigned: () => orderBase,
+    waiting: () => ({ ...orderBase, event: 'placed', stage: 'waiting', ttNo: null, shipmentAt: null }),
+    invoiced: () => ({ ...orderBase, event: 'tanker_details_added', stage: 'invoiced', loadAt: `${DAY} 17:05:00` }),
+    refused: () => ({ ...orderBase, event: 'refused', stage: 'refused', ttNo: null, shipmentAt: null, portalReason: 'Shortage of funds', reasonCode: 'shortage_of_funds', shortByRs: 42000 }),
+    cancelled: () => ({ ...orderBase, event: 'cancelled', stage: 'cancelled', ttNo: null, shipmentAt: null }),
+  },
+  density: { two: () => densityBase, one: () => ({ ...densityBase, lines: densityBase.lines.slice(0, 1) }) },
+  ttack: {
+    ok: () => ttBase,
+    short: () => ({ ...ttBase, anyShort: true, rows: [{ ...ttBase.rows[0], short: 'short', totalShortL: 60, claimShortL: 35, products: [{ code: 'HSD', totalShortL: 60, claimShortL: 35 }, { code: 'MS', totalShortL: 0, claimShortL: 0 }] }] }),
+  },
+};
+const FIVE_KIND: Record<string, string> = { paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack' };
+/** The report status the server sends for a state, where it is not 'ok' (drives the date bar's pill). */
+const FIVE_STATUS: Record<string, string> = { 'drill.returned': 'attention', 'ttack.short': 'attention', 'order.refused': 'problem', 'order.cancelled': 'info', 'paper.lapsed': 'problem', 'paper.tanker': 'attention', 'ledger.alert': 'attention', 'duotp.pending': 'attention', 'duotp.blocked': 'problem', 'decl.late': 'attention', 'audit.partly': 'attention', 'audit.failed': 'problem' };
+export function fiveKinds(): string[] { return Object.keys(FIVE); }
+export function fiveDetail(kind: string, state?: string | null): ReportDetail {
+  const states = FIVE[kind]!;
+  const make = (state && states[state]) || Object.values(states)[0]!;
+  const data = make();
+  return {
+    id: `${kind}1`, kind: FIVE_KIND[kind], status: FIVE_STATUS[`${kind}.${state}`] ?? 'ok', day: DAY, sentAt: `${DAY}T08:00:00.000Z`, headline: kind, attachments: [],
+    conversationId: 'conv1', messageId: `${kind}1`, data, live: {},
+  } as unknown as ReportDetail;
+}

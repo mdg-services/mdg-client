@@ -1,4 +1,7 @@
-import { Check, Play } from 'lucide-react';
+import { Play } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import './yourVideos.css';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -116,7 +119,7 @@ function Group({
 function Thumb({ posterUrl, watched }: { posterUrl: string | null | undefined; watched: boolean }) {
   const [broken, setBroken] = React.useState(false);
   return (
-    <span className="relative h-[72px] w-[40px] shrink-0">
+    <span className="your-video__thumb relative h-[72px] w-[40px] shrink-0">
       <span className="absolute inset-0 overflow-hidden rounded-md bg-neutral-soft">
         {posterUrl && !broken ? (
           <img
@@ -138,9 +141,9 @@ function Thumb({ posterUrl, watched }: { posterUrl: string | null | undefined; w
         <span
           aria-hidden
           data-testid="your-video-tick"
-          className="absolute -end-1.5 -top-1.5 flex h-5 w-5 items-center justify-center rounded-full bg-green-600 text-white ring-2 ring-wa-row-active"
+          className="absolute -end-2 -top-2 flex items-center justify-center"
         >
-          <Check width={12} height={12} strokeWidth={3.5} />
+          <ArtIcon name="team-active" size={24} />
         </span>
       ) : null}
     </span>
@@ -179,7 +182,7 @@ function VideoRowButton({
             ) : null}
           </span>
           {row.watched ? (
-            <span className="block text-meta font-medium leading-tight text-green-700">
+            <span className="your-video__watched block text-meta font-medium leading-tight text-green-700">
               {t('yourVideos.watched')}
             </span>
           ) : null}

@@ -1,6 +1,9 @@
 import { Bomb, Camera, Car, CloudLightning, Cross, Droplets, Flame, Fuel, ShieldAlert, Zap, type LucideIcon } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import { useT } from '@/lib/i18n';
 import { joinLines } from '@/lib/templateWords';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
@@ -392,6 +395,138 @@ function Overlay({ data, report, lang }: OverlayProps<'mock_drill'>): ReactEleme
       {photoViewer}
       <Progress data={data} lang={lang} />
       {data.stage === 'filed' ? <FiledByLine lang={lang} /> : null}
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+const FAMILY_ART: Record<MockDrillSnapFamily, IconArt> = {
+  fire: 'drill-fire', spill: 'drill-spill', leak: 'drill-leak', electric: 'drill-electric', vehicle: 'drill-vehicle',
+  injury: 'drill-injury', security: 'drill-security', natural: 'drill-natural', explosion: 'drill-explosion',
+};
+/** The portal's nine response rows, by index: siren, chief controller, site controller, fire, medical, security, mutual aid, emergency, others. */
+const STEP_ART: readonly IconArt[] = ['drill-siren', 'drill-chief', 'drill-site', 'drill-fire-team', 'drill-medical', 'drill-guard', 'drill-mutual', 'drill-emergency', 'drill-others'];
+const PROGRESS_ART: readonly IconArt[] = ['drill-report', 'drill-photos', 'drill-portal', 'drill-officer'];
+
+/**
+ * Mock drill as one page (owner's design, 14 Dec 2026): the big status, the drill in four facts, the people and the
+ * level, how fast each response step started, the photos and the four filing steps. Each fact once: the detailed-report
+ * fold drew the stopwatch, the scenario and the steps a second time.
+ */
+export function DrillPage({ data, report, lang }: { data: Data; report: OverlayProps<'mock_drill'>['report']; lang: Lang }): ReactElement {
+  const tr = useT();
+  const rows = usedResponse(data);
+  const start = data.startTime ? fmtClock(data.startTime, lang) : null;
+  const clear = clockOf(data.allClear);
+  const photos = data.photos.slice(0, 2);
+  const photoLabel = (i: number) => sayWords(i === 0 ? t.photo1 : t.photo2, lang);
+  const { open: openPhoto, viewer: photoViewer } = usePhotoViewer(report, photos.map((p, i) => ({ key: p.key, label: photoLabel(i), mime: p.mime })));
+  const returned = data.portalState === 'returned';
+  const received = data.stage !== 'filed';
+  const look = returned
+    ? { art: 'drill-returned' as IconArt, tone: 'rose', title: tr('report.drill.returned') }
+    : received
+      ? { art: 'drill-checking' as IconArt, tone: 'amber', title: tr('report.drill.checking') }
+      : { art: 'drill-filed' as IconArt, tone: 'mint', title: tr('report.drill.filed') };
+  const steps = progressSteps(data, lang);
+  const max = Math.max(1, ...rows.flatMap((r) => [r.expectedSec, r.actualSec]));
+  const pct = (sec: number): number => (sec <= 0 ? 2 : Math.max(2, (sec / max) * 100));
+  const facts: Array<{ art: IconArt; label: string; value: string }> = [
+    { art: FAMILY_ART[data.scenario.family] ?? 'drill-fire', label: tr('report.drill.scenario'), value: sayWords(FAMILY[data.scenario.family]?.name ?? words('', '', data.scenario.label), lang) },
+    ...(data.durationMinutes !== null ? [{ art: 'drill-duration' as IconArt, label: tr('report.drill.duration'), value: ltrSpan(fmtMinutes(data.durationMinutes, lang), lang) }] : []),
+    ...(start ? [{ art: 'drill-start' as IconArt, label: tr('report.drill.started'), value: start }] : []),
+    ...(clear ? [{ art: 'drill-clear' as IconArt, label: tr('report.drill.allClear'), value: fmtClock(clear, lang) }] : []),
+  ];
+  return (
+    <div className="rp-page" data-kind="mock_drill">
+      <section className="rp-big" data-tone={look.tone} data-testid="drill-big">
+        <ArtIcon name={look.art} size={104} />
+        <div>
+          <h2>{look.title}</h2>
+          <p>{returned ? steps[3]?.text : data.scenario.label || lead(data, lang)}</p>
+        </div>
+      </section>
+
+      <ul className="rp-facts">
+        {facts.map((f) => (
+          <li key={f.label}>
+            <ArtIcon name={f.art} size={34} />
+            <small>{f.label}</small>
+            <strong>{f.value}</strong>
+          </li>
+        ))}
+      </ul>
+
+      <div className="rp-tiles">
+        {data.personsPresent !== undefined ? (
+          <div className="rp-tile" data-tone={data.headCountShort ? 'amber' : undefined}>
+            <ArtIcon name={data.headCountShort ? 'drill-short' : 'drill-people'} size={58} />
+            <p>
+              <small>{tr('report.drill.people')}</small>
+              <strong>{data.personsPresent}</strong>
+              {data.headCountShort ? <em>{tr('report.drill.short', { n: data.headCountShort })}</em> : null}
+            </p>
+          </div>
+        ) : null}
+        <div className="rp-tile">
+          <ArtIcon name="drill-level" size={54} />
+          <p>
+            <small>{tr('report.drill.level')}</small>
+            <strong>{data.level}</strong>
+          </p>
+        </div>
+      </div>
+
+      {rows.length > 0 ? (
+        <section className="rp-section">
+          <h2>{sayWords(t.responseTitle, lang)}</h2>
+          <ul className="rp-steps">
+            {rows.map((r) => {
+              const late = r.actualSec > r.expectedSec;
+              return (
+                <li key={r.step} data-step={r.step} data-late={late || undefined}>
+                  <ArtIcon name={STEP_ART[r.step] ?? 'drill-others'} size={46} />
+                  <strong className="rp-steps__name">{stepName(r.step, lang)}</strong>
+                  <span className="rp-steps__time">
+                    <b>{ltrSpan(fmtSeconds(r.actualSec, lang), lang)}</b>
+                    <small>{sayWords(tw(words(`तय समय ${fmtSeconds(r.expectedSec, 'hi')}`, `Tay samay ${fmtSeconds(r.expectedSec, 'hl')}`, `expected ${fmtSeconds(r.expectedSec, 'en')}`), 'expected {fmtSeconds}', (l) => ({ fmtSeconds: ltrSpan(fmtSeconds(r.expectedSec, l), l) })), lang)}</small>
+                  </span>
+                  <span className="rp-steps__bars" aria-hidden>
+                    <i className="rp-steps__expected" style={{ inlineSize: `${pct(r.expectedSec)}%` }} />
+                    <i className="rp-steps__actual" style={{ inlineSize: `${pct(r.actualSec)}%` }} />
+                  </span>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {photos.length > 0 ? (
+        <div className="rp-photos">
+          {photos.map((p, i) => (
+            <PhotoFrame key={p.key} src={photoUrl(report, p.key)} label={photoLabel(i)} size={148} lang={lang} onOpen={() => openPhoto(p.key)} />
+          ))}
+        </div>
+      ) : null}
+      {photoViewer}
+
+      <section className="rp-section">
+        <h2>{sayWords(t.progressTitle, lang)}</h2>
+        <ol className="rp-track" aria-label={sayWords(t.progressTitle, lang)}>
+          {steps.map((s, i) => (
+            <li key={i} data-state={s.state}>
+              <ArtIcon name={i === 3 && s.state === 'look' ? 'drill-returned' : PROGRESS_ART[i]!} size={48} />
+              <span className="rp-track__dot" aria-hidden>{s.state === 'done' ? '✓' : s.state === 'look' ? '!' : ''}</span>
+              <span className="rp-track__text">
+                <span className="sr-only">{`${sayWords(STATE_WORD[s.state], lang)}: `}</span>
+                {s.text}
+              </span>
+            </li>
+          ))}
+        </ol>
+      </section>
     </div>
   );
 }

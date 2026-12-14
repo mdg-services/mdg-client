@@ -1,4 +1,6 @@
 import { Plus, Send, X } from 'lucide-react';
+
+import './darpanForm.css';
 import * as React from 'react';
 
 import { useT } from '@/lib/i18n';
@@ -58,9 +60,10 @@ export function DarpanEntryForm({ messageId, onSubmit }: DarpanEntryFormProps) {
       data-darpan
       onSubmit={submit}
       onPointerDown={(event) => event.stopPropagation()}
-      className="mt-2 flex flex-col gap-2 rounded-lg border border-wa-divider bg-black/[0.03] p-2"
+      className="darpan-form mt-2 flex flex-col gap-2 rounded-lg border border-wa-divider bg-black/[0.03] p-2"
     >
-      <div className="text-meta font-medium text-text">{t('darpan.title')}</div>
+      {/* Owner's design (14 Dec 2026): a 3D mark in each box; the sheet's header carries the picture. */}
+      <div className="darpan-form__head text-meta font-medium text-text">{t('darpan.title')}</div>
       <div className="text-micro leading-snug text-wa-meta">
         {t('darpan.uniqueMobile')}
       </div>

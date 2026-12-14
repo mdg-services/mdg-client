@@ -1,6 +1,8 @@
 import { Check, FileText, Minus, MessageSquareText, Pencil, Wrench } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import { templateWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
 import type { DuOtpEvent, DuOtpSnapReason, ReportDataOf } from '@dk/shared/types';
@@ -449,6 +451,143 @@ function Overlay({ data, lang }: OverlayProps<'du_otp'>): React.ReactElement {
             )}
           </ul>
         </More>
+      ) : null}
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+const REASON_ART: Record<DuOtpSnapReason, IconArt> = {
+  e_calibration: 'duotp-ecal',
+  'Pulsar Repair': 'duotp-pulsar',
+  Replacement: 'duotp-part',
+  Others: 'duotp-other',
+};
+const PHASE_LOOK: Record<Phase, { tone: string; art: IconArt }> = {
+  done: { tone: 'mint', art: 'duotp-filed' },
+  risk: { tone: 'amber', art: 'duotp-open' },
+  checking: { tone: 'sky', art: 'duotp-open' },
+  stopped: { tone: 'rose', art: 'duotp-stopped' },
+};
+
+/**
+ * DU OTP as one page (owner's design, 14 Dec 2026): the big status with its padlock, then each dispenser once with its
+ * nozzles, why it was opened, the day, and the papers sent; while a paper is still wanted, what we need from you. The
+ * detailed-report fold drew every dispenser, nozzle, day and reason a second time.
+ */
+export function DuOtpPage({ data, lang }: { data: Data; lang: Lang }): React.ReactElement {
+  const phase = phaseOf(data);
+  const submitted = phase === 'done';
+  const groups = groupEvents(data.events ?? []);
+  const shown = groups.slice(0, SHOWN_DUS);
+  const hiddenDus = groups.length - shown.length;
+  const n = groups.length;
+  const look = PHASE_LOOK[phase];
+  // "Supply is stopped" is said once, in the line under the title.
+  const title = submitted ? sayWords(W.headGeneric.done, lang) : sayWords(W.headPending(n), lang);
+  const sub = submitted ? (n > 0 ? sayWords(W.sealTags(n), lang) : '') : sayWords(W.badge[phase], lang);
+  return (
+    <div className="rp-page" data-kind="du_otp" data-phase={phase}>
+      <section className="rp-big" data-tone={look.tone} data-testid="du-big">
+        <span className="rp-big__badge">
+          <ArtIcon name={look.art} size={104} />
+          {n > 0 ? <b>{n}</b> : null}
+        </span>
+        <div>
+          <h2>{title}</h2>
+          {sub ? <p>{sub}</p> : null}
+        </div>
+      </section>
+
+      {n === 0 ? (
+        <p className="rp-quiet" data-testid="du-no-events">{sayWords(W.noEvents, lang)}</p>
+      ) : (
+        <ul className="rp-dus" data-testid="du-cards">
+          {shown.map((g) => {
+            const name = duName(g);
+            const serial = (g.serial ?? '').trim();
+            const nozzles = nozzlesOf(g);
+            const dates: string[] = [];
+            for (const e of g.events) {
+              const d = eventDate(e, lang);
+              if (d && !dates.includes(d)) dates.push(d);
+            }
+            const reasons: DuOtpSnapReason[] = [];
+            for (const e of g.events) for (const r of e.reasons ?? []) if (!reasons.includes(r)) reasons.push(r);
+            const papers = {
+              certificate: g.events.some((e) => e.papers?.certificate),
+              serviceReport: g.events.some((e) => e.papers?.serviceReport),
+              other: g.events.some((e) => e.papers?.other),
+            };
+            const portalStatus = g.events.map((e) => (e.portalStatus ?? '').trim()).find(Boolean);
+            return (
+              <li key={g.key} data-testid="du-card" data-du={g.key}>
+                <div className="rp-dus__head">
+                  <ArtIcon name="claim-dispenser" size={72} />
+                  <div>
+                    <strong>{name ? sayWords(W.duTitle(name), lang) : serial ? sayWords(W.duTitle(serial), lang) : ''}</strong>
+                    {serial && name ? <small>{sayWords(W.serial(serial), lang)}</small> : null}
+                    {nozzles.length > 0 ? (
+                      <span className="rp-dus__nozzles" aria-label={sayWords(W.nozzlesAria, lang)}>
+                        {nozzles.map((z) => <span key={z} className="rp-chip">{sayWords(W.nozzle(z), lang)}</span>)}
+                      </span>
+                    ) : null}
+                  </div>
+                </div>
+                <div className="rp-dus__facts">
+                  {reasons.map((r) => (
+                    <span key={r} className="rp-dus__reason">
+                      <ArtIcon name={REASON_ART[r] ?? 'duotp-other'} size={40} />
+                      {sayWords(REASON[r] ?? { hi: r, hl: r, en: r }, lang)}
+                    </span>
+                  ))}
+                  {dates.length > 0 ? (
+                    <span className="rp-dus__date">
+                      <ArtIcon name="calendar" size={26} />
+                      {dates.join(', ')}
+                    </span>
+                  ) : null}
+                </div>
+                {submitted ? (
+                  <ul className="rp-dus__papers" aria-label={sayWords(W.sentTitle, lang)}>
+                    {[
+                      { ok: papers.certificate, art: 'duotp-cert' as IconArt, label: sayWords(W.needCertificate, lang) },
+                      { ok: papers.serviceReport, art: 'duotp-report' as IconArt, label: sayWords(W.needReport, lang) },
+                      ...(papers.other ? [{ ok: true, art: 'tt-note' as IconArt, label: sayWords(W.otherPaper, lang) }] : []),
+                    ].map((p) => (
+                      <li key={p.label} data-sent={p.ok ? 'yes' : 'no'}>
+                        <ArtIcon name={p.art} size={44} />
+                        <span>{p.label}</span>
+                        <span className="sr-only">{sayWords(p.ok ? W.sent : W.notSent, lang)}</span>
+                        {p.ok ? null : <small aria-hidden="true">{sayWords(W.notSent, lang)}</small>}
+                      </li>
+                    ))}
+                  </ul>
+                ) : portalStatus ? (
+                  <p className="rp-quiet">
+                    {sayWords(W.onPortal, lang)}: <q dir="auto">{portalStatus}</q>
+                  </p>
+                ) : null}
+              </li>
+            );
+          })}
+        </ul>
+      )}
+      {hiddenDus > 0 ? <p className="rp-quiet" data-testid="du-more">{sayWords(W.moreDus(hiddenDus), lang)}</p> : null}
+      {data.moreCount > 0 ? <p className="rp-quiet" data-testid="du-more-events">{sayWords(W.moreEvents(data.moreCount), lang)}</p> : null}
+
+      {!submitted ? (
+        <section className="rp-section" data-testid="du-need">
+          <h2>{sayWords(W.needTitle, lang)}</h2>
+          <ul className="rp-need">
+            <li><ArtIcon name="info" size={40} />{sayWords(W.needWhy, lang)}</li>
+            <li><ArtIcon name="duotp-cert" size={40} />{sayWords(W.needCertificate, lang)}</li>
+            <li><ArtIcon name="duotp-report" size={40} />{sayWords(W.needReport, lang)}</li>
+            <li><ArtIcon name="tt-note" size={40} />{sayWords(W.needRemark, lang)}</li>
+          </ul>
+          <p className="rp-quiet">{sayWords(W.needNote, lang)}</p>
+        </section>
       ) : null}
     </div>
   );

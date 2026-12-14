@@ -1,4 +1,8 @@
 import { Check } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import './outletDetails.css';
 import * as React from 'react';
 
 import { Alert, Block, CardBox, CardPending, LinkButton, Note, SaveButton } from '@/features/setup/CardParts';
@@ -48,6 +52,16 @@ const FIELD_CLASS =
  * the answers and is told the owner fills them. An older server that has no such
  * route (404) leaves nothing drawn at all.
  */
+/** The picture for a detail the outlet confirms (owner's design, 14 Dec 2026), from its id or English label. */
+function outletArt(id: string, english: string | undefined): IconArt | undefined {
+  const k = `${id} ${english ?? ''}`.toLowerCase();
+  if (k.includes('address')) return 'outlet-address';
+  if (k.includes('sap') || k.includes('code')) return 'outlet-sap';
+  if (k.includes('company') || k.includes('oil')) return 'outlet-oil';
+  if (k.includes('name')) return 'outlet-name';
+  return undefined;
+}
+
 export function OutletDetailsCard() {
   const q = useOutletDetails();
   const view = q.data;
@@ -115,7 +129,8 @@ function Form({ view }: { view: OutletDetailsView }) {
             {view.questions.map((question) => {
               const text = answerText(question, lang, words);
               return (
-                <div key={question.id} data-question={question.id} className="min-w-0">
+                <div key={question.id} data-question={question.id} className="outlet-row min-w-0">
+                  {outletArt(question.id, question.label.en) ? <ArtIcon name={outletArt(question.id, question.label.en)!} size={40} className="outlet-row__art" /> : null}
                   <dt className="break-words text-meta leading-tight text-wa-meta">
                     {pickWords(question.label, lang)}
                   </dt>
@@ -241,7 +256,7 @@ function Form({ view }: { view: OutletDetailsView }) {
 function Heading({ title, intro }: { title: string; intro: string }) {
   return (
     <>
-      {title ? <p className="break-words text-meta font-medium leading-snug">{title}</p> : null}
+      {title ? <p className="outlet-heading__title break-words text-meta font-medium leading-snug">{title}</p> : null}
       {intro ? <Note className="break-words">{intro}</Note> : null}
     </>
   );
@@ -282,7 +297,8 @@ function QuestionRow({
 
   return (
     <div data-question={question.id} data-kind={question.kind} className="min-w-0">
-      <p id={`${fieldId}-label`} className="mb-1 break-words text-meta font-medium leading-snug">
+      <p id={`${fieldId}-label`} className="outlet-field__label mb-1 break-words text-meta font-medium leading-snug">
+        {outletArt(question.id, question.label.en) ? <ArtIcon name={outletArt(question.id, question.label.en)!} size={30} className="shrink-0" /> : null}
         {label}
         {question.required ? (
           <span className="ms-1.5 text-meta font-normal text-wa-meta">{t('common.required')}</span>

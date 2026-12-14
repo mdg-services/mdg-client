@@ -1,12 +1,15 @@
 import type { ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import { useT } from '@/lib/i18n';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type ElectricalAuditData } from '@dk/shared/types';
 
 import { sayWords, type KindAlert, type KindView, type OverlayProps, type Words } from '../types';
 
-import { FiledByLine, GlyphBox, Lead, Line, TickPath, fmtPoints, lineHeight, words, tw } from './_paperwork';
+import { FiledByLine, GlyphBox, Lead, Line, TickPath, fmtDay, fmtPoints, lineHeight, words, tw } from './_paperwork';
 
 /**
  * Electrical audit (ADR 0056): a CLIPBOARD CHECKLIST. A metal clip on top, then one line per
@@ -138,7 +141,7 @@ function Clipboard({ data, lang }: { data: Data; lang: Lang }): ReactElement {
                           <>
                             {a.auditDate ? (
                               <>
-                                <bdi dir="ltr">{a.auditDate}</bdi>
+                                <bdi dir="ltr">{/^\d{4}-\d{2}-\d{2}$/.test(a.auditDate) ? fmtDay(a.auditDate, lang) : a.auditDate}</bdi>
                                 {' · '}
                               </>
                             ) : null}
@@ -186,6 +189,85 @@ function Overlay({ data, lang }: OverlayProps<'electrical_audit'>): ReactElement
         </Line>
       ) : null}
       {data.outcome === 'nothing_open' || data.outcome === 'login_rejected' || data.outcome === 'failed' ? null : <FiledByLine lang={lang} />}
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+const OUTCOME_LOOK: Record<Data['outcome'], { tone: string; art: IconArt }> = {
+  submitted: { tone: 'mint', art: 'audit-filed' },
+  nothing_open: { tone: 'sky', art: 'audit-nothing' },
+  partly: { tone: 'amber', art: 'audit-partly' },
+  failed: { tone: 'rose', art: 'audit-failed' },
+  login_rejected: { tone: 'rose', art: 'audit-failed' },
+};
+const LINE_TONE: Record<AuditLineState, string> = { done: 'mint', partly: 'amber', failed: 'rose' };
+
+/**
+ * Electrical audit as one page (owner's design, 14 Dec 2026): the big status with the points filed, then each audit
+ * once with its day, its points and whether it went in. The detailed-report fold drew every audit a second time.
+ */
+export function AuditPage({ data, lang }: { data: Data; lang: Lang }): ReactElement {
+  const tr = useT();
+  const look = OUTCOME_LOOK[data.outcome];
+  const open = pointsStillOpen(data);
+  const filed = data.outcome === 'submitted' || data.outcome === 'partly';
+  const title =
+    data.outcome === 'submitted'
+      ? tr('report.audit.filed')
+      : data.outcome === 'partly'
+        ? sayWords(words('इलेक्ट्रिकल ऑडिट अधूरा', 'Electrical audit adhoora', 'Electrical audit stopped part-way'), lang)
+        : headline(data, lang);
+  const sub = data.outcome === 'submitted' ? fmtPoints(data.pointsTotal, lang) : data.outcome === 'nothing_open' ? '' : lead(data, lang);
+  return (
+    <div className="rp-page" data-kind="electrical_audit" data-outcome={data.outcome}>
+      <section className="rp-big" data-tone={look.tone} data-testid="audit-big">
+        <ArtIcon name={look.art} size={104} />
+        <div>
+          <h2>{title}</h2>
+          {sub ? <p>{isRtl(lang) ? rtlReady(sub) : sub}</p> : null}
+        </div>
+      </section>
+
+      {data.audits.length > 0 ? (
+        <ol className="rp-audits" aria-label={sayWords(t.sheetLabel, lang)}>
+          {data.audits.map((a) => {
+            const state = auditState(data, a);
+            return (
+              <li key={a.auditNo} data-state={state}>
+                <ArtIcon name="audit-item" size={64} />
+                <div className="rp-audits__words">
+                  <strong dir="ltr">{a.auditNo}</strong>
+                  {a.auditDate ? (
+                    <span className="rp-chip">
+                      <ArtIcon name="calendar" size={18} />
+                      <bdi dir="ltr">{/^\d{4}-\d{2}-\d{2}$/.test(a.auditDate) ? fmtDay(a.auditDate, lang) : a.auditDate}</bdi>
+                    </span>
+                  ) : null}
+                </div>
+                <span className="rp-audits__points">
+                  <b>{a.points}</b>
+                  <small>{tr('report.audit.points')}</small>
+                </span>
+                <span className="rp-chip" data-tone={LINE_TONE[state]}>{sayWords(STATE_WORD[state], lang)}</span>
+              </li>
+            );
+          })}
+        </ol>
+      ) : null}
+      {open > 0 ? (
+        <p className="rp-note" data-tone="amber">
+          <ArtIcon name="audit-partly" size={36} />
+          <span>{sayWords(words(`पोर्टल पर अभी बाकी: ${fmtPoints(open, 'hi')}`, `Portal par abhi baaki: ${fmtPoints(open, 'hl')}`, `Still open on the portal: ${fmtPoints(open, 'en')}`), lang)}</span>
+        </p>
+      ) : null}
+      {filed ? (
+        <div className="rp-note" data-tone="sky">
+          <ArtIcon name="tt-team" size={52} />
+          <FiledByLine lang={lang} />
+        </div>
+      ) : null}
     </div>
   );
 }

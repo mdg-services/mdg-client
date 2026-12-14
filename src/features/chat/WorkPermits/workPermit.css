@@ -1,0 +1,11 @@
+/* Work permit in chat, to the owner's design (14 Dec 2026): 3D answers, the issued permit as a certificate card. */
+.work-permit__pick { min-height: 4.2rem; gap: .8rem; border-radius: 1rem; font-weight: 750; }
+.work-permit__pick[data-work-permit-option='else'] { background: linear-gradient(120deg, #fbf8ff, #f1ecfc); }
+.work-permit__pick:not([data-work-permit-option='else']) { background: linear-gradient(120deg, #f6fdf8, #eaf7ee); }
+.work-permit__number { position: relative; padding-inline-start: 5rem !important; min-height: 5rem; justify-content: center; border-radius: 1rem !important; background: linear-gradient(120deg, #f6f3ff, #ebe6fb) !important; }
+.work-permit__cert { position: absolute; inset-inline-start: .6rem; inset-block-start: 50%; translate: 0 -50%; }
+[data-work-permit-number] .text-subheading { font-size: 1.2rem; font-weight: 850; }
+[data-work-permit-file] { justify-content: flex-start !important; gap: .7rem; border-radius: 1rem !important; min-height: 3.4rem; }
+.work-permit__finish { justify-content: flex-start !important; gap: .8rem; min-height: 4rem; border-radius: 1rem !important; font-weight: 800; color: #111a36 !important; border: 1px solid #e3e6f0; }
+.work-permit__finish[data-finish='yes'] { background: linear-gradient(120deg, #f6fdf8, #e4f5ea) !important; }
+.work-permit__finish[data-finish='more'] { background: linear-gradient(120deg, #fbf8ff, #efeafc) !important; }

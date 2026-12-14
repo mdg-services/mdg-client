@@ -1,5 +1,4 @@
 import { SceneArt } from '@/components/mobile/SceneArt';
-import { FileUp, Images } from 'lucide-react';
 import { Camera, Check, CheckCheck, ChevronRight, Clock, FileText, Mic, Video } from 'lucide-react';
 import * as React from 'react';
 import { useInRouterContext } from 'react-router-dom';
@@ -316,7 +315,7 @@ function AskFooter({
       >
         {/* A Lucide glyph and not the 📷 character: an emoji is a colour picture
             on an Android WebView, and its width varies by font. */}
-        <Camera width={18} strokeWidth={2} className="shrink-0" aria-hidden />
+        {mobile ? <ArtIcon name="complaint-camera" size={34} className="shrink-0" /> : <Camera width={18} strokeWidth={2} className="shrink-0" aria-hidden />}
         {t('chat.askSendPhoto')}
       </button>
       {/* A second way in under the camera, so the dealer who has already taken the
@@ -328,7 +327,7 @@ function AskFooter({
         onClick={() => onAnswer?.(message, message.ask?.acceptsFile ? 'files' : 'gallery')}
         className="flex h-11 w-full items-center justify-center rounded-lg border border-wa-divider bg-wa-chip px-3 text-body font-medium text-wa-bubble-text active:bg-wa-row-active"
       >
-        {mobile ? message.ask?.acceptsFile ? <FileUp size={17} aria-hidden /> : <Images size={17} aria-hidden /> : null}
+        {mobile ? <ArtIcon name={message.ask?.acceptsFile ? 'permit-pdf' : 'chatinfo-photo'} size={34} className="shrink-0" /> : null}
         {message.ask?.acceptsFile
           ? t('chat.askChooseFile')
           : t(detectPlatform() === 'ios' ? 'chat.askChoosePhotos' : 'chat.askChooseGallery')}
@@ -873,34 +872,34 @@ export const MessageBubble = React.memo(function MessageBubble({
           ) : null}
 
           {message.darpanForm && !mine && onChoice ? (
-            request(t('chat.mobile.darpan'), 'paperwork', <DarpanEntryForm messageId={message.id} onSubmit={onChoice} />)
+            request(t('chat.mobile.darpan'), 'darpan-feedback', <DarpanEntryForm messageId={message.id} onSubmit={onChoice} />)
           ) : null}
 
           {reportBubble ? <ReportButton message={message} mobile={mobile} onJumpTo={onJumpTo} /> : null}
 
           {portalLogin ? (
-            request(t('logins.title'), 'account-lock', <PortalLoginBox
+            request(t('logins.title'), 'ids-vault', <PortalLoginBox
               portals={portalLogin.portals}
               pick={portalLogin.pick === true}
               withWemmis={portalLogin.withWemmis === true}
             />)
           ) : null}
 
-          {wemmisLogin ? request(t('logins.title'), 'account-lock', <WemmisLoginBox />) : null}
+          {wemmisLogin ? request(t('logins.title'), 'ids-vault', <WemmisLoginBox />) : null}
 
           {duOtpAck ? request(t('chat.duOtpTitle'), 'fuel-nozzle', <DuOtpAckBox />) : null}
 
           {mockDrill ? request(t('chat.mockDrillTitle'), 'pastel-drill', <MockDrillBox />) : null}
           {complaint ? (
-            request(t('chat.complaintsTitle'), 'fuel-nozzle', <ComplaintBox complaintId={complaint.complaintId} messageId={message.id} />)
+            request(t('chat.complaintsTitle'), 'complaint-tools', <ComplaintBox complaintId={complaint.complaintId} messageId={message.id} />)
           ) : null}
           {workPermit ? (
-            request(t('chat.workPermitPdfTitle'), 'paperwork', <WorkPermitBox permitId={workPermit.permitId} messageId={message.id} />)
+            request(t('chat.workPermitPdfTitle'), 'permit-tools', <WorkPermitBox permitId={workPermit.permitId} messageId={message.id} />)
           ) : null}
 
           {declarations ? request(t('chat.declTitle'), 'paperwork', <DeclarationsBox />) : null}
 
-          {outletDetails ? request(t('chat.mobile.outletDetails'), 'forecourt', <OutletDetailsCard />) : null}
+          {outletDetails ? request(t('chat.mobile.outletDetails'), 'outlet-pin', <OutletDetailsCard />) : null}
           {dsrMonthTotal ? request(t('chat.mobile.monthTotal'), 'fuel-nozzle', <DsrMonthTotalCard />) : null}
           {videoList ? <YourVideosCard /> : null}
 
@@ -911,7 +910,7 @@ export const MessageBubble = React.memo(function MessageBubble({
               <AskFooter mobile={mobile} message={message} source={source} phase={askPhase} reason={askReason} onAnswer={onAskAnswer} onRetry={onAskRetry} />
             );
             return askPhase === 'open' && isSignLetterAsk(message)
-              ? request(t('chat.mobile.signature'), 'pastel-document', actions)
+              ? request(t('chat.mobile.signature'), 'letter-sign', actions)
               : actions;
           })() : null}
 

@@ -1,4 +1,8 @@
-import { ArrowLeft, Camera, Download, FileText, PlayCircle, ShieldCheck } from 'lucide-react';
+import { ArrowLeft, Camera, Download, PlayCircle } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import './workPermit.css';
 import * as React from 'react';
 import { createPortal } from 'react-dom';
 
@@ -55,11 +59,14 @@ function Chip({
   option,
   busy,
   quiet,
+  art,
   onTap,
 }: {
   option: WorkPermitOption;
   busy: boolean;
   quiet?: boolean;
+  /** The 3D picture in front of the words (owner's design, 14 Dec 2026). */
+  art?: IconArt;
   onTap: () => void;
 }) {
   const lang = useLang();
@@ -70,8 +77,9 @@ function Chip({
       data-work-permit-option={option.id}
       disabled={busy}
       onClick={onTap}
-      className={cn(CHIP, quiet && 'border-dashed text-wa-accent-strong')}
+      className={cn(CHIP, quiet && 'border-dashed text-wa-accent-strong', art && 'work-permit__pick')}
     >
+      {art ? <ArtIcon name={art} size={48} className="shrink-0" /> : null}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="min-w-0 break-words font-medium leading-snug">{sayIn(option.label, lang)}</span>
         {hint ? (
@@ -298,6 +306,7 @@ function Asking({
               option={o}
               busy={busy}
               quiet={o.id === q.moreOptionId}
+              art={workArt(q.options, o.id)}
               onTap={() => onAnswer({ step: 'option', ...base, optionId: o.id })}
             />
           ))}
@@ -319,6 +328,15 @@ function Asking({
       ) : null}
     </div>
   );
+}
+
+/**
+ * The work-type question (the one with "Something else") gets a picture per answer: the wrench for a listed work, the
+ * toolbox for anything else. Every other question (dates, names, long lists of sub-works) stays words only.
+ */
+function workArt(options: WorkPermitOption[], id: string): IconArt | undefined {
+  if (options.length > 4 || !options.some((o) => o.id === 'else')) return undefined;
+  return id === 'else' ? 'permit-toolbox' : 'permit-wrench';
 }
 
 function LeaveIt({ busy, onLeave }: { busy: boolean; onLeave: () => void }) {
@@ -405,7 +423,7 @@ function PermitFile({
         onClick={() => setReading(true)}
         className={SECONDARY_BUTTON}
       >
-        <FileText width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+        <ArtIcon name={doc === 'letter' ? 'permit-letter' : 'permit-pdf'} size={36} className="shrink-0" />
         {label}
       </button>
       {reading && doc === 'letter' ? (
@@ -539,7 +557,8 @@ function Screen({
       return (
         <div className="flex flex-col gap-2">
           {view.number || till ? (
-            <div data-work-permit-number className="flex flex-col gap-0.5 rounded-lg bg-wa-in px-3 py-2">
+            <div data-work-permit-number className="work-permit__number flex flex-col gap-0.5 rounded-lg bg-wa-in px-3 py-2">
+              <ArtIcon name="permit-cert" size={64} className="work-permit__cert" />
               {view.number ? (
                 <>
                   <span className="text-meta leading-snug text-wa-meta">
@@ -589,17 +608,20 @@ function Screen({
             disabled={busy}
             aria-busy={busy}
             onClick={() => onAnswer({ step: 'done', permitId: view.id, done: true })}
-            className={PRIMARY_BUTTON}
+            className={cn(PRIMARY_BUTTON, 'work-permit__finish')}
+            data-finish="yes"
           >
-            {busy ? <Spinner size={16} /> : null}
+            {busy ? <Spinner size={16} /> : <ArtIcon name="permit-yes" size={34} className="shrink-0" />}
             {t('chat.workPermitYesDone')}
           </button>
           <button
             type="button"
             disabled={busy}
             onClick={() => onAnswer({ step: 'done', permitId: view.id, done: false })}
-            className={SECONDARY_BUTTON}
+            className={cn(SECONDARY_BUTTON, 'work-permit__finish')}
+            data-finish="more"
           >
+            <ArtIcon name="permit-more" size={34} className="shrink-0" />
             {t('chat.workPermitMoreTime')}
           </button>
         </div>
@@ -675,9 +697,9 @@ export function WorkPermitBox({ permitId, messageId }: { permitId: string; messa
         <div className="flex items-start gap-2">
           <span
             aria-hidden
-            className="mt-px flex size-7 shrink-0 items-center justify-center rounded-full bg-wa-in text-wa-accent-strong"
+            className="mt-px flex shrink-0 items-center justify-center"
           >
-            <ShieldCheck width={15} strokeWidth={2} />
+            <ArtIcon name="permit-head" size={56} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-meta leading-snug text-wa-meta">{t('chat.workPermitLabel')}</span>

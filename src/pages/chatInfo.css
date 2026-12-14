@@ -1,0 +1,6 @@
+/* Chat info, to the owner's design (14 Dec 2026): the MDG team in 3D, a chip under the name, picture rows. */
+.chat-info__team { inline-size: min(17rem, 78%); block-size: auto; }
+.chat-info__sub { padding: .2rem .9rem; border-radius: 999px; background: #ece8fb; color: #3b2a86 !important; font-weight: 800; }
+.chat-info__empty-media { display: flex; gap: .8rem; padding: 0 1rem 1rem; }
+.chat-info__note { display: flex; align-items: center; gap: .8rem; }
+.chat-info__note > p { font-weight: 750; }

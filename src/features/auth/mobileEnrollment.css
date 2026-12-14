@@ -44,3 +44,36 @@
 .mobile-enroll__outcome .mobile-enroll__outcome-title { color: #121f38; font-size: 1.33rem; font-weight: 820; max-width: 70%; }
 @keyframes enroll-step { from { opacity: .6; transform: translateY(.3rem); } }
 @media (prefers-reduced-motion: reduce) { .mobile-enroll__step-body:not([hidden]) { animation: none; } }
+/* Welcome, to the owner's design (14 Dec 2026): a full-width forecourt under the title, picture cards, a deep blue button. */
+.mobile-welcome { gap: .7rem; padding-inline: 1rem; background: radial-gradient(ellipse at 80% 0%, #fde9d2, transparent 22rem), linear-gradient(180deg, #fff6ec, #fbfafe 55%, #fff4e7); }
+.mobile-welcome__hero { display: block; min-height: 0; overflow: visible; margin-inline: -1rem; }
+.mobile-welcome__hero > div { max-width: none; padding: .4rem 1.2rem 0; position: relative; z-index: 1; }
+.mobile-welcome__hero h1 { font-size: 2.15rem; }
+.mobile-welcome__hero img, [dir='rtl'] .mobile-welcome__hero img { position: static; display: block; inline-size: 100%; block-size: auto; aspect-ratio: 941 / 463; object-fit: cover; margin-block-start: -1.4rem; mask-image: none; z-index: 0; }
+.mobile-welcome__choices { gap: .65rem; margin-block-start: -.6rem; position: relative; }
+.mobile-welcome__choices button { min-height: 6.2rem; gap: .7rem; padding: .5rem .9rem .5rem .4rem; border-radius: 1.2rem; background: linear-gradient(120deg, #eef4ff, #dde9fc); border-color: #cfdcf3; box-shadow: 0 14px 26px -20px rgb(40 70 160 / .55); }
+.mobile-welcome__choices button[data-tone='amber'] { background: linear-gradient(120deg, #fff6ea, #fde9cf); border-color: #f2dcbf; box-shadow: 0 14px 26px -20px rgb(150 90 20 / .5); }
+.mobile-welcome__choices button strong { font-size: 1.08rem; font-weight: 850; line-height: 1.2; }
+.mobile-welcome__choices button small { font-size: .82rem; margin-block-start: .15rem; }
+.mobile-welcome__choices button svg { color: #1c2850; }
+.mobile-welcome .mobile-enroll__primary { min-height: 3.4rem; border-radius: 1.1rem; font-size: 1.1rem; background: linear-gradient(180deg, #2d4f96, #1c3670); box-shadow: 0 14px 24px -16px rgb(28 54 112 / .8); }
+.mobile-welcome__language { gap: .5rem; padding: 0 1.1rem 0 .7rem; font-weight: 750; box-shadow: 0 8px 16px -14px rgb(40 40 90 / .5); }
+/* Sign in, register and the fields, to the owner's design (14 Dec 2026): a picture beside each title, a 3D mark in front of each field. */
+.mobile-signin__hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: .4rem; }
+.mobile-signin__hero > img { inline-size: 8.6rem; block-size: auto; }
+.mobile-register__heading { position: relative; }
+.mobile-register__art { display: block; inline-size: 8rem !important; block-size: auto !important; margin: -.4rem 0 -.6rem auto; }
+.mobile-enroll .mobile-enroll__steps li > span { inline-size: 2.1rem; block-size: 2.1rem; font-size: .95rem; font-weight: 850; box-shadow: inset 0 -3px 0 rgb(0 0 0 / .08), 0 6px 12px -8px rgb(40 50 120 / .6); }
+.mobile-enroll .mobile-enroll__steps::before { inset-block-start: 1.02rem; block-size: 2px; }
+.mobile-enroll input#identifier, .mobile-enroll input#password, .mobile-enroll input#reg-name, .mobile-enroll input#reg-mobile,
+.mobile-enroll input#reg-password, .mobile-enroll input#reg-confirm, .mobile-enroll input#reg-email, .mobile-recovery input[inputmode='email'] {
+  padding-inline-start: 2.9rem; background-repeat: no-repeat; background-size: 1.55rem; background-position: .7rem center; }
+.mobile-enroll input#identifier, .mobile-enroll input#reg-mobile { background-image: url('../../assets/art/icons/small/field-phone.webp'); }
+.mobile-enroll input#password, .mobile-enroll input#reg-password, .mobile-enroll input#reg-confirm { background-image: url('../../assets/art/icons/small/field-lock.webp'); }
+.mobile-enroll input#reg-name { background-image: url('../../assets/art/icons/small/field-person.webp'); }
+.mobile-enroll input#reg-email, .mobile-recovery input[inputmode='email'] { background-image: url('../../assets/art/icons/small/field-email.webp'); }
+[dir='rtl'] .mobile-enroll input { background-position: right .7rem center; }
+.mobile-signin a[href^='tel'] { display: grid; grid-template-columns: auto auto; column-gap: .7rem; align-items: center; justify-content: center; padding: .6rem 1rem .6rem .8rem; border-radius: 1.2rem; background: rgb(255 255 255 / .75); box-shadow: 0 10px 22px -18px rgb(40 40 90 / .5); }
+.mobile-signin a[href^='tel']::before { content: ''; grid-row: 1 / span 3; inline-size: 2.6rem; block-size: 2.6rem; background: url('../../assets/art/icons/small/auth-call.webp') center / contain no-repeat; }
+.mobile-signin form button[type='submit'], .mobile-recovery form button[type='submit'], .mobile-enroll form button[type='submit'] { border-radius: 1.1rem; background: linear-gradient(180deg, #2d4f96, #1c3670); box-shadow: 0 14px 24px -16px rgb(28 54 112 / .8); }
+.mobile-signin form + * button, .mobile-signin button[class*='secondary'] { border-radius: 1.1rem; }

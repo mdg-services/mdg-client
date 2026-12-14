@@ -20,6 +20,8 @@ import {
   useSaveTankerAnswer,
 } from '@/hooks/api/usePortalLogins';
 import { cn } from '@/lib/cn';
+import { ArtIcon } from '@/components/ArtIcon';
+import { portalArt } from '@/features/logins/portalArt';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import {
   nativeHas,
@@ -434,7 +436,7 @@ function PortalRow({
         className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1 rounded-md bg-wa-row-active px-2.5 py-1.5"
       >
         <p className="flex min-w-0 items-center gap-1.5 break-words text-meta font-medium leading-snug">
-          <Lock width={14} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
+          <ArtIcon name={portalArt(portal)} size={30} className="shrink-0" />
           {isCompanyPortal(portal) ? name : t('chat.portalTitle', { portal: name })}
         </p>
         <span className="flex items-center gap-1">
@@ -460,7 +462,7 @@ function PortalRow({
     >
       <div className="flex flex-wrap items-center justify-between gap-x-2 gap-y-1">
         <p className="flex min-w-0 items-center gap-1.5 break-words text-meta font-medium leading-snug">
-          <Lock width={14} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
+          <ArtIcon name={portalArt(portal)} size={30} className="shrink-0" />
           {/* A company portal is named by its company alone ("BPCL portal"): never by
               what MDG does on it. SDMS and IRAS keep "{name} login". */}
           {isCompanyPortal(portal) ? name : t('chat.portalTitle', { portal: name })}
@@ -1179,7 +1181,7 @@ function AppPasswordChoice() {
   return (
     <div data-app-password className="rounded-md bg-wa-row-active px-2.5 py-2">
       <p className="flex items-center gap-1.5 text-meta font-medium leading-snug">
-        <Lock width={14} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
+        <ArtIcon name={"portal-app"} size={40} className="shrink-0" />
         {t('chat.pickerApp')}
       </p>
       <p className="mt-1 text-meta leading-snug text-wa-bubble-text">{t('chat.pickerAppHow')}</p>
@@ -1279,7 +1281,7 @@ function PasswordPicker({
           onClick={() => setChosen(c.id)}
           className="flex min-h-11 w-full items-center gap-2 rounded-md bg-wa-row-active px-2.5 py-2 text-start active:bg-black/10"
         >
-          <Lock width={14} strokeWidth={2} className="shrink-0 text-wa-meta" aria-hidden />
+          <ArtIcon name={c.id === 'app' ? 'portal-app' : portalArt(c.id)} size={44} className="shrink-0" />
           <span className="min-w-0 flex-1">
             <span className="block break-words text-meta font-medium leading-snug">{c.label}</span>
             {c.note ? (

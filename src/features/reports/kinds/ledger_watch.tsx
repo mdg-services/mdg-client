@@ -12,7 +12,10 @@ import {
 } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type LedgerClass, type LedgerWatchData } from '@dk/shared/types';
@@ -291,6 +294,92 @@ export function Overlay({ data, lang }: OverlayProps<'ledger_watch'>): ReactElem
 
       <p className={cn('text-subheading text-text', leadingFor(lang))}>{say(T.notDod, lang)}</p>
       {read ? <p className={cn('text-body text-text-muted', leadingFor(lang))}>{fill(T.readAt, lang, { when: read })}</p> : null}
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+const CLASS_ART: Record<LedgerClass, IconArt> = {
+  INTEREST: 'ledger-interest',
+  FEE: 'ledger-fee',
+  COMMISSION: 'ledger-commission',
+  RECOVERY: 'ledger-recovery',
+  REVERSAL: 'ledger-reversal',
+  UNCLASSIFIED: 'ledger-unknown',
+};
+
+/**
+ * Other ledger entries as one page (owner's design, 14 Dec 2026): money charged and money paid to you as the two big
+ * tiles, the reminder that this is not the DOD deposit, then each entry once with its picture, day and amount. The
+ * detailed-report fold drew every entry and both totals a second time.
+ */
+export function LedgerPage({ data, lang }: { data: LedgerWatchData; lang: Lang }): ReactElement {
+  const tr = useT();
+  const shown = data.movements.length;
+  const truncated = data.totalMovements > shown;
+  const win = windowText(data, lang);
+  const windowScope = data.totalsScope === 'window';
+  return (
+    <div className="rp-page" data-kind-view="ledger_watch" data-scope={data.totalsScope}>
+      <div className="rp-money" data-testid="ledger-totals">
+        <section data-tone="rose">
+          <ArtIcon name="ledger-out" size={72} />
+          <p>
+            <small>{tr('report.ledger.charged')}</small>
+            <strong data-testid="total-charged"><bdi dir="ltr">{rupees(data.charged)}</bdi></strong>
+          </p>
+        </section>
+        <section data-tone="mint">
+          <ArtIcon name="ledger-in" size={72} />
+          <p>
+            <small>{tr('report.ledger.received')}</small>
+            <strong data-testid="total-received"><bdi dir="ltr">{rupees(data.received)}</bdi></strong>
+          </p>
+        </section>
+      </div>
+      {win ? (
+        <p className="rp-quiet" data-testid="ledger-window">
+          <span className="sr-only">{say(T.period, lang)}: </span>
+          {win}
+        </p>
+      ) : null}
+
+      <p className="rp-note" data-tone="amber">
+        <ArtIcon name="info" size={28} />
+        <span>{say(T.notDod, lang)}</span>
+      </p>
+
+      <ul className="rp-ledger">
+        {data.movements.map((m, i) => {
+          const unknown = isUnrecognised(m);
+          return (
+            <li key={`${m.date}-${m.amount}-${i}`} data-testid="ledger-row" data-direction={m.direction} data-class={m.class} data-severity={m.severity}>
+              <ArtIcon name={unknown ? 'ledger-unknown' : CLASS_ART[m.class] ?? 'ledger-unknown'} size={56} />
+              <div className="rp-ledger__words">
+                <strong>{figure(titleOf(m, lang), lang)}</strong>
+                <small>{figure(dayWords(m.date, lang, { refYear: refYear(data), weekday: true }), lang)}</small>
+                {unknown ? <small>{say(T.weLook, lang)}</small> : null}
+                {m.severity === 'ALERT' ? (
+                  <span className="rp-chip" data-tone="amber">
+                    <ArtIcon name="paper-attention" size={18} />
+                    {say(T.alertWord, lang)}
+                  </span>
+                ) : null}
+              </div>
+              <div className="rp-ledger__amount">
+                <b className="rp-chip" data-tone={m.direction === 'CHARGED' ? 'rose' : 'mint'}><bdi dir="ltr">{rupees(m.amount)}</bdi></b>
+                <span className="rp-chip" data-tone={m.direction === 'CHARGED' ? 'rose' : 'mint'}>{say(directionWords(m.direction), lang)}</span>
+              </div>
+            </li>
+          );
+        })}
+      </ul>
+      {truncated ? (
+        <p className="rp-quiet" data-testid="ledger-truncated">
+          {fill(windowScope ? T.truncWindow : T.truncShown, lang, { shown: String(shown), total: String(data.totalMovements) })}
+        </p>
+      ) : null}
     </div>
   );
 }

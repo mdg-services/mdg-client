@@ -6,6 +6,7 @@ import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
 import { Button, Card, CardContent, Input, useToast } from '@/components/ui';
+import { ArtIcon } from '@/components/ArtIcon';
 import { UserAvatar } from '@/components/UserAvatar';
 import { toMobile } from '@/features/register/enroll';
 import { ApiError, api } from '@/lib/api';
@@ -15,7 +16,7 @@ import { isTallScript } from '@/lib/tallScript';
 import { useAuthStore } from '@/store/auth';
 import type { User } from '@dk/shared/types';
 
-import { RoleBadge, StatusDot } from './RoleBadge';
+import { RoleBadge, StatusDot, roleLabel } from './RoleBadge';
 import { LoadingPart } from '@/components/skeleton/LoadingPart';
 import { RowsSkeleton } from '@/components/skeleton/screens';
 
@@ -147,9 +148,10 @@ export function TeamSection({ mobile = false }: { mobile?: boolean }) {
         <div className={mobile ? "mb-3 flex flex-col items-stretch gap-2" : "mb-3 flex items-center justify-between"}>
           {mobile ? null : <p className="text-subheading text-text">{t('profile.team')}</p>}
           <Button
+            className={mobile ? 'mobile-team__invite' : undefined}
             size={mobile ? "lg" : "sm"}
             variant={mobile ? "primary" : "secondary"}
-            leftIcon={<UserPlus width={14} strokeWidth={1.75} />}
+            leftIcon={mobile ? <ArtIcon name="team-invite" size={34} /> : <UserPlus width={14} strokeWidth={1.75} />}
             onClick={() => setInviteOpen((v) => !v)}
           >
             {t('profile.invite')}
@@ -283,7 +285,12 @@ export function TeamSection({ mobile = false }: { mobile?: boolean }) {
                 key={member.id}
                 className="flex items-center gap-3 py-2.5"
               >
-                <UserAvatar user={member} size={36} />
+                {/* Owner's design (14 Dec 2026): on the phone a person without a photo gets the 3D owner or manager. */}
+                {mobile && !member.avatarKey ? (
+                  <ArtIcon name={member.role === 'dealer-owner' ? 'team-owner' : 'team-manager'} size={64} className="mobile-team__avatar" />
+                ) : (
+                  <UserAvatar user={member} size={mobile ? 64 : 36} />
+                )}
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     {/* In the nine tall scripts only (index.css), whole names and emails, on a second line if need
@@ -291,17 +298,29 @@ export function TeamSection({ mobile = false }: { mobile?: boolean }) {
                     <p className={cn('truncate text-meta font-medium text-text', tall && 'team-member-name')}>
                       {member.name}
                     </p>
-                    <StatusDot status={member.status} />
+                    {mobile ? null : <StatusDot status={member.status} />}
                   </div>
                   <p className={cn('truncate text-meta text-text-muted', tall && 'team-member-contact')}>
                     {contactText(member.email || member.phone, tall)}
                   </p>
+                  {mobile ? (
+                    <span className="mobile-team__chips">
+                      <span className="mobile-team__chip" data-role={member.role}>
+                        <ArtIcon name={member.role === 'dealer-owner' ? 'team-crown' : 'team-clipboard'} size={20} />
+                        {roleLabel(member.role, t)}
+                      </span>
+                      <span className="mobile-team__chip" data-status={member.status === 'ACTIVE' ? 'active' : 'paused'}>
+                        <ArtIcon name={member.status === 'ACTIVE' ? 'team-active' : 'team-paused'} size={18} />
+                        {t(member.status === 'ACTIVE' ? 'profile.statusActive' : 'profile.statusPaused')}
+                      </span>
+                    </span>
+                  ) : null}
                 </div>
                 {/* Hindi, Hinglish and English draw exactly this. For the nine tall scripts index.css caps the column at
                     45% of the row, so a long "Suspend" (Malayalam, Tamil) wraps onto a second line instead of
                     squeezing the name to one letter. */}
                 <div className="team-role-col flex flex-col items-end gap-1">
-                  <RoleBadge role={member.role} />
+                  {mobile ? null : <RoleBadge role={member.role} />}
                   {/* Only the MANAGER can be paused from here: a co-owner is
                       MDG's to change, and the server refuses it. */}
                   {member.id !== user?.id && member.role === 'dealer-staff' ? (

@@ -1,0 +1,9 @@
+/* Outlet details, to the owner's design (14 Dec 2026): a 3D mark beside each detail. */
+.outlet-row { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .6rem; align-items: center; padding: .45rem .6rem .45rem .45rem; border-radius: .9rem; background: #fff; }
+.outlet-row > :not(.outlet-row__art) { grid-column: 2; }
+.outlet-row__art { grid-row: 1 / span 2; }
+.outlet-field__label { display: flex; align-items: center; gap: .45rem; }
+/* In the chat's sheet the header already says "Outlet details". */
+.mobile-request__content .outlet-heading__title { display: none; }
+.mobile-request__content [data-question] input { border-radius: .8rem; }
+.mobile-request__content form button[type='submit'] { border-radius: 1rem; background: linear-gradient(180deg, #2d4f96, #1c3670); color: #fff; }

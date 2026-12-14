@@ -152,18 +152,19 @@ describe('supply status: tile, alert, headline, share', () => {
       sub: 'Checked 24 Nov, 10:14 am',
       status: 'problem',
     });
-    expect(view.tile(supply(), 'en')).toMatchObject({ value: '2 items pending', status: 'attention' });
+    // Any one item pending can stop supply: as serious as a stop (owner, 14 Dec 2026).
+    expect(view.tile(supply(), 'en')).toMatchObject({ value: '2 items pending', status: 'problem' });
     expect(view.tile(supply({ blocked: false, failingCount: 0 }), 'en')).toMatchObject({ value: 'All clear', status: 'ok' });
     expect(view.tile(supply({ blocked: null, failingCount: 0 }), 'en')).toMatchObject({ value: 'Unclear', status: 'attention' });
   });
 
-  it('raises a problem alert when stopped, an attention alert when pending or unclear, nothing when clear', () => {
+  it('raises a problem alert when stopped or pending, an attention alert when unclear, nothing when clear', () => {
     expect(view.alert(supply({ blocked: true }), 'hl')).toEqual({
       headline: 'Supply band ho gayi hai',
       line: 'IndianOil ne tel uthana roka hai. Kaam yeh hai.',
       severity: 'problem',
     });
-    expect(view.alert(supply(), 'en')).toMatchObject({ headline: '2 supply items are pending', severity: 'attention' });
+    expect(view.alert(supply(), 'en')).toMatchObject({ headline: '2 supply items are pending', severity: 'problem' });
     expect(view.alert(supply({ blocked: null, failingCount: 0 }), 'en')).toMatchObject({ severity: 'attention' });
     expect(view.alert(supply({ blocked: false, failingCount: 0 }), 'en')).toBeNull();
   });

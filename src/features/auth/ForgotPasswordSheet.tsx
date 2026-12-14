@@ -5,7 +5,7 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
 
-import { SceneArt } from '@/components/mobile/SceneArt';
+import { ArtIcon } from '@/components/ArtIcon';
 import { cn } from '@/lib/cn';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { Button, Input } from '@/components/ui';
@@ -311,7 +311,7 @@ export function ForgotPasswordSheet({
             <button type="button" aria-label={t('common.dismiss')} onClick={leave}><ArrowLeft size={22} className="rtl:rotate-180" aria-hidden /></button>
             <div className="mobile-recovery__hero">
               <h2 id={titleId}>{t(stage === 'code' ? 'auth.mobile.verify' : stage === 'password' ? 'auth.mobile.newPassword' : 'auth.forgotTitle')}</h2>
-              <SceneArt subject="account-lock" priority />
+              <ArtIcon name="auth-forgot" size={150} />
             </div>
           </header>
         ) : (

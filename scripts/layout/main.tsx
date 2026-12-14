@@ -35,7 +35,8 @@ import { useAuthStore } from '@/store/auth';
 import { useLangStore, type Lang } from '@/store/lang';
 import type { ReportKind } from '@dk/shared/types';
 
-import { CASES, catalogRows, creditDetail, dsrDetail, planDetail, stockDetail, type CreditState, type PlanState, type StockState, guides, kavachView, type CaseName } from './fixtures';
+import { pageScreen } from './pages';
+import { CASES, catalogRows, creditDetail, dsrDetail, fiveDetail, fiveKinds, planDetail, stockDetail, supplyDetail, type CreditState, type PlanState, type StockState, type SupplyState, guides, kavachView, type CaseName } from './fixtures';
 
 async function start() {
   const params = new URLSearchParams(window.location.search);
@@ -65,11 +66,15 @@ async function start() {
   const dsr = kind === 'credit' ? creditDetail((params.get('state') ?? 'overdue') as CreditState)
     : kind === 'stock' ? stockDetail((params.get('state') ?? 'normal') as StockState)
     : kind === 'plan' ? planDetail((params.get('state') ?? 'today') as PlanState)
+    : kind === 'supply' ? supplyDetail((params.get('state') ?? 'pending') as SupplyState)
+    : kind && fiveKinds().includes(kind) ? fiveDetail(kind, params.get('state'))
     : dsrDetail();
   client.setQueryData(reportKey(dsr.messageId), dsr);
   const sheet = params.get('sheet');
   const screen =
-    params.get('view') === 'services' ? (
+    params.get('view') === 'page' ? (
+      pageScreen(params.get('name') ?? '')
+    ) : params.get('view') === 'services' ? (
       <MobileFeaturePage><ServiceCatalog rows={catalogRows(lang)} openChat={noop} /></MobileFeaturePage>
     ) : params.get('view') === 'report' ? (
       <ReportOverlay
@@ -93,7 +98,7 @@ async function start() {
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={client}>
       <ToastProvider>
-      <MemoryRouter>
+      {params.get('view') === 'page' ? screen : <MemoryRouter>
         {screen ?? <MobileToday
           greeting={{ title: 'Namaste, Aryan ji', line: 'Monday, 14 December' }}
           owner
@@ -107,7 +112,7 @@ async function start() {
           onOpenReport={noop}
           onOpenMessage={noop}
         />}
-      </MemoryRouter>
+      </MemoryRouter>}
       </ToastProvider>
     </QueryClientProvider>,
   );

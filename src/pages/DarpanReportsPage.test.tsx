@@ -22,12 +22,13 @@ const pending: DarpanReport = {
 
 it('shows pending entries without inventing submission success or screenshots', () => {
   render(<DarpanReportView report={pending} />);
+  expect(screen.getByText('0 of 5 confirmed')).toBeInTheDocument();
   expect(screen.getByText('Aryan')).toBeInTheDocument();
   expect(screen.getByText('••••••1234')).toBeInTheDocument();
-  expect(screen.getByText('No confirmed submissions for this day yet.')).toBeInTheDocument();
-  expect(screen.getByText('No confirmation screenshots saved yet.')).toBeInTheDocument();
+  expect(screen.getByText('Nothing confirmed for this day yet.')).toBeInTheDocument();
+  expect(screen.getByText('None saved yet.')).toBeInTheDocument();
   expect(
-    screen.getByText('Summary scheduled for 10 pm IST the following day.'),
+    screen.getByText('Summary comes at 10 pm the next day.'),
   ).toBeInTheDocument();
 });
 
@@ -49,7 +50,7 @@ it('shows confirmation evidence inside the app and distinguishes a sent nightly 
     />,
   );
   expect(screen.getByText('Submitted')).toBeInTheDocument();
-  expect(screen.getByText('Nightly summary sent to your chat.')).toBeInTheDocument();
-  expect(screen.getByRole('button', { name: 'Confirmation 1' })).toBeInTheDocument();
+  expect(screen.getByText('Night summary sent to your chat.')).toBeInTheDocument();
+  expect(screen.getByRole('button', { name: 'Confirmation screenshots 1' })).toBeInTheDocument();
   expect(screen.queryByRole('link')).not.toBeInTheDocument();
 });

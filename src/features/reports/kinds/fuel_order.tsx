@@ -1,11 +1,15 @@
 import { Ban, Check, CircleX, Octagon, Truck } from 'lucide-react';
 import type { ReactElement, ReactNode } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type FuelOrderData, type FuelOrderSnapStage } from '@dk/shared/types';
 
+import { fuelArt } from '../nozzle';
 import { StatusBadge } from '../StatusBadge';
 import type { KindAlert, KindTile, KindView, OverlayProps, ReportStatusKey, Words } from '../types';
 
@@ -901,6 +905,156 @@ export function Overlay({ data, lang }: OverlayProps<'fuel_order'>): ReactElemen
       {data.seenLate ? <p className={cn('text-body text-text-muted', leadingFor(lang))}>{say(T.seenLate, lang)}</p> : null}
 
       {asOf && !isCheck ? <p className={cn('text-body text-text-muted', leadingFor(lang))}>{fill(T.asOf, lang, { when: asOf })}</p> : null}
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+/** The big status picture for where the order stands. */
+const STAGE_ART: Record<FuelOrderSnapStage | 'closed_empty', IconArt> = {
+  being_placed: 'order-placing',
+  waiting: 'order-waiting',
+  tanker_assigned: 'order-assigned',
+  invoiced: 'order-loaded',
+  closed: 'order-delivered',
+  closed_empty: 'order-closed',
+  refused: 'order-refused',
+  cancelled: 'order-cancelled',
+  never_sent: 'order-not-placed',
+};
+const STEP_ART: readonly IconArt[] = ['order-step-placed', 'order-step-assigned', 'order-step-loaded', 'order-step-delivered'];
+const TONE: Record<ReportStatusKey, string> = { ok: 'mint', waiting: 'sky', info: 'sky', attention: 'amber', problem: 'rose' };
+
+/**
+ * Fuel order as one page (owner's design, 14 Dec 2026): the big status, the order's journey as four pictures, the
+ * tanker's number plate and delivery day, the litres per fuel and their total, then the order number and who placed
+ * it. Each once: the detailed-report fold repeated the tanker, the litres, the day and the stages.
+ */
+export function OrderPage({ data, lang }: { data: FuelOrderData; lang: Lang }): ReactElement {
+  const tr = useT();
+  const look = eventLook(data);
+  const isCheck = data.event === 'check_result';
+  const state = railOf(data.stage, data.ttNo);
+  const ttNo = tt(data);
+  // An empty plate only repeats what the journey already shows (no tanker yet).
+  const showPlate = !isCheck && !state.stopped && data.stage !== 'being_placed' && Boolean(ttNo);
+  const day = dayWords(data.deliveryDay, lang, { weekday: true });
+  const ship = instantWords(data.shipmentAt, lang);
+  const load = instantWords(data.loadAt, lang);
+  const stopped = Boolean(state.stopped);
+  const art: IconArt =
+    data.reasonCode === 'shortage_of_funds'
+      ? 'order-credit'
+      : data.event === 'tanker_changed'
+        ? 'order-changed'
+        : (STAGE_ART[data.stage === 'closed' && !data.ttNo ? 'closed_empty' : data.stage] ?? 'order-placing');
+  const sub = stopped || isCheck ? leadOf(data, lang) : load ? `${say(T.loadedAt, lang)} ${figure(load, lang)}` : ship ? `${say(T.shipment, lang)} ${figure(ship, lang)}` : '';
+  return (
+    <div className="rp-page" data-kind-view="fuel_order" data-event={data.event} data-stage={data.stage}>
+      <section className="rp-big" data-tone={TONE[look.status]} data-testid="event-banner">
+        <ArtIcon name={art} size={104} />
+        <div>
+          <h2>{say(stageWords(data.stage, data.ttNo), lang)}</h2>
+          {sub ? <p>{sub}</p> : null}
+        </div>
+      </section>
+
+      {isCheck ? (
+        <OrdersList data={data} lang={lang} />
+      ) : (
+        <section className="rp-section">
+          <h2>{tr('report.order.journey')}</h2>
+          <ol className="rp-journey" data-stopped={stopped || undefined}>
+            {STOPS.map((w, i) => {
+              const st = stopped ? 'future' : i < state.current ? 'past' : i === state.current ? 'current' : 'future';
+              return (
+                <li key={i} data-state={st} aria-current={st === 'current' ? 'step' : undefined}>
+                  <ArtIcon name={STEP_ART[i]!} size={58} />
+                  <span>{say(w, lang)}</span>
+                </li>
+              );
+            })}
+          </ol>
+        </section>
+      )}
+
+      {showPlate || day ? (
+        <div className="rp-plate-row">
+          {showPlate ? <NumberPlate text={ttNo} lang={lang} size="md" emptyWords={T.tankerNone} label={T.tankerLabel} /> : null}
+          {day ? (
+            <div className="rp-tile">
+              <ArtIcon name="order-day" size={40} />
+              <p>
+                <small>{say(T.deliveryDay, lang)}</small>
+                <strong className="rp-tile__text">{figure(day, lang)}</strong>
+              </p>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+      {data.event === 'tanker_changed' && data.prevTtNo ? (
+        <p className="rp-quiet">
+          {say(T.earlierTanker, lang)}: <s dir="ltr" className="select-all font-mono font-semibold">{data.prevTtNo}</s>
+        </p>
+      ) : null}
+
+      {!isCheck && data.lines.length > 0 ? (
+        <div className="rp-cards" data-testid="compartments">
+          {data.lines.map((line, i) => (
+            <div key={`${line.material}-${i}`} className="rp-card" data-tone={line.product === 'MS' || line.product === 'XP' ? 'peach' : 'mint'} data-product={line.product ?? ''}>
+              <ArtIcon name={fuelArt(line.product ?? line.material)} size={44} />
+              <small>{line.product ? `${fuelName(line.product, lang)} (${line.product})` : line.material}</small>
+              <strong>{line.kl === null ? say(T.klUnknown, lang) : figure(kl(line.kl), lang)}</strong>
+            </div>
+          ))}
+          {data.lines.length > 1 && data.totalKl !== null ? (
+            <div className="rp-card" data-tone="lilac">
+              <ArtIcon name="order-total" size={44} />
+              <small>{tr('report.order.total')}</small>
+              <strong>{figure(kl(data.totalKl), lang)}</strong>
+            </div>
+          ) : null}
+        </div>
+      ) : null}
+
+      <ReasonBlock data={data} lang={lang} />
+
+      {data.portalStatus || data.portalReason ? (
+        <IndianOilSays lang={lang}>
+          {data.portalStatus ? (
+            <span className="block">
+              <span className="text-text-muted">{say(T.statusLine, lang)}: </span>
+              {data.portalStatus}
+            </span>
+          ) : null}
+          {data.portalReason ? <span className="block">{data.portalReason}</span> : null}
+        </IndianOilSays>
+      ) : null}
+
+      {!isCheck && (data.orderNo || data.source) ? (
+        <div className="rp-tiles" data-testid="order-facts">
+          {data.orderNo ? (
+            <div className="rp-tile">
+              <ArtIcon name="order-number" size={40} />
+              <p>
+                <small>{say(T.orderNo, lang)}</small>
+                <strong className="rp-tile__text select-all" dir="ltr">{data.orderNo}</strong>
+              </p>
+            </div>
+          ) : null}
+          <div className="rp-tile">
+            <ArtIcon name="order-source" size={44} />
+            <p>
+              <small>{say(T.source, lang)}</small>
+              <strong className="rp-tile__text">{say(data.source === 'chat' ? T.sourceChat : T.sourcePortal, lang)}</strong>
+            </p>
+          </div>
+        </div>
+      ) : null}
+
+      {data.seenLate ? <p className="rp-quiet">{say(T.seenLate, lang)}</p> : null}
+      {isCheck && data.nextCheckAt ? <p className="rp-quiet">{fill(T.nextCheck, lang, { when: instantWords(data.nextCheckAt, lang) })}</p> : null}
     </div>
   );
 }

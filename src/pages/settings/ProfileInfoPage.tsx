@@ -1,4 +1,4 @@
-import { BadgeCheck, BriefcaseBusiness, Camera, Mail, MessageCircle, Phone, UserRound } from 'lucide-react';
+import { Camera, MessageCircle } from 'lucide-react';
 import * as React from 'react';
 import type { ReactNode } from 'react';
 
@@ -11,6 +11,7 @@ import { useT } from '@/lib/i18n';
 import { cn } from '@/lib/cn';
 import { useAuthStore } from '@/store/auth';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { SettingsDestination, SettingsHero, SettingsSection } from './MobileSettings';
 import { StatusDot, roleLabel } from './RoleBadge';
@@ -46,20 +47,19 @@ export function SettingsProfilePage() {
     <div className="mobile-settings">
       <SettingsHero title={t('settings.profileTitle')} />
       <div className="mobile-settings__content">
-        <div className="mobile-settings__profile-card"><PhotoEditor user={user} compact /><div><h2>{user.name}</h2><p>{roleLabel(user.role, t)}</p></div></div>
+        {/* Owner's design (14 Dec 2026): the name and role once, in the card; the list keeps what the card does not show. */}
+        <div className="mobile-settings__profile-card"><PhotoEditor user={user} compact /><div><h2>{user.name}</h2><p className="mobile-profile__role"><ArtIcon name={user.role === 'dealer-owner' ? 'team-crown' : 'team-clipboard'} size={22} />{roleLabel(user.role, t)}</p></div><ArtIcon name="profile-pump" size={110} className="mobile-profile__pump" /></div>
         <SettingsSection heading={t('settings.mobile.personal')}>
-          <dl className="mobile-settings__facts">
-            {[
-              [Phone, t('settings.fieldPhone'), user.phone || t('settings.notAdded')], [Mail, t('auth.email'), user.email || t('settings.notAdded')],
-              [UserRound, t('settings.fieldName'), user.name], [BriefcaseBusiness, t('settings.fieldRole'), roleLabel(user.role, t)],
-              [BadgeCheck, t('settings.fieldStatus'), user.status === 'ACTIVE' ? t('profile.statusActive') : t('profile.statusPaused')],
-            ].map(([Icon, label, value]) => {
-              const Glyph = Icon as typeof Phone;
-              return <div key={String(label)}><Glyph size={20} aria-hidden /><div><dt>{String(label)}</dt><dd><bdi>{String(value)}</bdi></dd></div></div>;
-            })}
+          <dl className="mobile-settings__facts mobile-profile__facts">
+            {([
+              ['profile-phone', t('settings.fieldPhone'), user.phone || t('settings.notAdded')], ['profile-email', t('auth.email'), user.email || t('settings.notAdded')],
+              ['profile-status', t('settings.fieldStatus'), user.status === 'ACTIVE' ? t('profile.statusActive') : t('profile.statusPaused')],
+            ] as const).map(([art, label, value]) => (
+              <div key={label}><ArtIcon name={art} size={44} /><div><dt>{label}</dt><dd><bdi>{value}</bdi></dd></div></div>
+            ))}
           </dl>
         </SettingsSection>
-        <SettingsDestination art="help" Icon={MessageCircle} title={t('settings.messageUs')} subtitle={t('settings.profileHint')} onOpen={openMyChat} />
+        <SettingsDestination art="profile-chat" Icon={MessageCircle} title={t('settings.messageUs')} subtitle={t('settings.profileHint')} onOpen={openMyChat} />
       </div>
     </div>
   );

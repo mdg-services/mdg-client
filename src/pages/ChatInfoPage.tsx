@@ -4,7 +4,10 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { AppBar } from '@/components/AppBar';
 import { Avatar, EmptyState } from '@/components/ui';
+import { ArtIcon } from '@/components/ArtIcon';
 import { ChatAvatar } from '@/features/chat/ChatAvatar';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import './chatInfo.css';
 import { conversationTitle, isSharedChat } from '@/features/chat/conversationLabel';
 import { useConversationMedia } from '@/hooks/api/useConversationMedia';
 import { useMyConversations } from '@/hooks/api/useMyConversations';
@@ -120,10 +123,11 @@ export function ChatInfoPage() {
     <>
       {bar}
       <div className="flex flex-1 flex-col gap-2 bg-wa-row-active pb-6">
-        <section className="flex flex-col items-center bg-wa-bar px-4 pb-6 pt-8">
-          <ChatAvatar kind={conversation.kind} size={96} />
-          <h1 className="mt-4 text-center text-title text-wa-bar-text">{title}</h1>
-          <p className="mt-1 text-center text-meta text-wa-meta">{subtitle}</p>
+        {/* Owner's design (14 Dec 2026): the MDG team in 3D, the media row as pictures, the note with its bubble. */}
+        <section className="chat-info__hero flex flex-col items-center bg-wa-bar px-4 pb-6 pt-4">
+          {isGroup ? <ChatAvatar kind={conversation.kind} size={96} /> : <SceneArt subject="chatinfo-team" className="chat-info__team" priority />}
+          <h1 className="mt-2 text-center text-title text-wa-bar-text">{title}</h1>
+          <p className="chat-info__sub mt-1 text-center text-meta text-wa-meta">{subtitle}</p>
         </section>
 
         <section className="bg-wa-bar">
@@ -162,6 +166,11 @@ export function ChatInfoPage() {
                 />
               ))}
             </div>
+          ) : media.isSuccess ? (
+            <div className="chat-info__empty-media" aria-hidden="true">
+              <ArtIcon name="chatinfo-folder" size={84} />
+              <ArtIcon name="chatinfo-photo" size={80} />
+            </div>
           ) : null}
         </section>
 
@@ -191,7 +200,8 @@ export function ChatInfoPage() {
             )}
           </section>
         ) : (
-          <section className="bg-wa-bar px-4 py-4">
+          <section className="chat-info__note bg-wa-bar px-4 py-4">
+            <ArtIcon name="profile-chat" size={64} />
             <p className="text-body leading-snug text-wa-bar-text">{t('chat.infoWhoAnswers')}</p>
           </section>
         )}

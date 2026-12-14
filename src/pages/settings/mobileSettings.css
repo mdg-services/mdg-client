@@ -53,3 +53,34 @@
 
 /* A row with its 3D picture: the picture is the plate, so no tinted disc behind it. */
 .mobile-settings__destination .mobile-settings__symbol[data-has-art] { width: 2.6rem; height: 2.6rem; background: transparent; border-radius: 0; }
+/* Your team, to the owner's design (14 Dec 2026): 3D people, a role chip with its crown or clipboard, a status chip. */
+.mobile-team__list > li { gap: .75rem; padding: .7rem .8rem .7rem .6rem; border-radius: 1.15rem; box-shadow: 0 10px 22px -18px rgb(40 40 90 / .4); }
+.mobile-team__list > li:first-child { background: linear-gradient(120deg, #f6fdf8, #eaf7ee); border-color: #d6eedd; }
+.mobile-team__avatar { flex: none; border-radius: 1rem; }
+.mobile-team__list p { font-size: .98rem !important; }
+.mobile-team__list p.font-medium { font-weight: 850 !important; color: #111a36; }
+.mobile-team__chips { display: flex; flex-wrap: wrap; justify-content: end; gap: .3rem; }
+.mobile-team__chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem .2rem .35rem; border-radius: 999px; font-size: .78rem; font-weight: 800; white-space: nowrap; }
+.mobile-team__chip[data-role='dealer-owner'] { background: #fff4d6; color: #7a4a05; }
+.mobile-team__chip[data-role='dealer-staff'] { background: #ece8fb; color: #3b2a86; }
+.mobile-team__chip[data-status='active'] { background: #e0f5e7; color: #17683f; }
+.mobile-team__chip[data-status='paused'] { background: #eceef3; color: #4b5470; }
+.mobile-settings__content .mobile-team__invite { border-radius: 1.1rem; min-height: 3.4rem; font-size: 1.1rem; background: linear-gradient(180deg, #2d4f96, #1c3670); }
+.mobile-team__chips { justify-content: start; margin-block-start: .3rem; }
+/* Profile, to the owner's design (14 Dec 2026). */
+.mobile-settings__profile-card { position: relative; overflow: hidden; border-radius: 1.2rem; background: linear-gradient(120deg, #f6f3ff, #ebe6fb); border: 1px solid #e1daf6; }
+.mobile-settings__profile-card h2 { font-size: 1.25rem; font-weight: 850; letter-spacing: -.02em; }
+.mobile-profile__role { display: inline-flex; align-items: center; gap: .35rem; margin-block-start: .3rem; padding: .2rem .7rem .2rem .4rem; border-radius: 999px; background: #fff4d6; color: #7a4a05; font-weight: 800; }
+.mobile-profile__pump { position: absolute; inset-inline-end: -.6rem; inset-block-end: -.4rem; opacity: .95; pointer-events: none; }
+.mobile-settings__profile-card > div { position: relative; z-index: 1; max-inline-size: 60%; }
+.mobile-profile__facts { display: grid; gap: .45rem; }
+.mobile-profile__facts > div { display: flex; align-items: center; gap: .7rem; padding: .55rem .8rem .55rem .5rem; border: 1px solid #e9eaf2; border-radius: 1rem; background: #fff; box-shadow: 0 8px 18px -16px rgb(40 40 90 / .35); }
+.mobile-profile__facts dt { font-size: .78rem; color: #5a6380; }
+.mobile-profile__facts dd { font-size: 1rem; font-weight: 800; color: #111a36; overflow-wrap: anywhere; }
+/* IDs & passwords, to the owner's design (14 Dec 2026): each portal's own picture, the row tinted by its state. */
+.mobile-logins__row > button { gap: .8rem; padding-block: .7rem; }
+.mobile-logins__row[data-status='saved'] > button { background: linear-gradient(120deg, #f6fdf8, #eaf7ee); }
+.mobile-logins__row[data-status='refused'] > button { background: linear-gradient(120deg, #fff7f7, #fdeaea); }
+.mobile-logins__row strong { font-size: 1.08rem; font-weight: 850; }
+.mobile-logins__art { flex: none; }
+.mobile-logins__safe { display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem .7rem .6rem; border-radius: 1.1rem; background: linear-gradient(120deg, #f6f3ff, #efeafc); }

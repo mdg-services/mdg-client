@@ -1,3 +1,4 @@
+import { ArtIcon } from '@/components/ArtIcon';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { EnrollmentSteps, MobileBrand } from '@/features/auth/MobileEnrollment';
 import { zodResolver } from '@hookform/resolvers/zod';
@@ -303,6 +304,7 @@ export function RegisterPage() {
             {LANGUAGE_NAMES[lang]}
           </button>
         </div>
+        {mobile && !sentTo ? <ArtIcon name="auth-register" size={150} className="mobile-register__art" /> : null}
 
         {mobile && !sentTo ? <EnrollmentSteps current={step} steps={steps} /> : null}
 

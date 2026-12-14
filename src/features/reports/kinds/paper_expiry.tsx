@@ -1,5 +1,8 @@
 import type { ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import { useT } from '@/lib/i18n';
 import { isTallScript } from '@/lib/tallScript';
 import { templateWords, type LineWords } from '@/lib/templateWords';
 import type { Lang } from '@/store/lang';
@@ -338,6 +341,111 @@ function Overlay({ data: sent, lang }: OverlayProps<'paper_expiry'>): ReactEleme
       <Line lang={lang} className="text-text-muted">
         {sayWords(tw(words(`दिनों की गिनती ${fmtDay(data.sentOn, 'hi')} से`, `Din ki ginti ${fmtDay(data.sentOn, 'hl')} se`, `Days counted from ${fmtDay(data.sentOn, 'en')}`), 'Days counted from {fmtDay}', (l) => ({ fmtDay: fmtDay(data.sentOn, l) })), lang)}
       </Line>
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+/** The picture for each paper; one only the portal names gets the plain paper. */
+const DOC_ART: Record<string, IconArt> = {
+  'fitness-license': 'paper-fitness',
+  'vehicle-insurance': 'paper-insurance',
+  'explosive-license': 'paper-peso',
+  'road-permit': 'paper-permit',
+  'pollution-under-control': 'paper-puc',
+  'calibration-certificate': 'paper-calibration',
+  'date-of-manufacture': 'paper-made',
+};
+function docArt(item: Pick<Item, 'docType'>): IconArt {
+  return DOC_ART[item.docType.replace(/-by-rto$/, '')] ?? 'paper-other';
+}
+
+/** The days-left ring: fills over 30 days, amber while counting down, full red once it ran out. */
+function DaysRing({ item, lang }: { item: Item; lang: Lang }): ReactElement {
+  const lapsed = item.daysLeft < 0;
+  const n = Math.abs(item.daysLeft);
+  const share = lapsed ? 1 : Math.min(Math.max(item.daysLeft, 0), 30) / 30;
+  const C = 2 * Math.PI * 26;
+  const caption = lapsed ? sayWords(n === 1 ? t.dayAgo : t.daysAgo, lang) : item.daysLeft === 0 ? '' : sayWords(n === 1 ? t.dayLeft : t.daysLeft, lang);
+  return (
+    <span className="rp-ring" data-lapsed={lapsed || undefined} data-status={leafStatus(item.daysLeft)} aria-hidden="true">
+      <svg viewBox="0 0 64 64" focusable="false">
+        <circle cx="32" cy="32" r="26" className="rp-ring__track" />
+        <circle cx="32" cy="32" r="26" className="rp-ring__fill" strokeDasharray={`${C * share} ${C}`} transform="rotate(-90 32 32)" />
+      </svg>
+      <span className="rp-ring__text">
+        {lapsed ? <small className="rp-ring__out">{sayWords(t.ranOut, lang)}</small> : null}
+        {item.daysLeft === 0 ? <small>{sayWords(t.lastDay, lang)}</small> : <b>{n}</b>}
+        {caption ? <small>{caption}</small> : null}
+      </span>
+    </span>
+  );
+}
+
+/**
+ * Papers running out as one page (owner's design, 14 Dec 2026): how many need attention (how many ran out, how many end
+ * soon), then the papers under each tanker's plate, each with its picture, a days-left ring and its last date, then
+ * what to do. Each paper once: the detailed-report fold drew every paper, its days and its date a second time.
+ */
+export function PaperPage({ data: sent, lang }: { data: Data; lang: Lang }): ReactElement {
+  const tr = useT();
+  const data = liveData(sent);
+  const groups = groupByVehicle(data.items).slice(0, MAX_VEHICLES);
+  const more = hiddenCount(data);
+  const out = data.items.filter((i) => i.daysLeft < 0).length;
+  const soon = data.items.length - out;
+  const n = data.items.length;
+  return (
+    <div className="rp-page" data-kind="paper_expiry">
+      <section className="rp-big" data-tone={n === 0 ? 'mint' : data.allLapsed ? 'rose' : 'amber'} data-testid="paper-big">
+        <ArtIcon name={n === 0 ? 'paper-fine' : 'paper-attention'} size={104} />
+        <div>
+          <h2>{n === 0 ? sayWords(words('कोई कागज़ खत्म होने वाला नहीं है।', 'Koi kagaz khatam hone wala nahi hai.', 'No paper is running out.'), lang) : n === 1 ? tr('report.paper.needOne') : tr('report.paper.need', { n })}</h2>
+          {n > 0 ? (
+            <p className="rp-chips">
+              {out > 0 ? <span className="rp-chip" data-tone="rose"><b>{out}</b> {tr('report.paper.ranOut')}</span> : null}
+              {soon > 0 ? <span className="rp-chip" data-tone="amber"><b>{soon}</b> {tr('report.paper.soon')}</span> : null}
+            </p>
+          ) : null}
+        </div>
+      </section>
+
+      {groups.map((g) => (
+        <section key={g.vehicleReg ?? 'outlet'} className="rp-group" data-vehicle={g.vehicleReg ?? 'outlet'}>
+          <header>
+            <ArtIcon name={g.vehicleReg ? 'paper-tanker' : 'paper-outlet'} size={48} />
+            {g.vehicleReg ? <span className="rp-plate-pill" dir="ltr">{g.vehicleReg}</span> : <strong>{sayWords(t.papersLabel, lang)}</strong>}
+          </header>
+          <ul>
+            {g.items.map((item) => (
+              <li key={`${item.docType}-${item.validUntil ?? item.daysLeft}`} className="rp-paper" data-status={leafStatus(item.daysLeft)} data-lapsed={item.daysLeft < 0 ? 'yes' : 'no'}>
+                <span className="sr-only">{itemSentence(item, lang)}</span>
+                <ArtIcon name={docArt(item)} size={56} />
+                <strong aria-hidden="true">{docName(item, lang)}</strong>
+                <DaysRing item={item} lang={lang} />
+                {item.validUntil ? (
+                  <span className="rp-paper__until" aria-hidden="true">
+                    <ArtIcon name="calendar" size={22} />
+                    <span>
+                      <small>{tr('report.paper.until')}</small>
+                      <b>{fmtDay(item.validUntil, lang)}</b>
+                    </span>
+                  </span>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        </section>
+      ))}
+      {more > 0 ? <p className="rp-quiet">{sayWords(morePapers(more), lang)}</p> : null}
+
+      {n > 0 ? (
+        <div className="rp-note" data-tone="amber">
+          <ArtIcon name="paper-renew" size={44} />
+          <p><span>{whatToDo(data, lang)}</span></p>
+        </div>
+      ) : null}
     </div>
   );
 }

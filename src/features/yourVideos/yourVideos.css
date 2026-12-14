@@ -1,0 +1,4 @@
+/* Your videos, to the owner's design (14 Dec 2026): a bigger rounded poster, a 3D tick once watched, "watched" as a chip. */
+.your-video__thumb { inline-size: 54px !important; block-size: 84px !important; }
+.your-video__thumb > span:first-child { border-radius: .8rem; box-shadow: 0 8px 16px -12px rgb(30 40 90 / .6); }
+.your-video__watched { display: inline-block !important; margin-block-start: .25rem; padding: .1rem .55rem; border-radius: 999px; background: #e0f5e7; font-weight: 800; }

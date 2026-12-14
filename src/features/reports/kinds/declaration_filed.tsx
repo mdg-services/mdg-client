@@ -1,5 +1,7 @@
 import { useId, type ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import { useT } from '@/lib/i18n';
 import type { Lang } from '@/store/lang';
 import type { DeclarationFiledData, FiledPhoto } from '@dk/shared/types';
 
@@ -316,6 +318,79 @@ function Overlay(props: OverlayProps<'declaration_filed'>): ReactElement {
         ) : null}
       </div>
       {onPortal ? null : <FiledByLine lang={lang} />}
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+/**
+ * Declaration filed as one page (owner's design, 14 Dec 2026): the big status, the streak, the last 14 days as tick
+ * tiles (safety) or the two photos (washroom), and the next day it is due. Each once: the detailed-report fold drew
+ * the filing day, the next due day and the streak a second time.
+ */
+export function DeclPage(props: OverlayProps<'declaration_filed'>): ReactElement {
+  const { data, lang } = props;
+  const tr = useT();
+  const safety = data.declaration === 'safety';
+  const onPortal = data.how === 'already_on_portal';
+  const late = lateLine(data, lang);
+  const streak = safety && data.streak && data.streak >= 2 ? data.streak : null;
+  const days = calendarDays(data);
+  return (
+    <div className="rp-page" data-kind="declaration_filed">
+      <section className="rp-big" data-tone={onPortal ? 'sky' : late ? 'amber' : 'mint'} data-testid="decl-big">
+        <ArtIcon name={safety ? 'decl-filed' : 'decl-washroom'} size={104} />
+        <div>
+          <h2>{onPortal ? name(data, lang) : tr(safety ? 'report.decl.safety' : 'report.decl.washroom')}</h2>
+          <p>{onPortal ? lead(data, lang) : late ?? everyLine(data.everyDays, lang)}</p>
+        </div>
+      </section>
+
+      {streak ? (
+        <section className="rp-streak" data-testid="decl-streak">
+          <ArtIcon name="decl-trophy" size={72} />
+          <p>
+            <small>{tr('report.decl.streak')}</small>
+            <strong>{tr('report.decl.inRow', { n: streak })}</strong>
+          </p>
+        </section>
+      ) : null}
+
+      {safety && data.recentDays && data.recentDays.length > 0 ? (
+        <section className="rp-cal" aria-label={sayWords(t.calendarTitle, lang)}>
+          <h2>{sayWords(t.calendarTitle, lang)}</h2>
+          <ol>
+            {days.map((d) => (
+              <li key={d.day} data-filed={d.filed ? 'yes' : 'no'} data-report-day={d.isReportDay ? 'yes' : undefined}>
+                <span className="rp-cal__tile" aria-hidden="true">{d.filed ? '✓' : ''}</span>
+                <span aria-hidden="true">{dayOfMonth(d.day)}</span>
+                <span className="sr-only">{`${fmtDay(d.day, lang)}: ${sayWords(d.filed ? t.legendFiled : t.legendMissed, lang)}`}</span>
+              </li>
+            ))}
+          </ol>
+        </section>
+      ) : null}
+
+      {!safety ? <Photos {...props} /> : null}
+
+      {data.nextDueDay && !onPortal ? (
+        <section className="rp-tile rp-next" data-testid="decl-next">
+          <ArtIcon name="order-day" size={56} />
+          <p>
+            <small>{tr('report.decl.nextDue')}</small>
+            <strong className="rp-tile__text">{fmtDay(data.nextDueDay, lang)}</strong>
+          </p>
+        </section>
+      ) : null}
+      {!safety && data.previousDay ? (
+        <p className="rp-quiet">
+          {sayWords(
+            tw(words(`इससे पहले: ${fmtDay(data.previousDay, 'hi')}`, `Isse pehle: ${fmtDay(data.previousDay, 'hl')}`, `Before this: ${fmtDay(data.previousDay, 'en')}`), 'Before this: {fmtDay}', (l) => ({ fmtDay: fmtDay(data.previousDay, l) })),
+            lang,
+          )}
+        </p>
+      ) : null}
     </div>
   );
 }

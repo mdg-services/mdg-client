@@ -1,0 +1,7 @@
+/* Darpan entry form in chat, to the owner's design (14 Dec 2026). */
+.darpan-form { border-radius: 1rem; background: linear-gradient(160deg, #fbf9ff, #f2effb); }
+.darpan-form__head { font-size: 1.05rem !important; font-weight: 850 !important; line-height: 1.2; }
+.darpan-form input { block-size: 2.6rem !important; border-radius: .75rem !important; background-color: #fff !important; padding-inline-start: 2.3rem !important; background-repeat: no-repeat; background-size: 1.3rem; background-position: .55rem center; }
+.darpan-form input[inputmode='tel'] { background-image: url('../../assets/art/icons/small/profile-phone.webp'); }
+.darpan-form input:not([inputmode='tel']) { background-image: url('../../assets/art/icons/small/field-person.webp'); }
+[dir='rtl'] .darpan-form input { background-position: right .55rem center; }

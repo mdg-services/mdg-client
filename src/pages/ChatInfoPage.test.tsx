@@ -81,9 +81,8 @@ describe('ChatInfoPage — the support chat', () => {
     expect(await screen.findByRole('heading', { name: 'Owner chat' })).toBeInTheDocument();
     expect(screen.getByText('MDG team')).toBeInTheDocument();
     expect(screen.getByText('The MDG team answers your messages here.')).toBeInTheDocument();
-    // A big round avatar, 96px.
-    const avatar = container.querySelector<HTMLElement>('span[aria-hidden].rounded-full')!;
-    expect(avatar.style.width).toBe('96px');
+    // The MDG team in 3D (owner's design, 14 Dec 2026), not a round letter avatar.
+    expect(container.querySelector('.chat-info__team')).toBeTruthy();
     // No member list: it is not a group.
     expect(screen.queryByText(/members/)).toBeNull();
   });

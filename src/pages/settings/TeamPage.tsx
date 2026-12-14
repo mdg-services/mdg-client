@@ -19,7 +19,7 @@ export function SettingsTeamPage() {
   const mobile = useMobileExperience();
   const role = useAuthStore((s) => s.user?.role);
   if (role !== 'dealer-owner') return <Navigate to="/settings" replace />;
-  if (mobile) return <div className="mobile-settings"><SettingsHero title={t('settings.team')} subtitle={t('settings.teamDesc')} art="forecourt-team" /><div className="mobile-settings__content"><TeamSection mobile /></div></div>;
+  if (mobile) return <div className="mobile-settings"><SettingsHero title={t('settings.team')} subtitle={t('settings.teamDesc')} art="team-hero" /><div className="mobile-settings__content"><TeamSection mobile /></div></div>;
   return (
     <SubPage title={t('settings.team')} className="gap-3">
       <TeamSection />

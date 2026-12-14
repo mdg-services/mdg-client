@@ -1,0 +1,31 @@
+/* Darpan reports, to the owner's design (14 Dec 2026). */
+.darpan-page__hero { inline-size: min(22rem, 100%); block-size: auto; margin-inline: auto; }
+.darpan-page__day { display: flex; align-items: center; justify-content: space-between; gap: .8rem; font-weight: 700; }
+.darpan-page__day input { padding: .55rem .8rem; border: 1px solid #e1e4ef; border-radius: .9rem; background: #fff; font-weight: 700; }
+.darpan-day { display: grid; gap: .7rem; }
+.darpan-day__big { display: flex; align-items: center; gap: .8rem; padding: .9rem 1rem .9rem .7rem; border-radius: 1.2rem; }
+.darpan-day__big[data-tone='mint'] { background: linear-gradient(120deg, #f2fcf5, #e1f4e7); }
+.darpan-day__big[data-tone='amber'] { background: linear-gradient(120deg, #fffaf0, #fdf0d4); }
+.darpan-day__big[data-tone='rose'] { background: linear-gradient(120deg, #fff7f7, #fde6e6); }
+.darpan-day__big h2 { font-size: 1.45rem; font-weight: 850; letter-spacing: -.02em; color: #111a36; line-height: 1.15; }
+.darpan-day__big p { color: #4b5470; font-size: .9rem; }
+.darpan-day__date { font-size: .8rem !important; font-weight: 700; }
+.darpan-day__tiles { display: grid; grid-template-columns: repeat(auto-fit, minmax(0, 1fr)); gap: .55rem; }
+.darpan-day__tiles > div { display: grid; justify-items: center; gap: .15rem; padding: .7rem .5rem; border-radius: 1.1rem; text-align: center; }
+.darpan-day__tiles > div[data-tone='amber'] { background: #fff6dc; }
+.darpan-day__tiles > div[data-tone='lilac'] { background: #efeafc; }
+.darpan-day__tiles strong { font-size: 1.6rem; font-weight: 850; line-height: 1; color: #111a36; }
+.darpan-day__tiles span { font-size: .85rem; font-weight: 700; color: #3a4260; }
+.darpan-day__people { display: grid; gap: .45rem; }
+.darpan-day__people > li { display: flex; align-items: center; gap: .7rem; padding: .55rem .7rem .55rem .5rem; border: 1px solid #e9eaf2; border-radius: 1.1rem; background: #fff; }
+.darpan-day__who { display: grid; min-inline-size: 0; flex: 1; }
+.darpan-day__who strong { font-weight: 850; color: #111a36; overflow-wrap: anywhere; }
+.darpan-day__who bdi { font-size: .85rem; color: #5a6380; }
+.darpan-day__chip { display: inline-flex; align-items: center; gap: .3rem; padding: .2rem .6rem .2rem .35rem; border-radius: 999px; font-size: .78rem; font-weight: 800; text-align: center; }
+.darpan-day__chip[data-status='submitted'] { background: #e0f5e7; color: #17683f; }
+.darpan-day__chip[data-status='pending'], .darpan-day__chip[data-status='failed'] { background: #fff1d0; color: #7a4a05; }
+.darpan-day__chip[data-status='carried'] { background: #ece8fb; color: #3b2a86; }
+.darpan-day__shots { display: flex; align-items: center; gap: .8rem; padding: .7rem .9rem .7rem .6rem; border-radius: 1.1rem; background: linear-gradient(120deg, #f6f3ff, #efeafc); }
+.darpan-day__shots h3 { font-weight: 850; color: #111a36; }
+.darpan-day__shots p { font-size: .85rem; color: #4b5470; }
+.darpan-day__foot { font-size: .82rem; color: #5a6380; }

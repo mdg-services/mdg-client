@@ -4,7 +4,7 @@ import { pictureArrived } from '@/components/skeleton/pictureWait';
 export type SceneSubject = 'forecourt' | 'fuel-stock' | 'ledger' | 'water-check' | 'tanker' | 'service-guide' | 'guide-cover' | 'fuel-nozzle' | 'storage-tanks' | 'paperwork' | 'service-office' | 'safety-kit' | 'kavach-shield' | 'welcome-team' | 'pump-construction' | 'account-lock' | 'learning-guides' | 'help-team' | 'forecourt-team'
   | 'pastel-water' | 'pastel-stock' | 'pastel-credit' | 'pastel-tanker' | 'pastel-order'
   | 'pastel-density' | 'pastel-receipt' | 'pastel-document' | 'pastel-supply'
-  | 'pastel-announcement' | 'pastel-drill' | 'pastel-kavach' | 'warrior-avatar' | 'credit-desk' | 'plan-lorry';
+  | 'pastel-announcement' | 'pastel-drill' | 'pastel-kavach' | 'warrior-avatar' | 'credit-desk' | 'plan-lorry' | 'supply-depot' | 'claim-pump' | 'order-hero' | 'density-hero' | 'ttack-hero' | 'paper-hero' | 'ledger-hero' | 'duotp-hero' | 'decl-hero' | 'audit-hero' | 'welcome-forecourt' | 'team-hero' | 'chatinfo-team' | 'ids-vault' | 'complaint-engineer' | 'darpan-hero' | 'darpan-feedback' | 'doc-send' | 'letter-sign' | 'outlet-pin' | 'complaint-tools' | 'permit-tools';
 
 export function SceneArt({
   subject,

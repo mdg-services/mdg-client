@@ -1,5 +1,9 @@
-import { Clock, TriangleAlert } from 'lucide-react';
+import { Check, ChevronRight, Clock, HelpCircle, Info, TriangleAlert, X } from 'lucide-react';
 import * as React from 'react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import { useT, type TFunction } from '@/lib/i18n';
 
 import { templateWords } from '@/lib/templateWords';
 import { rtlReady } from '@/lib/textDir';
@@ -38,7 +42,8 @@ export function verdictOf(data: Data): SupplyVerdict {
 
 const VERDICT_STATUS: Record<SupplyVerdict, ReportStatusKey> = {
   stopped: 'problem',
-  pending: 'attention',
+  // Any one item left undone can stop supply at any moment (owner, 14 Dec 2026).
+  pending: 'problem',
   clear: 'ok',
   unclear: 'attention',
 };
@@ -529,6 +534,181 @@ function ConditionRow({
   );
 }
 
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+/** Each check's picture, cut from the owner's design. A condition we have never seen gets the plain info picture. */
+const COND_ART: Record<RoSupplyCond, IconArt> = {
+  pending_otp: 'supply-otp',
+  mock_drill: 'supply-drill',
+  automation_data: 'supply-automation',
+  sdms_dar_block: 'supply-sdms',
+  du_tank_comm: 'supply-tank-data',
+  electrical_audit: 'supply-electrical',
+  ro_not_auto: 'supply-pump-auto',
+  other: 'info',
+};
+/** The picture on a check's "action needed" card: the alert versions where the design drew one. */
+const ACTION_ART: Partial<Record<RoSupplyCond, IconArt>> = { pending_otp: 'supply-otp-alert', mock_drill: 'supply-drill-alert' };
+
+type SupplyTone = 'rose' | 'mint' | 'amber';
+/** Any item pending means supply can stop at any moment: as serious as a stop (owner, 14 Dec 2026). */
+const BIG_TONE: Record<SupplyVerdict, SupplyTone> = { stopped: 'rose', pending: 'rose', clear: 'mint', unclear: 'amber' };
+
+function shortName(row: Row, tr: TFunction): string {
+  return row.cond === 'other' ? row.portalText : tr(`report.supply.name.${row.cond}` as Parameters<TFunction>[0]);
+}
+
+/**
+ * Supply status as one page (owner's design, 14 Dec 2026): the big overall status first, then every check with its
+ * picture and its state, then what to do about each failing one, then the checks that are fine in one line. The
+ * detailed-report fold, which listed every check a second time, is gone.
+ */
+export function SupplyPage({ data, report, lang }: { data: Data; report: OverlayProps<'ro_supply'>['report']; lang: Lang }): React.ReactElement {
+  const tr = useT();
+  const verdict = verdictOf(data);
+  const checked = stampWords(data.capturedAt, lang);
+  const rows = data.rows ?? [];
+  const failing = rows.filter((r) => r.mark === 'NO');
+  const fine = rows.filter((r) => r.mark === 'YES');
+  const big =
+    verdict === 'stopped' ? W.tileStopped : verdict === 'pending' ? W.tilePending(data.failingCount) : verdict === 'clear' ? W.tileClear : W.tileUnclear;
+  const sub =
+    verdict === 'stopped'
+      ? data.failingCount === 0
+        ? W.stoppedCleanSub
+        : W.stoppedSub
+      : verdict === 'pending'
+        ? W.alertPendingLine
+        : verdict === 'clear'
+          ? W.clearLead
+          : W.unclearLead;
+  const go = (cond: string): void => {
+    document.getElementById(`supply-act-${cond}`)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
+  };
+  return (
+    <div className="supply-page" data-kind="ro_supply" data-verdict={verdict}>
+      <section className="supply-big" data-tone={BIG_TONE[verdict]} data-testid="supply-big">
+        <div className="supply-big__art">
+          {verdict === 'pending' ? (
+            <ArtIcon name="supply-at-risk" size={136} />
+          ) : verdict === 'clear' ? (
+            <ArtIcon name="supply-all-fine" size={92} />
+          ) : (
+            <Gate verdict={verdict} />
+          )}
+        </div>
+        <div className="supply-big__words">
+          <p className="supply-big__eyebrow">{sayWords(W.title, lang)}</p>
+          <h2>{sayWords(big, lang)}</h2>
+          <p>{sayWords(sub, lang)}</p>
+        </div>
+      </section>
+
+      {data.lastGoodIsOld ? (
+        <p className="supply-note" data-testid="supply-old-good">
+          <ArtIcon name="badge-old" size={34} />
+          <span>{sayWords(W.lastGoodOld(checked), lang)}</span>
+        </p>
+      ) : null}
+      {data.read === 'partial' || data.unknownCount > 0 ? (
+        <p className="supply-note" data-testid={data.unknownCount > 0 ? 'supply-unknown' : 'supply-partial'}>
+          <ArtIcon name="badge-gauge-off" size={34} />
+          <span>{sayWords(data.unknownCount > 0 ? W.unknownCount(data.unknownCount) : W.partial, lang)}</span>
+        </p>
+      ) : null}
+
+      {rows.length > 0 ? (
+        <section className="supply-section">
+          <header className="supply-section__head">
+            <h2>{tr('report.supply.checks')}</h2>
+            <span className="supply-count">{tr('report.supply.count', { n: rows.length })}</span>
+          </header>
+          <ul className="supply-checks">
+            {rows.map((row, i) => {
+              const problem = row.mark === 'NO';
+              const unknown = row.mark === 'UNKNOWN';
+              const body = (
+                <>
+                  <ArtIcon name={COND_ART[row.cond] ?? 'info'} size={46} />
+                  <span className="supply-check__words">
+                    <strong>{isRtl(lang) && row.cond === 'other' ? rtlReady(row.portalText) : shortName(row, tr)}</strong>
+                    {/* What the check means now, in plain words ("Automation data is reaching the portal"): the portal's own
+                        name for a check reads like a fault even when it is fine. */}
+                    <small>{unknown ? sayWords(W.unknownRow, lang) : row.cond === 'other' ? sayWords(W.portalOwn, lang) : rowText(row, lang)}</small>
+                  </span>
+                  <span className="supply-pill" data-mark={row.mark}>
+                    {problem ? <X size={13} strokeWidth={3} aria-hidden /> : unknown ? <HelpCircle size={13} aria-hidden /> : <Check size={13} strokeWidth={3} aria-hidden />}
+                    {problem ? tr('report.supply.pillPending') : unknown ? sayWords(W.rowUnknown, lang) : tr('report.supply.pillFine')}
+                  </span>
+                </>
+              );
+              return (
+                <li key={`${row.cond}-${i}`} data-cond={row.cond} data-mark={row.mark} data-testid="supply-row">
+                  {problem ? (
+                    <button type="button" className="supply-check" onClick={() => go(`${row.cond}-${i}`)}>
+                      {body}
+                      <ChevronRight size={18} aria-hidden className="supply-check__go" />
+                    </button>
+                  ) : (
+                    <div className="supply-check">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {failing.length > 0 ? (
+        <section className="supply-section">
+          <h2>{tr('report.supply.actionNeeded')}</h2>
+          <ul className="supply-actions">
+            {rows.map((row, i) => {
+              if (row.mark !== 'NO') return null;
+              const copy = known(row.cond);
+              return (
+                <li key={`${row.cond}-${i}`} id={`supply-act-${row.cond}-${i}`} className="supply-action" data-cond={row.cond}>
+                  <ArtIcon name={ACTION_ART[row.cond] ?? COND_ART[row.cond] ?? 'info'} size={50} />
+                  <div className="supply-action__words">
+                    <strong>{isRtl(lang) && !copy ? rtlReady(row.portalText) : rowText(row, lang)}</strong>
+                    {copy ? <p>{sayWords(copy.action, lang)}</p> : <p>{sayWords(W.portalOwn, lang)}</p>}
+                    {copy ? <p className="supply-action__portal">{sayWords(W.portalTerm(row.portalText || copy.portal), lang)}</p> : null}
+                    {copy ? (
+                      <p className="supply-action__who" data-testid="supply-fixer">
+                        {sayWords(W.whoFixes(sayWords(FIXER[copy.fixer], lang)), lang)}
+                      </p>
+                    ) : null}
+                    {copy?.button ? (
+                      <ChatButton report={report} {...boxOfCond(row.cond)} testId={`supply-go-${row.cond}`}>
+                        {sayWords(copy.button, lang)}
+                      </ChatButton>
+                    ) : null}
+                  </div>
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {fine.length > 0 && verdict !== 'clear' ? (
+        <section className="supply-fine" data-testid="supply-fine">
+          <ArtIcon name="supply-all-fine" size={48} />
+          <div>
+            <strong>{fine.length === 1 ? tr('report.supply.allFineOne') : tr('report.supply.allFine', { n: fine.length })}</strong>
+            <p>{fine.map((r) => shortName(r, tr)).join(', ')}</p>
+          </div>
+        </section>
+      ) : null}
+
+      <p className="supply-rule" data-testid="supply-rule">
+        <Info size={18} aria-hidden />
+        <span>{sayWords(W.rule, lang)}</span>
+      </p>
+    </div>
+  );
+}
+
 function badgeWord(verdict: SupplyVerdict, lang: Lang): string {
   const w =
     verdict === 'stopped'
@@ -640,7 +820,7 @@ function alert(data: Data, lang: Lang): KindAlert | null {
     return {
       headline: sayWords(W.alertPendingHead(data.failingCount), lang),
       line: sayWords(W.alertPendingLine, lang),
-      severity: 'attention',
+      severity: 'problem',
     };
   }
   return { headline: sayWords(W.alertUnclearHead, lang), line: sayWords(W.alertUnclearLine, lang), severity: 'attention' };

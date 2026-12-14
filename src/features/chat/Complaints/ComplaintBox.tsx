@@ -1,4 +1,9 @@
-import { Check, Wrench, X } from 'lucide-react';
+import { Check, X } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import type { IconArt } from '@/lib/art';
+import './complaint.css';
 import * as React from 'react';
 
 import { Spinner } from '@/components/ui';
@@ -40,6 +45,14 @@ type Send = (body: ComplaintAnswerInput) => void;
 const CHIP =
   'flex min-h-11 w-full items-center gap-2 rounded-lg border border-wa-divider bg-wa-chip px-3 py-2 text-start text-body text-wa-bubble-text transition-colors duration-150 active:bg-wa-row-active disabled:opacity-60';
 
+/** The "where does it go" answers, each with its own 3D picture (owner's design, 14 Dec 2026). */
+const ROUTE_ART: Record<string, IconArt | undefined> = {
+  'route:du_stp': 'complaint-du',
+  'route:eracts': 'complaint-auto',
+  'route:eicts': 'complaint-card',
+  'route:efms': 'complaint-other',
+};
+
 function Chip({
   option,
   busy,
@@ -58,6 +71,7 @@ function Chip({
   const lang = useLang();
   const hint = option.hint ? sayIn(option.hint, lang) : '';
   const toggles = selected !== undefined;
+  const art = ROUTE_ART[option.id];
   return (
     <button
       type="button"
@@ -69,8 +83,10 @@ function Chip({
         CHIP,
         quiet && 'border-dashed text-wa-accent-strong',
         selected && 'border-wa-accent bg-wa-row-active',
+        art && 'complaint__pick',
       )}
     >
+      {art ? <ArtIcon name={art} size={52} className="shrink-0" /> : null}
       <span className="flex min-w-0 flex-1 flex-col">
         <span className="min-w-0 break-words font-medium leading-snug">
           {sayIn(option.label, lang)}
@@ -356,7 +372,8 @@ function Engineer({ view }: { view: ComplaintDealerView }) {
   const e = view.engineer;
   if (!e || (!e.name && !e.phone && !e.etaHours)) return null;
   return (
-    <div data-complaint-engineer className="flex flex-col gap-0.5 rounded-lg bg-wa-in px-3 py-2">
+    <div data-complaint-engineer className="complaint__engineer flex flex-col gap-0.5 rounded-lg bg-wa-in px-3 py-2">
+      <ArtIcon name="complaint-next" size={52} className="complaint__engineer-art" />
       <span className="text-meta leading-snug text-wa-meta">{t('chat.complaintsEngineer')}</span>
       {e.name ? <span className="break-words text-meta font-medium leading-snug">{e.name}</span> : null}
       {e.phone ? (
@@ -433,6 +450,7 @@ function Screen({
     case 'cancelled':
       return (
         <div className="flex flex-col gap-2">
+          {view.screen === 'tracking' ? <SceneArt subject="complaint-engineer" className="complaint__scene" /> : null}
           <Tracker steps={view.steps} />
           {view.screen === 'tracking' ? <Engineer view={view} /> : null}
           {status ? <p className="break-words text-meta leading-snug">{status}</p> : null}
@@ -534,9 +552,9 @@ export function ComplaintBox({ complaintId, messageId }: { complaintId: string; 
         <div className="flex items-start gap-2">
           <span
             aria-hidden
-            className="mt-px flex size-7 shrink-0 items-center justify-center rounded-full bg-wa-in text-wa-accent-strong"
+            className="mt-px flex shrink-0 items-center justify-center"
           >
-            <Wrench width={15} strokeWidth={2} />
+            <ArtIcon name="complaint-head" size={56} />
           </span>
           <div className="flex min-w-0 flex-1 flex-col">
             <span className="text-meta leading-snug text-wa-meta">

@@ -18,6 +18,17 @@ import { fuelName, signed } from './kinds/dsr_sales/fmt';
 import { deviationWords, rangeWords, VariationDetails } from './kinds/dsr_variation';
 
 import { PlanPage } from './kinds/load_plan';
+import { DrillPage } from './kinds/mock_drill';
+import { ClaimPage } from './kinds/calibration_claim';
+import { OrderPage } from './kinds/fuel_order';
+import { DensityPage } from './kinds/tanker_density';
+import { ReceiptPage } from './kinds/tt_ack';
+import { PaperPage } from './kinds/paper_expiry';
+import { LedgerPage } from './kinds/ledger_watch';
+import { DuOtpPage } from './kinds/du_otp';
+import { DeclPage } from './kinds/declaration_filed';
+import { AuditPage } from './kinds/electrical_audit';
+import { SupplyPage } from './kinds/ro_supply';
 import { hasNoReading, StockPage } from './kinds/stock_check';
 import { StatusBadge } from './StatusBadge';
 import { type ReportStatusKey } from './types';
@@ -29,18 +40,18 @@ const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
   stock_check: 'pastel-stock',
   credit_dod: 'credit-desk',
   load_plan: 'pastel-order',
-  fuel_order: 'pastel-tanker',
-  tanker_density: 'pastel-density',
-  tt_ack: 'pastel-receipt',
+  fuel_order: 'order-hero',
+  tanker_density: 'density-hero',
+  tt_ack: 'ttack-hero',
   water_ingress: 'pastel-water',
-  ro_supply: 'pastel-supply',
-  calibration_claim: 'fuel-stock',
-  ledger_watch: 'ledger',
-  du_otp: 'fuel-stock',
-  declaration_filed: 'paperwork',
+  ro_supply: 'supply-depot',
+  calibration_claim: 'claim-pump',
+  ledger_watch: 'ledger-hero',
+  du_otp: 'duotp-hero',
+  declaration_filed: 'decl-hero',
   mock_drill: 'pastel-drill',
-  electrical_audit: 'safety-kit',
-  paper_expiry: 'pastel-document',
+  electrical_audit: 'audit-hero',
+  paper_expiry: 'paper-hero',
   announcement: 'pastel-announcement',
 };
 
@@ -114,6 +125,18 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
           : data.kind === 'stock_check' ? <StockPage data={data} lang={lang} />
           // Next tanker plan: one page to the owner's design (14 Dec 2026).
           : data.kind === 'load_plan' ? <PlanPage data={data} lang={lang} />
+          // Supply status: one page with a big overall status first (owner, 14 Dec 2026).
+          : data.kind === 'ro_supply' ? <SupplyPage data={data} report={report} lang={lang} />
+          : data.kind === 'mock_drill' ? <DrillPage data={data} report={report} lang={lang} />
+          : data.kind === 'calibration_claim' ? <ClaimPage data={data} lang={lang} />
+          : data.kind === 'fuel_order' ? <OrderPage data={data} lang={lang} />
+          : data.kind === 'tanker_density' ? <DensityPage data={data} lang={lang} />
+          : data.kind === 'tt_ack' ? <ReceiptPage data={data} lang={lang} />
+          : data.kind === 'paper_expiry' ? <PaperPage data={data} lang={lang} />
+          : data.kind === 'ledger_watch' ? <LedgerPage data={data} lang={lang} />
+          : data.kind === 'du_otp' ? <DuOtpPage data={data} lang={lang} />
+          : data.kind === 'declaration_filed' ? <DeclPage data={data} report={report} lang={lang} />
+          : data.kind === 'electrical_audit' ? <AuditPage data={data} lang={lang} />
           : data.kind === 'credit_dod' ? <CreditPage data={data} lang={lang} useHeading={t('report.overview.creditUse')} />
           : <details className="operating-reader__details">
             <summary><ArtIcon name="reports" size={26} /> <span>{detailText}</span> <ChevronRight size={19} aria-hidden /></summary>

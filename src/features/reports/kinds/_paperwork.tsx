@@ -200,7 +200,7 @@ const FILED_BY: Words = words(
 
 /** The foot line of a filed paper: who did the work. */
 export function FiledByLine({ lang }: { lang: Lang }): ReactElement {
-  return <p className={`text-body text-text-muted ${lineHeight(lang)}`}>{FILED_BY[lang]}</p>;
+  return <p className={`text-body text-text-muted ${lineHeight(lang)}`}>{sayWords(FILED_BY, lang)}</p>;
 }
 
 /** "IndianOil says" box: text somebody else wrote, shown as written. */

@@ -1,15 +1,18 @@
 import { Check, Clock, EyeOff, Octagon, Phone, UserCheck } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type TtAckData, type TtAckRow } from '@dk/shared/types';
 
+import { fuelArt } from '../nozzle';
 import type { KindAlert, KindView, OverlayProps, Words } from '../types';
 
 import { dayWords, fill as fillWords, fuelName, instantWords, leadingFor, litres, say, shareLines } from './_fmtTankerMoney';
-import { FuelSwatch, IconNote, Lead } from './_partsTankerMoney';
+import { FuelSwatch, IconNote, Lead, NumberPlate } from './_partsTankerMoney';
 
 /**
  * Tanker receipt (ADR 0056): a torn-edge receipt slip with a rubber RECEIVED stamp. When
@@ -387,6 +390,113 @@ export function Overlay({ data, lang }: OverlayProps<'tt_ack'>): ReactElement {
           {say(T.note3, lang)}
         </IconNote>
       </ul>
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+const OUTCOME_TONE = { none: 'mint', short: 'rose', unknown: 'sky' } as const;
+
+/**
+ * Tanker receipt as one page (owner's design, 14 Dec 2026): the big status (received with no shortage, short by how
+ * much, or check the portal), the tanker's plate, each invoice as a card with its fuels and shortage, then who entered
+ * it and what MDG did not do. Each once: the detailed-report fold drew the tanker, the time, the invoices and "no
+ * shortage" a second time.
+ */
+export function ReceiptPage({ data, lang }: { data: TtAckData; lang: Lang }): ReactElement {
+  const tr = useT();
+  const summary = summarise(data);
+  const v = vehicleOf(data);
+  const entered = instantWords(data.ackedAt, lang);
+  const big =
+    summary.outcome === 'short'
+      ? {
+          art: 'tt-short' as const,
+          tone: 'rose',
+          title: summary.totalShortL > 0 ? fill(T.short, lang, { n: litres(summary.totalShortL) }) : say(T.shortBare, lang),
+          sub: say(T.officerBox, lang),
+        }
+      : summary.outcome === 'unknown'
+        ? { art: 'tt-marked' as const, tone: 'sky', title: tr('report.receipt.check'), sub: say(T.unknownLine, lang) }
+        : { art: 'tt-arrived' as const, tone: 'mint', title: tr('report.receipt.ok'), sub: entered ? `${say(T.entered, lang)}: ${ltrSpan(entered, lang)}` : '' };
+  return (
+    <div className="rp-page" data-kind-view="tt_ack" data-outcome={summary.outcome}>
+      <section className="rp-big" data-tone={big.tone} data-testid="receipt-big">
+        <ArtIcon name={big.art} size={104} />
+        <div>
+          <h2>{big.title}</h2>
+          {big.sub ? <p>{big.sub}</p> : null}
+        </div>
+      </section>
+
+      {v ? <NumberPlate text={v} lang={lang} emptyWords={T.tankerNoNumber} label={T.tanker} /> : null}
+
+      {data.rows.length > 0 ? (
+        <section className="rp-section">
+          <h2>{tr('report.receipt.details')}</h2>
+          <ul className="rp-invoices">
+            {data.rows.map((row, i) => {
+              const n = row.short === 'short' ? rowShortLitres(row) : null;
+              const shortProducts = row.short === 'short' ? row.products.filter((p) => p.totalShortL > 0 || p.claimShortL > 0) : [];
+              const day = dayWords(row.invoiceDate, lang);
+              return (
+                <li key={`${row.invoiceNo}-${i}`} data-testid="slip-row" data-short={row.short}>
+                  <ArtIcon name="tt-invoice" size={64} />
+                  <div className="rp-invoices__main">
+                    <small>{say(T.invoice, lang)}</small>
+                    <strong className="select-all" dir="ltr">{row.invoiceNo}</strong>
+                    {day ? <span className="rp-chip">{ltrSpan(day, lang)}</span> : null}
+                  </div>
+                  <div className="rp-invoices__side">
+                    {row.products.length > 0 ? (
+                      <span className="rp-invoices__fuels">
+                        {row.products.map((p, k) => (
+                          <span key={`${p.code}-${k}`} className="rp-chip" data-fuel={fuelArt(p.code)}>
+                            <ArtIcon name={fuelArt(p.code)} size={22} />
+                            {p.code}
+                          </span>
+                        ))}
+                      </span>
+                    ) : null}
+                    <span className="rp-chip" data-tone={OUTCOME_TONE[row.short] === 'sky' ? 'plain' : OUTCOME_TONE[row.short]}>
+                      {row.short === 'none' ? say(T.noShort, lang) : row.short === 'short' ? (n && n > 0 ? fill(T.short, lang, { n: litres(n) }) : say(T.shortBare, lang)) : say(T.seePortal, lang)}
+                    </span>
+                  </div>
+                  {shortProducts.length > 0 ? (
+                    <ul className="rp-invoices__short">
+                      {shortProducts.map((p, k) => (
+                        <li key={`${p.code}-${k}`}>
+                          {fuelName(p.code, lang) || p.code}: {fill(T.perFuel, lang, { total: litres(p.totalShortL), claim: litres(p.claimShortL) })}
+                        </li>
+                      ))}
+                    </ul>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      <div className="rp-note" data-tone="sky" data-testid="honest-notes">
+        <ArtIcon name="tt-team" size={58} />
+        <p>
+          <strong>{say(T.note1, lang)}</strong>
+          {data.condition ? (
+            <span>
+              {say(T.condition, lang)}: <b className="font-mono">{data.condition}</b>
+            </span>
+          ) : null}
+        </p>
+      </div>
+      <div className="rp-note" data-tone="plain">
+        <ArtIcon name="tt-note" size={46} />
+        <p>
+          <span>{say(T.note2, lang)}</span>
+          {summary.outcome === 'short' ? null : <span>{say(T.note3, lang)}</span>}
+        </p>
+      </div>
     </div>
   );
 }

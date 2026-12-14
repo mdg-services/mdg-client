@@ -1,0 +1,6 @@
+/* Letter to sign, to the owner's design (14 Dec 2026): the paper beside its three steps. */
+.sign-letter__top { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: center; gap: .6rem; padding: .5rem; border-radius: 1rem; background: linear-gradient(120deg, #f6f3ff, #ebe6fb); }
+.sign-letter__top ol { background: transparent !important; }
+.sign-letter__top ol li > span:first-child { background: #e3defa !important; color: #3b2a86; font-weight: 850; }
+[data-sign-letter] > button { border-radius: 1rem !important; min-height: 3.2rem; }
+[data-sign-letter] > button.bg-wa-accent { background: linear-gradient(180deg, #2d4f96, #1c3670) !important; }

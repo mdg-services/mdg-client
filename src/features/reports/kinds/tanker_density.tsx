@@ -1,11 +1,14 @@
 import { Copy } from 'lucide-react';
 import type { ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { cn } from '@/lib/cn';
+import { useT } from '@/lib/i18n';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type TankerDensityData } from '@dk/shared/types';
 
+import { fuelArt } from '../nozzle';
 import type { KindView, OverlayProps, ReportAction, ReportActionContext, Words } from '../types';
 
 import { clockWords, dayWords, fill, fuelName, leadingFor, num, say, shareLines, spokenDigits } from './_fmtTankerMoney';
@@ -207,6 +210,104 @@ export function Overlay({ data, lang }: OverlayProps<'tanker_density'>): ReactEl
         </IconNote>
       </ul>
       <p className={cn('text-body text-text-muted', leadingFor(lang))}>{say(T.footer, lang)}</p>
+    </div>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+/**
+ * Tanker density as one page (owner's design, 14 Dec 2026): the big status ("Tanker arrived", write these in your
+ * register), the tanker's plate, one card per fuel with its density, quantity, tank and a Copy button, and the invoice.
+ * Each once: the detailed-report fold drew the tanker, every density and every quantity a second time.
+ */
+export function DensityPage({ data, lang }: { data: TankerDensityData; lang: Lang }): ReactElement {
+  const tr = useT();
+  const lines = readableLines(data);
+  const v = vehicleOf(data);
+  const hidden = Math.max(0, data.droppedLines ?? 0);
+  const stamp = invoiceStamp(data, lang);
+  const none = lines.length === 0;
+  return (
+    <div className="rp-page" data-kind-view="tanker_density">
+      <section className="rp-big" data-tone={none ? 'amber' : 'mint'} data-testid="density-big">
+        <ArtIcon name={none ? 'tt-invoice' : 'density-arrived'} size={104} />
+        <div>
+          <h2>{tr('report.density.arrived')}</h2>
+          <p>{none ? say(T.leadNone, lang) : say(T.register, lang)}</p>
+        </div>
+        {none ? null : <ArtIcon name="tt-register" size={64} />}
+      </section>
+
+      <NumberPlate text={v} lang={lang} emptyWords={T.plateEmpty} label={T.plateLabel} />
+
+      {lines.map((line, i) => {
+        const raw = line.density15Raw.trim();
+        const qty = quantityText(line);
+        return (
+          <section
+            key={`${line.productKey}-${line.tankNo ?? ''}-${i}`}
+            className="rp-density"
+            data-testid="density-block"
+            data-product={line.productKey}
+            data-tone={line.family === 'PETROL' ? 'peach' : 'sky'}
+          >
+            <div className="rp-density__fuel">
+              <span className="rp-density__pics" aria-hidden>
+                <ArtIcon name={fuelArt(line.productKey)} size={44} />
+                <ArtIcon name="density-jar" size={44} />
+              </span>
+              <strong>{lineLabel(line, lang)}</strong>
+            </div>
+            <div className="rp-density__value">
+              <small>{say(T.density, lang)}</small>
+              <span data-testid="density-digits" aria-hidden="true" className="select-all" dir="ltr">
+                {raw}
+              </span>
+              <span className="sr-only">{spokenDigits(raw, lang)}</span>
+            </div>
+            {qty || line.tankNo ? (
+              <ul className="rp-density__facts">
+                {qty ? (
+                  <li>
+                    <ArtIcon name="density-qty" size={30} />
+                    <p>
+                      <small>{say(T.quantity, lang)}</small>
+                      <strong>{figure(qty, lang)}</strong>
+                    </p>
+                  </li>
+                ) : null}
+                {line.tankNo ? (
+                  <li>
+                    <ArtIcon name="density-tank" size={30} />
+                    <p>
+                      <small>{say(T.tank, lang)}</small>
+                      <strong dir="ltr">{line.tankNo}</strong>
+                    </p>
+                  </li>
+                ) : null}
+              </ul>
+            ) : null}
+            <CopyButton text={raw} lang={lang} describe={`${say({ hi: 'कॉपी करें', hl: 'Copy karein', en: 'Copy' }, lang)} ${lineLabel(line, lang)} ${spokenDigits(raw, lang)}`} className="rp-density__copy" />
+          </section>
+        );
+      })}
+
+      {/* "Copy all" lives in the bottom bar (the view's action), so it is not repeated here. */}
+      {hidden > 0 ? <p className="rp-quiet">{hidden === 1 ? say(T.moreOne, lang) : fill(T.more, lang, { n: String(hidden) })}</p> : null}
+
+      <div className="rp-note" data-tone="plain">
+        <ArtIcon name="tt-invoice" size={52} />
+        <p>
+          <strong>{say(T.invoice, lang)}{stamp ? `: ${figure(stamp, lang)}` : ''}</strong>
+          {data.invoiceNo ? (
+            <>
+              <span className="text-text-muted">{say(T.invoiceNo, lang)} </span>
+              <span className="select-all break-all font-mono font-semibold">{data.invoiceNo}</span>
+            </>
+          ) : null}
+        </p>
+      </div>
     </div>
   );
 }

@@ -1,4 +1,7 @@
-import { Camera, Download } from 'lucide-react';
+import { Download } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import './signLetter.css';
 import * as React from 'react';
 
 import { useAttachmentDownload, type AttachmentSource } from '@/lib/downloadAttachment';
@@ -49,6 +52,8 @@ export function SignLetterOpen({
   return (
     <div data-sign-letter className="mt-1.5 flex flex-col gap-1.5">
       {lead}
+      <div className="sign-letter__top">
+      <ArtIcon name="letter-preview" size={110} className="sign-letter__paper" />
       <ol
         role="list"
         aria-label={t('chat.letterStepsLabel')}
@@ -66,6 +71,7 @@ export function SignLetterOpen({
           </li>
         ))}
       </ol>
+      </div>
       {letter ? (
         <button
           type="button"
@@ -82,7 +88,7 @@ export function SignLetterOpen({
         onClick={() => onAnswer?.(message, 'camera')}
         className={SECONDARY_BUTTON}
       >
-        <Camera width={18} strokeWidth={2} className="shrink-0" aria-hidden />
+        <ArtIcon name="complaint-camera" size={30} className="shrink-0" />
         {t('chat.letterPhoto')}
       </button>
       <button
