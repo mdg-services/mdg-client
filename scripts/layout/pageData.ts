@@ -78,7 +78,9 @@ const KAVACH = kView({ now: [
   kItem({ checkId: 'k1', code: 'fire-equipment-register', titleEn: 'Fire equipment register', late: true, dueAt: '2026-12-11T11:00:00.000Z' }),
   kItem({ checkId: 'k2', code: 'forecourt-photo', titleEn: 'Forecourt photo', state: 'sent_back', dueAt: '2026-12-14T11:00:00.000Z' }),
   kItem({ checkId: 'k3', code: 'safety-equipment-photo', titleEn: 'Safety equipment photograph', dueAt: '2026-12-16T11:00:00.000Z' }),
-] });
+], waiting: [kItem({ checkId: 'k4', code: 'canopy-lights', titleEn: 'Canopy lights photo', state: 'sent', sentAt: '2026-12-14T06:00:00.000Z' })],
+done: [kItem({ checkId: 'k5', code: 'fire-extinguisher-refill', titleEn: 'Fire extinguisher refill', state: 'done', validUntil: '2027-03-14T00:00:00.000Z' })],
+upcoming: [kItem({ checkId: 'k6', code: 'safety-audit', titleEn: 'Safety audit papers', state: 'done', opensAt: '2026-12-20T00:00:00.000Z' })] });
 
 export const PAGE_API: Record<string, unknown> = {
   'GET /v1/me/mock-drill': makeCollecting('photos', { dependent: makeMockDrillDependent({ photos: [] }) }),

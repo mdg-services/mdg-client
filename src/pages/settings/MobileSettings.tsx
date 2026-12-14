@@ -23,9 +23,9 @@ export function SettingsHero({ title, subtitle, art, onBack }: { title: string; 
 }
 
 /** A row in Settings: its 3D picture when it has one (lib/art), else its line drawing on a tinted disc. */
-export function SettingsDestination({ title, subtitle, Icon, art, onOpen, tone = 'blue', big = false }: { title: string; subtitle?: string; Icon: LucideIcon; art?: IconArt; onOpen: () => void; tone?: string; big?: boolean }) {
-  return <button type="button" className="mobile-settings__destination" data-tone={tone} data-big={big || undefined} onClick={onOpen}>
-    <span className="mobile-settings__symbol" data-has-art={art ? true : undefined}>{art ? <ArtIcon name={art} size={big ? 64 : 48} /> : <Icon size={22} aria-hidden />}</span>
+export function SettingsDestination({ title, subtitle, Icon, art, onOpen, tone = 'blue' }: { title: string; subtitle?: string; Icon: LucideIcon; art?: IconArt; onOpen: () => void; tone?: string }) {
+  return <button type="button" className="mobile-settings__destination" data-tone={tone} onClick={onOpen}>
+    <span className="mobile-settings__symbol" data-has-art={art ? true : undefined}>{art ? <ArtIcon name={art} size={40} /> : <Icon size={22} aria-hidden />}</span>
     <span><strong>{title}</strong>{subtitle ? <small>{subtitle}</small> : null}</span>
     <ChevronRight size={18} className="rtl:rotate-180" aria-hidden />
   </button>;

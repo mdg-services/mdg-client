@@ -24,7 +24,6 @@
   .mobile-history__families ul { grid-template-columns: repeat(5,minmax(0,1fr)); }
   .mobile-history__families ul:has(li:nth-child(6)) { grid-template-columns: repeat(6,minmax(0,1fr)); }
 }
-.mobile-history__families li { min-width: 0; }
 .mobile-history__families button { position: relative; width: 100%; min-height: 5.24rem; height: 100%; padding: .3rem .18rem .38rem; display: flex; flex-direction: column; justify-content: end; align-items: center; gap: .18rem; border: 1px solid var(--history-line); border-radius: .72rem; background: linear-gradient(#fff 2%, var(--history-pane) 62%); font-size: .72rem; line-height: 1.14; font-weight: 720; color: var(--report-ink); }
 .mobile-history__families button img { width: 96%; max-width: 5rem; height: 2.65rem; object-fit: contain; }
 .mobile-history__families button[aria-pressed='true'] { box-shadow: inset 0 0 0 2px #5a45ad; }
@@ -56,11 +55,10 @@
 .mobile-history__hero { min-height: 11.5rem; }
 .mobile-history__hero > img { width: 54%; height: 7.6rem; inset: .6rem 0 auto auto; object-fit: contain; object-position: center; mask-image: none; }
 [dir='rtl'] .mobile-history__hero > img { inset: .6rem auto auto 0; mask-image: none; }
-.mobile-history__families ul { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: .55rem !important; overflow: visible !important; }
-.mobile-history__families li { min-width: 0 !important; width: auto !important; }
-.mobile-history__families li button { justify-content: center; gap: .25rem; padding: .7rem .4rem !important; border-radius: 1.1rem !important; min-height: 6.6rem; text-align: center; }
-.mobile-history__families li button span { font-size: .85rem; font-weight: 800; }
-.mobile-history__families li button > img { position: static !important; inset: auto !important; margin-inline: auto; width: 64px !important; height: 64px !important; object-fit: contain; }
+/* Report types: one row, six across; more than six scroll sideways (owner, 15 Dec 2026). */
+.mobile-history__families ul { display: flex !important; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-block-end: 2px; }
+.mobile-history__families ul::-webkit-scrollbar { display: none; }
+.mobile-history__families li { flex: 0 0 calc((100% - 5 * .36rem) / 6); min-width: 3.9rem; scroll-snap-align: start; }
 .mobile-history__hero > img { height: 6.2rem; width: 46%; inset-inline-end: 3.2rem; }
 .mobile-history__hero > img { width: 40%; height: 5.4rem; inset-block-start: 3.4rem; }
 .mobile-history__hero > img { width: 32%; height: 5rem; inset-block-start: .6rem; inset-inline-end: 3.3rem; }

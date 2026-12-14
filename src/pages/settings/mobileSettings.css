@@ -84,11 +84,7 @@
 .mobile-logins__row strong { font-size: 1.08rem; font-weight: 850; }
 .mobile-logins__art { flex: none; }
 .mobile-logins__safe { display: flex; align-items: center; gap: .7rem; padding: .7rem .9rem .7rem .6rem; border-radius: 1.1rem; background: linear-gradient(120deg, #f6f3ff, #efeafc); }
-/* Settings and Account, to the owner's design (15 Dec 2026): bigger pictures, fewer words, the person first. */
-.mobile-settings__destination[data-big] { padding-block: .8rem; border-radius: 1.2rem; background: linear-gradient(120deg, #f3f1ff, #e8e4fb); }
-.mobile-settings__destination[data-big] strong { font-size: 1.2rem; font-weight: 850; }
-.mobile-settings__destination strong { font-size: 1.02rem; font-weight: 800; }
-.mobile-settings__symbol[data-has-art] { background: transparent !important; inline-size: auto !important; block-size: auto !important; }
+/* Account, to the owner's design (15 Dec 2026): password and delete as picture cards. */
 .mobile-account { display: grid; gap: .8rem; }
 .mobile-account__password { border-radius: 1.2rem; background: #fff; border: 1px solid #e6e8f3; box-shadow: 0 10px 22px -18px rgb(40 40 90 / .4); overflow: hidden; }
 .mobile-account__password > summary { display: flex; align-items: center; gap: .9rem; padding: .8rem 1rem .8rem .7rem; font-size: 1.15rem; font-weight: 850; color: #111a36; list-style: none; cursor: pointer; }

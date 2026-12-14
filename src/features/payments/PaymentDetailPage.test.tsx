@@ -319,8 +319,9 @@ describe('PaymentDetailPage — inside the Android app', () => {
     );
 
     expect(await screen.findByText('Dealer Kavach — Nov 2026')).toBeInTheDocument();
-    // A due bill says its amount and date in one big line (owner's design, 15 Dec 2026).
-    expect(screen.getByText(/₹4,999.*5 Nov 2026|5 Nov 2026.*₹4,999/)).toBeInTheDocument();
+    // A due bill's amount stands on its own large line, the date under it (owner, 15 Dec 2026).
+    expect(screen.getByText('₹4,999')).toBeInTheDocument();
+    expect(screen.getByText(/5 Nov 2026/)).toBeInTheDocument();
     expect(screen.getAllByRole('button').map((b) => b.getAttribute('aria-label'))).toEqual([
       'Back',
     ]);

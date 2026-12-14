@@ -128,7 +128,7 @@ export function PaymentsPage() {
   );
   if (mobile) return (
     <MobileFeaturePage fallback={fallback}>
-      <FeatureIntro title={t('payments.mobile.title')} art="bills-hero" />
+      <FeatureIntro title={t('payments.mobile.title')} />
       {content}
     </MobileFeaturePage>
   );

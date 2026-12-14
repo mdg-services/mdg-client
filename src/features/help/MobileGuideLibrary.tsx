@@ -56,7 +56,7 @@ export function GuideSupport({ onOpen }: { onOpen: () => void }) {
   const t = useT();
   return (
     <aside className="mobile-guides__support">
-      <SceneArt subject="help-ask" />
+      <SceneArt subject="help-team" />
       <div><strong>{t('help.askInChat')}</strong><p>{t('help.askInChatDesc')}</p></div>
       <Button variant="secondary" onClick={onOpen} fullWidth leftIcon={<MessageCircle size={18} aria-hidden />}>{t('settings.messageUs')}</Button>
     </aside>

@@ -5,7 +5,6 @@ import { Link } from 'react-router-dom';
 import { ArtIcon } from '@/components/ArtIcon';
 import { BrandMark } from '@/components/BrandMark';
 import { SceneArt } from '@/components/mobile/SceneArt';
-import { sceneUrl } from '@/lib/art';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import type { KavachDealerItem, KavachDealerView } from '@dk/shared/types';
 
@@ -15,7 +14,6 @@ import './mobileKavach.css';
 export function MobileKavachHeader() {
   const t = useT();
   return <header className="mobile-kavach__hero">
-    <img src={sceneUrl('kavach-mark')} alt="" aria-hidden draggable={false} className="mobile-kavach__mark" fetchPriority="high" />
     <div><p><BrandMark size={25} />{t('app.brand')}</p><Link to="/settings" aria-label={t('settings.title')}><ArtIcon name="profile-you" size={30} /></Link></div>
     <h1>{t('kavach.title')}</h1>
     <p>{t('kavach.mobile.lead')}</p>
@@ -42,9 +40,11 @@ export function MobileKavach({ view, sections, owner, drawRow }: {
     <>
       <section className="mobile-kavach__progress-card" aria-label={t('kavach.mobile.progress')} data-testid="kavach-summary">
         <div className="mobile-kavach__ring" data-testid="kavach-ring">
+          {/* The month's score is the page's main figure (owner, 15 Dec 2026): a large ring, the percent inside. */}
           <svg viewBox="0 0 42 42" aria-hidden>
-            <circle cx="21" cy="21" r="17" fill="none" stroke="#dbefdf" strokeWidth="4" />
-            {pct !== null ? <circle cx="21" cy="21" r="17" fill="none" pathLength="100" strokeDasharray={`${pct} 100`} stroke="#23864b" strokeWidth="4" strokeLinecap="round" transform="rotate(-90 21 21)" /> : null}
+            <defs><linearGradient id="kavach-ring-fill" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stopColor="#3cb46e" /><stop offset="1" stopColor="#1d7a45" /></linearGradient></defs>
+            <circle cx="21" cy="21" r="17.5" fill="none" stroke="#dcefe2" strokeWidth="3.4" />
+            {pct !== null ? <circle cx="21" cy="21" r="17.5" fill="none" pathLength="100" strokeDasharray={`${pct} 100`} stroke="url(#kavach-ring-fill)" strokeWidth="3.4" strokeLinecap="round" transform="rotate(-90 21 21)" /> : null}
           </svg>
           <strong data-testid="kavach-pct">{pct === null ? '–' : `${pct}%`}</strong>
         </div>

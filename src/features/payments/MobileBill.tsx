@@ -26,6 +26,11 @@ export function billArt(payment: DealerPayment): IconArt {
  * The page's one-line answer, big: what is owed and by when, or that all is paid. The due bills are added up; with
  * nothing due it says all paid. Said here once, so the bills below carry only their own figures.
  */
+/** "due by 14 Dec" → "Due by 14 Dec" once the amount has moved to its own line (scripts without case are unchanged). */
+function capitalise(words: string): string {
+  return words.charAt(0).toUpperCase() + words.slice(1);
+}
+
 export function BillsBigLine({ due }: { due: readonly DealerPayment[] }) {
   const t = useT();
   const lang = useLang();
@@ -34,15 +39,21 @@ export function BillsBigLine({ due }: { due: readonly DealerPayment[] }) {
   const total = (open.length ? open : due).reduce((sum, p) => sum + p.amountPaise, 0);
   const first = open.map((p) => p.dueDate).filter((d): d is string => !!d).sort()[0];
   const tone = due.length === 0 ? 'mint' : open.length ? 'amber' : 'sky';
-  const words = due.length === 0
-    ? t('payments.mobile.allPaid')
+  // The amount is what the owner reads first, so it gets its own large line; the rest of the
+  // sentence (whatever its word order in the reader's language) sits under it.
+  const MARK = '\u0000';
+  const sentence = due.length === 0
+    ? null
     : open.length && first
-      ? t('payments.mobile.bigDue', { amount: formatPaise(total), date: formatDay(lang, first) })
-      : t('payments.mobile.bigConfirming', { amount: formatPaise(total) });
+      ? t('payments.mobile.bigDue', { amount: MARK, date: formatDay(lang, first) })
+      : t('payments.mobile.bigConfirming', { amount: MARK });
+  const rest = sentence ? capitalise(sentence.split(MARK).map((part) => part.trim()).filter(Boolean).join(' ')) : '';
   return (
     <div className="mobile-bills__big" data-tone={tone} role="status">
-      <ArtIcon name={due.length === 0 ? 'bill-paid' : open.length ? 'bill-due' : 'bill-pending'} size={52} />
-      <strong>{words}</strong>
+      <span className="mobile-bills__big-words">
+        {sentence ? <><strong dir="ltr">{formatPaise(total)}</strong><span>{rest}</span></> : <strong>{t('payments.mobile.allPaid')}</strong>}
+      </span>
+      <ArtIcon name={due.length === 0 ? 'bill-paid' : open.length ? 'bill-due' : 'bill-pending'} size={76} />
     </div>
   );
 }
@@ -113,19 +124,20 @@ export function MobileBillDetail({ payment, children }: { payment: DealerPayment
   const lang = useLang();
   const { amount, date, dateLabel, reason } = useBillFacts(payment);
   const settled = hasReceipt(payment.status);
-  // A paid bill's figures are on its receipt below; the big line only says it is paid.
-  const big = payment.status === 'paid'
-    ? t('payments.mobile.allPaid')
-    : payment.status === 'due' && payment.dueDate
-      ? t('payments.mobile.bigDue', { amount: formatPaise(payment.amountPaise), date: formatDay(lang, payment.dueDate) })
-      : null;
+  // A paid bill's figures are on its receipt below; the big line only says it is paid. A due bill's
+  // amount gets its own large line, the date under it.
+  const dueLine = payment.status === 'due' && payment.dueDate
+    ? capitalise(t('payments.mobile.bigDue', { amount: '\u0000', date: formatDay(lang, payment.dueDate) }).split('\u0000').map((part) => part.trim()).filter(Boolean).join(' '))
+    : null;
+  const big = payment.status === 'paid' || dueLine !== null;
   return (
     <>
       {big ? (
-        <div className="mobile-bills__big" data-tone={settled ? 'mint' : payment.status === 'due' ? 'amber' : 'sky'} role="status">
-          <ArtIcon name={billArt(payment)} size={52} />
-          <strong>{big}</strong>
-          <PaymentStatusChip status={payment.status} />
+        <div className="mobile-bills__big" data-tone={settled ? 'mint' : 'amber'} role="status">
+          <span className="mobile-bills__big-words">
+            {dueLine !== null ? <><strong dir="ltr">{formatPaise(payment.amountPaise)}</strong><span>{dueLine}</span></> : <strong>{t('payments.mobile.allPaid')}</strong>}
+          </span>
+          <ArtIcon name={billArt(payment)} size={76} />
         </div>
       ) : null}
       <div className="mobile-bill__banner" data-status={payment.status}>
