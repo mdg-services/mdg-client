@@ -116,7 +116,8 @@ export function AppShell() {
   return (
     <div
       className={cn('flex flex-col bg-bg', !inConversation && 'min-h-full')}
-      style={inConversation ? { height: 'var(--vvh, 100dvh)' } : undefined}
+      // Less the strip behind the iPhone clock, which the page keeps clear of (styles/statusBar.css).
+      style={inConversation ? { height: 'calc(var(--vvh, 100dvh) - var(--sat))' } : undefined}
     >
       {/* The offline page says it all by itself. */}
       {mustChooseLanguage(user) || nothingToShow ? null : <NetworkStrip />}

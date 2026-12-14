@@ -97,7 +97,7 @@ export function AppBar({
   );
 
   return (
-    <div className={cn('sticky top-0 z-30 shrink-0', className)}>
+    <div data-top-bar className={cn('sticky top-[var(--sat)] z-30 shrink-0', className)}>
       <div className="border-b border-wa-divider bg-wa-bar">
         <div
           className={cn(

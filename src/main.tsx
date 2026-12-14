@@ -21,6 +21,7 @@ import { installTouchGuards } from './lib/touchGuards';
 
 import './fonts.css';
 import './index.css';
+import './styles/statusBar.css';
 import './components/skeleton/skeleton.css';
 
 const rootEl = document.getElementById('root');
@@ -92,6 +93,19 @@ async function start(rootElement: HTMLElement): Promise<void> {
 }
 
 void start(rootEl);
+
+// Whether the page is scrolled, for the strip behind the iPhone clock (styles/statusBar.css): it
+// fills in once content could slide under the clock, and stays out of the way at the top.
+{
+  let scrolled = false;
+  const mark = () => {
+    const now = window.scrollY > 0;
+    if (now === scrolled) return;
+    scrolled = now;
+    document.documentElement.toggleAttribute('data-scrolled', now);
+  };
+  window.addEventListener('scroll', mark, { passive: true });
+}
 
 // A copy of the app itself on the phone (public/sw.js), so it opens with no internet and shows the
 // screens saved last time. Not inside the extension's side panel, where nothing is kept, and not in

@@ -456,7 +456,7 @@ function LetterViewer({ permitId, title, onClose }: { permitId: string; title: s
   }, [permitId]);
   return createPortal(
     <div className="fixed inset-0 z-[60] flex flex-col bg-black" role="dialog" aria-label={title}>
-      <div className="flex items-center gap-2 px-2 py-2 text-white">
+      <div className="safe-top flex items-center gap-2 px-2 pb-2 text-white">
         <button type="button" onClick={onClose} aria-label={t('common.cancel')} className="rounded-full p-2">
           <ArrowLeft width={22} className="rtl:-scale-x-100" aria-hidden />
         </button>

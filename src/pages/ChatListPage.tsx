@@ -274,7 +274,7 @@ function SearchBar({
 }) {
   const t = useT();
   return (
-    <div className="sticky top-0 z-30 shrink-0">
+    <div data-top-bar className="sticky top-[var(--sat)] z-30 shrink-0">
       <div className="border-b border-wa-divider bg-wa-bar">
         <div className="mx-auto flex h-14 w-full max-w-md items-center gap-1 ps-1 pe-1 md:max-w-2xl lg:max-w-3xl">
           <AppBarIconButton

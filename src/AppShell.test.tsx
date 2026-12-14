@@ -339,7 +339,7 @@ describe('AppShell — the frame', () => {
     const { container } = renderShell('/chat/c1');
     await screen.findByText('thread-page');
 
-    expect((container.firstElementChild as HTMLElement).style.height).toBe('var(--vvh, 100dvh)');
+    expect((container.firstElementChild as HTMLElement).style.height).toBe('calc(var(--vvh, 100dvh) - var(--sat))');
     expect(container.querySelector('main')!.className).toMatch(/overflow-hidden/);
   });
 

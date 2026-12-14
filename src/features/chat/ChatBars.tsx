@@ -14,7 +14,7 @@ import { useT } from '@/lib/i18n';
  */
 function BarFrame({ children }: { children: React.ReactNode }) {
   return (
-    <div className="sticky top-0 z-30 shrink-0">
+    <div data-top-bar className="sticky top-[var(--sat)] z-30 shrink-0">
       <div className="border-b border-wa-divider bg-wa-bar">
         <div className="mx-auto flex h-14 w-full max-w-md items-center gap-1 pl-1 pr-1 md:max-w-2xl lg:max-w-3xl">
           {children}

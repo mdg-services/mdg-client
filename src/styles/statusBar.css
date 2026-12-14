@@ -1,0 +1,80 @@
+/*
+ * The strip at the very top of an iPhone, behind the clock and battery.
+ *
+ * The phone app draws the page right up to the top of the glass (mdg-app: the WebView is no longer
+ * pushed below the clock on iPhone), so this strip is the page's to paint. Until then it was a white
+ * band the app never used, sitting above each screen's own coloured top.
+ *
+ * - `--sat` is the height of that strip: about 47 px on a notched iPhone, 0 on Android, in a
+ *   desktop browser and in an older phone app that still pushes the page down. Every rule here is
+ *   then a no-op.
+ * - The body keeps the page's content below the clock (index.css: `padding-top: env(...)`), so a
+ *   screen's own words never start under it.
+ * - A screen with a soft coloured top lets the PAGE paint that colour instead, so it runs up under
+ *   the clock in one piece (the screen's own background would start below it and leave a seam).
+ * - Bars that stay put while the page scrolls stop just below the clock (`top: var(--sat)`).
+ * - Once the page is scrolled, a strip in the top colour covers the clock area, so text never runs
+ *   under the clock. A screen with a fixed top bar keeps that strip on all the time, in the bar's
+ *   colour, so bar and strip read as one.
+ */
+:root {
+  --sat: env(safe-area-inset-top, 0px);
+  --top-tint: var(--color-bg);
+}
+
+body::before {
+  content: '';
+  position: fixed;
+  inset: 0 0 auto;
+  height: var(--sat);
+  z-index: 75;
+  background: var(--top-tint);
+  opacity: 0;
+  transition: opacity 120ms ease-out;
+  pointer-events: none;
+}
+html[data-scrolled] body::before,
+body:has([data-top-bar])::before {
+  opacity: 1;
+}
+body:has([data-top-bar]) {
+  --top-tint: var(--wa-bar);
+}
+
+/* Screens with a coloured top: the page paints it, from the top of the glass. */
+body:has(.mobile-today) {
+  --top-tint: #fbf7fb;
+  background:
+    radial-gradient(ellipse 18rem 14rem at 100% 0, #e6dcfb 0, transparent 70%),
+    radial-gradient(ellipse 16rem 12rem at 0 6rem, #fdeee6 0, transparent 70%),
+    linear-gradient(180deg, #fcf8fb 0, #f7f4fd 22rem, #f8f6fc);
+}
+body:has(.mobile-inbox) { --top-tint: #faf8fe; background: linear-gradient(#faf8fe, #f0f2fc 40rem); }
+body:has(.mobile-history) { --top-tint: #fff8f3; background: linear-gradient(#fff8f3, #fcfbfe 34rem); }
+body:has(.mobile-kavach) { --top-tint: #eaeefa; background: linear-gradient(#eaeefa 0, #f7f7fc 20rem); }
+body:has(.mobile-settings) { --top-tint: #efeffa; background: linear-gradient(#efeffa, #fbfaff 24rem); }
+body:has(.mobile-language) { --top-tint: #eeedf9; background: linear-gradient(#eeedf9, #fbfbfe 15rem); }
+body:has(.mobile-planner) { --top-tint: #f7f9ff; background: #f7f9ff; }
+body:has(.mobile-enroll) {
+  --top-tint: #fcf8f8;
+  background:
+    radial-gradient(ellipse at right 10%, #e9e5fa, transparent 25rem),
+    linear-gradient(160deg, #fffaf6, #fbfafe 60%, #fff4e7);
+}
+body:has(.mobile-today) .mobile-today,
+body:has(.mobile-inbox) .mobile-inbox,
+body:has(.mobile-history) .mobile-history,
+body:has(.mobile-kavach) .mobile-kavach,
+body:has(.mobile-settings) .mobile-settings,
+body:has(.mobile-language) .mobile-language,
+body:has(.mobile-planner) .mobile-planner,
+body:has(.mobile-enroll) .mobile-enroll {
+  background: none;
+}
+
+/* Full-screen layers drawn over everything: their top bars keep clear of the clock. */
+.mobile-guide-player__top,
+.mobile-points,
+.mobile-recovery {
+  padding-top: var(--sat);
+}
