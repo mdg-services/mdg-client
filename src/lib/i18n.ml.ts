@@ -1903,4 +1903,9 @@ export const ml: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'ഏകദേശം 1 ദിവസം പഴയത്',
   'report.stock.tanksRead': '{all} ടാങ്കുകളിൽ {read} എണ്ണത്തിന്റെ റീഡിംഗ്',
   'report.overview.creditUse': 'ക്രെഡിറ്റ് ഉപയോഗം',
+  'report.plan.plannedFor': '{date}-ലേക്കുള്ള ഓർഡർ, ഇപ്പോഴത്തെ സ്റ്റോക്ക് അനുസരിച്ച്.',
+  'report.plan.tankerOne': '1 ടാങ്കർ',
+  'report.plan.tankers': '{n} ടാങ്കറുകൾ',
+  'report.plan.copyDay': '{date} ഓർഡർ വരി പകർത്തുക',
+  'report.plan.runsOut': 'തീരും',
 };

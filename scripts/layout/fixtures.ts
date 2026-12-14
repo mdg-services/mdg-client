@@ -14,7 +14,7 @@ import type { DealerService, GuideVideoListItem, KavachDealerView, ReportDetail,
 import type { CatalogService } from '@/features/help/ServiceCatalog';
 import type { Lang } from '@/store/lang';
 
-import { salesData, variationData, variationBlock } from '@/features/reports/kinds/dsr_sales/fixtures';
+import { loadPlanData, salesData, variationData, variationBlock } from '@/features/reports/kinds/dsr_sales/fixtures';
 
 import feedSeed from './feed.seed.json';
 import kavachSeed from './kavach.seed.json';
@@ -301,5 +301,39 @@ export function stockDetail(state: StockState = 'normal'): ReportDetail {
     conversationId: 'conv1', messageId: 'stock1',
     data: { kind: 'stock_check', v: 1, capturedAt: AT, outletCode: 'DEMO', readingAt: AT, cover: null, ...pick } as Record<string, unknown>,
     live: {},
+  } as unknown as ReportDetail;
+}
+
+/** The plan's days moved to the harness's day (14 Dec), so it reads as today's plan. */
+function planOfToday(): ReturnType<typeof loadPlanData> {
+  const d = loadPlanData({ capturedAt: '2026-12-14T02:30:00.000Z', planDay: '2026-12-14' });
+  d.pools = d.pools.map((p) => (p.runOutOn ? { ...p, runOutOn: p.runOutOn === '2026-11-26' ? '2026-12-16' : '2026-12-23' } : p));
+  d.order = { ...d.order!, orderOn: '2026-12-14', loadOn: '2026-12-15', arriveOn: '2026-12-15', arriveDate: '2026-12-15' };
+  d.projection = d.projection.map((c, i) => ({ ...c, date: `2026-12-${14 + i}` }));
+  d.depotClosed = ['2026-12-16'];
+  d.inTransit = d.inTransit.map((x) => ({ ...x, invoiceDate: '2026-12-12' }));
+  return d;
+}
+const PLAN_STATES = {
+  today: () => planOfToday(),
+  urgent: () => ({ ...planOfToday(), severity: 'urgent' as const, verdict: { ...planOfToday().verdict, code: 'ORDER_NOW_RUNNING_OUT' as const } }),
+  calm: () => ({ ...planOfToday(), severity: 'calm' as const, verdict: { ...planOfToday().verdict, code: 'NEXT_ORDER' as const, tankers: 0, nextOrderOn: '2026-12-17' }, order: null, credit: { availableRs: 250_000, shortByRs: 0 } }),
+  old: () => ({ ...planOfToday(), planDay: '2026-12-11', capturedAt: '2026-12-11T02:30:00.000Z' }),
+  two: () => {
+    const d = planOfToday();
+    d.verdict = { ...d.verdict, tankers: 2 };
+    d.order = { ...d.order!, trucks: [d.order!.trucks[0]!, { full: false, chambers: [{ litres: 4_000, product: 'MS', poolKey: 'MS-1', tankNo: 1 }, { litres: 0, product: null, poolKey: null, tankNo: null }] }] };
+    return d;
+  },
+  manager: () => ({ ...planOfToday(), credit: null, inTransit: [] }),
+};
+export type PlanState = keyof typeof PLAN_STATES;
+
+/** A Load planner report (view=report&kind=plan&state=today|urgent|calm|old|two|manager). */
+export function planDetail(state: PlanState = 'today'): ReportDetail {
+  const data = (PLAN_STATES[state] ?? PLAN_STATES.today)();
+  return {
+    id: 'plan1', kind: 'load_plan', status: 'attention', day: data.planDay, sentAt: data.capturedAt, headline: 'Plan', attachments: [],
+    conversationId: 'conv1', messageId: 'plan1', data, live: {},
   } as unknown as ReportDetail;
 }

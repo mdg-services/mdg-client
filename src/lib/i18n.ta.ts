@@ -1949,4 +1949,9 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'சுமார் 1 நாள் பழையது',
   'report.stock.tanksRead': '{all} தொட்டிகளில் {read} அளவீடு வந்தது',
   'report.overview.creditUse': 'கிரெடிட் பயன்பாடு',
+  'report.plan.plannedFor': '{date} க்கான ஆர்டர், இப்போதைய ஸ்டாக் படி.',
+  'report.plan.tankerOne': '1 டேங்கர்',
+  'report.plan.tankers': '{n} டேங்கர்கள்',
+  'report.plan.copyDay': '{date} ஆர்டர் வரியை நகலெடுக்கவும்',
+  'report.plan.runsOut': 'தீரும்',
 };

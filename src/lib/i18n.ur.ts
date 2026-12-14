@@ -1852,4 +1852,9 @@ export const ur: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'تقریباً 1 دن پرانی',
   'report.stock.tanksRead': '{all} میں سے {read} ٹنکی کی ریڈنگ',
   'report.overview.creditUse': 'کریڈٹ کا استعمال',
+  'report.plan.plannedFor': '{date} کا آرڈر، ابھی کے اسٹاک کے حساب سے۔',
+  'report.plan.tankerOne': '1 ٹینکر',
+  'report.plan.tankers': '{n} ٹینکر',
+  'report.plan.copyDay': '{date} کی آرڈر لائن کاپی کریں',
+  'report.plan.runsOut': 'ختم',
 };

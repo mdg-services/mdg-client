@@ -17,6 +17,7 @@ import { DsrTables } from './kinds/dsr_sales';
 import { fuelName, signed } from './kinds/dsr_sales/fmt';
 import { deviationWords, rangeWords, VariationDetails } from './kinds/dsr_variation';
 
+import { PlanPage } from './kinds/load_plan';
 import { hasNoReading, StockPage } from './kinds/stock_check';
 import { StatusBadge } from './StatusBadge';
 import { type ReportStatusKey } from './types';
@@ -111,6 +112,8 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
           // Credit & DOD is one page, each figure once (owner, 14 Dec 2026).
           // Stock check is one page too: each tank once, with its water and own time.
           : data.kind === 'stock_check' ? <StockPage data={data} lang={lang} />
+          // Next tanker plan: one page to the owner's design (14 Dec 2026).
+          : data.kind === 'load_plan' ? <PlanPage data={data} lang={lang} />
           : data.kind === 'credit_dod' ? <CreditPage data={data} lang={lang} useHeading={t('report.overview.creditUse')} />
           : <details className="operating-reader__details">
             <summary><ArtIcon name="reports" size={26} /> <span>{detailText}</span> <ChevronRight size={19} aria-hidden /></summary>

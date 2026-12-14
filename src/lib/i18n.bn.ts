@@ -1843,4 +1843,9 @@ export const bn: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'প্রায় 1 দিন পুরনো',
   'report.stock.tanksRead': '{all}টির মধ্যে {read}টি ট্যাঙ্কের রিডিং',
   'report.overview.creditUse': 'ক্রেডিট ব্যবহার',
+  'report.plan.plannedFor': '{date}-এর অর্ডার, এখনকার স্টক অনুযায়ী।',
+  'report.plan.tankerOne': '1টি ট্যাঙ্কার',
+  'report.plan.tankers': '{n}টি ট্যাঙ্কার',
+  'report.plan.copyDay': '{date}-এর অর্ডার লাইন কপি করুন',
+  'report.plan.runsOut': 'শেষ হবে',
 };

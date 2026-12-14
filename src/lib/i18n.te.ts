@@ -1855,4 +1855,9 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'సుమారు 1 రోజుల పాతది',
   'report.stock.tanksRead': '{all} ట్యాంకుల్లో {read} రీడింగ్ వచ్చింది',
   'report.overview.creditUse': 'క్రెడిట్ వినియోగం',
+  'report.plan.plannedFor': '{date} కోసం ఆర్డర్, ప్రస్తుత స్టాక్ ప్రకారం.',
+  'report.plan.tankerOne': '1 ట్యాంకర్',
+  'report.plan.tankers': '{n} ట్యాంకర్లు',
+  'report.plan.copyDay': '{date} ఆర్డర్ లైన్ కాపీ చేయండి',
+  'report.plan.runsOut': 'అయిపోతుంది',
 };

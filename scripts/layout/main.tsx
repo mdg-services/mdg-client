@@ -5,7 +5,7 @@
  * ?lang=hl&case=owner   lang: any dealer language; case: a name in fixtures.ts
  * &view=water           the phone water-check report of that data instead of Today
  * &view=report&sheet=   the daily DSR message (both sheets) on the report screen; sheet=variation
- *                       opens its variation page, nothing its DSR page; kind=credit a Credit & DOD report (&state=overdue|lag|today|soon|due|advance|settled|locked|full); kind=stock a Stock check (&state=normal|old|low|nosize|silent|cover)
+ *                       opens its variation page, nothing its DSR page; kind=credit a Credit & DOD report (&state=overdue|lag|today|soon|due|advance|settled|locked|full); kind=stock a Stock check (&state=normal|old|low|nosize|silent|cover); kind=plan a Load planner report (&state=today|urgent|calm|old|two|manager)
  * &view=services       the Your services page with an outlet's services (tap a row for its sheet)
  */
 import '@/index.css';
@@ -35,7 +35,7 @@ import { useAuthStore } from '@/store/auth';
 import { useLangStore, type Lang } from '@/store/lang';
 import type { ReportKind } from '@dk/shared/types';
 
-import { CASES, catalogRows, creditDetail, dsrDetail, stockDetail, type CreditState, type StockState, guides, kavachView, type CaseName } from './fixtures';
+import { CASES, catalogRows, creditDetail, dsrDetail, planDetail, stockDetail, type CreditState, type PlanState, type StockState, guides, kavachView, type CaseName } from './fixtures';
 
 async function start() {
   const params = new URLSearchParams(window.location.search);
@@ -64,6 +64,7 @@ async function start() {
   const kind = params.get('kind');
   const dsr = kind === 'credit' ? creditDetail((params.get('state') ?? 'overdue') as CreditState)
     : kind === 'stock' ? stockDetail((params.get('state') ?? 'normal') as StockState)
+    : kind === 'plan' ? planDetail((params.get('state') ?? 'today') as PlanState)
     : dsrDetail();
   client.setQueryData(reportKey(dsr.messageId), dsr);
   const sheet = params.get('sheet');

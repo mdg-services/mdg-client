@@ -89,6 +89,8 @@ export const ICON_ART = [
   'deposit-passed', 'deposit-today', 'deposit-due', 'deposit-advance', 'deposit-paid', 'credit-locked',
   'stock-old', 'stock-water', 'stock-low', 'stock-gauge-off', 'stock-size-unknown', 'stock-days-left',
   'badge-old', 'badge-water', 'badge-low', 'badge-gauge-off', 'badge-size',
+  'plan-order-now', 'plan-order-today', 'plan-no-order', 'plan-old', 'plan-depot-closed', 'plan-on-the-way',
+  'plan-deposit-needed', 'plan-credit-enough', 'plan-at-minimum', 'plan-few-days',
   'account-password', 'all-services', 'battery-guide', 'calibration-subsidy', 'credit-dod', 'daily-sales',
   'declaration-filed', 'electrical-audit', 'fuel-order', 'help', 'ids-passwords', 'language',
   'maintenance-complaint', 'mock-drill', 'new-pump-plan', 'news-from-mdg', 'next-tanker-plan', 'notifications',

@@ -1868,4 +1868,9 @@ export const kn: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'ಸುಮಾರು 1 ದಿನ ಹಳೆಯದು',
   'report.stock.tanksRead': '{all} ಟ್ಯಾಂಕ್‌ಗಳಲ್ಲಿ {read} ರೀಡಿಂಗ್ ಬಂದಿದೆ',
   'report.overview.creditUse': 'ಕ್ರೆಡಿಟ್ ಬಳಕೆ',
+  'report.plan.plannedFor': '{date}ಗೆ ಆರ್ಡರ್, ಈಗಿನ ಸ್ಟಾಕ್ ಪ್ರಕಾರ.',
+  'report.plan.tankerOne': '1 ಟ್ಯಾಂಕರ್',
+  'report.plan.tankers': '{n} ಟ್ಯಾಂಕರ್‌ಗಳು',
+  'report.plan.copyDay': '{date} ಆರ್ಡರ್ ಸಾಲನ್ನು ನಕಲಿಸಿ',
+  'report.plan.runsOut': 'ಮುಗಿಯುತ್ತದೆ',
 };

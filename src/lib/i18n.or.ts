@@ -1869,4 +1869,9 @@ export const or: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'ପ୍ରାୟ 1 ଦିନ ପୁରୁଣା',
   'report.stock.tanksRead': '{all} ଟି ମଧ୍ୟରୁ {read} ଟି ଟାଙ୍କି ପଢ଼ାଗଲା',
   'report.overview.creditUse': 'କ୍ରେଡିଟ୍ ବ୍ୟବହାର',
+  'report.plan.plannedFor': '{date} ପାଇଁ ଅର୍ଡର, ଏବେର ଷ୍ଟକ୍ ଅନୁସାରେ।',
+  'report.plan.tankerOne': '1ଟି ଟ୍ୟାଙ୍କର',
+  'report.plan.tankers': '{n}ଟି ଟ୍ୟାଙ୍କର',
+  'report.plan.copyDay': '{date}ର ଅର୍ଡର ଲାଇନ୍ କପି କରନ୍ତୁ',
+  'report.plan.runsOut': 'ସରିବ',
 };

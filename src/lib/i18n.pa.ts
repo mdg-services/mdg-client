@@ -1857,4 +1857,9 @@ export const pa: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'ਲਗਭਗ 1 ਦਿਨ ਪੁਰਾਣੀ',
   'report.stock.tanksRead': '{all} ਵਿੱਚੋਂ {read} ਟੈਂਕੀਆਂ ਦੀ ਰੀਡਿੰਗ',
   'report.overview.creditUse': 'ਕ੍ਰੈਡਿਟ ਦੀ ਵਰਤੋਂ',
+  'report.plan.plannedFor': '{date} ਲਈ ਆਰਡਰ, ਹੁਣ ਦੇ ਸਟਾਕ ਮੁਤਾਬਕ।',
+  'report.plan.tankerOne': '1 ਟੈਂਕਰ',
+  'report.plan.tankers': '{n} ਟੈਂਕਰ',
+  'report.plan.copyDay': '{date} ਦੀ ਆਰਡਰ ਲਾਈਨ ਕਾਪੀ ਕਰੋ',
+  'report.plan.runsOut': 'ਮੁੱਕੇਗਾ',
 };

@@ -1838,4 +1838,9 @@ export const gu: Readonly<Partial<Record<MessageKey, string>>> = {
   'report.stock.freshDay1': 'લગભગ 1 દિવસ જૂનું',
   'report.stock.tanksRead': '{all} માંથી {read} ટાંકીનું રીડિંગ',
   'report.overview.creditUse': 'ક્રેડિટનો ઉપયોગ',
+  'report.plan.plannedFor': '{date} માટે ઓર્ડર, હાલના સ્ટોક પ્રમાણે.',
+  'report.plan.tankerOne': '1 ટેન્કર',
+  'report.plan.tankers': '{n} ટેન્કર',
+  'report.plan.copyDay': '{date}ની ઓર્ડર લાઇન કૉપિ કરો',
+  'report.plan.runsOut': 'ખૂટશે',
 };

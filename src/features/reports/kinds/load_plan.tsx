@@ -1,5 +1,10 @@
 import { useLayoutEffect, useRef, useState, type ReactElement, type RefObject } from 'react';
-import { Check, Copy, ShoppingCart } from 'lucide-react';
+import { Check, Clock, Copy, ShoppingCart } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
+import { SceneArt } from '@/components/mobile/SceneArt';
+import type { IconArt } from '@/lib/art';
+import { useT, type TFunction } from '@/lib/i18n';
 
 import { copyText } from '@/lib/clipboard';
 import { isTallScript } from '@/lib/tallScript';
@@ -25,6 +30,7 @@ import {
   daysBetween,
   fuelColor,
   fuelLetters,
+  fuelTone,
   fuelName,
   indian,
   istDay,
@@ -32,6 +38,7 @@ import {
   litres,
   weekdayAndDate,
 } from './dsr_sales/fmt';
+import { fuelArt } from '../nozzle';
 import { Callout, FuelSwatch, More } from './dsr_sales/ui';
 
 /**
@@ -632,6 +639,339 @@ function CreditLine({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactEl
       <p className="font-semibold">{ltr(text, lang)}</p>
       {avail ? <p className="text-body text-text-muted">{ltr(avail, lang)}</p> : null}
     </Callout>
+  );
+}
+
+// ── the phone page (owner's design, 14 Dec 2026) ─────────────────────────────
+
+type PlanTone = 'rose' | 'amber' | 'mint' | 'sky';
+
+/** The verdict's picture and colour: an old plan first (it must not be acted on), then the plan's severity. */
+function verdictLook(data: LoadPlanData, old: boolean): { art: IconArt; tone: PlanTone } {
+  if (old) return { art: 'plan-old', tone: 'sky' };
+  if (data.severity === 'urgent') return { art: 'plan-order-now', tone: 'rose' };
+  if (data.severity === 'order_today') return { art: 'plan-order-today', tone: 'amber' };
+  return { art: 'plan-no-order', tone: 'mint' };
+}
+
+function oldPlanWords(data: LoadPlanData, lang: Lang): string {
+  const d = dayWords(data.planDay, lang);
+  return lang === 'hi'
+    ? `यह ${d} का प्लान है। ऑर्डर देने से पहले तारीख़ देख लें।`
+    : lang === 'hl'
+      ? `Yeh ${d} ka plan hai. Order dene se pehle tareekh dekh lein.`
+      : ltr(`This is the plan of ${d}. Check the date before you order.`, lang);
+}
+
+/**
+ * The lorry of the owner's design, the picture itself (its tank emptied), with the plan's chambers laid over the
+ * tank: one per compartment, each with its litres, the tank it fills and its fuel in a pill above it.
+ */
+function PlanLorry({ data, truck, label, lang }: { data: LoadPlanData; truck: LoadPlanSnapTruck; label: string; lang: Lang }): ReactElement {
+  const many = truck.chambers.length >= 4;
+  return (
+    // A picture, not a line of text: the cab stays on the left and chamber 1 next to it, in every language.
+    <div dir="ltr" className="plan-truck" role="img" aria-label={label} data-many={many || undefined}>
+      <SceneArt subject="plan-lorry" sizes="(max-width: 600px) 92vw, 520px" />
+      <div className="plan-truck__pills" aria-hidden>
+        {truck.chambers.map((c, i) => (
+          <span key={i}>{c.product ? <b data-fuel={fuelTone(c.product)}>{fuelLetters(c.product).slice(0, 4)}</b> : null}</span>
+        ))}
+      </div>
+      <div className="plan-truck__tank" aria-hidden>
+        {truck.chambers.map((c, i) => {
+          const about = c.product && chamberIsEstimated(data, c) ? '≈' : '';
+          return (
+            <span key={i} className="plan-truck__chamber" data-chamber={i + 1} data-fuel={c.product ? fuelTone(c.product) : 'empty'}>
+              {c.product ? (
+                <>
+                  <strong>{`${about}${indian(c.litres)} L`}</strong>
+                  {c.tankNo !== null ? <small>{`${t(W.tank, lang)} ${c.tankNo}`}</small> : null}
+                </>
+              ) : (
+                <strong>–</strong>
+              )}
+            </span>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+function tankerCount(n: number, tr: TFunction): string {
+  return n === 1 ? tr('report.plan.tankerOne') : tr('report.plan.tankers', { n });
+}
+
+/**
+ * Next tanker plan as one page (owner's design, 14 Dec 2026): the verdict, the litres per fuel, the lorry with its
+ * chambers, stock and days left, the next four days, what is on the way and the credit. Each figure once: the
+ * detailed-report fold that drew the lorry, the four days and the totals a second time is gone.
+ */
+export function PlanPage({ data, lang }: { data: LoadPlanData; lang: Lang }): ReactElement {
+  const tr = useT();
+  const old = planIsOld(data);
+  const look = verdictLook(data, old);
+  const load = orderLoad(data);
+  const trucks = data.order?.trucks ?? [];
+  const timing = timingLine(data, lang);
+  const [copied, setCopied] = useState<string | null>(null);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const copy = async (key: string, text: string): Promise<void> => {
+    if (!(await copyText(text))) return;
+    setCopied(key);
+    if (timer.current) clearTimeout(timer.current);
+    timer.current = setTimeout(() => setCopied(null), 2000);
+  };
+  const sub = old
+    ? oldPlanWords(data, lang)
+    : data.order && data.severity !== 'calm'
+      ? tr('report.plan.plannedFor', { date: dayWithWeekday(data.order.orderOn, lang) })
+      : data.severity === 'calm' && data.verdict.code === 'NONE_IN_WINDOW'
+        ? ltr(bannerWords(data, lang), lang)
+        : '';
+  const productCount = new Map<string, number>();
+  for (const p of data.pools) productCount.set(p.product, (productCount.get(p.product) ?? 0) + 1);
+  const pools = [...data.pools].sort((a, b) => fuelRank(a.product) - fuelRank(b.product));
+  const horizon = Math.max(data.verdict.horizonDays || 0, 7);
+  const anyOrder = data.projection.some((c) => !c.depotClosed && c.tankers > 0);
+  const credit = data.credit;
+  const short = credit && credit.shortByRs !== null ? credit.shortByRs > 0 : null;
+  return (
+    <div className="plan-page" data-kind="load_plan" data-severity={data.severity}>
+      <section className="plan-verdict" data-tone={look.tone} data-old={old || undefined} data-testid="plan-verdict">
+        <ArtIcon name={look.art} size={64} />
+        <div>
+          <h2>
+            {old
+              ? tr('report.specialist.savedPlan', { date: dayWithWeekday(data.planDay, lang) })
+              : data.severity === 'order_today' && load
+                ? `${t(W.orderToday, lang)}: ${tankerCount(load.trucks, tr)}`
+                : ltr(headline(data, lang), lang)}
+          </h2>
+          {sub ? <p data-testid={old ? 'old-plan' : undefined}>{sub}</p> : null}
+        </div>
+      </section>
+
+      {load && load.byProduct.length > 0 ? (
+        <div className="plan-fuels">
+          {load.byProduct.map((p) => (
+            <div key={p.product} className="plan-fuel" data-fuel={fuelTone(p.product)} data-testid="plan-fuel-total">
+              <ArtIcon name={fuelArt(p.product)} size={46} />
+              <p>
+                <span>{fuelName(p.product, lang)}</span>
+                <strong>
+                  <bdi>{litres(p.litres)}</bdi>
+                </strong>
+              </p>
+            </div>
+          ))}
+        </div>
+      ) : null}
+
+      {trucks.length > 0 ? (
+        <section className="plan-section">
+          <h2>{t(W.chambers, lang)}</h2>
+          <div className="plan-card plan-order">
+            {trucks.map((truck, i) => {
+              const label =
+                trucks.length > 1
+                  ? lang === 'hi'
+                    ? `टैंकर ${i + 1} / ${trucks.length}`
+                    : lang === 'hl'
+                      ? `Tanker ${i + 1} / ${trucks.length}`
+                      : `Tanker ${i + 1} of ${trucks.length}`
+                  : lang === 'hi'
+                    ? 'टैंकर'
+                    : 'Tanker';
+              const said = `${label}: ${truck.chambers
+                .map((c) => (c.product ? `${fuelName(c.product, lang)} ${litres(c.litres)}` : t(W.empty, lang)))
+                .join(', ')}`;
+              return (
+                <div key={i} className="plan-lorry" data-truck={i + 1}>
+                  {trucks.length > 1 ? <p className="plan-lorry__label">{ltr(label, lang)}</p> : null}
+                  <PlanLorry data={data} truck={truck} label={said} lang={lang} />
+                  {!truck.full ? <p className="plan-lorry__note">{t(W.notFull, lang)}</p> : null}
+                </div>
+              );
+            })}
+            {timing ? (
+              <p className="plan-order__timing">
+                <Clock size={16} aria-hidden /> <span>{ltr(timing, lang)}</span>
+              </p>
+            ) : null}
+          </div>
+        </section>
+      ) : data.severity !== 'calm' && !old ? (
+        <p className="plan-quiet">{t(W.noTankerYet, lang)}</p>
+      ) : null}
+
+      {pools.length > 0 ? (
+        <section className="plan-section">
+          <h2>{t(W.stockHeading, lang)}</h2>
+          <ul className="plan-pools">
+            {pools.map((p) => {
+              const tanks = (productCount.get(p.product) ?? 0) > 1 && p.tankNos.length > 0 ? `${t(W.tank, lang)} ${p.tankNos.join(', ')}` : '';
+              const frac = p.daysLeft === null ? 0 : Math.min(1, p.daysLeft / horizon);
+              return (
+                <li key={p.key} className="plan-pool" data-pool={p.key} data-fuel={fuelTone(p.product)} data-line={p.atLine || undefined}>
+                  <div className="plan-pool__head">
+                    <ArtIcon name={fuelArt(p.product)} size={40} />
+                    <p className="plan-pool__name">
+                      <strong>{fuelName(p.product, lang)}</strong>
+                      {tanks ? <small>{ltr(tanks, lang)}</small> : null}
+                    </p>
+                    {p.daysLeft === null ? null : (
+                      <p className="plan-pool__days">
+                        <strong>
+                          <bdi>{indian(p.daysLeft, 1)}</bdi>
+                        </strong>
+                        <small>{t(W.daysLeft, lang)}</small>
+                      </p>
+                    )}
+                  </div>
+                  {p.daysLeft === null ? (
+                    <p className="plan-pool__few" data-testid="few-days">
+                      <ArtIcon name="plan-few-days" size={30} />
+                      <span>{t(W.noDays, lang)}</span>
+                    </p>
+                  ) : (
+                    <span className="plan-pool__bar" aria-hidden="true">
+                      <i style={{ inlineSize: `${Math.max(4, frac * 100)}%` }} />
+                    </span>
+                  )}
+                  <p className="plan-pool__foot">
+                    <span>
+                      {t(W.stock, lang)} <b><bdi>{litres(p.stockL)}</bdi></b>
+                    </span>
+                    {p.runOutOn ? (
+                      <span>
+                        {tr('report.plan.runsOut')} <b>{dayWithWeekday(p.runOutOn, lang)}</b>
+                      </span>
+                    ) : null}
+                  </p>
+                  {p.atLine ? (
+                    <p className="plan-pool__line" data-testid="at-minimum">
+                      <ArtIcon name="plan-at-minimum" size={26} />
+                      {t(W.atMinimum, lang)}
+                    </p>
+                  ) : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+
+      {data.projection.length > 0 ? (
+        <section className="plan-section">
+          <h2>{t(W.next4, lang)}</h2>
+          <ul className="plan-days">
+            {data.projection.map((c) => {
+              const byProduct = c.litresByProduct ?? {};
+              const keys = sortedFuels(Object.keys(byProduct));
+              const hasOrder = !c.depotClosed && c.tankers > 0;
+              const done = copied === c.date;
+              const art: IconArt = c.depotClosed ? 'plan-depot-closed' : hasOrder ? 'tanker' : 'calendar';
+              const body = (
+                <>
+                  <ArtIcon name={art} size={46} />
+                  <span className="plan-day__body">
+                    <strong>{dayWithWeekday(c.date, lang)}</strong>
+                    <span>{c.depotClosed ? t(W.depotClosed, lang) : hasOrder ? tankerCount(c.tankers, tr) : t(W.noOrder, lang)}</span>
+                    {hasOrder ? (
+                      <span className="plan-day__pills">
+                        {keys.map((k) => (
+                          <b key={k} data-fuel={fuelTone(k)}>
+                            <bdi>
+                              {fuelLetters(k)} {indian(byProduct[k] ?? 0)}
+                            </bdi>
+                          </b>
+                        ))}
+                      </span>
+                    ) : null}
+                  </span>
+                  {hasOrder ? <span className="plan-day__copy" aria-hidden>{done ? <Check size={15} /> : <Copy size={15} />}</span> : null}
+                </>
+              );
+              return (
+                <li key={c.date} data-date={c.date} data-cell={c.depotClosed ? 'closed' : hasOrder ? 'order' : 'none'} data-today={c.date === data.planDay || undefined}>
+                  {hasOrder ? (
+                    <button type="button" className="plan-day" onClick={() => void copy(c.date, dayOrderLine(c, lang))} aria-label={tr('report.plan.copyDay', { date: dayWithWeekday(c.date, lang) })}>
+                      {body}
+                    </button>
+                  ) : (
+                    <div className="plan-day">{body}</div>
+                  )}
+                </li>
+              );
+            })}
+          </ul>
+          <p className="sr-only" aria-live="polite">{copied ? t(W.copied, lang) : ''}</p>
+        </section>
+      ) : null}
+
+      {data.inTransit.length > 0 ? (
+        <section className="plan-note" data-tone="mint" data-testid="on-the-way">
+          <ArtIcon name="plan-on-the-way" size={48} />
+          <div>
+            <strong>{t(W.onTheWay, lang)}</strong>
+            {data.inTransit.map((x, i) => {
+              const about = x.estimated ? (lang === 'hi' ? 'लगभग ' : lang === 'hl' ? 'Lagbhag ' : 'About ') : '';
+              const inv = lang === 'hi' ? `इनवॉइस ${dayWords(x.invoiceDate, lang)}` : `Invoice ${dayWords(x.invoiceDate, lang)}`;
+              return (
+                <p key={`${x.product}${i}`}>
+                  <bdi>{`${about}${litres(x.litres)}`}</bdi> <b>{fuelName(x.product, lang)}</b> · {ltr(inv, lang)}
+                  {x.vehicleNo ? (
+                    <>
+                      , <bdi dir="ltr">{x.vehicleNo}</bdi>
+                    </>
+                  ) : null}
+                </p>
+              );
+            })}
+          </div>
+        </section>
+      ) : null}
+
+      {credit && short !== null ? (
+        <section className="plan-note" data-tone={short ? 'amber' : 'mint'} data-testid="credit-line">
+          <ArtIcon name={short ? 'plan-deposit-needed' : 'plan-credit-enough'} size={48} />
+          <div>
+            <strong>
+              {short
+                ? ltr(
+                    lang === 'hi'
+                      ? `ऑर्डर से पहले लगभग ${rupees(credit.shortByRs as number, lang)} जमा करें`
+                      : lang === 'hl'
+                        ? `Order se pehle lagbhag ${rupees(credit.shortByRs as number, lang)} jama karein`
+                        : `Deposit about ${rupees(credit.shortByRs as number, lang)} before ordering`,
+                    lang,
+                  )
+                : t(W.creditEnough, lang)}
+            </strong>
+            {credit.availableRs !== null ? (
+              <p>{ltr(`${lang === 'hi' ? 'उपलब्ध' : 'Available'}: ${rupees(credit.availableRs, lang)}`, lang)}</p>
+            ) : null}
+          </div>
+        </section>
+      ) : null}
+
+      <More label={t(W.moreLabel, lang)}>
+        <p>{t(W.moreBody, lang)}</p>
+        <p>{ltr(planLine(data, lang), lang)}</p>
+        {anyOrder ? (
+          <button
+            type="button"
+            onClick={() => void copy('all', orderLinesText(data, lang))}
+            className="inline-flex min-h-[48px] w-full items-center justify-center gap-2 rounded-md border border-border-strong bg-surface px-3 text-cta text-text"
+          >
+            {copied === 'all' ? <Check aria-hidden="true" className="h-5 w-5" /> : <Copy aria-hidden="true" className="h-5 w-5" />}
+            {copied === 'all' ? t(W.copied, lang) : t(W.copyAll, lang)}
+          </button>
+        ) : null}
+      </More>
+    </div>
   );
 }
 
