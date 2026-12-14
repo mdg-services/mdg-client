@@ -77,3 +77,6 @@
 .mobile-thread__quote{background:#eaf2fd;border-inline-start-color:#255aa6;border-radius:10px;padding-block:7px}
 .mobile-thread__quote>button{width:44px;height:44px}
 .mobile-search__field input::-webkit-search-cancel-button{appearance:none}
+/* Chats list, to the owner's design (15 Dec 2026): a 3D face per chat. */
+.mobile-inbox__face { flex: none; border-radius: 1rem; }
+.mobile-inbox__hero > img { object-fit: contain; height: 92%; }

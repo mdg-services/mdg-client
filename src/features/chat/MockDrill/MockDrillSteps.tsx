@@ -1,4 +1,6 @@
-import { Camera, Check, ChevronDown, ChevronUp, Send } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Send } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
 import * as React from 'react';
 
 import { PhotoThumb } from '@/components/PhotoViewer';
@@ -244,7 +246,7 @@ function PhotoSlot({
           {uploading ? (
             <Spinner size={16} />
           ) : (
-            <Camera width={16} strokeWidth={2} className="shrink-0" aria-hidden />
+            <ArtIcon name="photo-camera" size={30} className="shrink-0" />
           )}
           <span className="min-w-0 break-words">
             {uploading

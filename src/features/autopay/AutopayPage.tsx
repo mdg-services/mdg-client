@@ -1,7 +1,9 @@
-import { AlertCircle, Ban, CheckCircle2, ChevronRight, Lock, MessageCircle, Repeat } from 'lucide-react';
+import { AlertCircle, CheckCircle2, ChevronRight, Lock, MessageCircle, Repeat } from 'lucide-react';
 import * as React from 'react';
 
-import { FeatureFact, FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
+import { FeatureIntro, MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { formatDay } from '@/features/payments/paymentView';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { SubPage } from '@/components/SubPage';
@@ -77,6 +79,13 @@ function ChatRow({ title, description }: { title: string; description?: string }
  * shown and stopped (payments/policy.ts). The Off screen therefore has nothing
  * to offer but the chat, for the owner who wants to end Dealer Kavach itself.
  */
+const AUTOPAY_ART: Record<DealerAutopay['state'], IconArt> = {
+  on: 'autopay-on',
+  setting_up: 'autopay-setting',
+  failing: 'autopay-failed',
+  off: 'autopay-setting',
+};
+
 function AutopayDetail({ autopay, mobile }: { autopay: DealerAutopay; mobile: boolean }) {
   const t = useT();
   const lang = useLang();
@@ -107,16 +116,20 @@ function AutopayDetail({ autopay, mobile }: { autopay: DealerAutopay; mobile: bo
     <>
       {mobile ? (
         <>
+          {/* Owner's design (15 Dec 2026): the state big with its picture, the three figures as picture tiles, the
+              rule once (without the date the tile already shows). */}
           <section className="mobile-autopay-banner" data-state={autopay.state}>
-            <span className="feature-plate" data-tone={autopay.state === 'on' ? 'success' : 'warning'}><Repeat size={24} aria-hidden /></span>
-            <div><h2>{t(autopay.state === 'on' ? 'autopay.mobile.on' : AUTOPAY_STATE_KEY[autopay.state])}</h2><p>{t('autopay.pump', { code: dealerCodeLabel(autopay.outletCode) })}</p></div>
+            <ArtIcon name={AUTOPAY_ART[autopay.state]} size={112} className="mobile-autopay-banner__art" />
+            <div><h2>{t(autopay.state === 'on' ? 'autopay.mobile.on' : AUTOPAY_STATE_KEY[autopay.state])}</h2><p className="mobile-autopay-banner__pump">{t('autopay.pump', { code: dealerCodeLabel(autopay.outletCode) })}</p></div>
           </section>
-          <dl className="feature-facts">
-            {autopay.nextDebitOn ? <FeatureFact art="calendar" label={t('autopay.mobile.next')} value={formatDay(lang, autopay.nextDebitOn)} /> : null}
-            {autopay.paidThrough ? <FeatureFact art="calendar" label={t('autopay.mobile.through')} value={formatDay(lang, autopay.paidThrough)} /> : null}
-            <FeatureFact art="rupee" label={t('autopay.mobile.monthly')} value={<bdi dir="ltr">{formatPaise(autopay.amountPaise)}</bdi>} />
+          <dl className="mobile-autopay-tiles">
+            {autopay.nextDebitOn ? <div><ArtIcon name="autopay-next" size={56} /><dt>{t('autopay.mobile.next')}</dt><dd>{formatDay(lang, autopay.nextDebitOn)}</dd></div> : null}
+            {autopay.paidThrough ? <div><ArtIcon name="autopay-through" size={56} /><dt>{t('autopay.mobile.through')}</dt><dd>{formatDay(lang, autopay.paidThrough)}</dd></div> : null}
+            <div><ArtIcon name="autopay-amount" size={56} /><dt>{t('autopay.mobile.monthly')}</dt><dd><bdi dir="ltr">{formatPaise(autopay.amountPaise)}</bdi></dd></div>
           </dl>
-          <p className="feature-notice">{autopayBody(t, lang, autopay)}</p>
+          {autopayBody(t, lang, autopay) ? (
+            <p className="mobile-autopay-rule"><ArtIcon name="autopay-info" size={40} /><span>{autopay.state === 'on' && autopay.nextDebitOn ? t('autopay.body.onNoDate') : autopayBody(t, lang, autopay)}</span></p>
+          ) : null}
         </>
       ) : (
       <Card>
@@ -145,7 +158,7 @@ function AutopayDetail({ autopay, mobile }: { autopay: DealerAutopay; mobile: bo
           size="lg"
           fullWidth
           className={mobile ? "mobile-autopay-stop" : undefined}
-          leftIcon={mobile ? <Ban size={18} aria-hidden /> : undefined}
+          leftIcon={mobile ? <ArtIcon name="autopay-stop" size={26} /> : undefined}
           onClick={() => setConfirming(true)}
         >
           {t(stopLabelKey(autopay.state))}

@@ -37,3 +37,12 @@
 
 .mobile-guide-player__description { margin: .25rem .95rem .55rem; font-size: .88rem; color: #324865; line-height: 1.43; }
 .mobile-guide-player__frame[data-portrait=true] { width: min(calc(100% - 26px), 26dvh); aspect-ratio: 9/16; align-self: center; }
+/* Help videos, to the owner's design (15 Dec 2026): chapters as a numbered timeline of soft cards. */
+.mobile-guide-player__chapters { border: 0 !important; background: transparent !important; gap: .5rem; position: relative; }
+.mobile-guide-player__chapters li + li { border: 0 !important; }
+.mobile-guide-player__chapters button { min-height: 3.4rem; border-radius: 1rem; background: #fff; border: 1px solid #e6e9f3; font-size: .95rem; font-weight: 750; }
+.mobile-guide-player__chapters button[aria-current=true] { background: linear-gradient(120deg, #eef4ff, #dfe9fd); border-color: #bcd0f6; }
+.mobile-guide-player__dot { display: grid; place-items: center; inline-size: 2rem; block-size: 2rem; border-radius: 50%; background: #f1f2f8; color: #4b5470; font-weight: 850; box-shadow: inset 0 -2px 0 rgb(0 0 0 / .06); }
+.mobile-guide-player__chapters button[aria-current=true] .mobile-guide-player__dot { background: transparent; box-shadow: none; }
+.mobile-guide-player__chapters small { padding: .15rem .5rem; border-radius: 999px; background: #eef0f6; font-weight: 700; }
+.mobile-guides__support { border-radius: 1.2rem; background: linear-gradient(120deg, #f4f2ff, #e9e5fb); }

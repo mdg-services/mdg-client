@@ -1,4 +1,5 @@
-import { ArrowLeft, PlayCircle, VideoOff, X } from 'lucide-react';
+import { ArtIcon } from '@/components/ArtIcon';
+import { ArrowLeft, VideoOff, X } from 'lucide-react';
 import * as React from 'react';
 
 import { Spinner } from '@/components/ui';
@@ -213,7 +214,8 @@ export function GuideVideoSheet({
               {chapters.map((chapter, index) => (
                 <li key={`${index}-${chapter.startSec}`}>
                   <button type="button" onClick={() => jumpTo(chapter.startSec)} aria-current={index === activeChapter ? 'true' : undefined}>
-                    <PlayCircle size={19} aria-hidden />{sayIn(chapter.label, lang)}
+                    {/* Owner's design (15 Dec 2026): a numbered timeline, the playing chapter marked with the 3D play. */}
+                    <span className="mobile-guide-player__dot" aria-hidden>{index === activeChapter ? <ArtIcon name="help-play" size={30} /> : index + 1}</span>{sayIn(chapter.label, lang)}
                     <small>{index === 0 ? '0:00' : durationLabel(chapter.startSec * 1000)}</small>
                   </button>
                 </li>

@@ -367,8 +367,9 @@ describe('ChatPage — the bar', () => {
     const view = mount(conversation(undefined));
     await screen.findByText('Ye MDG team ko bhej diya hai.');
     const bar = screen.getByRole('button', { name: 'Chat info' });
-    expect(bar.querySelector('svg')).toBeTruthy();
-    expect(bar.querySelector('.lucide-users')).toBeNull();
+    // The 3D MDG support person (owner's design, 15 Dec 2026), never the two-staff picture.
+    expect(bar.querySelector('[data-chat-avatar="owner"] img')).toBeTruthy();
+    expect(bar.querySelector('[data-chat-avatar="manager"]')).toBeNull();
     view.unmount();
 
     mount(
@@ -381,7 +382,7 @@ describe('ChatPage — the bar', () => {
       }),
     );
     await screen.findByText('Ye MDG team ko bhej diya hai.');
-    expect(screen.getByRole('button', { name: 'Chat info' }).querySelector('.lucide-users')).toBeTruthy();
+    expect(screen.getByRole('button', { name: 'Chat info' }).querySelector('[data-chat-avatar="manager"] img')).toBeTruthy();
   });
 
   it('lists the other members under a group\'s name', async () => {

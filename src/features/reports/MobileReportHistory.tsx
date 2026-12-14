@@ -15,6 +15,7 @@ import { StatusBadge } from './StatusBadge';
 import { sayWords, type KindTile } from './types';
 import './mobileReportHistory.css';
 import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 
 export const groupVisual: Record<KindGroup, { image: SceneSubject; tone: string }> = {
   sales_stock: { image: 'fuel-nozzle', tone: 'aqua' },
@@ -23,6 +24,16 @@ export const groupVisual: Record<KindGroup, { image: SceneSubject; tone: string 
   water_supply: { image: 'water-check', tone: 'aqua' },
   papers: { image: 'paperwork', tone: 'sand' },
   mdg: { image: 'service-office', tone: 'mint' },
+};
+
+/** The report-type tiles' 3D pictures (owner's design, 15 Dec 2026). */
+const TILE_ART: Record<KindGroup, IconArt> = {
+  sales_stock: 'rep-sales',
+  tanker: 'rep-tanker',
+  money: 'rep-money',
+  water_supply: 'rep-stock',
+  papers: 'rep-safety',
+  mdg: 'rep-mdg',
 };
 
 const rowScenes: Partial<Record<ReportKind, SceneSubject>> = {
@@ -46,7 +57,7 @@ export function MobileHistory({ selection, filters, onSelect, children }: {
   return (
     <div className="mobile-history" data-testid="reports-page">
       <header className="mobile-history__hero">
-        <SceneArt subject="forecourt" priority />
+        <SceneArt subject="reports-hero" priority />
         <div className="mobile-history__hero-heading">
           <div><h1>{t('tabs.reports')}</h1><p>{t('reports.mobile.fromPump')}</p></div>
           <Link to="/settings" aria-label={t('settings.title')}><Settings2 size={20} aria-hidden /></Link>
@@ -63,11 +74,11 @@ export function MobileHistory({ selection, filters, onSelect, children }: {
         <h2 id="report-families-heading">{t('reports.mobile.types')}</h2>
         <ul aria-label={t('reports.filterLabel')}>
           {filters.filter((filter): filter is { id: KindGroup; label: string } => filter.id !== 'all').map(({ id, label: title }) => {
-            const { image, tone } = groupVisual[id];
+            const { tone } = groupVisual[id];
             return (
               <li key={id} data-tone={tone}>
                 <button data-testid={`reports-chip-${id}`} type="button" aria-pressed={id === selection} onClick={() => onSelect(id)}>
-                  <SceneArt subject={image} sizes="64px" />
+                  <ArtIcon name={TILE_ART[id]} size={64} />
                   <span>{title}</span>
                   {id === selection ? <Check size={15} className="mobile-history__selected" aria-hidden /> : null}
                 </button>

@@ -147,7 +147,7 @@ export function BillingCard({ view }: { view: OutletSetupView }) {
     <CardBox kind="billing">
       <form onSubmit={(e) => void submit(e)} noValidate autoComplete="off" className="flex flex-col gap-2">
         <div>
-          <label htmlFor={nameId} className="mb-0.5 block text-subheading leading-tight text-wa-meta">
+          <label htmlFor={nameId} data-field="name" className="mb-0.5 block text-subheading leading-tight text-wa-meta">
             {t('setup.billName')}
           </label>
           <input
@@ -165,7 +165,7 @@ export function BillingCard({ view }: { view: OutletSetupView }) {
         </div>
 
         <div>
-          <label htmlFor={addressId} className="mb-0.5 block text-subheading leading-tight text-wa-meta">
+          <label htmlFor={addressId} data-field="address" className="mb-0.5 block text-subheading leading-tight text-wa-meta">
             {t('setup.billAddress')}
           </label>
           <input
@@ -183,7 +183,7 @@ export function BillingCard({ view }: { view: OutletSetupView }) {
         </div>
 
         <div>
-          <label htmlFor={stateId} className="mb-0.5 block text-subheading leading-tight text-wa-meta">
+          <label htmlFor={stateId} data-field="state" className="mb-0.5 block text-subheading leading-tight text-wa-meta">
             {t('setup.billState')}
           </label>
           <select
@@ -207,7 +207,7 @@ export function BillingCard({ view }: { view: OutletSetupView }) {
         </div>
 
         <div>
-          <label htmlFor={gstinId} className="mb-0.5 block text-subheading leading-tight text-wa-meta">
+          <label htmlFor={gstinId} data-field="gst" className="mb-0.5 block text-subheading leading-tight text-wa-meta">
             {t('setup.billGstin')}
           </label>
           <input

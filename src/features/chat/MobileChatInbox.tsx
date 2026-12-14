@@ -1,4 +1,4 @@
-import { ChevronRight, Search, Settings2, UserRound, Users } from 'lucide-react';
+import { ChevronRight, Search, Settings2 } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 import { ArtIcon } from '@/components/ArtIcon';
@@ -13,7 +13,7 @@ import './mobileChat.css';
 export function MobileInboxHeader({ onSearch }: { onSearch: () => void }) {
   const t = useT();
   return <header className="mobile-inbox__hero">
-    <SceneArt subject="forecourt" priority />
+    <SceneArt subject="chats-hero" priority />
     <div className="mobile-inbox__tools">
       <p><BrandMark size={24} />{t('app.brand')}</p>
       <button type="button" onClick={onSearch} aria-label={t('chatlist.search')}><Search size={20} aria-hidden /></button>
@@ -28,14 +28,12 @@ export function MobileRoomCard({ conv, myId, onOpen }: { conv: Conversation; myI
   const t = useT();
   const lang = useLang();
   const owner = conv.kind !== 'manager';
-  const Avatar = owner ? UserRound : Users;
   const { unread, count } = unreadState(conv, myId);
   return <li>
     <button type="button" className="mobile-inbox__room" data-room={owner ? 'owner' : 'manager'} onClick={() => onOpen(conv.id)}>
       <span className="mobile-inbox__room-heading">
-        <span className="mobile-inbox__avatar"><Avatar size={24} aria-hidden /></span>
+        <ArtIcon name={owner ? 'chat-owner' : 'chat-managers'} size={68} className="mobile-inbox__face" />
         <span><strong>{conversationTitle(conv, t)}</strong><small>{t(owner ? 'chatlist.mobile.private' : 'chatlist.mobile.team')}</small></span>
-        {owner ? <ArtIcon name="privacy-shield" size={18} /> : null}
         <ChevronRight className="mobile-chat-next" size={18} aria-hidden />
       </span>
       <span className="mobile-inbox__room-preview">

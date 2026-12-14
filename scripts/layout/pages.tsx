@@ -14,6 +14,19 @@ import { SettingsProfilePage } from '@/pages/settings/ProfileInfoPage';
 import { SettingsTeamPage } from '@/pages/settings/TeamPage';
 import { LoginsPage } from '@/features/logins/LoginsPage';
 import { useAuthStore } from '@/store/auth';
+import { MockDrillBox } from '@/features/chat/MockDrill/MockDrillBox';
+import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
+import { ReportsPage } from '@/pages/ReportsPage';
+import { KavachPage } from '@/pages/KavachPage';
+import { HelpVideosPage } from '@/features/help/HelpVideosPage';
+import { ChatListPage } from '@/pages/ChatListPage';
+import { SettingsPage } from '@/pages/SettingsPage';
+import { SettingsAccountPage } from '@/pages/settings/AccountPage';
+import { SetupJourneyCard } from '@/features/setup/SetupJourneyCard';
+import { makeSetupView, makeStrip } from '@/test/setupFixtures';
+import { PaymentDetailPage } from '@/features/payments/PaymentDetailPage';
+import { PaymentsPage } from '@/features/payments/PaymentsPage';
+import { AutopayPage } from '@/features/autopay/AutopayPage';
 import { YourVideosCard } from '@/features/yourVideos/YourVideosCard';
 import { MobileRequest } from '@/features/chat/MobileRequest';
 import { SignLetterOpen } from '@/features/chat/SignLetterAsk';
@@ -40,6 +53,20 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   letter: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Letter to sign" art="letter-sign"><SignLetterOpen message={LETTER as never} source={{ conversationId: 'conv1', messageId: 'm1' }} /></MobileRequest></SheetStack>, signedIn: true },
   outlet: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Outlet details" art="outlet-pin"><OutletDetailsCard /></MobileRequest></SheetStack>, signedIn: true },
   videos: { at: '/chat', path: '/chat', element: <SheetStack><YourVideosCard /></SheetStack>, signedIn: true },
+  bills: { at: '/payments', path: '/payments', element: <PaymentsPage />, signedIn: true },
+  billdue: { at: '/payments/b1', path: '/payments/:id', element: <PaymentDetailPage />, signedIn: true },
+  billpaid: { at: '/payments/b3', path: '/payments/:id', element: <PaymentDetailPage />, signedIn: true },
+  autopay: { at: '/autopay', path: '/autopay', element: <AutopayPage />, signedIn: true },
+  setupbill: { at: '/chat', path: '/chat', element: <SheetStack><SetupJourneyCard view={makeSetupView()} /></SheetStack>, signedIn: true },
+  setupco: { at: '/chat', path: '/chat', element: <SheetStack><SetupJourneyCard view={makeSetupView({ stage: 'company', company: null, strip: makeStrip(['current', 'todo', 'todo', 'todo', 'todo']) })} /></SheetStack>, signedIn: true },
+  settings: { at: '/settings', path: '/settings', element: <SettingsPage />, signedIn: true },
+  account: { at: '/settings/account', path: '/settings/account', element: <SettingsAccountPage />, signedIn: true },
+  chats: { at: '/chats', path: '/chats', element: <ChatListPage />, signedIn: true },
+  help: { at: '/settings/help', path: '/settings/help', element: <HelpVideosPage />, signedIn: true },
+  kavach: { at: '/kavach', path: '/kavach', element: <KavachPage />, signedIn: true },
+  reports: { at: '/reports', path: '/reports', element: <ReportsPage />, signedIn: true },
+  totals: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Monthly sales totals" art="totals-hero"><DsrMonthTotalCard /></MobileRequest></SheetStack>, signedIn: true },
+  drill: { at: '/chat', path: '/chat', element: <SheetStack><MobileRequest title="Mock drill report" art="drill-hero"><MockDrillBox /></MobileRequest></SheetStack>, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };
 

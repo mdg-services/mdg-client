@@ -52,3 +52,17 @@
 
 /* A row's own 3D picture (lib/art) sits centred on the family-tinted panel. */
 .mobile-history__art > img[data-art] { width: 3.5rem; height: 3.5rem; margin-inline: auto; filter: drop-shadow(0 2px 3px rgb(30 40 90 / .16)); }
+/* Reports, to the owner's design (15 Dec 2026): the picture beside the title, the report types as a 3 x 2 grid of picture tiles. */
+.mobile-history__hero { min-height: 11.5rem; }
+.mobile-history__hero > img { width: 54%; height: 7.6rem; inset: .6rem 0 auto auto; object-fit: contain; object-position: center; mask-image: none; }
+[dir='rtl'] .mobile-history__hero > img { inset: .6rem auto auto 0; mask-image: none; }
+.mobile-history__families ul { display: grid !important; grid-template-columns: repeat(3, minmax(0, 1fr)) !important; gap: .55rem !important; overflow: visible !important; }
+.mobile-history__families li { min-width: 0 !important; width: auto !important; }
+.mobile-history__families li button { justify-content: center; gap: .25rem; padding: .7rem .4rem !important; border-radius: 1.1rem !important; min-height: 6.6rem; text-align: center; }
+.mobile-history__families li button span { font-size: .85rem; font-weight: 800; }
+.mobile-history__families li button > img { position: static !important; inset: auto !important; margin-inline: auto; width: 64px !important; height: 64px !important; object-fit: contain; }
+.mobile-history__hero > img { height: 6.2rem; width: 46%; inset-inline-end: 3.2rem; }
+.mobile-history__hero > img { width: 40%; height: 5.4rem; inset-block-start: 3.4rem; }
+.mobile-history__hero > img { width: 32%; height: 5rem; inset-block-start: .6rem; inset-inline-end: 3.3rem; }
+.mobile-history__hero-heading div { max-width: 56%; }
+[dir='rtl'] .mobile-history__hero > img { inset: .6rem auto auto 3.3rem; }

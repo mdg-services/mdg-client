@@ -786,7 +786,8 @@ export const MessageBubble = React.memo(function MessageBubble({
 
           {ask ? (
             <div data-ask-ref={ask.ref} className={cn('mb-1 rounded-md bg-wa-row-active px-2.5 py-2', mobile && 'mobile-document__heading')}>
-              {mobile ? <SceneArt subject="pastel-document" /> : null}
+              {/* Owner's design (15 Dec 2026): the density register ask has its own picture. */}
+              {mobile ? <SceneArt subject={/density/i.test(`${ask.ref ?? ''} ${ask.title}`) ? 'density-sheet' : 'pastel-document'} /> : null}
               <p className="break-words text-meta font-medium leading-snug">
                 {ask.titleByLang ? sayIn(ask.titleByLang, lang) || ask.title : ask.title}
               </p>
@@ -889,7 +890,7 @@ export const MessageBubble = React.memo(function MessageBubble({
 
           {duOtpAck ? request(t('chat.duOtpTitle'), 'fuel-nozzle', <DuOtpAckBox />) : null}
 
-          {mockDrill ? request(t('chat.mockDrillTitle'), 'pastel-drill', <MockDrillBox />) : null}
+          {mockDrill ? request(t('chat.mockDrillTitle'), 'drill-hero', <MockDrillBox />) : null}
           {complaint ? (
             request(t('chat.complaintsTitle'), 'complaint-tools', <ComplaintBox complaintId={complaint.complaintId} messageId={message.id} />)
           ) : null}
@@ -900,7 +901,7 @@ export const MessageBubble = React.memo(function MessageBubble({
           {declarations ? request(t('chat.declTitle'), 'paperwork', <DeclarationsBox />) : null}
 
           {outletDetails ? request(t('chat.mobile.outletDetails'), 'outlet-pin', <OutletDetailsCard />) : null}
-          {dsrMonthTotal ? request(t('chat.mobile.monthTotal'), 'fuel-nozzle', <DsrMonthTotalCard />) : null}
+          {dsrMonthTotal ? request(t('chat.mobile.monthTotal'), 'totals-hero', <DsrMonthTotalCard />) : null}
           {videoList ? <YourVideosCard /> : null}
 
           {setupCard ? <SetupCard card={setupCard.card} /> : null}

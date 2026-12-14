@@ -49,14 +49,14 @@ function GuideCard({ video, featured, onPlay }: { video: GuideVideoListItem; fea
 
 export function GuideLibraryIntro() {
   const t = useT();
-  return <FeatureIntro title={t('help.title')} description={t('help.mobile.intro')} art="learning-guides" />;
+  return <FeatureIntro title={t('help.title')} description={t('help.mobile.intro')} art="help-hero" />;
 }
 
 export function GuideSupport({ onOpen }: { onOpen: () => void }) {
   const t = useT();
   return (
     <aside className="mobile-guides__support">
-      <SceneArt subject="help-team" />
+      <SceneArt subject="help-ask" />
       <div><strong>{t('help.askInChat')}</strong><p>{t('help.askInChatDesc')}</p></div>
       <Button variant="secondary" onClick={onOpen} fullWidth leftIcon={<MessageCircle size={18} aria-hidden />}>{t('settings.messageUs')}</Button>
     </aside>

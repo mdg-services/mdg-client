@@ -157,7 +157,7 @@ export function PaymentDetailPage() {
 
   if (mobile) return (
     <MobileFeaturePage fallback="/payments">
-      <FeatureIntro title={t('payments.mobile.detail')} />
+      <FeatureIntro title={t('payments.mobile.detail')} art={payment && hasReceipt(payment.status) ? 'bills-paid-hero' : 'bills-hero'} />
       {body}
     </MobileFeaturePage>
   );

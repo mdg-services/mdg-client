@@ -1,4 +1,6 @@
 import { Check } from 'lucide-react';
+
+import { ArtIcon } from '@/components/ArtIcon';
 import * as React from 'react';
 
 import { Alert, Block, CardBox, CardPending, LinkButton, Note, SaveButton } from '@/features/setup/CardParts';
@@ -172,7 +174,9 @@ function Box({ view }: { view: DsrMonthTotalView }) {
         {view.fuels.map((f) => {
           const id = `${uid}-${f.key}`;
           return (
-            <div key={f.key} className="min-w-0" data-fuel={f.key}>
+            <div key={f.key} className="dk-month-fuel min-w-0" data-fuel={f.key}>
+              {/* Owner's design (15 Dec 2026): each fuel its own 3D drop, the litres box carries its unit. */}
+              <ArtIcon name={/HSD|DIESEL/i.test(f.key) ? 'fuel-diesel' : 'fuel-petrol'} size={40} className="dk-month-fuel__drop" />
               <label htmlFor={id} className="mb-1 block break-words text-meta font-medium leading-snug">
                 {say(f.label)} · {say(f.throughLabel)}
               </label>
@@ -184,7 +188,7 @@ function Box({ view }: { view: DsrMonthTotalView }) {
                 min={0}
                 autoComplete="off"
                 disabled={busy}
-                placeholder="0"
+                placeholder="0 L"
                 value={textOf(f.key, f.value)}
                 onChange={(e) => {
                   save.reset();

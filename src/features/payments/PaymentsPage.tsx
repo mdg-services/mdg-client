@@ -11,7 +11,7 @@ import { useT } from '@/lib/i18n';
 
 import { usePaymentsList } from './api';
 import { isNotConfigured, isTryAgainSoon } from './errors';
-import { MobileBill } from './MobileBill';
+import { BillsBigLine, MobileBill } from './MobileBill';
 import { PaymentCard } from './PaymentCard';
 import { splitPayments } from './paymentView';
 import { canPayHere } from './policy';
@@ -121,13 +121,14 @@ export function PaymentsPage() {
   const fallback = isEmbedded() ? '/chat' : '/';
   const content = (
     <>
+      {mobile && query.data && query.data.items.length ? <BillsBigLine due={splitPayments(query.data.items).due} /> : null}
       {autopay || autopayFailed ? <AutopayCard autopay={autopay} /> : null}
       {body}
     </>
   );
   if (mobile) return (
     <MobileFeaturePage fallback={fallback}>
-      <FeatureIntro title={t('payments.mobile.title')} description={t('payments.mobile.intro')} />
+      <FeatureIntro title={t('payments.mobile.title')} art="bills-hero" />
       {content}
     </MobileFeaturePage>
   );

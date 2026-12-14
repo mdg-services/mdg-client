@@ -1,5 +1,7 @@
 import * as React from 'react';
-import { Check, Circle, Clock, LockKeyhole } from 'lucide-react';
+import { Check } from 'lucide-react';
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { GuideFeature } from '@/features/help/GuideFeature';
 import { useMobileExperience } from '@/lib/useMobileExperience';
@@ -38,6 +40,15 @@ const STEP_FORM: Partial<Record<SetupStripStep, 'company' | 'billing' | 'payment
   billing: 'billing',
   payment: 'payment',
   logins: 'logins',
+};
+
+/** Each setup step's 3D picture (owner's design, 15 Dec 2026). */
+const STEP_ART: Record<keyof typeof STRIP_LABEL_KEYS, IconArt> = {
+  company: 'setup-drop',
+  billing: 'setup-pin',
+  payment: 'autopay-on',
+  logins: 'ids-safe',
+  start: 'welcome-run',
 };
 
 const STATE_WORD: Record<SetupStripState, MessageKey> = {
@@ -115,22 +126,22 @@ export function SetupJourneyCard({
     return (
       <section className="mobile-setup" aria-labelledby={titleId} data-testid="setup-journey-card">
         <header className="mobile-setup__heading">
-          <SceneArt subject="forecourt" />
+          <SceneArt subject={active?.step === 'billing' ? 'setup-bill' : active?.step === 'company' ? 'setup-company' : 'forecourt'} />
           <div><h2 id={titleId}>{t('flow.setupTitle')}</h2><p>{t('flow.progress', { done, total: steps.length })}</p></div>
         </header>
-        <div className="mobile-setup__track" aria-hidden>{steps.map(({ step, state }) => <span key={step} data-state={state} />)}</div>
+        {/* Owner's design (15 Dec 2026): numbered dots, a tick on each step done. */}
+        <div className="mobile-setup__dots" aria-hidden>{steps.map(({ step, state }, i) => <span key={step} data-state={state}>{state === 'done' ? <Check size={16} strokeWidth={3} /> : i + 1}</span>)}</div>
         {active ? (
           <section data-testid={`setup-row-${active.step}`} className="mobile-setup__current" data-state={active.state}>
-            <h3><Clock size={20} aria-hidden />{t(STRIP_LABEL_KEYS[active.step])}</h3>
+            <h3><ArtIcon name={STEP_ART[active.step]} size={34} />{t(STRIP_LABEL_KEYS[active.step])}</h3>
             {formFor(active.step)}
           </section>
         ) : null}
         <ol className="mobile-setup__list" aria-label={t('flow.setupTitle')}>
           {steps.filter(({ state }) => state !== 'current').map(({ step, state }) => {
-            const Icon = state === 'done' ? Check : state === 'skipped' ? Circle : LockKeyhole;
             const answer = state === 'done' || state === 'skipped' ? answerOf(step, state) : null;
             return <li key={step} data-testid={`setup-row-${step}`} data-state={state}>
-              <Icon size={18} aria-hidden /> <span><strong>{t(STRIP_LABEL_KEYS[step])}</strong><small>{answer || t(STATE_WORD[state])}</small></span>
+              <ArtIcon name={state === 'done' ? 'team-active' : STEP_ART[step]} size={30} /> <span><strong>{t(STRIP_LABEL_KEYS[step])}</strong><small>{answer || t(STATE_WORD[state])}</small></span>
             </li>;
           })}
         </ol>

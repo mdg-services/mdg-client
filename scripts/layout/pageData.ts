@@ -1,5 +1,7 @@
 /** Sample answers for the app screens in pages.tsx, keyed by "METHOD /v1/path" (a regular expression). */
 import type { User } from '@dk/shared/types';
+import { makeCollecting, makeMockDrillDependent } from '@/test/mockDrillFixtures';
+import { kItem, kView } from '@/features/kavach/kavachFixtures';
 
 export const SAMPLE_USER = {
   id: 'u1', email: 'asha@example.test', name: 'Asha Example', role: 'dealer-owner', dealerId: 'd1', title: 'Owner',
@@ -60,7 +62,37 @@ const OUTLET = { title: W('Outlet details'), intro: W('Please confirm these deta
 const VIDEO = (id: string, en: string, service: string, watched: boolean) => ({ id, title: W(en), summary: W(''), durationMs: 48_000, service, examples: [], watched, watchedAt: watched ? '2026-12-13T05:00:00.000Z' : null, posterUrl: null });
 const VIDEOS = { mine: [VIDEO('svc_dsr', 'How to read daily sales', 'dsr-report', false)], more: [VIDEO('svc_getting_started', 'Getting started', 'kavach', true)] };
 
+const BILL = { title: 'Monthly service', purpose: 'subscription', note: null, amountPaise: 354000, currency: 'INR', createdAt: '2026-12-01T05:00:00.000Z', paidAt: null, method: null, razorpayPaymentId: null, refundedPaise: 0, lastFailure: null, invoice: null, creditNotes: [], autopayOn: null, waitingForAutopayApproval: false };
+const BILLS = [
+  { ...BILL, id: 'b1', number: 'EXAMPLE-DUE', status: 'due', dueDate: '2026-12-14' },
+  { ...BILL, id: 'b2', number: 'EXAMPLE-PENDING', status: 'processing', dueDate: '2026-12-14' },
+  { ...BILL, id: 'b3', number: 'EXAMPLE-PAID', status: 'paid', dueDate: '2026-12-10', paidAt: '2026-12-10T04:00:00.000Z', method: 'upi', razorpayPaymentId: 'pay_EXAMPLE' },
+];
+const AUTOPAY = { autopay: { state: 'on', outletCode: '1E', amountPaise: 354000, nextDebitOn: '2026-12-20', paidThrough: '2026-12-19', debitInProgress: false, stoppedAt: null, firstMonthRefundable: false, refundAskedAt: null } };
+
+const GUIDE = (id: string, en: string, sum: string, ms: number) => ({ id, title: W(en), summary: W(sum), durationMs: ms, service: null, available: true, posterUrl: null, langs: ['en'] });
+const GUIDES = [GUIDE('svc_dsr', 'How to read daily sales', 'Look at the day and the volumes.', 8000), GUIDE('start', 'Getting started', 'Introductory guide.', 8000), GUIDE('pay', 'Payments and receipts', 'Bills and receipts.', 11000)];
+const PLAY = { id: 'svc_dsr', title: W('How to read daily sales'), url: '', durationMs: 8000, startSec: 0, chapters: [{ startSec: 0, label: W('Sales overview') }, { startSec: 3, label: W('Read the date') }, { startSec: 5, label: W('Check the volumes') }] };
+
+const KAVACH = kView({ now: [
+  kItem({ checkId: 'k1', code: 'fire-equipment-register', titleEn: 'Fire equipment register', late: true, dueAt: '2026-12-11T11:00:00.000Z' }),
+  kItem({ checkId: 'k2', code: 'forecourt-photo', titleEn: 'Forecourt photo', state: 'sent_back', dueAt: '2026-12-14T11:00:00.000Z' }),
+  kItem({ checkId: 'k3', code: 'safety-equipment-photo', titleEn: 'Safety equipment photograph', dueAt: '2026-12-16T11:00:00.000Z' }),
+] });
+
 export const PAGE_API: Record<string, unknown> = {
+  'GET /v1/me/mock-drill': makeCollecting('photos', { dependent: makeMockDrillDependent({ photos: [] }) }),
+  'GET /v1/me/dsr-month-total': { month: '2026-12', title: W('Sales earlier this month'), intro: W('Add litres sold before the reports started.'), fuels: [
+    { key: 'HSD', label: W('Diesel'), through: '2026-12-09', throughLabel: W('9 Dec'), value: null },
+    { key: 'MS', label: W('Petrol'), through: '2026-12-09', throughLabel: W('9 Dec'), value: null },
+  ], complete: false, open: true, closedNote: W('The month has changed.'), canEdit: true },
+  'GET /v1/kavach/me': KAVACH,
+  'GET /v1/me/guide-videos': GUIDES,
+  'GET /v1/me/guide-videos/[^/]+': PLAY,
+  'GET /v1/payments/me': { items: BILLS },
+  'GET /v1/payments/me/autopay': AUTOPAY,
+  'GET /v1/payments/me/b1': BILLS[0],
+  'GET /v1/payments/me/b3': BILLS[2],
   'GET /v1/me/your-videos': VIDEOS,
   'GET /v1/me/outlet-details': OUTLET,
   'GET /v1/me/complaints': COMPLAINTS,
@@ -68,6 +100,9 @@ export const PAGE_API: Record<string, unknown> = {
   'GET /v1/dealers/d1/users': TEAM,
   'GET /v1/me/darpan/reports': DARPAN,
   'GET /v1/me/logins': LOGINS,
-  'GET /v1/conversations/mine': [{ id: 'conv1', dealerId: 'd1', kind: 'owner', title: 'Owner chat', participants: [], unreadCount: 0, lastMessageAt: '2026-12-14T05:00:00.000Z' }],
+  'GET /v1/conversations/mine': [
+    { id: 'conv1', dealerId: 'd1', kind: 'owner', title: 'Owner chat', participants: [], unreadCount: 3, lastMessageAt: '2026-12-12T06:00:00.000Z', lastMessage: { body: 'The sample report is ready.', senderId: 'mdg', createdAt: '2026-12-12T06:00:00.000Z' } },
+    { id: 'conv2', dealerId: 'd1', kind: 'manager', title: 'Manager chat', participants: [], unreadCount: 1, lastMessageAt: '2026-12-12T09:00:00.000Z', lastMessage: { body: 'We uploaded the register.', senderId: 'mdg', createdAt: '2026-12-12T09:00:00.000Z' } },
+  ],
   'GET /v1/conversations/conv1/media': [],
 };

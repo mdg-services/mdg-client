@@ -1,7 +1,8 @@
 import { FileText, RefreshCw, X } from 'lucide-react';
 import * as React from 'react';
 
-import { SceneArt } from '@/components/mobile/SceneArt';
+import { ArtIcon } from '@/components/ArtIcon';
+import { kavachArt } from './kavachArt';
 import { useMobileExperience } from '@/lib/useMobileExperience';
 import { cn } from '@/lib/cn';
 import { PhotoThumb } from '@/components/PhotoViewer';
@@ -81,7 +82,7 @@ export function KavachDetailSheet({
             {line ? <p className="break-words text-body text-text-muted">{line}</p> : null}
             {who ? <p className="break-words text-body font-medium text-text">{who}</p> : null}
           </div>
-          {mobile ? <SceneArt subject={item.how === 'photo' ? 'safety-kit' : 'paperwork'} /> : null}
+          {mobile ? <ArtIcon name={kavachArt(item.code) === 'kavach-fire' ? 'kavach-fire-kit' : kavachArt(item.code)} size={112} className="mobile-kavach-detail__art" /> : null}
           <button
             type="button"
             onClick={onClose}
@@ -93,7 +94,8 @@ export function KavachDetailSheet({
         </div>
 
         {howTo ? (
-          <section aria-labelledby="kavach-detail-what">
+          <section aria-labelledby="kavach-detail-what" className={mobile ? 'mobile-kavach-detail__what' : undefined}>
+            {mobile ? <ArtIcon name="kavach-target" size={52} className="mobile-kavach-detail__mark" /> : null}
             <h3 id="kavach-detail-what" className="mb-1 text-subheading text-text">
               {t('kavach.detail.what')}
             </h3>

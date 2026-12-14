@@ -60,3 +60,12 @@
 .mobile-kavach-detail__evidence img{width:100%;height:100%;object-fit:cover}
 @keyframes kavach-detail-in{from{opacity:.75;transform:translateY(24px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.mobile-kavach-detail{animation:none}}
+/* Kavach, to the owner's design (15 Dec 2026): each task its own 3D picture; the sheet opens on the task's picture. */
+.mobile-kavach-row__art { flex: none; }
+.mobile-kavach-row[data-priority='true'] { background: linear-gradient(120deg, #fff7f7, #fde8e8); }
+.mobile-kavach-row[data-state='sent_back'] { background: linear-gradient(120deg, #fffaf0, #fdefd2); }
+.mobile-kavach-row strong { font-size: 1rem; font-weight: 850; }
+.mobile-kavach-detail__art { flex: none; }
+.mobile-kavach-detail__what { display: grid; grid-template-columns: auto minmax(0, 1fr); column-gap: .8rem; align-items: center; padding: .8rem; border-radius: 1rem; background: linear-gradient(120deg, #f4f6ff, #e8edfb); }
+.mobile-kavach-detail__mark { grid-row: 1 / span 2; }
+.mobile-kavach-row__actions button:not([disabled]):first-child { background: linear-gradient(180deg, #2d4f96, #1c3670) !important; color: #fff !important; border-radius: 1rem !important; }

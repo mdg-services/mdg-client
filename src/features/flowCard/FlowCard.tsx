@@ -67,7 +67,7 @@ export function FlowCardMessage({
   return (
     <div className="w-[92%] max-w-[22.5rem]">
       {mobile && card.flow === 'fuel_order'
-        ? <MobileRequest title={sayIn(card.title, lang)} art="tanker">{content}</MobileRequest>
+        ? <MobileRequest title={sayIn(card.title, lang)} art="order-sheet">{content}</MobileRequest>
         : content}
     </div>
   );

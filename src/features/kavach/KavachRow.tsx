@@ -2,6 +2,7 @@ import { Camera, ChevronRight, FileText, RotateCw } from 'lucide-react';
 import * as React from 'react';
 
 import { ArtIcon } from '@/components/ArtIcon';
+import { kavachArt } from './kavachArt';
 import { PhotoThumb } from '@/components/PhotoViewer';
 import { Button, Spinner } from '@/components/ui';
 import { StatusBadge } from '@/features/reports/StatusBadge';
@@ -149,7 +150,7 @@ export function KavachRow({ item, mobile, section, send, onCamera, onChoose, onS
     <li data-kavach-code={item.code} data-state={item.state} data-priority={item.late || item.state === 'sent_back'} className="mobile-kavach-row">
       <div className="mobile-kavach-row__top">
         <button type="button" onClick={() => onOpen(item)}>
-          <span className="mobile-kavach-row__icon"><ArtIcon name="setup-steps" size={30} /></span>
+          <ArtIcon name={kavachArt(item.code)} size={64} className="mobile-kavach-row__art" />
           <span><strong>{title}</strong>{line ? <small>{line}</small> : null}{who ? <small>{who}</small> : null}{tag ? <StatusBadge status={tag.status} lang={lang} word={tag.word} /> : null}</span>
           <ChevronRight size={18} aria-hidden className="rtl:rotate-180" />
         </button>

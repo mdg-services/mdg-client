@@ -7,20 +7,52 @@ import { FeatureFact } from '@/components/mobile/MobileFeature';
 import { useLang, useT } from '@/lib/i18n';
 import { formatPaise } from '@dk/shared';
 import type { DealerPayment } from '@dk/shared/types';
+import type { IconArt } from '@/lib/art';
 
 import { PayButton } from './PayButton';
 import { PaymentStatusChip } from './PaymentStatusChip';
 import { dueNote, formatDay, hasReceipt, isWaitingForApproval, methodLabel, showsPayButton } from './paymentView';
 import './mobileBills.css';
 
+/** The bill's state as a 3D picture (owner's design, 15 Dec 2026): due clock, being-confirmed hourglass, paid tick. */
+export function billArt(payment: DealerPayment): IconArt {
+  if (payment.status === 'processing') return 'bill-pending';
+  if (payment.status === 'due') return 'bill-due';
+  if (payment.status === 'cancelled') return 'ids-refused';
+  return 'bill-paid';
+}
+
+/**
+ * The page's one-line answer, big: what is owed and by when, or that all is paid. The due bills are added up; with
+ * nothing due it says all paid. Said here once, so the bills below carry only their own figures.
+ */
+export function BillsBigLine({ due }: { due: readonly DealerPayment[] }) {
+  const t = useT();
+  const lang = useLang();
+  const open = due.filter((p) => p.status === 'due');
+  // "Due by" adds up only what is still to pay; a bill being confirmed is not owed again.
+  const total = (open.length ? open : due).reduce((sum, p) => sum + p.amountPaise, 0);
+  const first = open.map((p) => p.dueDate).filter((d): d is string => !!d).sort()[0];
+  const tone = due.length === 0 ? 'mint' : open.length ? 'amber' : 'sky';
+  const words = due.length === 0
+    ? t('payments.mobile.allPaid')
+    : open.length && first
+      ? t('payments.mobile.bigDue', { amount: formatPaise(total), date: formatDay(lang, first) })
+      : t('payments.mobile.bigConfirming', { amount: formatPaise(total) });
+  return (
+    <div className="mobile-bills__big" data-tone={tone} role="status">
+      <ArtIcon name={due.length === 0 ? 'bill-paid' : open.length ? 'bill-due' : 'bill-pending'} size={52} />
+      <strong>{words}</strong>
+    </div>
+  );
+}
+
 export function BillIdentity({ payment, heading = false }: { payment: DealerPayment; heading?: boolean }) {
   const t = useT();
   const Title = heading ? 'h2' : 'strong';
   return (
     <div className="mobile-bill__identity">
-      <span className="feature-plate" data-tone="plain">
-        <ArtIcon name="payments-bills" size={34} />
-      </span>
+      <ArtIcon name={billArt(payment)} size={46} className="mobile-bill__state" />
       <span><Title>{t(hasReceipt(payment.status) ? 'payments.receiptNo' : 'payments.mobile.number', { number: payment.number })}</Title><small>{payment.title}</small></span>
       <PaymentStatusChip status={payment.status} />
     </div>
@@ -43,7 +75,7 @@ function useBillFacts(payment: DealerPayment) {
 export function MobileBill({ payment, interactive }: { payment: DealerPayment; interactive: boolean }) {
   const t = useT();
   const lang = useLang();
-  const { amount, date, dateLabel, reason } = useBillFacts(payment);
+  const { amount, date, dateLabel } = useBillFacts(payment);
   const receipt = hasReceipt(payment.status);
   const method = methodLabel(t, payment.method);
   const due = dueNote(t, lang, payment);
@@ -52,9 +84,8 @@ export function MobileBill({ payment, interactive }: { payment: DealerPayment; i
     <>
       <BillIdentity payment={payment} />
       <dl className="mobile-bill__summary">
-        <div><dt>{t('payments.mobile.amount')}</dt><dd>{amount}</dd></div>
-        <div><dt>{dateLabel}</dt><dd>{date}</dd></div>
-        <div><dt>{t('payments.mobile.reason')}</dt><dd>{reason}</dd></div>
+        <div><dt className="sr-only">{t('payments.mobile.amount')}</dt><dd>{amount}</dd></div>
+        <div><dt className="sr-only">{dateLabel}</dt><dd><ArtIcon name="calendar" size={22} />{date}</dd></div>
       </dl>
       {opensPage ? <ChevronRight className="mobile-bill__arrow rtl:rotate-180" size={17} aria-hidden /> : null}
     </>
@@ -79,17 +110,38 @@ export function MobileBill({ payment, interactive }: { payment: DealerPayment; i
 
 export function MobileBillDetail({ payment, children }: { payment: DealerPayment; children: ReactNode }) {
   const t = useT();
+  const lang = useLang();
   const { amount, date, dateLabel, reason } = useBillFacts(payment);
+  const settled = hasReceipt(payment.status);
+  // A paid bill's figures are on its receipt below; the big line only says it is paid.
+  const big = payment.status === 'paid'
+    ? t('payments.mobile.allPaid')
+    : payment.status === 'due' && payment.dueDate
+      ? t('payments.mobile.bigDue', { amount: formatPaise(payment.amountPaise), date: formatDay(lang, payment.dueDate) })
+      : null;
   return (
     <>
-      <div className="mobile-bill__banner" data-status={payment.status}><BillIdentity payment={payment} heading /></div>
-      <dl className="feature-facts">
-        <FeatureFact art="rupee" label={t('payments.mobile.amount')} value={amount} />
-        <FeatureFact art="calendar" label={dateLabel} value={date} />
-        <FeatureFact art="tag" label={t('payments.mobile.reason')} value={reason} />
-      </dl>
+      {big ? (
+        <div className="mobile-bills__big" data-tone={settled ? 'mint' : payment.status === 'due' ? 'amber' : 'sky'} role="status">
+          <ArtIcon name={billArt(payment)} size={52} />
+          <strong>{big}</strong>
+          <PaymentStatusChip status={payment.status} />
+        </div>
+      ) : null}
+      <div className="mobile-bill__banner" data-status={payment.status}>
+        <div className="mobile-bill__doc">
+          <ArtIcon name="bill-doc" size={64} />
+          <h2>{settled ? payment.title : t('payments.mobile.number', { number: payment.number })}{settled ? null : <small>{payment.title}</small>}</h2>
+          {big ? null : <PaymentStatusChip status={payment.status} />}
+        </div>
+        <dl className="feature-facts">
+          {big ? null : <FeatureFact art="rupee" label={t('payments.mobile.amount')} value={amount} />}
+          {big ? null : <FeatureFact art="calendar" label={dateLabel} value={date} />}
+          <FeatureFact art="tag" label={t('payments.mobile.reason')} value={reason} />
+        </dl>
+      </div>
       {payment.note ? <p className="feature-notice whitespace-pre-line">{payment.note}</p> : null}
-      {children}
+      <div className="mobile-bill__actions">{children}</div>
     </>
   );
 }
