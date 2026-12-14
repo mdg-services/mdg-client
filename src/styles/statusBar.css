@@ -37,9 +37,14 @@ html[data-scrolled] body::before,
 body:has([data-top-bar])::before {
   opacity: 1;
 }
-body:has([data-top-bar]) {
+/* Wins over the per-screen colours below (a white top bar decides the strip's colour). */
+html body:has([data-top-bar]) {
   --top-tint: var(--wa-bar);
 }
+
+/* Any phone screen not named below: the strip takes the phone theme's page colour
+   (.dk-mobile --color-bg), which the body itself does not see. */
+body:has(.dk-mobile) { --top-tint: #f7f8fa; background: #f7f8fa; }
 
 /*
  * Screens with a coloured top. Each screen keeps painting its own background (the app frame
@@ -66,6 +71,40 @@ body:has(.mobile-enroll) {
   background:
     radial-gradient(ellipse at right calc(10% + var(--sat)), #e9e5fa, transparent 25rem),
     linear-gradient(160deg, #fffaf6, #fbfafe 60%, #fff4e7);
+}
+
+/* The plain feature pages (Bills, Services, Warriors, Autopay, Help videos and the rest). */
+body:has(.feature-page) { --top-tint: #f7f9ff; background: #f7f9ff; }
+
+/*
+ * Chats, Reports and the Settings pages open on a header panel with a soft tint in its top corner
+ * (Reports: a picture pinned to its top). The panel itself reaches up behind the clock (its words
+ * stay where they were), so the tint and the picture run on in one piece. Not while the "No internet" line sits above it.
+ */
+body .mobile-inbox__hero {
+  margin-top: calc(-1 * var(--sat));
+  padding-top: calc(0.38rem + var(--sat));
+  min-height: calc(8.6rem + var(--sat));
+}
+body .mobile-settings__hero {
+  margin-top: calc(-1 * var(--sat));
+  padding-top: calc(0.36rem + var(--sat));
+  min-height: calc(7rem + var(--sat));
+}
+body .mobile-history__hero {
+  margin-top: calc(-1 * var(--sat));
+  padding-top: calc(1rem + var(--sat));
+  min-height: calc(9rem + var(--sat));
+}
+body:has(.network-strip) .mobile-history__hero { margin-top: 0; padding-top: 1rem; min-height: 9rem; }
+body:has(.network-strip) .mobile-inbox__hero { margin-top: 0; padding-top: 0.38rem; min-height: 8.6rem; }
+body:has(.network-strip) .mobile-settings__hero { margin-top: 0; padding-top: 0.36rem; min-height: 7rem; }
+
+/* An open conversation is a box of fixed height that already starts below the clock, and its
+   top bar sticks inside that box: there it stays at the box's top, or it would sit a second
+   strip's height lower, with messages showing above it. */
+[data-conversation] [data-top-bar] {
+  top: 0;
 }
 
 /* Full-screen layers drawn over everything: their top bars keep clear of the clock. */
