@@ -1,6 +1,9 @@
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { useLang } from '@/lib/i18n';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileChat.css';
 import type { TicketDealerView } from '@dk/shared/types';
 
 import { msUntilBarChange, ticketBarView } from './ticketBarView';
@@ -32,6 +35,8 @@ export function TicketBar({
   hidden?: boolean;
 }) {
   const lang = useLang();
+  // Owner's design (15 Dec 2026): a calm card with a 3D calendar-clock, the words on two lines.
+  const mobile = useMobileExperience();
   const [tick, setTick] = React.useState(0);
   const bar = React.useMemo(
     () => ticketBarView(tickets, lang),
@@ -62,9 +67,22 @@ export function TicketBar({
       data-ticket-bar
       data-phase={bar.phase}
       role="status"
-      className="shrink-0 border-b border-wa-divider bg-wa-bar px-4 py-1.5 text-meta leading-snug text-wa-meta"
+      className={mobile ? 'mobile-ticket' : 'shrink-0 border-b border-wa-divider bg-wa-bar px-4 py-1.5 text-meta leading-snug text-wa-meta'}
     >
-      <span className="break-words">{bar.text}</span>
+      {mobile ? <MobileTicketWords text={bar.text} /> : <span className="break-words">{bar.text}</span>}
     </div>
+  );
+}
+
+/** "We are on it · update by …" as a bold first line and a second line, where the words have a "·". */
+function MobileTicketWords({ text }: { text: string }) {
+  const at = text.indexOf(' · ');
+  const head = at > 0 ? text.slice(0, at) : text;
+  const rest = at > 0 ? text.slice(at + 3) : '';
+  return (
+    <>
+      <ArtIcon name="ticket-clock" size={52} />
+      <span className="break-words"><strong>{head}</strong>{rest ? <span>{rest.charAt(0).toLocaleUpperCase() + rest.slice(1)}</span> : null}</span>
+    </>
   );
 }

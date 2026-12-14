@@ -1,6 +1,9 @@
 import { BellOff } from 'lucide-react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button } from '@/components/ui';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '@/features/network/mobileNetwork.css';
 import { requestPushPermission } from '@/hooks/usePushBridge';
 import { useT } from '@/lib/i18n';
 import { openNativeAppSettings } from '@/lib/nativeBridge';
@@ -22,14 +25,16 @@ export function PushNotice() {
   const pushState = usePushStore((s) => s.pushState);
   const canAskAgain = usePushStore((s) => s.canAskAgain);
   const t = useT();
+  // Owner's design (15 Dec 2026): a 3D bell-off picture and a navy Turn on.
+  const mobile = useMobileExperience();
   if (pushState !== 'off') return null;
 
   return (
     <section
       aria-label={t('push.offTitle')}
-      className="mx-3 mb-1 mt-1 flex shrink-0 items-center gap-3 rounded-2xl bg-wa-row-active py-2 ps-4 pe-3"
+      className={mobile ? 'mobile-notice' : 'mx-3 mb-1 mt-1 flex shrink-0 items-center gap-3 rounded-2xl bg-wa-row-active py-2 ps-4 pe-3'}
     >
-      <BellOff width={20} strokeWidth={1.75} aria-hidden className="shrink-0 text-wa-bar-icon" />
+      {mobile ? <ArtIcon name="bell-off" size={60} /> : <BellOff width={20} strokeWidth={1.75} aria-hidden className="shrink-0 text-wa-bar-icon" />}
       <div className="min-w-0 flex-1">
         <p className="text-meta font-medium text-wa-bar-text">{t('push.offTitle')}</p>
         <p className="text-meta leading-snug text-wa-meta">
@@ -38,6 +43,7 @@ export function PushNotice() {
       </div>
       <Button
         size="sm"
+        className={mobile ? 'mobile-notice__go' : undefined}
         onClick={() => (canAskAgain ? requestPushPermission() : openNativeAppSettings())}
       >
         {canAskAgain ? t('push.askTurnOn') : t('push.openSettings')}

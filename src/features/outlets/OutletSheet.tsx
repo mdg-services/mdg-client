@@ -1,9 +1,12 @@
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '@/features/chat/mobileSheets.css';
 import { compareDealerCodes, dealerCodeLabel } from '@dk/shared';
 import type { OutletChoice } from '@dk/shared/types';
 
@@ -27,6 +30,8 @@ export function OutletSheet({
   const t = useT();
   const q = useOutlets();
   const panelRef = useDialog(onClose);
+  // Owner's design (15 Dec 2026): a 3D pump on each row, the current one in soft navy.
+  const mobile = useMobileExperience();
   const [opening, setOpening] = React.useState<OutletChoice | null>(null);
   const switchOutlet = useSwitchOutlet(onSwitched);
 
@@ -66,11 +71,16 @@ export function OutletSheet({
         aria-modal="true"
         aria-label={t('outlets.title')}
         tabIndex={-1}
-        className="relative mx-auto flex w-full max-w-md flex-col rounded-t-2xl bg-wa-bar pb-2 shadow-lg outline-none safe-bottom animate-in"
+        className={cn('relative mx-auto flex w-full max-w-md flex-col rounded-t-2xl bg-wa-bar pb-2 shadow-lg outline-none safe-bottom animate-in', mobile && 'mobile-sheet')}
       >
-        <p className="px-6 pb-2 pt-5 text-subheading text-wa-bar-text">
-          {t('outlets.title')}
-        </p>
+        {mobile ? <span className="mobile-sheet__handle" aria-hidden /> : null}
+        {mobile ? (
+          <header className="mobile-sheet__head"><ArtIcon name="pumps-head" size={44} /><h2>{t('outlets.title')}</h2></header>
+        ) : (
+          <p className="px-6 pb-2 pt-5 text-subheading text-wa-bar-text">
+            {t('outlets.title')}
+          </p>
+        )}
         {q.isLoading ? (
           <p className="px-6 py-4 text-body text-wa-meta">{t('outlets.loading')}</p>
         ) : q.isError ? (
@@ -78,7 +88,7 @@ export function OutletSheet({
             {t('outlets.failed')}
           </p>
         ) : (
-          <div role="radiogroup" aria-label={t('outlets.title')}>
+          <div role="radiogroup" aria-label={t('outlets.title')} className={mobile ? 'mobile-pumps' : undefined}>
             {pumps.map((pump) => {
               const here = pump.userId === current?.userId;
               const busy = opening?.userId === pump.userId && switchOutlet.isPending;
@@ -90,7 +100,7 @@ export function OutletSheet({
                   aria-checked={here}
                   disabled={switchOutlet.isPending && !busy}
                   onClick={() => go(pump)}
-                  className="flex min-h-[56px] w-full items-center gap-4 px-6 text-start text-body text-wa-bar-text active:bg-wa-row-active disabled:opacity-50"
+                  className={mobile ? 'mobile-pumps__row' : 'flex min-h-[56px] w-full items-center gap-4 px-6 text-start text-body text-wa-bar-text active:bg-wa-row-active disabled:opacity-50'}
                 >
                   <span
                     aria-hidden
@@ -101,6 +111,7 @@ export function OutletSheet({
                   >
                     {here ? <span className="h-2.5 w-2.5 rounded-full bg-wa-accent" /> : null}
                   </span>
+                  {mobile ? <ArtIcon name="pump-pick" size={48} /> : null}
                   <span className="min-w-0 flex-1">
                     <span className="block truncate font-medium">
                       <bdi dir="ltr">{dealerCodeLabel(pump.code)}</bdi>

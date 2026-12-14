@@ -1,0 +1,40 @@
+/* Small bottom sheets on the phone, to the owner's design (15 Dec 2026):
+   Your pumps, Message info, Reactions. A soft light sheet, a 3D picture by
+   the title, big calm rows. */
+.mobile-sheet { border-radius: 24px 24px 0 0; background: #f8f9fe; color: #142347; padding: 8px 16px 18px; box-shadow: 0 -6px 24px #12213b26; }
+.mobile-sheet__handle { display: block; inline-size: 40px; block-size: 4px; margin: 0 auto 6px; border-radius: 9px; background: #9aa6c0; }
+.mobile-sheet__head { display: flex; align-items: center; gap: 12px; padding: 6px 2px 12px; }
+.mobile-sheet__head h2 { flex: 1; font-size: 1.45rem; font-weight: 880; letter-spacing: -.02em; color: #141d3b; }
+.mobile-sheet__head > button { display: grid; place-items: center; width: 44px; height: 44px; border-radius: 50%; background: #fff; color: #1c2950; box-shadow: 0 1px 4px #24306a1a; }
+.mobile-sheet__body { display: grid; gap: 10px; overflow-y: auto; overscroll-behavior: contain; }
+.mobile-sheet__line, .mobile-sheet__group { display: grid; gap: 8px; padding: 12px 14px; border-radius: 16px; border: 1px solid #e3e7f3; background: #fff; }
+.mobile-sheet__line { display: flex; align-items: center; gap: 12px; font-size: 1.04rem; font-weight: 650; color: #1c2950; }
+.mobile-sheet__label { display: flex; align-items: center; gap: 8px; font-size: 1.04rem; font-weight: 800; color: #1c2950; }
+.mobile-sheet__label svg { width: 22px; height: 22px; color: #2f6fe0; }
+.mobile-sheet__person { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 64px; padding: 8px 12px; border-radius: 16px; background: #eef2fb; font-size: 1.12rem; font-weight: 800; color: #142347; text-align: start; }
+.mobile-sheet__body > li > .mobile-sheet__person { background: #fff; border: 1px solid #e3e7f3; }
+.mobile-sheet__person > img { flex: none; border-radius: 50%; }
+.mobile-sheet__emoji { display: grid; place-items: center; min-width: 52px; height: 44px; padding-inline: 8px; border-radius: 14px; background: #e6eefc; font-size: 1.5rem; }
+.mobile-pumps { display: grid; gap: 10px; }
+.mobile-pumps__row { display: flex; align-items: center; gap: 14px; width: 100%; min-height: 76px; padding: 10px 14px; border-radius: 18px; border: 1px solid #e3e7f3; background: #fff; text-align: start; color: #142347; font-size: 1.35rem; }
+.mobile-pumps__row[aria-checked='true'] { border-color: #c9d6f3; background: #e8eefb; }
+.mobile-pumps__row > span:first-child { width: 24px; height: 24px; border-color: #5d6886; }
+.mobile-pumps__row[aria-checked='true'] > span:first-child { border-color: #22427f; }
+.mobile-pumps__row[aria-checked='true'] > span:first-child > span { width: 12px; height: 12px; background: #22427f; }
+.mobile-pumps__row .font-medium { font-weight: 880; }
+.mobile-pumps__row .text-meta { display: inline-block; margin-top: 4px; padding: 2px 10px; border-radius: 8px; background: #d9e3f8; color: #1d3f8f; font-size: .9rem; font-weight: 700; }
+/* Portal password reset inside the chat, to the owner's design (15 Dec 2026). */
+.mobile-reset { gap: 10px; }
+.mobile-reset__art { align-self: center; }
+.mobile-reset > p:first-of-type { font-size: 1rem; font-weight: 650; color: #142347; }
+.mobile-reset__time { display: inline-block; margin-top: 6px; padding: 3px 10px; border-radius: 999px; background: #e6ecfa; color: #1d3f8f; font-size: .9rem; font-weight: 750; }
+.mobile-reset label { font-size: .95rem; font-weight: 750; color: #2b3554; }
+.mobile-reset input { height: 50px; border-radius: 14px; background: #fff; font-size: 1.05rem; }
+.mobile-reset .relative > button { height: 50px; width: 50px; }
+.mobile-reset__submit { height: 54px; border-radius: 16px; background: #22427f; font-size: 1.05rem; font-weight: 800; }
+.mobile-reset__safe { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-radius: 14px; background: #eef2fb; font-size: .92rem; color: #2b3554; }
+.mobile-reset__safe > img { flex: none; }
+/* "Send this photo?", to the owner's design (15 Dec 2026). */
+.mobile-photo-confirm > p:first-of-type { font-size: 1.45rem; font-weight: 880; color: #141d3b; }
+.mobile-photo-confirm__send { gap: 10px; min-height: 54px; border-radius: 16px; background: #22427f !important; color: #fff; font-size: 1.08rem; font-weight: 800; }
+.mobile-photo-confirm__another { gap: 10px; min-height: 52px; border-radius: 16px; border-color: #22427f !important; color: #142347 !important; background: #fff; font-size: 1.05rem; font-weight: 800; }

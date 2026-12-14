@@ -1,5 +1,8 @@
 import * as React from 'react';
 
+import reloadPhone from '@/assets/art/icons/reload-phone.webp?inline';
+import './chunkError.css';
+
 /**
  * This screen has to read in every language at once: it is drawn when the app
  * itself failed to load, so the language store and the catalog may be exactly what
@@ -54,7 +57,9 @@ export class ChunkErrorBoundary extends React.Component<
   render() {
     if (this.state.failed) {
       return (
-        <div className="flex min-h-full flex-col items-center justify-center gap-3 px-6 text-center">
+        <div className="mobile-load-error flex min-h-full flex-col items-center justify-center gap-3 px-6 text-center">
+          {/* Built into the code, not fetched: this shows exactly when a file did not load. */}
+          <img src={reloadPhone} alt="" width={176} height={164} className="mobile-load-error__art" />
           <p className="text-body text-text-muted">
             कुछ लोड नहीं हो पाया।
             <br />
@@ -67,7 +72,7 @@ export class ChunkErrorBoundary extends React.Component<
           <button
             type="button"
             onClick={this.handleReload}
-            className="rounded-full bg-brand px-5 py-2 text-cta text-text-inverse"
+            className="mobile-load-error__retry rounded-full bg-brand px-5 py-2 text-cta text-text-inverse"
           >
             {TRY_AGAIN}
           </button>

@@ -26,6 +26,18 @@ import { EditWorkerDialog } from '@/features/staff/EditWorkerDialog';
 import { ChatPage } from '@/pages/ChatPage';
 import { PdfViewer } from '@/components/PdfViewer';
 import { MediaViewer } from '@/features/chat/MediaViewer';
+import { MediaSendPreview } from '@/features/chat/MediaSendPreview';
+import { MessageInfoSheet } from '@/features/chat/MessageInfoSheet';
+import { ReactionsSheet } from '@/features/chat/ReactionsSheet';
+import { SdmsResetFlow } from '@/features/chat/SdmsResetFlow';
+import { BatteryGuideSheet } from '@/features/push/BatteryGuide';
+import { PushNotice } from '@/features/push/PushNotice';
+import { usePushStore } from '@/store/push';
+import { OfflinePage } from '@/features/network/OfflinePage';
+import { ChatSelectionBar } from '@/features/chat/ChatBars';
+import { ChooseLanguageScreen } from '@/components/ChooseLanguageScreen';
+import { PhotoConfirmSheet } from '@/features/today/PhotoConfirmSheet';
+import { ChunkErrorBoundary } from '@/components/ChunkErrorBoundary';
 import { StaffPage } from '@/pages/StaffPage';
 import { MockDrillBox } from '@/features/chat/MockDrill/MockDrillBox';
 import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
@@ -51,6 +63,20 @@ import { WorkPermitBox } from '@/features/chat/WorkPermits/WorkPermitBox';
 import { PAGE_API, SAMPLE_USER } from './pageData';
 
 const LETTER = { id: 'm1', attachments: [{ kind: 'file', contentType: 'application/pdf', filename: 'letter.pdf', storageKey: 'k1' }], ask: { variant: 'sign-letter' } };
+
+function WithPerson({ children }: { children: React.ReactElement }) {
+  React.useState(() => useAuthStore.setState((st) => ({ user: { ...(st.user as object), personId: 'p1' } as never })));
+  return children;
+}
+
+function Boom(): React.ReactElement {
+  throw new Error('Failed to fetch dynamically imported module');
+}
+
+function PushOffDemo() {
+  React.useState(() => usePushStore.setState({ pushState: 'off', canAskAgain: true } as never));
+  return <div style={{ paddingTop: 80 }}><PushNotice /></div>;
+}
 
 const PAGES: Record<string, { at: string; path: string; element: React.ReactElement; signedIn: boolean; planner?: boolean }> = {
   welcome: { at: '/welcome', path: '/welcome', element: <WelcomePage />, signedIn: false },
@@ -87,12 +113,24 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   plannerhome: { at: '/', path: '/', element: <PlannerHome />, signedIn: true, planner: true },
   plannerplan: { at: '/settings/new-pump-guide', path: '/settings/new-pump-guide', element: <PlannerPlanPage />, signedIn: true, planner: true },
   media: { at: '/chat/conv1/media', path: '/chat/:id/media', element: <ChatMediaPage />, signedIn: true },
-  outletsheet: { at: '/', path: '/', element: <OutletSheet onClose={() => {}} />, signedIn: true },
+  outletsheet: { at: '/', path: '/', element: <WithPerson><OutletSheet onClose={() => {}} /></WithPerson>, signedIn: true },
   langsheet: { at: '/', path: '/', element: <LanguageSheet onClose={() => {}} />, signedIn: true },
   editwarrior: { at: '/staff', path: '/staff', element: <EditWorkerDialog dealerId="d1" employee={{ id: 'e1', dealerId: 'd1', name: 'Sam Example', designation: 'Attendant', phone: '9000000003', status: 'ACTIVE', createdByUserId: 'u1', createdAt: '2026-12-01T00:00:00.000Z', updatedAt: '2026-12-01T00:00:00.000Z', pointsInWindow: 13, totalPoints: 120, leaveDaysInWindow: 0, onLeaveToday: false }} onClose={() => {}} />, signedIn: true },
   thread: { at: '/chat/conv1', path: '/chat/:id', element: <ChatPage />, signedIn: true },
   pdfview: { at: '/', path: '/', element: <PdfViewer title="example-test-record.pdf" load={() => fetch('data:application/pdf;base64,JVBERi0xLjQKMSAwIG9iago8PCAvVHlwZSAvQ2F0YWxvZyAvUGFnZXMgMiAwIFIgPj4KZW5kb2JqCjIgMCBvYmoKPDwgL1R5cGUgL1BhZ2VzIC9LaWRzIFszIDAgUiA1IDAgUl0gL0NvdW50IDIgPj4KZW5kb2JqCjMgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA0MjAgNTk1XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA3IDAgUiA+PiA+PiAvQ29udGVudHMgNCAwIFIgPj4KZW5kb2JqCjQgMCBvYmoKPDwgL0xlbmd0aCAxMzggPj4Kc3RyZWFtCkJUIC9GMSAyMCBUZiA0MCA1MjAgVGQgKEZJQ1RJT05BTCBERUFMRVIgS0FWQUNIIFJFQ09SRCkgVGogRVQgQlQgL0YxIDExIFRmIDQwIDQ5NSBUZCAoU2FtcGxlIGF0dGFjaG1lbnQgZm9yIHByb2R1Y3QgZGlzY292ZXJ5IG9ubHkuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjUgMCBvYmoKPDwgL1R5cGUgL1BhZ2UgL1BhcmVudCAyIDAgUiAvTWVkaWFCb3ggWzAgMCA0MjAgNTk1XSAvUmVzb3VyY2VzIDw8IC9Gb250IDw8IC9GMSA3IDAgUiA+PiA+PiAvQ29udGVudHMgNiAwIFIgPj4KZW5kb2JqCjYgMCBvYmoKPDwgL0xlbmd0aCA5NyA+PgpzdHJlYW0KQlQgL0YxIDIwIFRmIDQwIDUyMCBUZCAoUEFHRSBUV08pIFRqIEVUIEJUIC9GMSAxMSBUZiA0MCA0OTUgVGQgKFNlY29uZCBwYWdlIG9mIHRoZSBzYW1wbGUuKSBUaiBFVAplbmRzdHJlYW0KZW5kb2JqCjcgMCBvYmoKPDwgL1R5cGUgL0ZvbnQgL1N1YnR5cGUgL1R5cGUxIC9CYXNlRm9udCAvSGVsdmV0aWNhLUJvbGQgPj4KZW5kb2JqCnhyZWYKMCA4CjAwMDAwMDAwMDAgNjU1MzUgZiAKMDAwMDAwMDAwOSAwMDAwMCBuIAowMDAwMDAwMDU4IDAwMDAwIG4gCjAwMDAwMDAxMjEgMDAwMDAgbiAKMDAwMDAwMDI0NyAwMDAwMCBuIAowMDAwMDAwNDM2IDAwMDAwIG4gCjAwMDAwMDA1NjIgMDAwMDAgbiAKMDAwMDAwMDcwOSAwMDAwMCBuIAp0cmFpbGVyCjw8IC9TaXplIDggL1Jvb3QgMSAwIFIgPj4Kc3RhcnR4cmVmCjc4NAolJUVPRg==').then((r) => r.arrayBuffer())} onSave={() => {}} onClose={() => {}} />, signedIn: true },
   photoview: { at: '/', path: '/', element: <MediaViewer items={[{ key: 'p1', attachment: { storageKey: 'p1', filename: 'first.png', contentType: 'image/svg+xml', size: 2048, kind: 'image', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNTYwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjU2MCIgZmlsbD0iIzIyMzQ2YSIvPjxyZWN0IHg9IjYwIiB5PSI2MCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI0NDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHJlY3QgeD0iMTEwIiB5PSIxNDAiIHdpZHRoPSI1MjAiIGhlaWdodD0iMTgiIGZpbGw9IiNmZmYiLz48cmVjdCB4PSIxMTAiIHk9IjIwMCIgd2lkdGg9IjQ2MCIgaGVpZ2h0PSIxOCIgZmlsbD0iI2NmZDhmZiIvPjxyZWN0IHg9IjExMCIgeT0iMjYwIiB3aWR0aD0iNTAwIiBoZWlnaHQ9IjE4IiBmaWxsPSIjZmZmIi8+PHJlY3QgeD0iMTEwIiB5PSIzMjAiIHdpZHRoPSIzODAiIGhlaWdodD0iMTgiIGZpbGw9IiNjZmQ4ZmYiLz48L3N2Zz4=' }, source: { messageId: 'p1', conversationId: 'conv1' } as never, senderLabel: 'MDG', createdAt: '2026-12-12T05:00:00.000Z' },{ key: 'p2', attachment: { storageKey: 'p2', filename: 'second.png', contentType: 'image/svg+xml', size: 2048, kind: 'image', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI4MDAiIGhlaWdodD0iNTYwIj48cmVjdCB3aWR0aD0iODAwIiBoZWlnaHQ9IjU2MCIgZmlsbD0iIzFmNWM1NSIvPjxyZWN0IHg9IjYwIiB5PSI2MCIgd2lkdGg9IjY4MCIgaGVpZ2h0PSI0NDAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHJlY3QgeD0iMTEwIiB5PSIyMDAiIHdpZHRoPSI1NjAiIGhlaWdodD0iMTgiIGZpbGw9IiNhZWYwZDQiLz48cmVjdCB4PSIxMTAiIHk9IjI3MCIgd2lkdGg9IjM4MCIgaGVpZ2h0PSIxOCIgZmlsbD0iI2U5Y2Y4ZSIvPjwvc3ZnPg==' }, source: { messageId: 'p2', conversationId: 'conv1' } as never, senderLabel: 'MDG', createdAt: '2026-12-12T05:00:00.000Z' }]} initialKey="p2" onClose={() => {}} onDownload={() => {}} />, signedIn: true },
+  sendpreview: { at: '/', path: '/', element: <MediaSendPreview items={[{ id: 's1', file: new File([''], 'tank-reading.jpg', { type: 'image/jpeg' }), kind: 'image', contentType: 'image/jpeg', previewUrl: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI2MDAiIGhlaWdodD0iNjAwIj48cmVjdCB3aWR0aD0iNjAwIiBoZWlnaHQ9IjYwMCIgZmlsbD0iI2M5ZDZlOCIvPjxjaXJjbGUgY3g9IjMwMCIgY3k9IjMwMCIgcj0iMTkwIiBmaWxsPSIjM2I1ZThjIi8+PHJlY3QgeD0iMTkwIiB5PSIyNTAiIHdpZHRoPSIyMjAiIGhlaWdodD0iMTAwIiByeD0iMTIiIGZpbGw9IiNlZWYyZjYiLz48dGV4dCB4PSIzMDAiIHk9IjMxOCIgZm9udC1zaXplPSI1NiIgdGV4dC1hbmNob3I9Im1pZGRsZSIgZm9udC1mYW1pbHk9IkFyaWFsIiBmaWxsPSIjMjIyIj4xMjU0NyBMPC90ZXh0Pjwvc3ZnPg==' }] as never} onClose={() => {}} onRemove={() => {}} onAddMore={() => {}} onSend={() => {}} />, signedIn: true },
+  msginfo: { at: '/', path: '/', element: <MessageInfoSheet message={{ id: 'i1', conversationId: 'conv1', senderId: 'u1', senderRole: 'dealer-owner', body: 'Thanks. Please check the diesel variation.', createdAt: '2026-12-14T04:10:00.000Z', updatedAt: '2026-12-14T04:10:00.000Z', attachments: [], readBy: ['u1', 'mdg'], deliveredTo: ['mdg'], reactions: [{ emoji: '👍', userIds: ['mdg'] }] } as never} conversation={{ id: 'conv1', dealerId: 'd1', kind: 'owner', title: 'Owner chat', participants: [] } as never} onClose={() => {}} />, signedIn: true },
+  reactions: { at: '/', path: '/', element: <ReactionsSheet message={{ id: 'i1', conversationId: 'conv1', senderId: 'u1', senderRole: 'dealer-owner', body: 'Thanks. Please check the diesel variation.', createdAt: '2026-12-14T04:10:00.000Z', updatedAt: '2026-12-14T04:10:00.000Z', attachments: [], readBy: ['u1', 'mdg'], deliveredTo: ['mdg'], reactions: [{ emoji: '👍', userIds: ['mdg'] }] } as never} conversation={{ id: 'conv1', dealerId: 'd1', kind: 'owner', title: 'Owner chat', participants: [] } as never} currentUserId="u1" onToggleReaction={() => {}} onClose={() => {}} />, signedIn: true },
+  sdmsreset: { at: '/', path: '/', element: <SdmsResetFlow initial={{ id: 'r1', state: 'otp_sent', sentTo: '98XXXXXX21', expiresAt: '2026-12-15T12:10:00.000Z', retry: null } as never} onClose={() => {}} onDone={() => {}} />, signedIn: true },
+  battery: { at: '/', path: '/', element: <BatteryGuideSheet onClose={() => {}} />, signedIn: true },
+  pushoff: { at: '/', path: '/', element: <PushOffDemo />, signedIn: true },
+  offline: { at: '/', path: '/', element: <OfflinePage />, signedIn: true },
+  selectbar: { at: '/', path: '/', element: <div style={{ paddingTop: 0 }}><ChatSelectionBar count={1} onClear={() => {}} onReply={() => {}} onCopy={() => {}} onInfo={() => {}} /></div>, signedIn: true },
+  langchoose: { at: '/', path: '/', element: <ChooseLanguageScreen />, signedIn: true },
+  photoconfirm: { at: '/', path: '/', element: <PhotoConfirmSheet pending={{ item: { file: new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))], 'register-page.png', { type: 'image/png' }), kind: 'image', contentType: 'image/png' }, title: 'Photo of the stock register page', acceptsFile: true } as never} onSend={() => {}} onReplace={() => {}} onClose={() => {}} />, signedIn: true },
+  chunkerror: { at: '/', path: '/', element: <ChunkErrorBoundary onReload={() => {}}><Boom /></ChunkErrorBoundary>, signedIn: true },
+  thread2: { at: '/chat/conv2', path: '/chat/:id', element: <ChatPage />, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };
 
@@ -120,7 +158,8 @@ function installServer(): void {
       console.warn(`[mock] ${key}`);
       return new Response(JSON.stringify({ ok: false, error: { code: 'NOT_FOUND', message: 'not in the sample' } }), { status: 404, headers: { 'content-type': 'application/json' } });
     }
-    return new Response(JSON.stringify({ ok: true, data: found[1] }), { status: 200, headers: { 'content-type': 'application/json' } });
+    const data = typeof found[1] === 'function' ? (found[1] as (u: URL) => unknown)(url) : found[1];
+    return new Response(JSON.stringify({ ok: true, data }), { status: 200, headers: { 'content-type': 'application/json' } });
   };
 }
 

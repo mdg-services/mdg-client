@@ -1,5 +1,9 @@
 import { QueryClientContext } from '@tanstack/react-query';
 import * as React from 'react';
+import { ArtIcon } from '@/components/ArtIcon';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileLanguage.css';
+import { cn } from '@/lib/cn';
 
 import { LanguageOptions, LanguageSample } from '@/components/LanguageChoice';
 import { invalidateTodayFeed } from '@/hooks/api/useTodayFeed';
@@ -34,6 +38,8 @@ export function ChooseLanguageScreen() {
   const user = useAuthStore((s) => s.user);
   const setUser = useAuthStore((s) => s.setUser);
   const [picked, setPicked] = React.useState<Lang | null>(null);
+  // Owner's design (15 Dec 2026): a 3D globe-with-scripts picture, bigger rows, a navy Continue.
+  const mobile = useMobileExperience();
   const qc = React.useContext(QueryClientContext);
 
   const confirm = React.useCallback(() => {
@@ -54,8 +60,9 @@ export function ChooseLanguageScreen() {
   }, [picked, setUser, user, qc]);
 
   return (
-    <div className="flex min-h-full flex-1 flex-col bg-wa-bar safe-bottom">
-      <div className="flex-1 px-5 pb-4 pt-10">
+    <div className={cn('flex min-h-full flex-1 flex-col bg-wa-bar safe-bottom', mobile && 'mobile-choose-lang')}>
+      <div className={mobile ? 'flex-1 px-5 pb-4 pt-6' : 'flex-1 px-5 pb-4 pt-10'}>
+        {mobile ? <ArtIcon name="lang-globe" size={150} className="mobile-choose-lang__art" /> : null}
         <h1 lang="hi" className="text-title leading-tight text-wa-bar-text">
           अपनी भाषा चुनें
         </h1>
@@ -79,7 +86,7 @@ export function ChooseLanguageScreen() {
           type="button"
           disabled={!picked}
           onClick={confirm}
-          className="flex min-h-[48px] w-full items-center justify-center rounded-lg bg-wa-accent px-3 py-2 text-center text-cta leading-snug text-white active:opacity-90 disabled:opacity-40"
+          className={cn('flex min-h-[48px] w-full items-center justify-center rounded-lg bg-wa-accent px-3 py-2 text-center text-cta leading-snug text-white active:opacity-90 disabled:opacity-40', mobile && 'mobile-choose-lang__go')}
         >
           {picked ? DEALER_LANGUAGES[picked].confirm : CONTINUE_LABEL}
         </button>

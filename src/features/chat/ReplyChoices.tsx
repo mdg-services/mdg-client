@@ -28,7 +28,7 @@ export function ReplyChoices({
   const rtl = useIsRtlLang();
   const [sent, setSent] = React.useState<string | null>(null);
   return (
-    <div data-testid="reply-choices" data-no-swipe className="mt-1.5 flex max-w-[330px] flex-wrap gap-1.5">
+    <div data-testid="reply-choices" data-no-swipe className="mobile-replies mt-1.5 flex max-w-[330px] flex-wrap gap-1.5">
       {choices.options.map((o) => {
         const words = sayIn(o.label, lang);
         return (

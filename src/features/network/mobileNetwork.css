@@ -1,0 +1,19 @@
+/* Phone notices and the offline page, to the owner's design (15 Dec 2026). */
+.mobile-notice { display: flex; align-items: center; gap: 12px; margin: 6px 12px; padding: 12px 14px; border-radius: 18px; border: 1px solid #e3e7f3; background: #fff; box-shadow: 0 2px 8px #24306a0d; color: #142347; }
+.mobile-notice > img { flex: none; }
+.mobile-notice p:first-child { font-size: 1rem; font-weight: 820; color: #142347; }
+.mobile-notice p + p { margin-top: 2px; font-size: .9rem; line-height: 1.35; color: #4a5576; }
+.mobile-notice .mobile-notice__go, .mobile-notice button:not([data-variant='ghost']):first-of-type { flex: none; min-height: 44px; border-radius: 14px; background: #22427f; border-color: #22427f; font-weight: 800; }
+.mobile-notice--battery { align-items: flex-start; }
+.mobile-offline__art { width: 200px; height: auto; }
+.mobile-offline__retry { background: #22427f !important; border-color: #22427f !important; min-height: 56px; border-radius: 16px; font-size: 1.1rem; }
+.mobile-steps { display: grid; gap: 8px; }
+.mobile-steps li { display: flex; align-items: center; gap: 12px; padding: 10px 12px; border-radius: 16px; border: 1px solid #e3e7f3; background: #fff; font-size: .95rem; line-height: 1.35; color: #1c2950; }
+.mobile-steps b { flex: none; display: grid; place-items: center; width: 30px; height: 30px; border-radius: 50%; background: #e6ecfa; color: #1d3f8f; font-weight: 850; }
+.mobile-steps img { flex: none; }
+.mobile-battery__art { align-self: center; }
+.mobile-battery__title { font-size: 1.45rem; font-weight: 880; line-height: 1.2; letter-spacing: -.02em; color: #141d3b; }
+.mobile-battery > p:not(.mobile-battery__title) { font-size: .98rem; line-height: 1.4; color: #3c4768; }
+.mobile-battery__actions { display: grid; gap: 10px; padding-top: 4px; }
+.mobile-battery__actions > button:first-child { background: #22427f; border-color: #22427f; border-radius: 16px; min-height: 54px; font-size: 1.05rem; }
+.mobile-battery__actions > button:last-child { border-radius: 16px; min-height: 52px; font-size: 1.05rem; color: #1c2950; }

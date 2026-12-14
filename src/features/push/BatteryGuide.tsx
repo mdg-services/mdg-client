@@ -1,7 +1,12 @@
 import { BatteryWarning } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button } from '@/components/ui';
+import type { IconArt } from '@/lib/art';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '@/features/network/mobileNetwork.css';
+import '@/features/chat/mobileSheets.css';
 import { useT, type MessageKey } from '@/lib/i18n';
 import { detectPlatform, isNativeShell, nativePhoneMaker, openNativeAppSettings } from '@/lib/nativeBridge';
 import { useDialog } from '@/lib/useDialog';
@@ -70,8 +75,23 @@ const MAKER_NAME: Record<PhoneMaker, string> = {
   other: '',
 };
 
+/** Owner's design (15 Dec 2026): a 3D picture for each kind of step. */
+function stepArt(key: string): IconArt {
+  const step = key.slice(key.lastIndexOf('.') + 1);
+  if (step === 'popUp') return 'step-bell';
+  return /unrestricted|saver|background|sleeping/i.test(step) ? 'step-battery' : 'step-gear';
+}
+
 function Steps({ maker }: { maker: PhoneMaker }) {
   const t = useT();
+  const mobile = useMobileExperience();
+  if (mobile) return (
+    <ol className="mobile-steps">
+      {STEPS[maker].map((key, i) => (
+        <li key={key}><b>{i + 1}</b><ArtIcon name={stepArt(key)} size={40} /><span>{t(key)}</span></li>
+      ))}
+    </ol>
+  );
   return (
     <ol className="ms-5 list-decimal space-y-1 text-meta leading-snug text-wa-bar-text">
       {STEPS[maker].map((key) => (
@@ -88,6 +108,7 @@ export function BatteryGuideCard() {
   const [done, setDone] = React.useState(isDone);
   const [open, setOpen] = React.useState(false);
   const maker = React.useMemo(batteryGuideMaker, []);
+  const mobile = useMobileExperience();
   if (!maker || done || pushState !== 'on') return null;
 
   const finish = () => {
@@ -98,10 +119,10 @@ export function BatteryGuideCard() {
   return (
     <section
       aria-label={t('battery.title')}
-      className="mx-3 mb-1 mt-1 shrink-0 rounded-2xl bg-wa-row-active py-3 ps-4 pe-3"
+      className={mobile ? 'mobile-notice mobile-notice--battery' : 'mx-3 mb-1 mt-1 shrink-0 rounded-2xl bg-wa-row-active py-3 ps-4 pe-3'}
     >
       <div className="flex items-start gap-3">
-        <BatteryWarning width={20} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-wa-bar-icon" />
+        {mobile ? <ArtIcon name="battery-phone" size={60} /> : <BatteryWarning width={20} strokeWidth={1.75} aria-hidden className="mt-0.5 shrink-0 text-wa-bar-icon" />}
         <div className="min-w-0 flex-1">
           <p className="text-meta font-medium text-wa-bar-text">{t('battery.title')}</p>
           <p className="text-meta leading-snug text-wa-meta">
@@ -144,6 +165,9 @@ export function BatteryGuideSheet({ onClose }: { onClose: () => void }) {
   const t = useT();
   const panelRef = useDialog(onClose);
   const maker = batteryGuideMaker() ?? 'other';
+  // Owner's design (15 Dec 2026): a phone-and-battery picture, numbered steps with
+  // pictures, a navy Open app settings and an outlined Done.
+  const mobile = useMobileExperience();
   return (
     <div className="fixed inset-0 z-50 flex flex-col justify-end">
       <button
@@ -159,18 +183,19 @@ export function BatteryGuideSheet({ onClose }: { onClose: () => void }) {
         aria-modal="true"
         aria-label={t('battery.title')}
         tabIndex={-1}
-        className="relative mx-auto flex w-full max-w-md flex-col gap-3 rounded-t-2xl bg-wa-bar px-6 pb-4 pt-5 shadow-lg outline-none safe-bottom animate-in"
+        className={mobile ? 'mobile-sheet mobile-battery relative mx-auto flex w-full max-w-md flex-col gap-3 outline-none safe-bottom animate-in' : 'relative mx-auto flex w-full max-w-md flex-col gap-3 rounded-t-2xl bg-wa-bar px-6 pb-4 pt-5 shadow-lg outline-none safe-bottom animate-in'}
       >
-        <p className="text-subheading text-wa-bar-text">{t('battery.title')}</p>
+        {mobile ? <ArtIcon name="battery-phone" size={120} className="mobile-battery__art" /> : null}
+        <p className={mobile ? 'mobile-battery__title' : 'text-subheading text-wa-bar-text'}>{t('battery.title')}</p>
         <p className="text-meta leading-snug text-wa-meta">
           {maker === 'other' ? t('battery.whyAny') : t('battery.why', { maker: MAKER_NAME[maker] })}
         </p>
         <Steps maker={maker} />
-        <div className="flex flex-wrap gap-2 pt-1">
-          <Button size="sm" onClick={openNativeAppSettings}>
+        <div className={mobile ? 'mobile-battery__actions' : 'flex flex-wrap gap-2 pt-1'}>
+          <Button size={mobile ? 'lg' : 'sm'} onClick={openNativeAppSettings}>
             {t('battery.openSettings')}
           </Button>
-          <Button size="sm" variant="ghost" onClick={onClose}>
+          <Button size={mobile ? 'lg' : 'sm'} variant={mobile ? 'secondary' : 'ghost'} onClick={onClose}>
             {t('battery.done')}
           </Button>
         </div>

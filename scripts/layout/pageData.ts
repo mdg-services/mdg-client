@@ -87,11 +87,18 @@ const EMP = (id: string, name: string, pts: number) => ({ id, dealerId: 'd1', na
 const WORK = (code: string, en: string, points: number) => ({ code, srNo: 1, labelEn: en, labelHi: en, points, distribution: 'each', pricingMode: 'fixed', domain: 'forecourt', requiresApproval: false, active: true, source: 'default' });
 
 const PLANNER = { active: true, paidThrough: '2026-12-30', bill: { state: 'paid', amountPaise: 23482, autopay: false }, resendInApp: false, freeOffer: false, feeRemoved: false, priceBeforeGstPaise: 19900, priceTotalPaise: 23482, stateCode: 'HR', district: 'Karnal', oilCompany: 'iocl', stage: 'exploring', questionsToday: 0, convertedAt: null };
-const MEDIA = (i: number, name: string) => ({ messageId: `m${i}`, senderId: 'mdg', createdAt: '2026-12-12T06:00:00.000Z', attachment: { storageKey: `k${i}`, filename: name, contentType: 'image/png', size: 2048, kind: 'image' } });
+const MEDIA = (i: number, name: string) => ({ messageId: `m${i}`, senderId: 'mdg', createdAt: '2026-12-12T06:00:00.000Z', attachment: { storageKey: `k${i}`, filename: name, contentType: 'image/png', size: 2048, kind: 'image', url: 'data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MDAiIGhlaWdodD0iMzAwIj48cmVjdCB3aWR0aD0iNDAwIiBoZWlnaHQ9IjMwMCIgZmlsbD0iIzFmNWM1NSIvPjxyZWN0IHg9IjQwIiB5PSI0MCIgd2lkdGg9IjMyMCIgaGVpZ2h0PSIyMjAiIGZpbGw9Im5vbmUiIHN0cm9rZT0iI2ZmZiIgc3Ryb2tlLXdpZHRoPSI0Ii8+PHJlY3QgeD0iNzAiIHk9IjExMCIgd2lkdGg9IjI2MCIgaGVpZ2h0PSIxNCIgZmlsbD0iI2FlZjBkNCIvPjxyZWN0IHg9IjcwIiB5PSIxNTAiIHdpZHRoPSIxODAiIGhlaWdodD0iMTQiIGZpbGw9IiNlOWNmOGUiLz48L3N2Zz4=' } });
+const DOC = (i: number, name: string, size: number) => ({ messageId: `d${i}`, senderId: 'mdg', createdAt: '2026-12-1'+i+'T06:00:00.000Z', attachment: { storageKey: `dk${i}`, filename: name, contentType: 'application/pdf', size, kind: 'document', pageCount: 2 } });
+const LINK = (i: number, url: string, words: string) => ({ messageId: `l${i}`, senderId: 'mdg', createdAt: '2026-12-1'+i+'T06:00:00.000Z', urls: [url], bodySnippet: words });
 
 const MSG = (id: string, mine: boolean, body: string, at: string) => ({ id, conversationId: 'conv1', senderId: mine ? 'u1' : 'mdg', senderRole: mine ? 'dealer-owner' : 'admin', body, createdAt: at, updatedAt: at, attachments: [], readBy: [], deliveredTo: [] });
 
 export const PAGE_API: Record<string, unknown> = {
+  'GET /v1/auth/password-reset/options': { whatsapp: true, email: true },
+  'GET /v1/conversations/conv2/messages': [
+    { ...MSG('c1', true, 'Diesel tanker is late today.', '2026-12-14T03:30:00.000Z'), conversationId: 'conv2' },
+    { ...MSG('c2', false, 'We have raised it with IndianOil. Should we place tomorrow’s order now?', '2026-12-14T04:00:00.000Z'), conversationId: 'conv2', replyChoices: { key: 'order-now', options: [{ value: 'yes', label: { en: 'Yes, place it', hi: 'हाँ, लगा दो' } }, { value: 'later', label: { en: 'Ask me later', hi: 'बाद में पूछना' } }] } },
+  ],
   'GET /v1/conversations/conv1/messages': [
     MSG('t1', false, 'Good morning. Yesterday’s sales report is ready.', '2026-12-14T03:30:00.000Z'),
     MSG('t2', true, 'Thanks. Please check the diesel variation.', '2026-12-14T04:10:00.000Z'),
@@ -126,7 +133,7 @@ export const PAGE_API: Record<string, unknown> = {
   'GET /v1/me/logins': LOGINS,
   'GET /v1/conversations/mine': [
     { id: 'conv1', dealerId: 'd1', kind: 'owner', title: 'Owner chat', participants: [], unreadCount: 3, lastMessageAt: '2026-12-12T06:00:00.000Z', lastMessage: { body: 'The sample report is ready.', senderId: 'mdg', createdAt: '2026-12-12T06:00:00.000Z' } },
-    { id: 'conv2', dealerId: 'd1', kind: 'manager', title: 'Manager chat', participants: [], unreadCount: 1, lastMessageAt: '2026-12-12T09:00:00.000Z', lastMessage: { body: 'We uploaded the register.', senderId: 'mdg', createdAt: '2026-12-12T09:00:00.000Z' } },
+    { id: 'conv2', dealerId: 'd1', kind: 'manager', title: 'Manager chat', participants: [], tickets: [{ id: 'tk1', number: 214, state: 'OPEN', seen: true, raisedAt: '2026-12-14T04:00:00.000Z', promiseUntil: '2026-12-15T12:00:00.000Z' }], unreadCount: 1, lastMessageAt: '2026-12-12T09:00:00.000Z', lastMessage: { body: 'We uploaded the register.', senderId: 'mdg', createdAt: '2026-12-12T09:00:00.000Z' } },
   ],
-  'GET /v1/conversations/conv1/media': [MEDIA(1, 'tank-reading.png'), MEDIA(2, 'second-reading.png')],
+  'GET /v1/conversations/conv1/media': (u: URL) => u.searchParams.get('tab') === 'docs' ? [DOC(1, 'Explosive licence.pdf', 184320), DOC(2, 'Calibration certificate.pdf', 96256), DOC(3, 'November bill.pdf', 51200)] : u.searchParams.get('tab') === 'links' ? [LINK(1, 'https://mdgservices.in/videos/dod-clock', 'How the DOD clock works'), LINK(2, 'https://iocl.com/dealer-portal', 'Dealer portal login')] : [MEDIA(1, 'tank-reading.png'), MEDIA(2, 'second-reading.png')],
 };

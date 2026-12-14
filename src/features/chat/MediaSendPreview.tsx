@@ -189,7 +189,7 @@ export function MediaSendPreview({
           aria-label={t('chat.send')}
           onClick={send}
           disabled={sending}
-          className={cn(roundButton, 'h-12 w-12 bg-wa-accent disabled:cursor-not-allowed')}
+          className={cn(roundButton, 'h-12 w-12 bg-wa-accent disabled:cursor-not-allowed', mobile && 'mobile-send-preview__send')}
         >
           {sending ? <Spinner size={18} /> : <SendHorizonal width={22} strokeWidth={1.75} className="rtl:-scale-x-100" />}
         </button>

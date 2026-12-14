@@ -19,3 +19,6 @@
 .mobile-recovery-forced__art{width:100%;height:138px;object-fit:contain;mix-blend-mode:multiply}
 @keyframes recovery-in{from{opacity:.68;transform:translateY(16px)}to{opacity:1;transform:translateY(0)}}
 @media(prefers-reduced-motion:reduce){.mobile-recovery{animation:none}}
+/* Code channel rows, to the owner's design (15 Dec 2026): a 3D WhatsApp bubble and envelope, bigger rows. */
+.mobile-recovery__channel { min-height: 68px; gap: 14px; padding: 10px 16px; border-radius: 18px; border: 1px solid #e1e6f3; background: #fff; font-size: 1.1rem; font-weight: 800; color: #142347; background: #fff !important; }
+.mobile-recovery__hero img { mix-blend-mode: normal; }

@@ -1,6 +1,6 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { useMutation, useQuery } from '@tanstack/react-query';
-import { ArrowLeft, Check, Mail, MessageCircle, X } from 'lucide-react';
+import { ArrowLeft, Check, X } from 'lucide-react';
 import * as React from 'react';
 import { useForm } from 'react-hook-form';
 import { z } from 'zod';
@@ -311,7 +311,7 @@ export function ForgotPasswordSheet({
             <button type="button" aria-label={t('common.dismiss')} onClick={leave}><ArrowLeft size={22} className="rtl:rotate-180" aria-hidden /></button>
             <div className="mobile-recovery__hero">
               <h2 id={titleId}>{t(stage === 'code' ? 'auth.mobile.verify' : stage === 'password' ? 'auth.mobile.newPassword' : 'auth.forgotTitle')}</h2>
-              <ArtIcon name="auth-forgot" size={150} />
+              <ArtIcon name="recover-lock" size={150} />
             </div>
           </header>
         ) : (
@@ -416,7 +416,7 @@ export function ForgotPasswordSheet({
                 fullWidth
                 disabled={request.isPending}
                 className={mobile ? "mobile-recovery__channel" : undefined}
-                leftIcon={mobile ? (via === 'email' ? <Mail size={20} aria-hidden /> : <MessageCircle size={20} aria-hidden />) : undefined}
+                leftIcon={mobile ? <ArtIcon name={via === 'email' ? 'send-mail' : 'send-wa'} size={40} /> : undefined}
                 loading={request.isPending && request.variables?.channel === via}
                 onClick={() => sendCode(via)}
               >

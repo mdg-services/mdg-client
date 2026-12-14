@@ -1,5 +1,6 @@
 import { FileText, Image as ImageIcon, Link as LinkIcon } from 'lucide-react';
 import * as React from 'react';
+import { ArtIcon } from '@/components/ArtIcon';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { FeatureIntro } from '@/components/mobile/MobileFeature';
@@ -416,10 +417,15 @@ export function ChatMediaPage() {
                   }}
                   className="flex w-full items-center gap-3 px-4 py-3 text-start active:bg-wa-row-active"
                 >
-                  <FileTypeBadge
-                    filename={item.attachment.filename}
-                    contentType={item.attachment.contentType}
-                  />
+                  {mobile && /pdf/i.test(item.attachment.contentType ?? item.attachment.filename) ? (
+                    // Owner's design (15 Dec 2026): a 3D PDF page; other files keep their badge.
+                    <ArtIcon name="doc-pdf" size={48} />
+                  ) : (
+                    <FileTypeBadge
+                      filename={item.attachment.filename}
+                      contentType={item.attachment.contentType}
+                    />
+                  )}
                   <span className="min-w-0 flex-1 border-b border-wa-divider pb-3 pt-0.5">
                     {/* A file name is whoever's it is: it reads in its own direction (`auto`), so a
                         Latin name keeps its start and is cut with "..." at its end, and sits flush
@@ -443,7 +449,7 @@ export function ChatMediaPage() {
   } else {
     content = (
       <>
-        <ul>
+        <ul className={mobile ? 'mobile-media-page__links' : undefined}>
           {linkRows(items).map((row) => (
             <li key={row.key}>
               <a
@@ -453,7 +459,7 @@ export function ChatMediaPage() {
                 className="flex w-full items-center gap-3 px-4 py-3 active:bg-wa-row-active"
               >
                 <span className="flex h-10 w-10 shrink-0 items-center justify-center rounded-lg bg-wa-row-active text-wa-bar-icon">
-                  <LinkIcon width={18} strokeWidth={1.75} />
+                  {mobile ? <ArtIcon name="news-globe" size={40} /> : <LinkIcon width={18} strokeWidth={1.75} />}
                 </span>
                 <span className="min-w-0 flex-1 border-b border-wa-divider pb-3 pt-0.5">
                   {/* A web address reads left to right in any page: its own direction, flush

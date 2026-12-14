@@ -2,7 +2,10 @@ import { useQueryClient } from '@tanstack/react-query';
 import { Check, Eye, EyeOff, Lock } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Spinner } from '@/components/ui';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileSheets.css';
 import {
   invalidatePortalLogins,
   otpResetOf,
@@ -133,6 +136,8 @@ function OtpAndPasswordForm({
   onSubmit: (vars: { otp: string; password: string }) => Promise<boolean>;
 }) {
   const t = useT();
+  // Owner's design (15 Dec 2026): a 3D lock-and-key, the time left as a pill, a navy button, a shield on the safety line.
+  const mobile = useMobileExperience();
   const ids = React.useId();
   const [otp, setOtp] = React.useState('');
   const [password, setPassword] = React.useState('');
@@ -177,11 +182,12 @@ function OtpAndPasswordForm({
       onSubmit={(e) => void submit(e)}
       autoComplete="off"
       noValidate
-      className="mt-2 flex flex-col gap-2"
+      className={cn('mt-2 flex flex-col gap-2', mobile && 'mobile-reset')}
     >
+      {mobile ? <ArtIcon name="reset-lock" size={84} className="mobile-reset__art" /> : null}
       <p className="text-meta leading-snug text-wa-bubble-text">
         {reset.sentTo ?? t(WORDS[portal].sent)}
-        {timeLeft ? <span className="block text-wa-meta">{t('chat.sdmsResetTimeLeft', { time: timeLeft })}</span> : null}
+        {timeLeft ? <span className={mobile ? 'mobile-reset__time' : 'block text-wa-meta'}>{t('chat.sdmsResetTimeLeft', { time: timeLeft })}</span> : null}
       </p>
       {reset.retry ? (
         <div role="alert" className={NOTICE_CLASS}>
@@ -260,11 +266,11 @@ function OtpAndPasswordForm({
           {t(shown)}
         </p>
       ) : null}
-      <button type="submit" disabled={pending} aria-busy={pending} className={PRIMARY_BUTTON}>
+      <button type="submit" disabled={pending} aria-busy={pending} className={cn(PRIMARY_BUTTON, mobile && 'mobile-reset__submit')}>
         {pending ? <Spinner size={16} /> : <Lock width={16} strokeWidth={2} className="shrink-0" aria-hidden />}
         {t('chat.sdmsResetSubmit')}
       </button>
-      <p className="text-meta leading-snug text-wa-meta">{t('chat.portalKeptSafe')}</p>
+      <p className={mobile ? 'mobile-reset__safe' : 'text-meta leading-snug text-wa-meta'}>{mobile ? <ArtIcon name="kept-shield" size={28} /> : null}{t('chat.portalKeptSafe')}</p>
     </form>
   );
 }

@@ -106,3 +106,24 @@
 .mobile-attach__choices button { min-height: 118px; gap: 6px; border-radius: 18px; font-size: 1rem; font-weight: 800; color: #1c2950; }
 .mobile-attach__choices button[data-choice=gallery], .mobile-attach__choices button[data-choice=document] { color: #1c2950; }
 .mobile-attach__sheet h2 { font-size: 1.45rem; font-weight: 850; }
+/* Request status bar and answer buttons, to the owner's design (15 Dec 2026). */
+.mobile-ticket { flex: none; display: flex; align-items: center; gap: 12px; margin: 6px 10px 2px; padding: 8px 14px 8px 10px; border-radius: 18px; border: 1px solid #d9e2f6; background: #eaf0fc; color: #142347; }
+.mobile-ticket > img { flex: none; }
+.mobile-ticket strong { display: block; font-size: 1.04rem; font-weight: 850; }
+.mobile-ticket strong + span { display: block; font-size: .94rem; color: #2b3554; }
+.mobile-thread .mobile-replies { gap: 10px; max-width: none; margin-top: 10px; }
+.mobile-thread .mobile-replies > button:not([data-testid='own-words']) { flex: 1 1 8.5rem; min-height: 50px; padding-inline: 16px; border: 2px solid #22427f; background: #fff; color: #142347; font-size: 1.04rem; font-weight: 800; box-shadow: none; }
+.mobile-thread .mobile-replies > button:not([data-testid='own-words'])[disabled] { opacity: .5; }
+.mobile-thread .mobile-replies > [data-testid='own-words'] { flex-basis: 100%; justify-content: center; gap: 8px; font-size: .98rem; color: #1d3f8f; }
+/* Chat menu and search, to the owner's design (15 Dec 2026). */
+.mobile-thread [role='menu'] { min-width: 15rem; padding: 6px; border-radius: 18px; background: #fff; box-shadow: 0 8px 24px #24306a26; }
+.mobile-thread [role='menuitem'] { gap: 14px; min-height: 54px; padding: 8px 14px; border-radius: 12px; font-size: 1.05rem; font-weight: 650; color: #142347; }
+.mobile-search { background: #f3f4fc; border-bottom: 0; padding: 8px 12px 6px; }
+.mobile-search__field label { min-height: 50px; border: 2px solid #c6d3f0; border-radius: 16px; background: #fff; color: #2f6fe0; }
+.mobile-search__field label:focus-within { outline: 0; border-color: #22427f; }
+.mobile-search__field input { font-size: 1.08rem; font-weight: 650; color: #142347; }
+.mobile-search__status { font-size: .95rem; color: #4a5576; }
+.mobile-search__status button { width: 44px; height: 44px; border-radius: 12px; background: #fff; color: #2f6fe0; box-shadow: 0 1px 4px #24306a1a; }
+.mobile-thread mark { padding: 0 3px; border-radius: 5px; background: #ffe6a3; color: inherit; }
+.mobile-thread [role='menu'] { min-width: 17rem; }
+.mobile-thread [role='menuitem'] > span:last-child { white-space: normal; overflow: visible; }

@@ -1,5 +1,9 @@
 import { FileText } from 'lucide-react';
 import * as React from 'react';
+import { ArtIcon } from '@/components/ArtIcon';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import { cn } from '@/lib/cn';
+import '@/features/chat/mobileSheets.css';
 
 import { useT } from '@/lib/i18n';
 import { imageAccept } from '@/lib/imageAccept';
@@ -34,6 +38,8 @@ export function PhotoConfirmSheet({
   onClose: () => void;
 }) {
   const t = useT();
+  // Owner's design (15 Dec 2026): a navy Send with a 3D plane, an outlined Choose another with a 3D photo.
+  const mobile = useMobileExperience();
   const panelRef = useDialog(onClose);
   const inputRef = React.useRef<HTMLInputElement>(null);
   const { item, title, acceptsFile } = pending;
@@ -65,8 +71,9 @@ export function PhotoConfirmSheet({
         aria-label={t('today.photo.confirmTitle')}
         tabIndex={-1}
         data-testid="today-photo-confirm"
-        className="relative mx-auto flex w-full max-w-md flex-col gap-3 rounded-t-2xl bg-wa-bar p-4 shadow-lg outline-none safe-bottom animate-in"
+        className={cn('relative mx-auto flex w-full max-w-md flex-col gap-3 rounded-t-2xl bg-wa-bar p-4 shadow-lg outline-none safe-bottom animate-in', mobile && 'mobile-sheet mobile-photo-confirm')}
       >
+        {mobile ? <span className="mobile-sheet__handle" aria-hidden /> : null}
         <p className="text-heading text-wa-bar-text">{t('today.photo.confirmTitle')}</p>
         <p className="break-words text-body text-wa-meta">{title}</p>
         <div className="flex max-h-[45vh] min-h-24 items-center justify-center overflow-hidden rounded-xl border border-wa-divider bg-wa-in">
@@ -79,14 +86,16 @@ export function PhotoConfirmSheet({
             </span>
           )}
         </div>
-        <button type="button" onClick={onSend} className={ACTION_BUTTON} data-testid="today-photo-confirm-send">
+        <button type="button" onClick={onSend} className={cn(ACTION_BUTTON, mobile && 'mobile-photo-confirm__send')} data-testid="today-photo-confirm-send">
+          {mobile ? <ArtIcon name="sent-plane" size={28} /> : null}
           {t('today.photo.confirmSend')}
         </button>
         <button
           type="button"
           onClick={() => inputRef.current?.click()}
-          className="flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-wa-bar-text px-4 py-3 text-cta text-wa-bar-text active:bg-wa-row-active"
+          className={cn('flex min-h-12 w-full items-center justify-center rounded-xl border-2 border-wa-bar-text px-4 py-3 text-cta text-wa-bar-text active:bg-wa-row-active', mobile && 'mobile-photo-confirm__another')}
         >
+          {mobile ? <ArtIcon name="menu-media" size={28} /> : null}
           {t('today.photo.confirmAnother')}
         </button>
         <input

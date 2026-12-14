@@ -1,7 +1,9 @@
 import { Pencil, X } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { cn } from '@/lib/cn';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useT } from '@/lib/i18n';
 
 /**
@@ -39,6 +41,7 @@ export function OwnWords({
   sentKey?: 'flow.ownWordsSent' | 'flow.ownWordsSentChat';
 }) {
   const t = useT();
+  const mobile = useMobileExperience();
   const [open, setOpen] = React.useState(false);
   const [text, setText] = React.useState('');
   const [sent, setSent] = React.useState(false);
@@ -84,7 +87,7 @@ export function OwnWords({
             compact ? 'size-9 border border-dashed border-wa-meta/50' : 'px-1.5 text-start text-micro font-medium underline decoration-dotted underline-offset-4',
           )}
         >
-          <Pencil aria-hidden width="1em" height="1em" strokeWidth={2} className={compact ? 'shrink-0 text-meta' : 'shrink-0'} />
+          {mobile && !compact ? <ArtIcon name="write-pencil" size={24} /> : <Pencil aria-hidden width="1em" height="1em" strokeWidth={2} className={compact ? 'shrink-0 text-meta' : 'shrink-0'} />}
           {compact ? null : <span>{t('flow.ownWords')}</span>}
         </button>
         {sent ? (

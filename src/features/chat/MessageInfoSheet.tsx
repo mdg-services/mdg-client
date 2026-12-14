@@ -2,6 +2,9 @@ import { Check, CheckCheck, X } from 'lucide-react';
 import * as React from 'react';
 
 import { momentWords } from '@/lib/dateText';
+import { ArtIcon } from '@/components/ArtIcon';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '@/features/chat/mobileSheets.css';
 import { useLang, useT, type TFunction } from '@/lib/i18n';
 import { useBackToClose } from '@/lib/useBackToClose';
 import type { Lang } from '@/store/lang';
@@ -52,6 +55,8 @@ export function MessageInfoSheet({
   const lang = useLang();
   // The phone's Back button closes the sheet, not the screen behind it.
   useBackToClose(onClose);
+  // Owner's design (15 Dec 2026): a 3D picture by the title, calm rows, a face per person.
+  const mobile = useMobileExperience();
 
   const readIds = (message.readBy ?? []).filter((id) => id !== message.senderId);
   const readSet = new Set(readIds);
@@ -70,10 +75,11 @@ export function MessageInfoSheet({
         className="absolute inset-0 bg-black/40"
       />
 
-      <div className="relative mx-auto flex max-h-[70vh] w-full max-w-md flex-col rounded-t-2xl bg-wa-bar shadow-lg safe-bottom animate-in">
-        <header className="flex items-center gap-2 border-b border-wa-divider px-3 py-2.5">
-          <span className="h-9 w-9" />
-          <h2 className="flex-1 text-center text-subheading text-wa-bar-text">
+      <div className={mobile ? 'mobile-sheet relative mx-auto flex max-h-[70vh] w-full max-w-md flex-col safe-bottom animate-in' : 'relative mx-auto flex max-h-[70vh] w-full max-w-md flex-col rounded-t-2xl bg-wa-bar shadow-lg safe-bottom animate-in'}>
+        {mobile ? <span className="mobile-sheet__handle" aria-hidden /> : null}
+        <header className={mobile ? 'mobile-sheet__head' : 'flex items-center gap-2 border-b border-wa-divider px-3 py-2.5'}>
+          {mobile ? <ArtIcon name="info-bubble" size={44} /> : <span className="h-9 w-9" />}
+          <h2 className={mobile ? undefined : 'flex-1 text-center text-subheading text-wa-bar-text'}>
             {t('chat.messageInfo')}
           </h2>
           <button
@@ -86,19 +92,21 @@ export function MessageInfoSheet({
           </button>
         </header>
 
-        <div className="flex-1 overflow-y-auto overscroll-contain px-4 py-3">
-          <p className="pb-2 text-meta text-wa-meta">
+        <div className={mobile ? 'mobile-sheet__body' : 'flex-1 overflow-y-auto overscroll-contain px-4 py-3'}>
+          <p className={mobile ? 'mobile-sheet__line' : 'pb-2 text-meta text-wa-meta'}>
+            {mobile ? <ArtIcon name="sent-plane" size={30} /> : null}
             {t('chat.sentLabel')} · {formatWhen(message.createdAt, lang)}
           </p>
 
           {readRows.length > 0 ? (
-            <section className="pb-2">
-              <p className="flex items-center gap-1.5 py-1.5 text-meta font-semibold text-wa-meta">
+            <section className={mobile ? 'mobile-sheet__group' : 'pb-2'}>
+              <p className={mobile ? 'mobile-sheet__label' : 'flex items-center gap-1.5 py-1.5 text-meta font-semibold text-wa-meta'}>
                 <CheckCheck width={14} strokeWidth={2} className="text-wa-tick-read" />
                 {t('chat.readBy')}
               </p>
               {readRows.map((name, i) => (
-                <p key={`r-${i}`} className="py-1.5 text-meta text-wa-bar-text">
+                <p key={`r-${i}`} className={mobile ? 'mobile-sheet__person' : 'py-1.5 text-meta text-wa-bar-text'}>
+                  {mobile ? <ArtIcon name="chat-owner" size={44} /> : null}
                   {name}
                 </p>
               ))}
@@ -106,13 +114,14 @@ export function MessageInfoSheet({
           ) : null}
 
           {deliveredRows.length > 0 ? (
-            <section className="pb-2">
-              <p className="flex items-center gap-1.5 py-1.5 text-meta font-semibold text-wa-meta">
+            <section className={mobile ? 'mobile-sheet__group' : 'pb-2'}>
+              <p className={mobile ? 'mobile-sheet__label' : 'flex items-center gap-1.5 py-1.5 text-meta font-semibold text-wa-meta'}>
                 <CheckCheck width={14} strokeWidth={2} />
                 {t('chat.deliveredTo')}
               </p>
               {deliveredRows.map((name, i) => (
-                <p key={`d-${i}`} className="py-1.5 text-meta text-wa-bar-text">
+                <p key={`d-${i}`} className={mobile ? 'mobile-sheet__person' : 'py-1.5 text-meta text-wa-bar-text'}>
+                  {mobile ? <ArtIcon name="chat-owner" size={44} /> : null}
                   {name}
                 </p>
               ))}

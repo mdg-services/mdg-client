@@ -2,6 +2,7 @@ import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useQueryClient, type InfiniteData } from '@tanstack/react-query';
 import { Images, Search } from 'lucide-react';
 import * as React from 'react';
+import { ArtIcon } from '@/components/ArtIcon';
 import { useLocation, useNavigate, useParams } from 'react-router-dom';
 
 import { AppBar } from '@/components/AppBar';
@@ -631,13 +632,13 @@ export function ChatPage() {
             {
               key: 'media',
               label: t('chat.menuMedia'),
-              icon: <Images width={20} strokeWidth={1.75} />,
+              icon: mobile ? <ArtIcon name="menu-media" size={30} /> : <Images width={20} strokeWidth={1.75} />,
               onSelect: () => navigate(`/chat/${conversationId}/media`),
             },
             {
               key: 'search',
               label: t('chat.menuSearch'),
-              icon: <Search width={20} strokeWidth={1.75} />,
+              icon: mobile ? <ArtIcon name="menu-search" size={30} /> : <Search width={20} strokeWidth={1.75} />,
               onSelect: () => setSearching(true),
             },
           ]}
