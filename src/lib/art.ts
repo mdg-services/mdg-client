@@ -82,6 +82,8 @@ function pick(set: Set, name: string): string {
 
 /** The 3D pictures for services, tasks and settings, one per thing, used everywhere it shows. */
 export const ICON_ART = [
+  'calendar', 'clock', 'info', 'credit-limit', 'money-out', 'money-in', 'tanker', 'flag', 'tag', 'rupee',
+  'history', 'all-reports', 'exit-door', 'privacy-shield',
   'nozzle-diesel', 'nozzle-petrol', 'nozzle-xp95',
   'account-password', 'all-services', 'battery-guide', 'calibration-subsidy', 'credit-dod', 'daily-sales',
   'declaration-filed', 'electrical-audit', 'fuel-order', 'help', 'ids-passwords', 'language',
