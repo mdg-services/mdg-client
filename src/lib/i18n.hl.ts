@@ -871,7 +871,6 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'reports.mobile.fromPump': 'Aapke pump ki saari reports',
   'reports.mobile.all': 'Saari reports',
   'reports.mobile.types': 'Report ke prakaar',
-  'reports.mobile.history': 'Purani reports dekhein',
   'reports.mobile.recent': 'Haal ki reports',
   'reports.filterLabel': 'Ek tarah ki report dekhein',
   'reports.empty.title': 'Aapki report yahan aayengi',

@@ -1951,7 +1951,6 @@ export const kn: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'ನಿಮ್ಮ ಪಂಪ್ನ ಎಲ್ಲಾ ವರದಿಗಳು',
   'reports.mobile.all': 'ಎಲ್ಲಾ ವರದಿಗಳು',
   'reports.mobile.types': 'ವರದಿ ಪ್ರಕಾರಗಳು',
-  'reports.mobile.history': 'ಹಳೆಯ ವರದಿಗಳು',
   'reports.mobile.recent': 'ಇತ್ತೀಚಿನ ವರದಿಗಳು',
   'settings.mobile.lead': 'ಪ್ರೊಫೈಲ್, ಪಂಪ್ ಮತ್ತು ಆ್ಯಪ್ ಸೆಟ್ಟಿಂಗ್ಗಳು',
   'settings.mobile.outlet': 'ನನ್ನ ಪಂಪ್',

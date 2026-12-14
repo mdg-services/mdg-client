@@ -1921,7 +1921,6 @@ export const gu: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'તમારા પંપના બધા રિપોર્ટ',
   'reports.mobile.all': 'બધા રિપોર્ટ',
   'reports.mobile.types': 'રિપોર્ટના પ્રકાર',
-  'reports.mobile.history': 'જૂના રિપોર્ટ જુઓ',
   'reports.mobile.recent': 'તાજેતરના રિપોર્ટ',
   'settings.mobile.lead': 'પ્રોફાઇલ, પંપ અને એપ સેટિંગ જુઓ',
   'settings.mobile.outlet': 'મારો પંપ',

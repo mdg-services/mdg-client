@@ -1926,7 +1926,6 @@ export const bn: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'আপনার পাম্পের সব রিপোর্ট',
   'reports.mobile.all': 'সব রিপোর্ট',
   'reports.mobile.types': 'রিপোর্টের ধরন',
-  'reports.mobile.history': 'পুরোনো রিপোর্ট দেখুন',
   'reports.mobile.recent': 'সাম্প্রতিক রিপোর্ট',
   'settings.mobile.lead': 'প্রোফাইল, পাম্প আর অ্যাপের সেটিং দেখুন',
   'settings.mobile.outlet': 'আমার পাম্প',

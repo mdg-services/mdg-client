@@ -1468,7 +1468,6 @@ export const messages = {
   'reports.mobile.fromPump': { en: 'All reports from your pump', hi: 'आपके पंप की सभी रिपोर्ट' },
   'reports.mobile.all': { en: 'All reports', hi: 'सभी रिपोर्ट' },
   'reports.mobile.types': { en: 'Report types', hi: 'रिपोर्ट के प्रकार' },
-  'reports.mobile.history': { en: 'View history', hi: 'पुरानी रिपोर्ट देखें' },
   'reports.mobile.recent': { en: 'Recent reports', hi: 'हाल की रिपोर्ट' },
   'reports.filterLabel': { en: 'Show reports of one kind', hi: 'एक तरह की रिपोर्ट देखें' },
   'reports.empty.title': { en: 'Your reports will come here', hi: 'आपकी रिपोर्ट यहाँ आएँगी' },

@@ -1935,7 +1935,6 @@ export const ur: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'آپ کے پمپ کی سب رپورٹیں',
   'reports.mobile.all': 'سب رپورٹیں',
   'reports.mobile.types': 'رپورٹ کی اقسام',
-  'reports.mobile.history': 'پرانی رپورٹیں دیکھیں',
   'reports.mobile.recent': 'حالیہ رپورٹیں',
   'settings.mobile.lead': 'پروفائل، پمپ اور ایپ کی سیٹنگ دیکھیں',
   'settings.mobile.outlet': 'میرا پمپ',

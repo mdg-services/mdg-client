@@ -1924,7 +1924,6 @@ export const mr: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'तुमच्या पंपाचे सर्व रिपोर्ट',
   'reports.mobile.all': 'सर्व रिपोर्ट',
   'reports.mobile.types': 'रिपोर्टचे प्रकार',
-  'reports.mobile.history': 'जुने रिपोर्ट पाहा',
   'reports.mobile.recent': 'अलीकडील रिपोर्ट',
   'settings.mobile.lead': 'प्रोफाइल, पंप आणि ॲपची सेटिंग पाहा',
   'settings.mobile.outlet': 'माझा पंप',

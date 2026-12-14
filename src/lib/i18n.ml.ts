@@ -1986,7 +1986,6 @@ export const ml: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'നിങ്ങളുടെ പമ്പിന്റെ എല്ലാ റിപ്പോർട്ടുകളും',
   'reports.mobile.all': 'എല്ലാ റിപ്പോർട്ടുകളും',
   'reports.mobile.types': 'റിപ്പോർട്ട് തരങ്ങൾ',
-  'reports.mobile.history': 'പഴയ റിപ്പോർട്ടുകൾ',
   'reports.mobile.recent': 'പുതിയ റിപ്പോർട്ടുകൾ',
   'settings.mobile.lead': 'പ്രൊഫൈൽ, പമ്പ്, ആപ്പ് ക്രമീകരണങ്ങൾ',
   'settings.mobile.outlet': 'എന്റെ പമ്പ്',

@@ -1940,7 +1940,6 @@ export const pa: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'ਤੁਹਾਡੇ ਪੰਪ ਦੀਆਂ ਸਾਰੀਆਂ ਰਿਪੋਰਟਾਂ',
   'reports.mobile.all': 'ਸਾਰੀਆਂ ਰਿਪੋਰਟਾਂ',
   'reports.mobile.types': 'ਰਿਪੋਰਟ ਦੀਆਂ ਕਿਸਮਾਂ',
-  'reports.mobile.history': 'ਪੁਰਾਣੀਆਂ ਰਿਪੋਰਟਾਂ ਵੇਖੋ',
   'reports.mobile.recent': 'ਹਾਲੀਆ ਰਿਪੋਰਟਾਂ',
   'settings.mobile.lead': 'ਪ੍ਰੋਫਾਈਲ, ਪੰਪ ਅਤੇ ਐਪ ਦੀਆਂ ਸੈਟਿੰਗਾਂ ਵੇਖੋ',
   'settings.mobile.outlet': 'ਮੇਰਾ ਪੰਪ',

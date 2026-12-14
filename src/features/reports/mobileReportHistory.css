@@ -58,9 +58,10 @@
 /* Report types: one row, six across; more than six scroll sideways (owner, 15 Dec 2026). */
 .mobile-history__families ul { display: flex !important; overflow-x: auto; scroll-snap-type: x proximity; scrollbar-width: none; padding-block-end: 2px; }
 .mobile-history__families ul::-webkit-scrollbar { display: none; }
-.mobile-history__families li { flex: 0 0 calc((100% - 5 * .36rem) / 6); min-width: 3.9rem; scroll-snap-align: start; }
+.mobile-history__families li { flex: 0 0 calc((100% - 5 * .36rem) / 6); min-width: 3.3rem; scroll-snap-align: start; }
 .mobile-history__hero > img { height: 6.2rem; width: 46%; inset-inline-end: 3.2rem; }
 .mobile-history__hero > img { width: 40%; height: 5.4rem; inset-block-start: 3.4rem; }
 .mobile-history__hero > img { width: 32%; height: 5rem; inset-block-start: .6rem; inset-inline-end: 3.3rem; }
 .mobile-history__hero-heading div { max-width: 56%; }
 [dir='rtl'] .mobile-history__hero > img { inset: .6rem auto auto 3.3rem; }
+.mobile-history__families button img { width: 2.7rem !important; height: 2.7rem !important; max-width: 100%; object-fit: contain; }

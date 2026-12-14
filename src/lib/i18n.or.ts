@@ -1952,7 +1952,6 @@ export const or: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'ଆପଣଙ୍କ ପମ୍ପର ସବୁ ରିପୋର୍ଟ',
   'reports.mobile.all': 'ସବୁ ରିପୋର୍ଟ',
   'reports.mobile.types': 'ରିପୋର୍ଟର ପ୍ରକାର',
-  'reports.mobile.history': 'ପୁରୁଣା ରିପୋର୍ଟ ଦେଖନ୍ତୁ',
   'reports.mobile.recent': 'ନୂଆ ରିପୋର୍ଟ',
   'settings.mobile.lead': 'ପ୍ରୋଫାଇଲ୍, ପମ୍ପ ଓ ଆପ୍ ସେଟିଂ ଦେଖନ୍ତୁ',
   'settings.mobile.outlet': 'ମୋ ପମ୍ପ',

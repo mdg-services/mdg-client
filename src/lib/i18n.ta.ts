@@ -2032,7 +2032,6 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'உங்கள் பம்பின் எல்லா அறிக்கைகளும்',
   'reports.mobile.all': 'எல்லா அறிக்கைகளும்',
   'reports.mobile.types': 'அறிக்கை வகைகள்',
-  'reports.mobile.history': 'பழைய அறிக்கைகள்',
   'reports.mobile.recent': 'சமீபத்திய அறிக்கைகள்',
   'settings.mobile.lead': 'சுயவிவரம், பம்ப், ஆப் அமைப்புகள்',
   'settings.mobile.outlet': 'என் பம்ப்',

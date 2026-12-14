@@ -1938,7 +1938,6 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'reports.mobile.fromPump': 'మీ పంపు అన్ని రిపోర్టులు',
   'reports.mobile.all': 'అన్ని రిపోర్టులు',
   'reports.mobile.types': 'రిపోర్టు రకాలు',
-  'reports.mobile.history': 'పాత రిపోర్టులు చూడండి',
   'reports.mobile.recent': 'ఇటీవలి రిపోర్టులు',
   'settings.mobile.lead': 'ప్రొఫైల్, పంపు, యాప్ సెట్టింగ్లు చూడండి',
   'settings.mobile.outlet': 'నా పంపు',
