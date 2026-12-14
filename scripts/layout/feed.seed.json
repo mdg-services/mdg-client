@@ -1,0 +1,1326 @@
+{
+ "day": "2026-12-14",
+ "role": "owner",
+ "tasks": [
+  {
+   "id": "ask:doc:6b1ef7245c5bef875933a1c6",
+   "kind": "ask",
+   "title": "Fire NOC copy",
+   "since": "2026-12-11T05:30:00.000Z",
+   "late": true,
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1c8",
+   "action": {
+    "type": "photo",
+    "askRef": "doc:6b1ef7245c5bef875933a1c6",
+    "acceptsFile": true
+   }
+  },
+  {
+   "id": "ask:doc:6b1ef7245c5bef875933a1c7",
+   "kind": "ask",
+   "title": "PESO licence copy",
+   "since": "2026-12-14T03:40:00.000Z",
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d4",
+   "action": {
+    "type": "photo",
+    "askRef": "doc:6b1ef7245c5bef875933a1c7",
+    "acceptsFile": true
+   }
+  }
+ ],
+ "reports": [
+  {
+   "id": "6b1ef7245c5bef875933a1de",
+   "kind": "ledger_watch",
+   "status": "info",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T10:30:00.000Z",
+   "headline": "This week's entries on your account.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1de",
+   "data": {
+    "kind": "ledger_watch",
+    "v": 1,
+    "outletCode": "904S",
+    "generatedAt": "2026-11-24T09:46:00.000Z",
+    "window": null,
+    "totalMovements": 2,
+    "totalsScope": "shown",
+    "charged": 1062,
+    "received": 63877,
+    "topSeverity": "NOTICE",
+    "movements": [
+     {
+      "date": "2026-11-14",
+      "amount": 1062,
+      "direction": "CHARGED",
+      "class": "INTEREST",
+      "flagKind": "OTHER_MOVEMENT",
+      "severity": "NOTICE",
+      "title": {
+       "en": "Interest charged on the outstanding",
+       "hi": "बकाया पर ब्याज लगा"
+      }
+     },
+     {
+      "date": "2026-11-09",
+      "amount": 63877,
+      "direction": "RECEIVED",
+      "class": "COMMISSION",
+      "flagKind": "OTHER_MOVEMENT",
+      "severity": "INFO",
+      "title": {
+       "en": "Dealer commission paid",
+       "hi": "डीलर कमीशन मिला"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1dd",
+   "kind": "fuel_order",
+   "status": "info",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T09:40:00.000Z",
+   "headline": "Your diesel order is placed on the portal.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1dd",
+   "data": {
+    "kind": "fuel_order",
+    "v": 1,
+    "event": "tanker_assigned",
+    "indentId": "ind1",
+    "orderNo": "4500012345",
+    "source": "portal",
+    "stage": "tanker_assigned",
+    "asOf": "2026-11-24T13:35:00.000Z",
+    "deliveryDay": "2026-11-25",
+    "lines": [
+     {
+      "product": "HSD",
+      "material": "HIGH SPEED DIESEL",
+      "kl": 12
+     }
+    ],
+    "totalKl": 12,
+    "ttNo": "BR01GA1234",
+    "shipmentAt": "2026-11-24 15:20:00"
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1dc",
+   "kind": "paper_expiry",
+   "status": "attention",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T08:30:00.000Z",
+   "headline": "Some tanker papers run out soon.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1dc",
+   "data": {
+    "kind": "paper_expiry",
+    "v": 1,
+    "scope": "tanker",
+    "allLapsed": false,
+    "items": [
+     {
+      "vehicleReg": "BR01GA1234",
+      "docType": "road-permit",
+      "docLabel": "License Type - Road Permit",
+      "daysLeft": 3,
+      "validUntil": "2026-11-27"
+     },
+     {
+      "vehicleReg": "BR01GA1234",
+      "docType": "vehicle-insurance",
+      "docLabel": "License Type - Vehicle Insurance",
+      "daysLeft": 1,
+      "validUntil": "2026-11-25"
+     },
+     {
+      "vehicleReg": "BR09GC8009",
+      "docType": "fitness-license-by-rto",
+      "docLabel": "License Type - Fitness License",
+      "daysLeft": 12,
+      "validUntil": "2026-12-06"
+     }
+    ],
+    "moreCount": 0,
+    "sentOn": "2026-11-24"
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1db",
+   "kind": "ro_supply",
+   "status": "attention",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T08:03:00.000Z",
+   "headline": "Two items are open in your supply status.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1db",
+   "data": {
+    "kind": "ro_supply",
+    "v": 1,
+    "outletCode": "904S",
+    "capturedAt": "2026-11-24T04:44:00.000Z",
+    "read": "ok",
+    "blocked": false,
+    "failingCount": 2,
+    "unknownCount": 0,
+    "lastGoodIsOld": false,
+    "rows": [
+     {
+      "cond": "pending_otp",
+      "mark": "NO",
+      "portalText": "Pending OTP"
+     },
+     {
+      "cond": "mock_drill",
+      "mark": "NO",
+      "portalText": "Quaterly Mock Drill Not Conducted"
+     },
+     {
+      "cond": "automation_data",
+      "mark": "YES",
+      "portalText": "Automation data not received"
+     },
+     {
+      "cond": "sdms_dar_block",
+      "mark": "YES",
+      "portalText": "Blocked in SDMS-DAR"
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1da",
+   "kind": "credit_dod",
+   "status": "attention",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T07:50:00.000Z",
+   "headline": "Your IndianOil credit and DOD: a deposit is due by 27 Nov.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1da",
+   "data": {
+    "kind": "credit_dod",
+    "v": 1,
+    "outletCode": "904S",
+    "asOf": "2026-11-24",
+    "capturedAt": "2026-11-24T09:46:16.000Z",
+    "backdated": false,
+    "festivalKey": null,
+    "verdict": "due",
+    "money": {
+     "amount": 124000,
+     "dueAmount": 124000,
+     "date": "2026-11-27",
+     "daysLeft": 3,
+     "dateIsApprox": false,
+     "daysIsMinimum": false,
+     "deadlines": null
+    },
+    "limit": {
+     "form": "DOD",
+     "current": 6000000,
+     "availed": 4725310.4,
+     "available": 1274689.6,
+     "usedPct": 78.8
+    },
+    "review": {
+     "on": "2027-03-31",
+     "daysUntil": 127,
+     "lapsed": false
+    }
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d9",
+   "kind": "load_plan",
+   "status": "attention",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T07:35:00.000Z",
+   "headline": "Going by the load plan, ordering a diesel tanker today would be right.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d9",
+   "data": {
+    "kind": "load_plan",
+    "v": 1,
+    "capturedAt": "2026-11-24T13:35:00.000Z",
+    "outletCode": "904S",
+    "planDay": "2026-11-24",
+    "severity": "order_today",
+    "verdict": {
+     "code": "ORDER_TODAY",
+     "tankers": 1,
+     "products": [
+      "HSD"
+     ],
+     "closedDays": [],
+     "nextOrderOn": null,
+     "horizonDays": 4
+    },
+    "pools": [
+     {
+      "key": "HSD-4-6",
+      "product": "HSD",
+      "tankNos": [
+       4,
+       6
+      ],
+      "stockL": 6000,
+      "lowLineL": 3000,
+      "daysLeft": 2.4,
+      "runOutOn": "2026-11-26",
+      "atLine": true,
+      "tanks": [
+       {
+        "tankNo": 4,
+        "stockL": 3000,
+        "capacityL": 10000,
+        "lowLineL": 1500,
+        "estimated": true
+       },
+       {
+        "tankNo": 6,
+        "stockL": 3000,
+        "capacityL": 12000,
+        "lowLineL": 1500,
+        "estimated": false
+       }
+      ]
+     },
+     {
+      "key": "HSD-8",
+      "product": "HSD",
+      "tankNos": [
+       8
+      ],
+      "stockL": 5000,
+      "lowLineL": 1500,
+      "daysLeft": null,
+      "runOutOn": null,
+      "atLine": false,
+      "tanks": [
+       {
+        "tankNo": 8,
+        "stockL": 5000,
+        "capacityL": 10000,
+        "lowLineL": 1500,
+        "estimated": false
+       }
+      ]
+     },
+     {
+      "key": "MS-1",
+      "product": "MS",
+      "tankNos": [
+       1
+      ],
+      "stockL": 8130,
+      "lowLineL": 2000,
+      "daysLeft": 9.2,
+      "runOutOn": "2026-12-03",
+      "atLine": false,
+      "tanks": [
+       {
+        "tankNo": 1,
+        "stockL": 8130,
+        "capacityL": 20000,
+        "lowLineL": 2000,
+        "estimated": false
+       }
+      ]
+     }
+    ],
+    "order": {
+     "orderOn": "2026-11-24",
+     "loadOn": "2026-11-25",
+     "arriveOn": "2026-11-25",
+     "arriveDate": "2026-11-25",
+     "arriveTime": "16:00",
+     "trucks": [
+      {
+       "full": true,
+       "chambers": [
+        {
+         "litres": 4000,
+         "product": "HSD",
+         "poolKey": "HSD-4-6",
+         "tankNo": 4
+        },
+        {
+         "litres": 4000,
+         "product": "HSD",
+         "poolKey": "HSD-4-6",
+         "tankNo": 6
+        },
+        {
+         "litres": 2000,
+         "product": "MS",
+         "poolKey": "MS-1",
+         "tankNo": 1
+        },
+        {
+         "litres": 0,
+         "product": null,
+         "poolKey": null,
+         "tankNo": null
+        }
+       ]
+      }
+     ]
+    },
+    "projection": [
+     {
+      "date": "2026-11-24",
+      "depotClosed": false,
+      "tankers": 1,
+      "litresByProduct": {
+       "HSD": 8000,
+       "MS": 2000
+      },
+      "cover": []
+     },
+     {
+      "date": "2026-11-25",
+      "depotClosed": false,
+      "tankers": 0,
+      "litresByProduct": {},
+      "cover": []
+     },
+     {
+      "date": "2026-11-26",
+      "depotClosed": true,
+      "tankers": 0,
+      "litresByProduct": {},
+      "cover": []
+     },
+     {
+      "date": "2026-11-27",
+      "depotClosed": false,
+      "tankers": 1,
+      "litresByProduct": {
+       "MS": 6000
+      },
+      "cover": []
+     }
+    ],
+    "depotClosed": [
+     "2026-11-26"
+    ],
+    "inTransit": [
+     {
+      "product": "HSD",
+      "litres": 6000,
+      "invoiceDate": "2026-11-22",
+      "vehicleNo": "BR01GA1234",
+      "estimated": true
+     }
+    ],
+    "credit": {
+     "availableRs": 12000,
+     "shortByRs": 40000
+    }
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d6",
+   "kind": "water_ingress",
+   "status": "ok",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-14T04:45:00.000Z",
+   "headline": "Yesterday all 12 water checks were recorded on time.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d6",
+   "data": {
+    "kind": "water_ingress",
+    "v": 1,
+    "outletCode": "904S",
+    "businessDate": "2026-12-13",
+    "capturedAt": "2026-11-24T06:30:00.000Z",
+    "lastCheckAt": "2026-11-24T06:28:00.000Z",
+    "dayState": "finished",
+    "operating": {
+     "from": "00:00",
+     "to": "24:00",
+     "allDay": true
+    },
+    "totalSlots": 12,
+    "recordedSlots": 12,
+    "missedSlots": 0,
+    "openSlots": 0,
+    "compliancePercent": 100,
+    "lastCheckFailed": false,
+    "slots": [
+     {
+      "label": "0-2",
+      "startMin": 0,
+      "endMin": 120,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "2-4",
+      "startMin": 120,
+      "endMin": 240,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "4-6",
+      "startMin": 240,
+      "endMin": 360,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "6-8",
+      "startMin": 360,
+      "endMin": 480,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "8-10",
+      "startMin": 480,
+      "endMin": 600,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "10-12",
+      "startMin": 600,
+      "endMin": 720,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "12-14",
+      "startMin": 720,
+      "endMin": 840,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "14-16",
+      "startMin": 840,
+      "endMin": 960,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "16-18",
+      "startMin": 960,
+      "endMin": 1080,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "18-20",
+      "startMin": 1080,
+      "endMin": 1200,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "20-22",
+      "startMin": 1200,
+      "endMin": 1320,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     },
+     {
+      "label": "22-24",
+      "startMin": 1320,
+      "endMin": 1440,
+      "state": "recorded",
+      "byService": true,
+      "updatedOn": "2026-11-24"
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d3",
+   "kind": "dsr_variation",
+   "status": "problem",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-14T01:32:00.000Z",
+   "headline": "Diesel stock is outside the limit. Please check the dip on tanks 4 and 6 once more.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d3",
+   "data": {
+    "kind": "dsr_variation",
+    "v": 1,
+    "capturedAt": "2026-11-24T13:35:00.000Z",
+    "outletCode": "904S",
+    "businessDate": "2026-11-23",
+    "shiftTime": "06:00",
+    "sheets": [
+     "variation"
+    ],
+    "revised": false,
+    "products": [
+     {
+      "key": "HSD",
+      "tankNos": [
+       4,
+       6,
+       8
+      ],
+      "variation": {
+       "tone": "low",
+       "variationL": -520,
+       "permissibleL": 420,
+       "offL": -100,
+       "lowEdgeL": -420,
+       "highEdgeL": 310,
+       "band": {
+        "stockPct": 4,
+        "stockL": 310,
+        "leakPct": 0.5,
+        "leakL": 110,
+        "leakApplies": true
+       },
+       "sinceDate": "2026-10-12",
+       "receiptSinceL": 120000,
+       "testSinceL": 640
+      }
+     },
+     {
+      "key": "MS",
+      "tankNos": [
+       1
+      ],
+      "variation": {
+       "tone": "ok",
+       "variationL": -200,
+       "permissibleL": 420,
+       "offL": 0,
+       "lowEdgeL": -420,
+       "highEdgeL": 310,
+       "band": {
+        "stockPct": 4,
+        "stockL": 310,
+        "leakPct": 0.5,
+        "leakL": 110,
+        "leakApplies": true
+       },
+       "sinceDate": "2026-10-12",
+       "receiptSinceL": 120000,
+       "testSinceL": 640
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d2",
+   "kind": "dsr_sales",
+   "status": "ok",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-14T01:31:00.000Z",
+   "headline": "Namaste, yesterday's (23 Nov) sales report is ready.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d2",
+   "data": {
+    "kind": "dsr_sales",
+    "v": 1,
+    "capturedAt": "2026-11-24T13:35:00.000Z",
+    "outletCode": "904S",
+    "businessDate": "2026-11-23",
+    "shiftTime": "06:00",
+    "revised": false,
+    "products": [
+     {
+      "key": "HSD",
+      "tankNos": [
+       4,
+       6,
+       8
+      ],
+      "sales": {
+       "state": "closed",
+       "closedDay": "2026-11-23",
+       "soldL": 10430,
+       "receiptL": 8000,
+       "receiptSource": "manual",
+       "testingL": 20,
+       "monthToDateL": 230000,
+       "stockNowL": 24330,
+       "sameWeekdayLastWeek": {
+        "day": "2026-11-16",
+        "soldL": 9840
+       },
+       "trend": [
+        {
+         "day": "2026-11-10",
+         "soldL": 9000
+        },
+        {
+         "day": "2026-11-11",
+         "soldL": 9100
+        },
+        {
+         "day": "2026-11-12",
+         "soldL": 9200
+        },
+        {
+         "day": "2026-11-13",
+         "soldL": 9300
+        },
+        {
+         "day": "2026-11-14",
+         "soldL": 9400
+        },
+        {
+         "day": "2026-11-15",
+         "soldL": 9500
+        },
+        {
+         "day": "2026-11-16",
+         "soldL": 9840
+        },
+        {
+         "day": "2026-11-17",
+         "soldL": 9700
+        },
+        {
+         "day": "2026-11-18",
+         "soldL": 9800
+        },
+        {
+         "day": "2026-11-19",
+         "soldL": 9900
+        },
+        {
+         "day": "2026-11-20",
+         "soldL": 10000
+        },
+        {
+         "day": "2026-11-21",
+         "soldL": 10100
+        },
+        {
+         "day": "2026-11-22",
+         "soldL": 10200
+        },
+        {
+         "day": "2026-11-23",
+         "soldL": 10430
+        }
+       ],
+       "rows": [
+        {
+         "day": "2026-11-22",
+         "open": false,
+         "dip": 123.4,
+         "waterDip": 0,
+         "openingStockL": 26000,
+         "receiptL": 8000,
+         "receiptSource": "iras",
+         "totalStockL": 34000,
+         "pumps": [
+          {
+           "nozzleNo": 1,
+           "reading": 120500
+          },
+          {
+           "nozzleNo": 2,
+           "reading": 98200
+          }
+         ],
+         "testingL": 20,
+         "soldL": 10100,
+         "monthToDateL": 230000,
+         "newMonth": false,
+         "remarks": null
+        },
+        {
+         "day": "2026-11-23",
+         "open": false,
+         "dip": 123.4,
+         "waterDip": 0,
+         "openingStockL": 26000,
+         "receiptL": 8000,
+         "receiptSource": "manual",
+         "totalStockL": 34000,
+         "pumps": [
+          {
+           "nozzleNo": 1,
+           "reading": 120500
+          },
+          {
+           "nozzleNo": 2,
+           "reading": 98200
+          }
+         ],
+         "testingL": 20,
+         "soldL": 10430,
+         "monthToDateL": 230000,
+         "newMonth": false,
+         "remarks": null
+        },
+        {
+         "day": "2026-11-24",
+         "open": true,
+         "dip": 123.4,
+         "waterDip": 0,
+         "openingStockL": 26000,
+         "receiptL": 8000,
+         "receiptSource": "iras",
+         "totalStockL": 34000,
+         "pumps": [
+          {
+           "nozzleNo": 1,
+           "reading": 120500
+          },
+          {
+           "nozzleNo": 2,
+           "reading": 98200
+          }
+         ],
+         "testingL": 20,
+         "soldL": null,
+         "monthToDateL": null,
+         "newMonth": false,
+         "remarks": null
+        }
+       ]
+      }
+     },
+     {
+      "key": "MS",
+      "tankNos": [
+       1
+      ],
+      "sales": {
+       "state": "closed",
+       "closedDay": "2026-11-23",
+       "soldL": 4210,
+       "receiptL": 4000,
+       "receiptSource": "inferred",
+       "testingL": 20,
+       "monthToDateL": 230000,
+       "stockNowL": 9100,
+       "sameWeekdayLastWeek": {
+        "day": "2026-11-16",
+        "soldL": 4385
+       },
+       "trend": [
+        {
+         "day": "2026-11-10",
+         "soldL": 9000
+        },
+        {
+         "day": "2026-11-11",
+         "soldL": 9100
+        },
+        {
+         "day": "2026-11-12",
+         "soldL": 9200
+        },
+        {
+         "day": "2026-11-13",
+         "soldL": 9300
+        },
+        {
+         "day": "2026-11-14",
+         "soldL": 9400
+        },
+        {
+         "day": "2026-11-15",
+         "soldL": 9500
+        },
+        {
+         "day": "2026-11-16",
+         "soldL": 9840
+        },
+        {
+         "day": "2026-11-17",
+         "soldL": 9700
+        },
+        {
+         "day": "2026-11-18",
+         "soldL": 9800
+        },
+        {
+         "day": "2026-11-19",
+         "soldL": 9900
+        },
+        {
+         "day": "2026-11-20",
+         "soldL": 10000
+        },
+        {
+         "day": "2026-11-21",
+         "soldL": 10100
+        },
+        {
+         "day": "2026-11-22",
+         "soldL": 10200
+        },
+        {
+         "day": "2026-11-23",
+         "soldL": 10430
+        }
+       ],
+       "rows": [
+        {
+         "day": "2026-11-23",
+         "open": false,
+         "dip": 123.4,
+         "waterDip": 0,
+         "openingStockL": 26000,
+         "receiptL": 8000,
+         "receiptSource": "inferred",
+         "totalStockL": 34000,
+         "pumps": [
+          {
+           "nozzleNo": 1,
+           "reading": 120500
+          },
+          {
+           "nozzleNo": 2,
+           "reading": 98200
+          }
+         ],
+         "testingL": 20,
+         "soldL": 4210,
+         "monthToDateL": 230000,
+         "newMonth": false,
+         "remarks": null
+        }
+       ]
+      }
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d0",
+   "kind": "stock_check",
+   "status": "ok",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-13T19:31:00.416Z",
+   "headline": "Here is the stock right now.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d0",
+   "data": {
+    "kind": "stock_check",
+    "v": 1,
+    "capturedAt": "2026-12-13T19:31:00.416Z",
+    "outletCode": "904S",
+    "readingAt": "2026-12-13T19:31:00.416Z",
+    "stale": false,
+    "fuels": [
+     {
+      "fuelKey": "HSD",
+      "prodCode": "103",
+      "totalL": 16200,
+      "tanksRead": 2,
+      "tanksNoReading": 1,
+      "tanks": [
+       {
+        "tankNo": 4,
+        "litres": 6200,
+        "waterL": 0.4,
+        "at": "2026-12-13T19:31:00.416Z",
+        "gaugeOk": true,
+        "capacityL": 10000,
+        "lowLineL": 1500
+       },
+       {
+        "tankNo": 6,
+        "litres": 10000,
+        "waterL": 0,
+        "at": "2026-12-13T19:31:00.416Z",
+        "gaugeOk": true,
+        "capacityL": 12000,
+        "lowLineL": 1500
+       },
+       {
+        "tankNo": 8,
+        "litres": null,
+        "waterL": null,
+        "at": "2026-12-13T19:31:00.416Z",
+        "gaugeOk": false
+       }
+      ]
+     },
+     {
+      "fuelKey": "MS",
+      "prodCode": "101",
+      "totalL": 8130,
+      "tanksRead": 1,
+      "tanksNoReading": 0,
+      "tanks": [
+       {
+        "tankNo": 1,
+        "litres": 8130,
+        "waterL": 0,
+        "at": "2026-12-13T19:31:00.416Z",
+        "gaugeOk": true
+       }
+      ]
+     }
+    ],
+    "cover": {
+     "planDay": "2026-11-24",
+     "fuels": [
+      {
+       "fuelKey": "HSD",
+       "daysLeft": 3.6,
+       "runOutOn": "2026-11-28"
+      },
+      {
+       "fuelKey": "MS",
+       "daysLeft": 9.2,
+       "runOutOn": "2026-12-03"
+      }
+     ]
+    }
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1ce",
+   "kind": "tt_ack",
+   "status": "ok",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-13T17:10:00.000Z",
+   "headline": "We filed the tanker acknowledgement; the full load was received.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1ce",
+   "data": {
+    "kind": "tt_ack",
+    "v": 1,
+    "capturedAt": "2026-11-24T13:35:00.000Z",
+    "outletCode": "904S",
+    "vehicleNo": "BR09GC8009",
+    "vehicleKey": "BR09GC8009",
+    "ackedAt": "2026-11-24T13:35:00.000Z",
+    "condition": "Excellent",
+    "rows": [
+     {
+      "invoiceNo": "7010045406",
+      "invoiceDate": "2026-11-23",
+      "short": "none",
+      "totalShortL": 0,
+      "claimShortL": 0,
+      "products": [
+       {
+        "code": "HSD",
+        "totalShortL": 0,
+        "claimShortL": 0
+       }
+      ]
+     }
+    ],
+    "anyShort": false
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1cd",
+   "kind": "mock_drill",
+   "status": "ok",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-13T13:00:00.000Z",
+   "headline": "We sent the mock drill report and photos to the portal.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1cd",
+   "data": {
+    "kind": "mock_drill",
+    "v": 1,
+    "outletCode": "904S",
+    "stage": "filed",
+    "submissionId": "s1",
+    "mode": "new",
+    "scenario": {
+     "id": "sc1",
+     "family": "fire",
+     "label": "Fire at the dispensing area"
+    },
+    "drillDay": "2026-11-22",
+    "startTime": "11:00",
+    "durationMinutes": 30,
+    "allClear": "2026-11-22 11:30",
+    "level": "1",
+    "personsPresent": 12,
+    "headCountShort": 0,
+    "response": [
+     {
+      "step": 3,
+      "expectedSec": 90,
+      "actualSec": 75
+     },
+     {
+      "step": 0,
+      "expectedSec": 60,
+      "actualSec": 45
+     },
+     {
+      "step": 6,
+      "expectedSec": 0,
+      "actualSec": 0
+     }
+    ],
+    "photos": [],
+    "filedAt": "2026-11-23T08:00:00.000Z",
+    "portalState": "pending_approval"
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1cc",
+   "kind": "tanker_density",
+   "status": "info",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-13T09:50:00.000Z",
+   "headline": "The density for tanker BR09GC8009 is in.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1cc",
+   "data": {
+    "kind": "tanker_density",
+    "v": 1,
+    "capturedAt": "2026-11-23T10:45:00.000Z",
+    "outletCode": "904S",
+    "invoiceNo": "7010045406",
+    "vehicleNo": "BR09GC8009",
+    "vehicleKey": "BR09GC8009",
+    "invoiceDate": "2026-11-23",
+    "invoiceTime": "16:10",
+    "lines": [
+     {
+      "family": "DIESEL",
+      "productKey": "HSD",
+      "density15Raw": "820.500",
+      "quantity": 6,
+      "unit": "KL",
+      "tankNo": "T018"
+     }
+    ],
+    "droppedLines": 0
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1cb",
+   "kind": "electrical_audit",
+   "status": "ok",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-13T08:30:00.000Z",
+   "headline": "We have filed the 6 electrical audit points on the portal.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1cb",
+   "data": {
+    "kind": "electrical_audit",
+    "v": 1,
+    "outcome": "submitted",
+    "audits": [
+     {
+      "auditNo": "4418",
+      "auditDate": "24-Nov-2026",
+      "points": 4,
+      "confirmed": true
+     },
+     {
+      "auditNo": "4420",
+      "auditDate": "24-Nov-2026",
+      "points": 2,
+      "confirmed": true
+     }
+    ],
+    "pointsTotal": 6,
+    "filedAt": "2026-11-24T08:30:00.000Z"
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1ca",
+   "kind": "announcement",
+   "status": "info",
+   "day": "2026-12-13",
+   "sentAt": "2026-12-13T04:30:00.000Z",
+   "headline": "Some news: our team now files the tanker acknowledgement at night.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1ca",
+   "data": {
+    "kind": "announcement",
+    "v": 1,
+    "announcementId": "an-1",
+    "title": "Our team now files the tanker acknowledgement at night",
+    "tone": "new",
+    "body": "From today *our team* files the tanker acknowledgement each night after the tanker arrives. Nothing for you to do.",
+    "serviceId": null,
+    "videoId": null,
+    "sentAt": "2026-12-13T04:30:00.000Z",
+    "ackable": false
+   }
+  }
+ ],
+ "done": [
+  {
+   "id": "6b1ef7245c5bef875933a1d8",
+   "kind": "calibration_claim",
+   "status": "ok",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T05:35:00.000Z",
+   "headline": "We filed the calibration subsidy claim: ₹12,600 for 12 nozzles.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d8",
+   "data": {
+    "kind": "calibration_claim",
+    "v": 1,
+    "financialYear": "2026-27",
+    "nozzleCount": 12,
+    "nozzlesIncluded": 12,
+    "totalAmount": 12600,
+    "amountPerNozzle": 1050,
+    "reference": "99120",
+    "filedAt": "2026-11-24T08:00:00.000Z",
+    "units": [
+     {
+      "serial": "DU-101",
+      "make": "Gilbarco",
+      "nozzles": 4,
+      "included": true
+     },
+     {
+      "serial": "DU-102",
+      "make": "Tokheim",
+      "nozzles": 4,
+      "included": true
+     },
+     {
+      "serial": "DU-103",
+      "make": null,
+      "nozzles": 4,
+      "included": true
+     }
+    ]
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d7",
+   "kind": "du_otp",
+   "status": "ok",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T05:14:00.000Z",
+   "headline": "We filed the DU OTP acknowledgement on the portal.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d7",
+   "data": {
+    "kind": "du_otp",
+    "v": 1,
+    "outletCode": "904S",
+    "phase": "submitted",
+    "supplyBlocked": false,
+    "readAt": "2026-11-24T10:10:00.000Z",
+    "events": [
+     {
+      "otpId": "otp-1",
+      "duMake": "Gilbarco",
+      "duModel": "Encore 300",
+      "duSerial": "4821",
+      "nozzleNo": "3",
+      "transactionDate": "2026-10-22",
+      "transactionDateText": "22-10-2026",
+      "portalStatus": "New OTP Event",
+      "groupKey": "du-4821"
+     },
+     {
+      "otpId": "otp-2",
+      "duMake": "Gilbarco",
+      "duModel": "Encore 300",
+      "duSerial": "4821",
+      "nozzleNo": "4",
+      "transactionDate": "2026-10-22",
+      "transactionDateText": "22-10-2026",
+      "portalStatus": "New OTP Event",
+      "groupKey": "du-4821"
+     },
+     {
+      "otpId": "otp-3",
+      "duMake": "Gilbarco",
+      "duModel": "Encore 300",
+      "duSerial": "9",
+      "nozzleNo": "1",
+      "transactionDate": "2026-10-22",
+      "transactionDateText": "22-10-2026",
+      "portalStatus": "New OTP Event",
+      "groupKey": "du-9"
+     }
+    ],
+    "moreCount": 0
+   }
+  },
+  {
+   "id": "6b1ef7245c5bef875933a1d1",
+   "kind": "declaration_filed",
+   "status": "ok",
+   "day": "2026-12-14",
+   "sentAt": "2026-12-14T00:32:00.000Z",
+   "headline": "We have filed today's safety declaration on the portal.",
+   "attachments": [],
+   "conversationId": "6b1c740dd31583ac51b0de7e",
+   "messageId": "6b1ef7245c5bef875933a1d1",
+   "data": {
+    "kind": "declaration_filed",
+    "v": 1,
+    "declaration": "safety",
+    "how": "submitted",
+    "day": "2026-11-24",
+    "filedAt": "2026-11-24T06:02:00.000Z",
+    "late": false,
+    "everyDays": 1,
+    "nextDueDay": "2026-11-25",
+    "outletCode": "904S",
+    "streak": 14,
+    "recentDays": [
+     "2026-11-11",
+     "2026-11-12",
+     "2026-11-13",
+     "2026-11-14",
+     "2026-11-15",
+     "2026-11-16",
+     "2026-11-17",
+     "2026-11-18",
+     "2026-11-19",
+     "2026-11-20",
+     "2026-11-21",
+     "2026-11-22",
+     "2026-11-23",
+     "2026-11-24"
+    ],
+    "ref": "row1"
+   }
+  }
+ ]
+}

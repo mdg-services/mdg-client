@@ -82,6 +82,12 @@ export interface KindTile {
    * " · ", so a kind that joins its facts with dots gets one fact per line without any extra work.
    */
   lines?: string[];
+  /**
+   * What to look at, in a few words ("Old reading", "Last day tomorrow"), drawn in the status chip
+   * in place of the bare status word ("Needs a look"). Only for a status that is not fine; the same
+   * words are then left out of the lines, so a card never says a thing twice.
+   */
+  flag?: string;
 }
 
 /** What a "Needs a look" card shows: one plain headline, one line, how hard it knocks. */

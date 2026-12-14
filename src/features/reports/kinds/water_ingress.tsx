@@ -113,16 +113,6 @@ export const W = {
     en: 'Pump hours are not on the portal',
   } satisfies Words,
   gridTitle: { hi: 'दिन के समय', hl: 'Din ke time', en: 'Time windows of the day' } satisfies Words,
-  moreTitle: {
-    hi: 'इंडियन ऑयल के दिए समय के नाम',
-    hl: 'IndianOil ke diye time ke naam',
-    en: "IndianOil's names for these windows",
-  } satisfies Words,
-  moreNote: {
-    hi: 'पोर्टल पर यही नाम दिखते हैं।',
-    hl: 'Portal par yahi naam dikhte hain.',
-    en: 'These are the names on the portal.',
-  } satisfies Words,
   winSoFar: { hi: 'अभी तक', hl: 'Ab tak', en: 'so far' } satisfies Words,
   tileDone: { hi: 'हुईं', hl: 'hui', en: 'done' } satisfies Words,
   tileMissed: (n: number): Words => ({ ...templateWords('done, {n} missed', { n }, { hi: '', hl: '' }),
@@ -380,19 +370,6 @@ function Overlay({ data, lang }: OverlayProps<'water_ingress'>): React.ReactElem
         </ul>
       </section>
 
-      {slots.length > 0 ? (
-        <More label={sayWords(W.moreTitle, lang)} testId="water-more">
-          <p className="mb-2 text-text-muted">{sayWords(W.moreNote, lang)}</p>
-          <ul className="list-none space-y-1 p-0">
-            {slots.map((s, i) => (
-              <li key={i} className="flex flex-wrap justify-between gap-x-3">
-                <span dir="auto">{s.label}</span>
-                <span className="text-text-muted">{sayWords(SLOT_WORD[s.state], lang)}</span>
-              </li>
-            ))}
-          </ul>
-        </More>
-      ) : null}
     </div>
   );
 }

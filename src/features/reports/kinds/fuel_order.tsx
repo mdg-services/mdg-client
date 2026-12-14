@@ -946,9 +946,11 @@ function tile(data: FuelOrderData, lang: Lang): KindTile | null {
     return { value: say(stageWords(only.stage, only.ttNo), lang), sub: sub || undefined, status: only.stage === 'closed' ? 'ok' : 'waiting' };
   }
   const subParts = [tt(data), fuelsText(data, lang), dayWords(data.deliveryDay, lang, { weekday: true })].filter(Boolean);
+  // On a card: what is coming first ("Diesel 18 KL"), then the tanker and its day.
+  const lines = [fuelsText(data, lang), [tt(data), dayWords(data.deliveryDay, lang, { weekday: true })].filter(Boolean).join(' · ')].filter(Boolean);
   const stageStatus: ReportStatusKey = data.stage === 'waiting' || data.stage === 'being_placed' ? 'waiting' : data.stage === 'closed' ? 'ok' : 'ok';
   const status = data.event === 'tanker_changed' || data.event === 'no_tanker_by_afternoon' ? 'attention' : data.event === 'delayed' ? 'waiting' : stageStatus;
-  return { value: say(stageWords(data.stage, data.ttNo), lang), sub: subParts.join(', ') || undefined, status };
+  return { value: say(stageWords(data.stage, data.ttNo), lang), sub: subParts.join(', ') || undefined, status, lines };
 }
 
 function alert(data: FuelOrderData, lang: Lang): KindAlert | null {

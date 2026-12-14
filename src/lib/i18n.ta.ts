@@ -447,6 +447,7 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
     'இன்று உங்களுக்காக இன்னும் எதுவும் செய்யப்படவில்லை. முடிந்த வேலைகள் இங்கே தெரியும்.',
   'today.dayToday': 'இன்று',
   'today.dayYesterday': 'நேற்று',
+  'today.tile.reportDay': 'அறிக்கை: {day}',
   'today.seeInChat': 'சாட்டில் பாருங்கள்',
   'today.openReport': '{title} ஐத் திறங்கள்',
   'today.setup.continue': 'சாட்டில் தொடருங்கள்',

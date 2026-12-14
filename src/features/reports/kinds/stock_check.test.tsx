@@ -53,12 +53,13 @@ describe('stock_check: tile', () => {
     expect(tile.lines).toEqual(['Diesel lasts 4 days', 'Read 10:14 am', '1 tank not reading']);
   });
 
-  it('keeps an old reading and its time on one line, and a fuel with no reading quiet', () => {
+  it('says an old reading in the chip, keeps its time as the line, and a fuel with no reading quiet', () => {
     const d = stockData({ stale: true });
     d.fuels[1] = { ...d.fuels[1]!, tanksRead: 0, tanksNoReading: 1, totalL: 0 };
     const tile = view.tile(d, 'en')!;
     expect(tile.rows![1]).toMatchObject({ label: 'Petrol', quiet: true });
-    expect(tile.lines![0]).toMatch(/^Old reading · Read /);
+    expect(tile.flag).toBe('Old reading');
+    expect(tile.lines![0]).toMatch(/^Read /);
   });
 
   it('has no rows for one fuel: that is one big figure', () => {
@@ -85,7 +86,8 @@ describe('stock_check: tile', () => {
   it('flags an old reading with a triangle status and the old time, ignoring the plan', () => {
     const tile = view.tile(stockData({ stale: true }), 'en')!;
     expect(tile.status).toBe('attention');
-    expect(tile.sub).toContain('Old reading · Read 10:14 am');
+    expect(tile.flag).toBe('Old reading');
+    expect(tile.sub).toContain('Read 10:14 am');
     expect(tile.sub).not.toContain('lasts');
   });
 
@@ -108,7 +110,8 @@ describe('stock_check: tile', () => {
     expect(d.stale).toBe(false);
     const tile = view.tile(d, 'en')!;
     expect(tile.status).toBe('attention');
-    expect(tile.sub).toContain('Old reading · Read 24 Nov, 10:14 am');
+    expect(tile.flag).toBe('Old reading');
+    expect(tile.sub).toContain('Read 24 Nov, 10:14 am');
     expect(tile.sub).not.toContain('lasts');
     expect(tile.value).toBe('Diesel 16,200 L · Petrol 8,130 L');
   });

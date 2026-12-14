@@ -1382,6 +1382,7 @@ export const or: Readonly<Partial<Record<MessageKey, string>>> = {
   'today.done.clear': 'ଆଜି ଏପର୍ଯ୍ୟନ୍ତ ଆପଣଙ୍କ ପାଇଁ କିଛି ହୋଇନାହିଁ । ଶେଷ ହୋଇଥିବା କାମ ଏଠାରେ ଦେଖାଯିବ ।',
   'today.dayToday': 'ଆଜି',
   'today.dayYesterday': 'ଗତକାଲି',
+  'today.tile.reportDay': 'ରିପୋର୍ଟ: {day}',
   'today.seeInChat': 'ଚାଟ୍ ରେ ଦେଖନ୍ତୁ',
   'today.openReport': '{title} ଖୋଲନ୍ତୁ',
   'today.setup.continue': 'ଚାଟ୍ ରେ ଜାରି ରଖନ୍ତୁ',

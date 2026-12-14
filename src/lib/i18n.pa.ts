@@ -427,6 +427,7 @@ export const pa: Readonly<Partial<Record<MessageKey, string>>> = {
   'today.done.clear': 'ਅੱਜ ਅਜੇ ਤੱਕ ਤੁਹਾਡੇ ਲਈ ਕੁਝ ਨਹੀਂ ਹੋਇਆ। ਮੁਕੰਮਲ ਹੋਇਆ ਕੰਮ ਇੱਥੇ ਦਿਸੇਗਾ।',
   'today.dayToday': 'ਅੱਜ',
   'today.dayYesterday': 'ਬੀਤੇ ਕੱਲ੍ਹ',
+  'today.tile.reportDay': 'ਰਿਪੋਰਟ: {day}',
   'today.seeInChat': 'ਚੈਟ ਵਿੱਚ ਵੇਖੋ',
   'today.openReport': '{title} ਨੂੰ ਖੋਲ੍ਹ ਦਿਓ',
   'today.setup.continue': 'ਚੈਟ ਵਿੱਚ ਜਾਰੀ ਰੱਖੋ',

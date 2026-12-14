@@ -255,9 +255,10 @@ describe('credit_dod: tile', () => {
     expect(view.tile(settled, 'en')).toEqual({ value: 'No dues', sub: 'Limit left ₹12.75 L', status: 'ok' });
   });
 
-  it('adds the lock to the line and lifts a calm status to attention', () => {
+  it('adds the lock to the line and lifts a calm status to attention, how soon in the chip', () => {
     const t = view.tile(locked, 'en');
-    expect(t?.sub).toBe('by 27 Nov · 3 days left · Credit locked');
+    expect(t?.sub).toBe('by 27 Nov · Credit locked');
+    expect(t?.flag).toBe('3 days left');
     expect(t?.status).toBe('attention');
   });
 

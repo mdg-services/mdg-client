@@ -452,8 +452,10 @@ function tile(data: StockCheckData, lang: Lang): KindTile | null {
     );
     bits.push(stamp);
   } else {
-    bits.push(old ? `${lang === 'hi' ? 'पुरानी रीडिंग' : lang === 'hl' ? 'Purani reading' : 'Old reading'} · ${stamp}` : stamp);
+    bits.push(stamp);
   }
+  // An old reading says so in the card's chip, not as one more line.
+  const flag = old ? (lang === 'hi' ? 'पुरानी रीडिंग' : lang === 'hl' ? 'Purani reading' : 'Old reading') : undefined;
   const dead = deadTanks(data);
   if (dead > 0) {
     bits.push(
@@ -461,13 +463,13 @@ function tile(data: StockCheckData, lang: Lang): KindTile | null {
     );
   }
   const status = old ? ('attention' as const) : ('ok' as const);
-  if (data.fuels.length === 1) return { value, sub: bits.join(' · '), status };
+  if (data.fuels.length === 1) return { value, sub: bits.join(' · '), status, ...(flag ? { flag } : {}) };
   // Several fuels: one row each; a fuel with no reading says so quietly instead of passing for a figure.
   const rows = data.fuels.map((f) => {
     const none = f.tanksRead === 0;
     return { label: fuelName(f.fuelKey, lang), value: none ? t(W.noReading, lang) : litres(f.totalL), ...(none ? { quiet: true } : {}) };
   });
-  return { value, sub: bits.join(' · '), status, rows, lines: bits };
+  return { value, sub: bits.join(' · '), status, rows, lines: bits, ...(flag ? { flag } : {}) };
 }
 
 function alert(data: StockCheckData, lang: Lang): KindAlert | null {

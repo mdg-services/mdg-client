@@ -10,3 +10,6 @@ dist/
 .vscode/*
 .cache/
 .vercel
+
+# The layout check's built page (npm run check:layout)
+.layout-check/

@@ -682,8 +682,13 @@ function tile(sent: CreditDodData, lang: Lang): KindTile | null {
     case 'due_today':
       return base(rupees(data.money.amount), join(say(T.tileToday, lang), lockedWord));
     case 'due_soon':
-    case 'due':
-      return base(rupees(data.money.amount), join(day ? fill(T.byDay, lang, { day }) : '', daysLeftText(data, lang), lockedWord));
+    case 'due': {
+      // How soon goes in the chip when the card is flagged; the date stays as the line.
+      const soon = daysLeftText(data, lang);
+      const byDay = day ? fill(T.byDay, lang, { day }) : '';
+      if (soon && status !== 'ok' && status !== 'info') return { ...base(rupees(data.money.amount), join(byDay, lockedWord)), flag: soon };
+      return base(rupees(data.money.amount), join(byDay, soon, lockedWord));
+    }
     case 'advance':
       return base(rupees(data.money.amount), join(say(T.tileAdvance, lang), lockedWord));
     case 'settled':

@@ -422,6 +422,7 @@ export const gu: Readonly<Partial<Record<MessageKey, string>>> = {
   'today.done.clear': 'આજે હજી તમારા માટે કંઈ થયું નથી. પૂરું થયેલું કામ અહીં દેખાશે.',
   'today.dayToday': 'આજે',
   'today.dayYesterday': 'ગઈકાલે',
+  'today.tile.reportDay': 'રિપોર્ટ: {day}',
   'today.seeInChat': 'ચેટમાં જુઓ',
   'today.openReport': '{title} ખોલો',
   'today.setup.continue': 'ચેટમાં ચાલુ રાખો',

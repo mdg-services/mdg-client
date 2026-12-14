@@ -72,20 +72,6 @@
 .water-reader__guide-copy [data-narration] { font-size: .75rem; color: var(--w-muted); }
 
 /* The portal's names */
-.water-reader__names { border: 1px solid #e3e7ef; border-radius: 1rem; background: #fff; }
-.water-reader__names summary { display: flex; align-items: center; gap: .6rem; min-height: 3.2rem; padding: .5rem .8rem; list-style: none; cursor: pointer; font-size: .875rem; font-weight: 720; }
-.water-reader__names summary::-webkit-details-marker { display: none; }
-.water-reader__names summary > span { flex: 1; }
-.water-reader__names summary > svg:first-child { color: #3b62b8; flex: none; }
-.water-reader__names summary > svg:last-child { flex: none; transition: transform 200ms; }
-.water-reader__names[open] summary > svg:last-child { transform: rotate(180deg); }
-.water-reader__names > p { padding: 0 .9rem .3rem; font-size: .75rem; color: var(--w-muted); }
-.water-reader__names ol { list-style: none; margin: 0; padding: 0 .9rem .7rem; }
-.water-reader__names li { display: flex; justify-content: space-between; gap: .6rem; padding: .4rem 0; font-size: .8125rem; border-block-start: 1px solid #eef0f5; }
-.water-reader__names li > span { font-weight: 700; color: #1f8a55; }
-.water-reader__names li > span[data-state='missed'] { color: #b83a34; }
-.water-reader__names li > span[data-state='open'] { color: #5a6177; }
-.water-reader__details { margin: 0; }
 
 /* The footer's main button takes the report's green. */
 [data-kind='water_ingress'] [data-testid='report-see-in-chat'] { background: #1e6b50; border-color: #1e6b50; color: #fff; }

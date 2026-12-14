@@ -321,10 +321,11 @@ describe('fuel_order: several orders (check result)', () => {
 });
 
 describe('fuel_order: tile, alert, headline and share', () => {
-  it('has the stage word as the big value and tanker, fuel and day under it', () => {
+  it('has the stage word as the big value, then the fuel, then the tanker and its day', () => {
     expect(view.tile(fuelOrderData(), 'en')).toEqual({
       value: 'Tanker assigned',
       sub: 'BR01GA1234, Diesel 12 KL, Wed 25 Nov',
+      lines: ['Diesel 12 KL', 'BR01GA1234 · Wed 25 Nov'],
       status: 'ok',
     });
     expect(view.tile(fuelOrderData({ stage: 'invoiced' }), 'en')?.value).toBe('Tanker on the way');

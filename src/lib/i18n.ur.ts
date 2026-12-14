@@ -421,6 +421,7 @@ export const ur: Readonly<Partial<Record<MessageKey, string>>> = {
   'today.done.clear': 'آج ابھی تک آپ کے لیے کچھ نہیں ہوا۔ مکمل کام یہاں نظر آئے گا۔',
   'today.dayToday': 'آج',
   'today.dayYesterday': 'گزشتہ کل',
+  'today.tile.reportDay': 'رپورٹ: {day}',
   'today.seeInChat': 'چیٹ میں دیکھیں',
   'today.openReport': '{title} کھولیں',
   'today.setup.continue': 'چیٹ میں جاری رکھیں',

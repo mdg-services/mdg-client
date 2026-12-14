@@ -1,4 +1,4 @@
-import { ChevronRight, Droplets, Truck, X } from 'lucide-react';
+import { ChevronRight, Truck, X } from 'lucide-react';
 import type { RefObject } from 'react';
 
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
@@ -7,7 +7,6 @@ import type { ReportData } from '@dk/shared/types';
 
 import { kindStyle } from './kindStyle';
 import { readableLines } from './kinds/tanker_density';
-import { viewOfData } from './registry';
 import { fuelName } from './kinds/_fmtTankerMoney';
 import { StatusBadge } from './StatusBadge';
 import { sayWords, type ReportStatusKey } from './types';
@@ -15,7 +14,7 @@ import type { Lang } from '@/store/lang';
 import './quickReport.css';
 
 interface Preview {
-  kind: 'water_ingress' | 'tanker_density';
+  kind: 'tanker_density';
   subject: SceneSubject;
   figure?: string | undefined;
   note?: string | undefined;
@@ -23,10 +22,6 @@ interface Preview {
 }
 
 export function quickReportPreview(data: ReportData, lang: Lang): Preview | null {
-  if (data.kind === 'water_ingress' && Array.isArray(data.slots)) {
-    const tile = viewOfData(data).tile(data, lang);
-    return tile ? { kind: data.kind, subject: 'water-check', figure: tile.value, note: tile.sub } : null;
-  }
   if (data.kind === 'tanker_density' && Array.isArray(data.lines)) {
     const facts = readableLines(data).slice(0, 2).map((line) => ({ label: fuelName(line.productKey, lang) || line.productKey, value: line.density15Raw.trim() }));
     return facts.length ? { kind: data.kind, subject: 'tanker', note: data.vehicleNo?.trim() || undefined, facts } : null;
@@ -46,7 +41,6 @@ export function QuickReportSheet({ preview, panelRef, titleId, time, status, sta
 }) {
   const t = useT();
   const lang = useLang();
-  const Icon = preview.kind === 'water_ingress' ? Droplets : Truck;
   return (
     <>
       <div className="quick-report-scrim" aria-hidden onClick={onClose} />
@@ -54,7 +48,7 @@ export function QuickReportSheet({ preview, panelRef, titleId, time, status, sta
         <div data-testid="quick-report-preview" className="quick-report__content">
           <div className="quick-report__grabber" aria-hidden />
           <header className="quick-report__heading">
-            <span className="quick-report__plate"><Icon size={22} aria-hidden /></span>
+            <span className="quick-report__plate"><Truck size={22} aria-hidden /></span>
             <div><h2 id={titleId}>{sayWords(kindStyle(preview.kind).names, lang)}</h2>{time ? <p>{time}</p> : null}</div>
             <button type="button" data-testid="report-close" onClick={onClose} aria-label={t('report.closeLabel')}><X size={22} aria-hidden /></button>
           </header>

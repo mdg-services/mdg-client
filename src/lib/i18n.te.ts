@@ -423,6 +423,7 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'today.done.clear': 'ఈ రోజు మీ కోసం ఇంకా ఏదీ పూర్తి కాలేదు. పూర్తయిన పని ఇక్కడ కనిపిస్తుంది.',
   'today.dayToday': 'ఈ రోజు',
   'today.dayYesterday': 'నిన్న',
+  'today.tile.reportDay': 'రిపోర్ట్: {day}',
   'today.seeInChat': 'చాట్లో చూడండి',
   'today.openReport': '{title} తెరవండి',
   'today.setup.continue': 'చాట్లో కొనసాగించండి',

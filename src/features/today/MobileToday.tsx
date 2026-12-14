@@ -1,4 +1,4 @@
-import { ArrowRight, Check, ChevronRight, ListChecks, RefreshCw, Sparkles, TriangleAlert, type LucideIcon } from 'lucide-react';
+import { ArrowRight, Check, ChevronRight, ListChecks, RefreshCw, Sparkles, type LucideIcon } from 'lucide-react';
 import * as React from 'react';
 import { Link } from 'react-router-dom';
 
@@ -334,10 +334,71 @@ const tileVisuals: Record<TileSlotId, { pic: IconArt; tone: string; art?: SceneS
   tanker: { pic: 'fuel-order', tone: 'mint', art: 'pastel-tanker' },
 };
 
+/** Cards whose own lines already say the day (the reading time, the due date, the delivery day). */
+const DATED_SLOTS: ReadonlySet<TileSlotId> = new Set(['stock', 'dues', 'tanker', 'sales']);
+
+/** A figure ("₹10,64,004.70", "15,553 L", "3 / 3") rather than words ("All fine", "Delivered"). */
+export function isFigure(value: string): boolean {
+  // A digit and at most a unit's letters ("L", "KL"). Counting letters, not runs of them: in
+  // Kannada or Tamil a vowel sign sits between every two letters.
+  return /\d/.test(value) && (value.match(/\p{L}/gu)?.length ?? 0) <= 2;
+}
+
 /**
- * One pump figure, as in the reference: the kind's icon and name, the figure large, one or two small
- * facts, and a soft drawing behind its corner (oil, hills, coins, ripples, a tanker). A green tick
- * follows a figure that is fine; anything else carries its status word and shape.
+ * The big value of a card. A figure stays on one line and takes the size its room allows
+ * (mobileToday.css reads `--chars`). Words ("All fine", "Delivered", Tamil "டெலிவரி செய்யப்பட்டது")
+ * wrap between words and are measured in place: the size steps down from 18 px to 13 px until no
+ * word is wider than the card and the value takes at most two lines, whatever the script.
+ */
+function TileValue({ value }: { value: string }) {
+  const figure = isFigure(value);
+  const ref = React.useRef<HTMLElement>(null);
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    const box = el?.parentElement;
+    if (figure || !el || !box) return;
+    let width = -1;
+    const fit = () => {
+      if (box.clientWidth === width) return;
+      width = box.clientWidth;
+      for (let size = 18; size >= 13; size -= 1) {
+        el.style.fontSize = `${size}px`;
+        const twoLines = size * 1.12 * 2 + 2;
+        if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= twoLines) break;
+      }
+    };
+    fit();
+    // Again once the script's own font has arrived: Tamil or Bengali letters are wider than the
+    // stand-in font they were first measured in.
+    const refit = () => {
+      width = -1;
+      fit();
+    };
+    document.fonts?.addEventListener('loadingdone', refit);
+    void document.fonts?.ready.then(refit);
+    const watch = typeof ResizeObserver === 'undefined' ? null : new ResizeObserver(fit);
+    watch?.observe(box);
+    return () => {
+      watch?.disconnect();
+      document.fonts?.removeEventListener('loadingdone', refit);
+    };
+  }, [value, figure]);
+  return (
+    <bdi ref={ref} data-tile-value={figure ? 'figure' : 'words'} style={figure ? ({ '--chars': letters(value) } as React.CSSProperties) : undefined}>
+      {value}
+    </bdi>
+  );
+}
+
+/** How many letters a person sees: a Tamil or Hindi letter with its vowel sign counts once. */
+function letters(text: string): number {
+  if (typeof Intl !== 'undefined' && 'Segmenter' in Intl) return [...new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(text)].length;
+  return [...text].length;
+}
+
+/**
+ * One pump card (mobileToday.css has its rules): who it is, the figure, at most two facts, and a
+ * foot with the status chip (carrying its reason, `tile.flag`) or the day the figures are from.
  */
 function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileCell; day?: string; onOpen: MobileTodayProps['onOpenReport'] }) {
   const t = useT();
@@ -345,32 +406,45 @@ function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileC
   const { pic, tone, art } = tileVisuals[item.slot.id];
   const name = sayWords(kindStyle(item.kind).names, lang);
   const { tile } = item;
-  const dayLabel = day && item.day !== day ? reportDayLabel({ day: item.day, sentAt: item.report.sentAt }, day, lang, t) : '';
-  const facts = tileLines(tile).slice(0, cell.wide ? 3 : 2);
-  // The facts sometimes already say the day ("23 Nov"); say it once.
-  const showDay = dayLabel !== '' && !facts.some((fact) => dayLabel.toLowerCase().startsWith(fact.toLowerCase()));
+  const rows = tile.rows ?? [];
+  const facts = tileLines(tile)
+    .filter((fact) => fact !== tile.flag)
+    .slice(0, cell.wide ? 3 : 2);
   const fine = tile.status === 'ok';
-  const flagged = tile.status && tile.status !== 'info' && tile.status !== 'ok';
+  const flagged = !!tile.status && tile.status !== 'info' && tile.status !== 'ok';
+  const dayLabel = day && item.day !== day && !DATED_SLOTS.has(item.slot.id) ? reportDayLabel({ day: item.day, sentAt: item.report.sentAt }, day, lang, t) : '';
+  const dayWord = lang === 'en' ? dayLabel.replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()) : dayLabel;
   return (
-    <li className="mobile-today__tile" data-tone={tone} data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
+    <li className="mobile-today__tile" data-tone={tone} data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-art={art ? 'true' : undefined} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
       <button type="button" onClick={() => onOpen(item.report)}>
         <TileBackdrop slot={item.slot.id} />
-        {art ? <SceneArt subject={art} className="mobile-today__tile-art" sizes="72px" /> : null}
-        <span className="mobile-today__tile-title"><ArtIcon name={kindArt(item.kind) ?? pic} size={26} />{name}</span>
-        {tile.rows?.length ? <span className="mobile-today__tile-figures">{tile.rows.map((row, index) => (
-          <span key={index}><small>{row.label}</small><bdi data-tile-value>{row.value}</bdi></span>
-        ))}</span> : <span className="mobile-today__tile-main"><bdi data-tile-value>{tile.value}</bdi>{fine ? <span className="mobile-today__ok" aria-hidden><Check size={11} strokeWidth={3.4} /></span> : null}</span>}
+        {art ? <SceneArt subject={art} className="mobile-today__tile-art" sizes="64px" /> : null}
+        <span className="mobile-today__tile-title"><ArtIcon name={kindArt(item.kind) ?? pic} size={26} /><span data-tile-name>{name}</span></span>
+        {rows.length > 0 ? (
+          <span className="mobile-today__tile-figures" style={{ '--cols': Math.min(rows.length, 3) } as React.CSSProperties}>
+            {rows.map((row, index) => (
+              <span key={index}><small>{row.label}</small><TileValue value={row.value} /></span>
+            ))}
+          </span>
+        ) : (
+          <span className="mobile-today__tile-main"><TileValue value={tile.value} />{fine ? <span className="mobile-today__ok" aria-hidden><Check size={12} strokeWidth={3.4} /></span> : null}</span>
+        )}
         {facts.length > 0 ? <span className="mobile-today__tile-facts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</span> : null}
-        {showDay ? <span className="mobile-today__tile-day" data-tile-day>{dayLabel}</span> : null}
-        {flagged ? <StatusBadge status={tile.status!} lang={lang} /> : null}
+        {flagged || dayWord ? (
+          <span className="mobile-today__tile-foot">
+            {flagged ? <StatusBadge status={tile.status!} lang={lang} word={tile.flag} /> : null}
+            {dayWord ? <span className="mobile-today__tile-day" data-tile-day>{t('today.tile.reportDay', { day: dayWord })}</span> : null}
+          </span>
+        ) : null}
       </button>
     </li>
   );
 }
 
-/** Kavach: the percentage, a bar that fills to it, how many are left today and a Late mark when something is. */
+/** Kavach: the percentage, a bar that fills to it, how many are left today and a Late chip when something is. */
 function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) {
   const t = useT();
+  const lang = useLang();
   const today = todayOf(view);
   const pct = pctOf(view);
   const late = today.some((item) => item.late);
@@ -378,11 +452,11 @@ function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) 
   return (
     <li className="mobile-today__tile" data-tone="orchid" data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile="kavach">
       <Link to="/kavach">
-        <span className="mobile-today__tile-title"><KavachMark size={20} />{t('tabs.kavach')}</span>
-        <span className="mobile-today__tile-main"><bdi data-tile-value>{pct === null ? '–' : `${pct}%`}</bdi></span>
+        <span className="mobile-today__tile-title"><KavachMark size={22} /><span data-tile-name>{t('tabs.kavach')}</span></span>
+        <span className="mobile-today__tile-main"><TileValue value={pct === null ? '–' : `${pct}%`} /></span>
         {pct !== null ? <span className="mobile-today__progress" aria-hidden><span style={{ width: `${fill}%` }} /></span> : null}
         <span className="mobile-today__tile-facts"><span>{today.length > 0 ? t('kavach.today.sub', { n: today.length }) : t('kavach.today.subClear')}</span></span>
-        {late ? <span className="mobile-today__late"><TriangleAlert size={13} aria-hidden /> {t('kavach.tag.late')}</span> : null}
+        {late ? <span className="mobile-today__tile-foot"><StatusBadge status="problem" lang={lang} word={t('kavach.tag.late')} /></span> : null}
       </Link>
     </li>
   );

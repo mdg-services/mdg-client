@@ -848,6 +848,7 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'today.done.clear': 'Aaj abhi kuch poora nahi hua. Poora hote hi yahan dikhega.',
   'today.dayToday': 'Aaj',
   'today.dayYesterday': 'Kal',
+  'today.tile.reportDay': '{day} ki report',
   'today.seeInChat': 'Chat mein dekhein',
   'today.openReport': '{title} kholein',
   'today.setup.continue': 'Chat mein aage badhein',

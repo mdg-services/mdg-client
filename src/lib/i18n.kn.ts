@@ -430,6 +430,7 @@ export const kn: Readonly<Partial<Record<MessageKey, string>>> = {
   'today.done.clear': 'ಇಂದು ನಿಮಗಾಗಿ ಇನ್ನೂ ಏನೂ ಮಾಡಿಲ್ಲ. ಮುಗಿದ ಕೆಲಸ ಇಲ್ಲಿ ಕಾಣಿಸುತ್ತದೆ.',
   'today.dayToday': 'ಇಂದು',
   'today.dayYesterday': 'ನಿನ್ನೆ',
+  'today.tile.reportDay': 'ವರದಿ: {day}',
   'today.seeInChat': 'ಚಾಟ್‌ನಲ್ಲಿ ನೋಡಿ',
   'today.openReport': '{title} ತೆರೆಯಿರಿ',
   'today.setup.continue': 'ಚಾಟ್‌ನಲ್ಲಿ ಮುಂದುವರಿಸಿ',

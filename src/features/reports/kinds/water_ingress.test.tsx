@@ -55,7 +55,7 @@ describe('water checks: the day strip', () => {
     expect(note).toHaveTextContent('2 windows closed before they were recorded');
     expect(note).toHaveTextContent('You do not need to do anything');
     expect(document.body.textContent).not.toMatch(/you missed|your fault|failed to/i);
-    expect(within(document.body).queryAllByRole('button')).toHaveLength(1); // only the "More" row
+    expect(within(document.body).queryAllByRole('button')).toHaveLength(0); // nothing to press: it only reports
   });
 
   it('says "so far" for a day that is still running and does not call open windows missed', () => {
@@ -95,13 +95,10 @@ describe('water checks: the day strip', () => {
     expect(document.body.textContent).toContain('1 window was recorded by your own staff, the rest by our service.');
   });
 
-  it('keeps the portal names of the windows behind a closed More row', () => {
+  it('leaves out the portal names of the windows: the windows already say the same in plain words', () => {
     renderOverlay(view, water());
-    const more = screen.getByTestId('water-more');
-    const toggle = within(more).getByRole('button');
-    expect(toggle).toHaveAttribute('aria-expanded', 'false');
-    expect(toggle.className).toContain('min-h-[48px]');
-    expect(within(more).getByText('0-2', { exact: true }).closest('[hidden]')).not.toBeNull();
+    expect(screen.queryByTestId('water-more')).toBeNull();
+    expect(screen.queryByText('0-2', { exact: true })).toBeNull();
   });
 
   it('speaks Hindi and Hinglish: Devanagari for hi, Latin letters only for hl', () => {

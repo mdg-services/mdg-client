@@ -1445,6 +1445,8 @@ export const messages = {
   'today.done.clear': { en: 'Nothing done for you yet today. Finished work will show here.', hi: 'आज अभी कुछ पूरा नहीं हुआ। पूरा होते ही यहाँ दिखेगा।' },
   'today.dayToday': { en: 'Today', hi: 'आज' },
   'today.dayYesterday': { en: 'Yesterday', hi: 'कल' },
+  // Under a pump card whose figures are not today's: which day's report they come from.
+  'today.tile.reportDay': { en: 'From {day}', hi: '{day} की रिपोर्ट' },
   'today.seeInChat': { en: 'See in chat', hi: 'चैट में देखें' },
   'today.openReport': { en: 'Open {title}', hi: '{title} खोलें' },
   'today.setup.continue': { en: 'Continue in chat', hi: 'चैट में आगे बढ़ें' },

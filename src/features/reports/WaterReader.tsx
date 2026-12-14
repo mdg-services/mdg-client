@@ -1,5 +1,5 @@
-import { Check, ChevronDown, ChevronRight, CircleAlert, Clock, Droplet, FileText, Fuel, Info, Play, Video } from 'lucide-react';
-import { useCallback, useState, type ReactNode } from 'react';
+import { Check, CircleAlert, Clock, Droplet, Fuel, Info, Play, Video } from 'lucide-react';
+import { useCallback, useState } from 'react';
 
 import { SceneArt } from '@/components/mobile/SceneArt';
 import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
@@ -23,14 +23,13 @@ type Slot = WaterIngressData['slots'][number];
  * portal's own names for the windows. Every word comes from the water report's own word table.
  * A recorded window says the check was recorded; nothing here says the tank is free of water.
  */
-export function WaterReader({ data, name, titleId, when, details }: {
+export function WaterReader({ data, name, titleId, when }: {
   data: WaterIngressData;
   name: string;
   titleId: string;
   when: string[];
   status: ReportStatusKey;
   statusWord?: string;
-  details: ReactNode;
 }) {
   const t = useT();
   const lang = useLang();
@@ -108,19 +107,9 @@ export function WaterReader({ data, name, titleId, when, details }: {
 
       {guide ? <GuideRow guide={guide} onOpen={() => setPlaying(guide)} /> : null}
 
-      {match ? (
-        <details className="water-reader__names">
-          <summary><Info size={19} aria-hidden /><span>{sayWords(W.moreTitle, lang)}</span><ChevronDown size={18} aria-hidden /></summary>
-          <p>{sayWords(W.moreNote, lang)}</p>
-          <ol>{slots.map((slot, index) => <li key={index}><bdi>{slot.label}</bdi><span data-state={slot.state}>{sayWords(SLOT_WORD[slot.state], lang)}</span></li>)}</ol>
-        </details>
-      ) : null}
-
-      <details className="operating-reader__details water-reader__details">
-        <summary><FileText size={20} aria-hidden /> <span>{t('report.quick.details')}</span> <ChevronRight size={19} aria-hidden /></summary>
-        {details}
-      </details>
-
+      {/* Everything the full report says is already on this screen, so there is no "full report"
+          box under it, and the portal's own names for the windows (06:00 AM - 08:00 AM) are left out:
+          the windows above say the same in plain words (owner, 14 Dec 2026). */}
       {playing ? <div data-report-subdialog><GuideVideoSheet id={playing.id} title={videoTitle(playing, lang)} poster={guidePoster(playing)} description={videoSummary(playing, lang)} onClose={close} /></div> : null}
     </div>
   );

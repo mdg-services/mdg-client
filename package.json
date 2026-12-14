@@ -8,6 +8,7 @@
     "build": "node scripts/leavingTheApp.check.mjs && tsc -p tsconfig.json && vite build",
     "preview": "vite preview --port 5174",
     "typecheck": "tsc -p tsconfig.json --noEmit",
+    "check:layout": "node scripts/layoutCheck.mjs",
     "lint": "eslint \"src/**/*.{ts,tsx}\" --max-warnings=0",
     "test": "node scripts/leavingTheApp.check.mjs && vitest run",
     "lang:check": "vite-node scripts/langCheck.ts",

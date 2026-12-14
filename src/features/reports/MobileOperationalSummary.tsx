@@ -76,7 +76,7 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
     : status;
   const detailText = data.kind === 'dsr_sales' ? t('report.overview.ledger') : t('report.quick.details');
   if (data.kind === 'water_ingress' && Array.isArray(data.slots)) {
-    return <WaterReader data={data} name={name} titleId={titleId} when={when} status={status} {...(statusWord ? { statusWord } : {})} details={details} />;
+    return <WaterReader data={data} name={name} titleId={titleId} when={when} status={status} {...(statusWord ? { statusWord } : {})} />;
   }
   return (
     <div className="operating-reader" data-kind={data.kind}>

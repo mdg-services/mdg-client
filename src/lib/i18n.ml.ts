@@ -437,6 +437,7 @@ export const ml: Readonly<Partial<Record<MessageKey, string>>> = {
     'നിങ്ങൾക്കായി ഇന്ന് ഇതുവരെ ഒന്നും ചെയ്തിട്ടില്ല. പൂർത്തിയായ ജോലികൾ ഇവിടെ കാണിക്കും.',
   'today.dayToday': 'ഇന്ന്',
   'today.dayYesterday': 'ഇന്നലെ',
+  'today.tile.reportDay': 'റിപ്പോർട്ട്: {day}',
   'today.seeInChat': 'ചാറ്റിൽ കാണൂ',
   'today.openReport': '{title} തുറക്കൂ',
   'today.setup.continue': 'ചാറ്റിൽ തുടരൂ',
