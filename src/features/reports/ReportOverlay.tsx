@@ -32,7 +32,6 @@ import type { ReportData, ReportDetail, ReportKind, TodayReport } from '@dk/shar
 import { familyVar } from './familyVar';
 import { kindStyle } from './kindStyle';
 import { MobileOperationalSummary, operationalKind } from './MobileOperationalSummary';
-import { QuickReportSheet, quickReportPreview } from './QuickReportSheet';
 import { PictureFallback } from './PictureFallback';
 import { viewOfData } from './registry';
 import { ReportActionsProvider, useReportActionContext, type ChatTarget } from './reportActions';
@@ -97,7 +96,6 @@ export interface ReportOverlayProps {
   onNavigate?: ((to: string) => void) | undefined;
   /** The pump code a link carried (`?outlet=12E`), for a report this login cannot open. */
   outletHint?: string | undefined;
-  compact?: boolean;
 }
 
 // ── focus ────────────────────────────────────────────────────────────────────
@@ -436,7 +434,6 @@ export function ReportOverlay({
   onOpenChat,
   onNavigate,
   outletHint,
-  compact = false,
 }: ReportOverlayProps) {
   const mobile = useMobileExperience();
   const t = useT();
@@ -626,28 +623,7 @@ export function ReportOverlay({
   const lockNote = actions.find((a) => a.disabled)?.disabled?.note;
   const when = [pumpCode ? t('report.pump', { code: dealerCodeLabel(pumpCode) }) : '', day, asOf].filter(Boolean);
 
-  const [expandedReport, setExpandedReport] = React.useState<string>();
-  const preview = compact && data && !emptyState && !banner && expandedReport !== messageId ? quickReportPreview(data, lang) : null;
-  const isPreview = Boolean(preview);
   const operational = mobile && detail && data && !emptyState && operationalKind(data) ? data : undefined;
-  const wasPreview = React.useRef(isPreview);
-  React.useEffect(() => {
-    if (wasPreview.current !== isPreview) panelRef.current?.focus();
-    wasPreview.current = isPreview;
-  }, [isPreview, panelRef]);
-
-  if (preview) {
-    return <QuickReportSheet
-      preview={preview}
-      panelRef={panelRef}
-      titleId={titleId}
-      time={[day, asOf].filter(Boolean).join(' · ')}
-      status={status}
-      statusWord={statusWord}
-      onClose={onClose}
-      onExpand={() => setExpandedReport(messageId)}
-    />;
-  }
 
   return (
     <ReportActionsProvider value={actionCtx}>

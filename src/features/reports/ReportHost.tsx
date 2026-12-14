@@ -1,4 +1,3 @@
-import { useMobileExperience } from '@/lib/useMobileExperience';
 import * as React from 'react';
 import { useNavigate } from 'react-router-dom';
 
@@ -67,10 +66,6 @@ function RouteOverlay({
   outletHint: string | undefined;
 }) {
   const navigate = useNavigate();
-  const mobile = useMobileExperience();
-  const kind = state.report?.kind;
-  const compact = mobile && state.backgroundLocation?.pathname === '/' &&
-    (kind === 'water_ingress' || kind === 'tanker_density');
   const close = useCloseReport(homePath());
   const open = useOpenReport();
   useHideTabBar(true);
@@ -126,7 +121,6 @@ function RouteOverlay({
       onOpenChat={openChat}
       onNavigate={(to) => navigate(to)}
       outletHint={outletHint}
-      compact={compact}
       onGoToday={() => navigate(homePath(), { replace: true })}
     />
   );
