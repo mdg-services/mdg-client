@@ -303,26 +303,47 @@ function VideoCard({ guide, guides, index, onOpen, onPick }: { guide: GuideVideo
   );
 }
 
-interface TileCell { item: TileItem; wide: boolean; last?: 'one' | 'two'; odd?: boolean; kavach?: false }
-type Cell = TileCell | { item?: undefined; wide: boolean; last?: 'one' | 'two'; odd?: boolean; kavach: true };
+/** How much of a row a card takes: a ledger the whole row, a third, or half. */
+type CellSize = 'wide' | 'third' | 'half';
+interface CellBase { size: CellSize; span: 2 | 3 | 6; odd?: boolean }
+interface TileCell extends CellBase { item: TileItem; kavach?: false }
+type Cell = TileCell | (CellBase & { item?: undefined; kavach: true });
+
+/** The cards that share a row three across, in the order they sit in it (Kavach is the middle one). */
+const THIRD_ORDER = ['variation', 'kavach', 'water'] as const;
 
 /**
- * Where each pump card goes, on a grid of three. Ledgers (stock with two fuels, sales) take the full
- * row. The single-figure cards go three to a row; a last row of one takes the full width and a last
- * row of two shares it, so the grid never has a hole. On a narrow phone the CSS goes two to a row.
+ * Where each pump card goes, on a grid of six columns: one ledger (stock with two or more fuels), then
+ * three small cards across (stock variation, Kavach, water checks), then two across (credit, fuel
+ * order), then the sales ledger. Cards that are missing never leave a hole: a last row of two small
+ * cards shares the row in halves, a last row of one takes the whole row, and a lone small card
+ * pairs with the first half-size card when that leaves the rows even. Below 380 px the CSS goes two to
+ * a row for every small card (`odd`: the last of an odd number takes the whole row).
  */
 function tileLayout(overview: TileItem[], sales: TileItem | undefined, hasKavach: boolean): Cell[] {
-  const isWide = (item: TileItem) => tileIsWide(item);
-  const wideFirst: Cell[] = overview.filter(isWide).map((item) => ({ item, wide: true }));
-  const singles: Cell[] = overview.filter((item) => !isWide(item)).map((item) => ({ item, wide: false }));
-  if (hasKavach) singles.push({ kavach: true, wide: false });
-  const rest = singles.length % 3;
-  singles.forEach((cell, i) => {
-    if (singles.length % 2 === 1 && i === singles.length - 1) cell.odd = true;
-    if (rest === 1 && i === singles.length - 1) cell.last = 'one';
-    if (rest === 2 && i >= singles.length - 2) cell.last = 'two';
+  const wide: Cell[] = overview.filter(tileIsWide).map((item) => ({ item, size: 'wide', span: 6 }));
+  const small = overview.filter((item) => !tileIsWide(item));
+  const isThird = (id: string) => (THIRD_ORDER as readonly string[]).includes(id);
+  const thirds: Cell[] = [
+    ...small.filter((item) => isThird(item.slot.id)).map((item): Cell => ({ item, size: 'third', span: 2 })),
+    ...(hasKavach ? [{ kavach: true, size: 'third', span: 2 } as Cell] : []),
+  ].sort((a, b) => THIRD_ORDER.indexOf((a.kavach ? 'kavach' : a.item.slot.id) as (typeof THIRD_ORDER)[number]) - THIRD_ORDER.indexOf((b.kavach ? 'kavach' : b.item.slot.id) as (typeof THIRD_ORDER)[number]));
+  const halves: Cell[] = small.filter((item) => !isThird(item.slot.id)).map((item) => ({ item, size: 'half', span: 3 }));
+
+  const loneThird = thirds.length % 3 === 1;
+  if (thirds.length % 3 === 2) thirds.slice(-2).forEach((cell) => { cell.span = 3; });
+  if (loneThird) {
+    const last = thirds[thirds.length - 1];
+    // Beside the first half-size card when the half-size cards are an odd number, so no row is left short.
+    last.span = halves.length % 2 === 1 ? 3 : 6;
+  }
+  if (halves.length % 2 === 1 && !(loneThird)) halves[halves.length - 1].span = 6;
+
+  const all = [...thirds, ...halves];
+  all.forEach((cell, i) => {
+    if (all.length % 2 === 1 && i === all.length - 1) cell.odd = true;
   });
-  return [...wideFirst, ...singles, ...(sales ? [{ item: sales, wide: true } as Cell] : [])];
+  return [...wide, ...all, ...(sales ? [{ item: sales, size: 'wide', span: 6 } as Cell] : [])];
 }
 
 const tileVisuals: Record<TileSlotId, { pic: IconArt; tone: string; art?: SceneSubject }> = {
@@ -335,6 +356,9 @@ const tileVisuals: Record<TileSlotId, { pic: IconArt; tone: string; art?: SceneS
 };
 
 /** Cards whose own lines already say the day (the reading time, the due date, the delivery day). */
+/** A fact this long (in letters) still fits a third of a row beside a foot. */
+const SHORT_FACT = 16;
+
 const DATED_SLOTS: ReadonlySet<TileSlotId> = new Set(['stock', 'dues', 'tanker', 'sales']);
 
 /** A figure ("₹10,64,004.70", "15,553 L", "3 / 3") rather than words ("All fine", "Delivered"). */
@@ -407,15 +431,20 @@ function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileC
   const name = sayWords(kindStyle(item.kind).names, lang);
   const { tile } = item;
   const rows = tile.rows ?? [];
-  const facts = tileLines(tile)
-    .filter((fact) => fact !== tile.flag)
-    .slice(0, cell.wide ? 3 : 2);
-  const fine = tile.status === 'ok';
+  const third = cell.size === 'third';
+  const wide = cell.size === 'wide';
   const flagged = !!tile.status && tile.status !== 'info' && tile.status !== 'ok';
-  const dayLabel = day && item.day !== day && !DATED_SLOTS.has(item.slot.id) ? reportDayLabel({ day: item.day, sentAt: item.report.sentAt }, day, lang, t) : '';
+  const dayLabel = day && item.day !== day && !DATED_SLOTS.has(item.slot.id) ? reportDayLabel({ day: item.day, sentAt: item.report.sentAt }, day, lang, t, true) : '';
   const dayWord = lang === 'en' ? dayLabel.replace(/^(Today|Yesterday)$/, (w) => w.toLowerCase()) : dayLabel;
+  // A third of a row holds one short fact, and the foot is the chip or the date, not both. A fact too
+  // long for the width ("3 fuels within limit") gives way to the foot, which says the day.
+  const allFacts = tileLines(tile).filter((fact) => fact !== tile.flag);
+  const facts = third ? allFacts.slice(0, 1).filter((fact) => !(dayWord || flagged) || letters(fact) <= SHORT_FACT) : allFacts.slice(0, wide ? 3 : 2);
+  const showChip = flagged;
+  const showDay = !!dayWord && !(third && flagged);
+  const fine = tile.status === 'ok';
   return (
-    <li className="mobile-today__tile" data-tone={tone} data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-art={art ? 'true' : undefined} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
+    <li className="mobile-today__tile" data-tone={tone} data-wide={wide} data-size={cell.size} data-span={cell.span} data-odd={cell.odd || undefined} data-art={art ? 'true' : undefined} data-tile={item.slot.id} data-report-id={item.report.messageId} data-report-kind={item.kind}>
       <button type="button" onClick={() => onOpen(item.report)}>
         <TileBackdrop slot={item.slot.id} />
         {art ? <SceneArt subject={art} className="mobile-today__tile-art" sizes="64px" /> : null}
@@ -430,10 +459,10 @@ function OverviewTile({ item, cell, day, onOpen }: { item: TileItem; cell: TileC
           <span className="mobile-today__tile-main"><TileValue value={tile.value} />{fine ? <span className="mobile-today__ok" aria-hidden><Check size={12} strokeWidth={3.4} /></span> : null}</span>
         )}
         {facts.length > 0 ? <span className="mobile-today__tile-facts">{facts.map((fact) => <span key={fact}>{fact}</span>)}</span> : null}
-        {flagged || dayWord ? (
+        {showChip || showDay ? (
           <span className="mobile-today__tile-foot">
-            {flagged ? <StatusBadge status={tile.status!} lang={lang} word={tile.flag} /> : null}
-            {dayWord ? <span className="mobile-today__tile-day" data-tile-day>{t('today.tile.reportDay', { day: dayWord })}</span> : null}
+            {showChip ? <StatusBadge status={tile.status!} lang={lang} word={tile.flag} /> : null}
+            {showDay ? <span className="mobile-today__tile-day" data-tile-day>{dayWord}</span> : null}
           </span>
         ) : null}
       </button>
@@ -450,7 +479,7 @@ function KavachOverview({ view, cell }: { view: KavachDealerView; cell: Cell }) 
   const late = today.some((item) => item.late);
   const fill = pct === null ? 0 : Math.max(0, Math.min(100, pct));
   return (
-    <li className="mobile-today__tile" data-tone="orchid" data-wide={cell.wide} data-last={cell.last} data-odd={cell.odd || undefined} data-tile="kavach">
+    <li className="mobile-today__tile" data-tone="orchid" data-wide="false" data-size={cell.size} data-span={cell.span} data-odd={cell.odd || undefined} data-tile="kavach">
       <Link to="/kavach">
         <span className="mobile-today__tile-title"><KavachMark size={22} /><span data-tile-name>{t('tabs.kavach')}</span></span>
         <span className="mobile-today__tile-main"><TileValue value={pct === null ? '–' : `${pct}%`} /></span>

@@ -98,18 +98,25 @@
 .mobile-today__video-solo .guide-feature { min-height: 9rem; }
 @media (max-width: 379px) { .mobile-today__attention--guide { grid-template-columns: 1fr; } .mobile-today__video .guide-feature { min-height: 8.6rem; } }
 
-/* ── Pump cards: three across, a drawing behind each corner ─ */
+/* ── Pump cards: one, three, two, one ─ */
 /*
- * "Your pump today": the pump cards. Every card has the same four bands, top to bottom, and nothing
- * else: who it is (picture + name, at most two lines), the figure, at most two short facts (three
- * on a full-width card), and a foot that is either the status chip with its reason or the day the
- * figures are from. Rules that keep it from breaking, checked on every language and phone width by
- * `npm run check:layout` (scripts/layoutCheck.mjs):
+ * "Your pump today": the pump cards, in rows of one, three, two and one. A ledger (stock with several
+ * fuels) takes the first row; then three small cards across (stock variation, Kavach, water checks);
+ * then two (credit and DOD, fuel order), which have the long figures; then the sales ledger. Every card
+ * has the same bands, top to bottom, and nothing else: who it is (picture + name, at most two lines),
+ * the figure, short facts (one in a third of a row, two in half a row, three in a ledger), and a foot
+ * that is the status chip with its reason or the day the figures are from ("12 Dec"; in a third of a
+ * row it is the chip or the day, not both). Rules that keep it from breaking, checked on every language
+ * and phone width by `npm run check:layout` (scripts/layoutCheck.mjs):
  *
- * - Two cards to a row on a phone, three from 600 px. A ledger (stock, sales) takes a whole row.
+ * - The grid has six columns; tileLayout (MobileToday.tsx) gives each card its `data-span` (2 = a
+ *   third, 3 = half, 6 = whole row) so a missing card never leaves a hole.
+ * - Under 380 px a third of a row is too narrow: every small card takes half a row and the last of an
+ *   odd number takes the whole row (`data-odd`).
+ * - A third of a row stacks its picture above its name, and sets the name a little smaller.
  * - A figure never wraps and never spills: its size follows the width it has and how many
  *   characters it has (`--chars`, set by the card), between 0.9 rem and its full size.
- * - A word value ("All fine", "Delivered") wraps, at a fixed size.
+ * - A word value ("All fine", "Delivered") wraps, at a size stepped down until it fits.
  * - A card with a picture (coins, tanker) keeps its facts and foot clear of the picture's corner.
  * - The drawings behind a card stay in its lower corner, under the words, never behind the figures.
  */
@@ -118,11 +125,11 @@
 .mobile-today__tile[data-tone='amber'] { --t-ink: #a35f00; --t-bg: #fff0d2; --t-line: #f5deb0; }
 .mobile-today__tile[data-tone='mint'] { --t-ink: #1a7a4b; --t-bg: #e3f5e8; --t-line: #cde8d5; }
 .mobile-today__tile[data-tone='aqua'] { --t-ink: #1a6aa8; --t-bg: #e0f1fc; --t-line: #c8e4f6; }
-.mobile-today__tile[data-wide='true'], .mobile-today__tile[data-odd] { grid-column: span 6; }
-@media (min-width: 600px) {
-  .mobile-today__tile, .mobile-today__tile[data-odd] { grid-column: span 2; }
-  .mobile-today__tile[data-wide='true'], .mobile-today__tile[data-last='one'] { grid-column: span 6; }
-  .mobile-today__tile[data-last='two'] { grid-column: span 3; }
+.mobile-today__tile[data-span='2'] { grid-column: span 2; }
+.mobile-today__tile[data-span='6'] { grid-column: span 6; }
+@media (max-width: 379px) {
+  .mobile-today__tile[data-span='2'] { grid-column: span 3; }
+  .mobile-today__tile[data-odd] { grid-column: span 6; }
 }
 .mobile-today__tile > :is(button, a) { isolation: isolate; position: relative; display: flex; flex-direction: column; align-items: stretch; gap: .3rem; width: 100%; height: 100%; min-height: 7.25rem; padding: .7rem .75rem .65rem; overflow: hidden; text-align: start; color: var(--today-ink); border: 1px solid var(--t-line); border-radius: 1.05rem; background: linear-gradient(150deg, #fff 8%, var(--t-bg)); box-shadow: var(--today-shadow); }
 .mobile-today__tile > :is(button, a):active { transform: scale(.985); }
@@ -136,6 +143,14 @@
 .mobile-today__tile[data-tile='tanker'] .mobile-today__tile-art { width: 3.9rem; height: 3.9rem; inset-inline-end: -.35rem; inset-block-end: -.2rem; }
 .mobile-today__tile[data-art] :is(.mobile-today__tile-facts, .mobile-today__tile-foot) { max-width: calc(100% - 3.4rem); }
 .mobile-today__tile[data-art] > :is(button, a) { min-height: 8.6rem; }
+
+/* A third of a row: closer padding, the picture above the name. */
+.mobile-today__tile[data-size='third'] > :is(button, a) { padding: .6rem .55rem .55rem; gap: .25rem; }
+@media (min-width: 380px) {
+  .mobile-today__tile[data-size='third'] .mobile-today__tile-title { flex-direction: column; align-items: flex-start; gap: .2rem; font-size: .75rem; }
+  .mobile-today__tile[data-size='third'] .mobile-today__tile-title img { margin-inline-start: 0; }
+}
+.mobile-today__tile[data-size='third'] .mobile-today__tile-facts > span { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 2; overflow: hidden; }
 
 /* Who it is. */
 .mobile-today__tile-title { display: flex; align-items: center; gap: .4rem; min-height: 1.75rem; font-size: .8125rem; font-weight: 700; line-height: 1.2; color: var(--today-ink); }

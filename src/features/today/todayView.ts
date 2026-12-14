@@ -271,6 +271,8 @@ export function reportDayLabel(
   today: string,
   lang: Lang,
   t: TFunction,
+  /** "12 Dec" in place of "12 December" (the languages spelled by hand have one month name only). */
+  short = false,
 ): string {
   const day = report.day && dayNumber(report.day) !== null ? report.day : istDay(report.sentAt);
   const n = day ? dayNumber(day) : null;
@@ -283,10 +285,11 @@ export function reportDayLabel(
   const at = new Date(n * 86_400_000);
   // Every language but Hindi, Hinglish and English is spelled by hand with Latin digits:
   // `Intl` would write Urdu, Bengali and Marathi dates in that script's own digits.
-  if (!isBaseLang(lang)) return momentWords(at, lang, { day: true, month: 'long', timeZone: 'UTC' });
+  const month = short ? 'short' : 'long';
+  if (!isBaseLang(lang)) return momentWords(at, lang, { day: true, month, timeZone: 'UTC' });
   return at.toLocaleDateString(localeOf(lang), {
     day: 'numeric',
-    month: 'long',
+    month,
     timeZone: 'UTC',
   });
 }

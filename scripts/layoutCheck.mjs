@@ -9,7 +9,9 @@
  *   - anything inside a card reaches past the card's edge,
  *   - a piece of text is wider than its own box (cut off, or running on under something else),
  *   - text sits on the card's picture (the coins, the tanker),
- *   - a card's name takes more than two lines, or its big figure more than one.
+ *   - a card's name takes more than two lines, or its big figure more than one,
+ *   - a row stops short of the grid's edge (a hole), or, for the owner's data from 380 px, the rows are
+ *     not one, three, two, one (stock | variation, Kavach, water | credit, fuel order | sales).
  *
  * jsdom (the unit tests) cannot measure anything, which is how overflow kept reaching phones.
  *
@@ -112,8 +114,25 @@ function measure() {
       }
     }
   }
-  return problems;
+  // The rows: cards grouped by where they start, and no row left short of the grid's right edge.
+  const grid = document.querySelector('.mobile-today__tiles').getBoundingClientRect();
+  const rows = [];
+  for (const li of document.querySelectorAll('.mobile-today__tiles > li')) {
+    const r = li.getBoundingClientRect();
+    const row = rows.find((x) => Math.abs(x.top - r.top) < 4);
+    if (row) {
+      row.ids.push(li.dataset.tile);
+      row.right = Math.max(row.right, r.right);
+    } else rows.push({ top: r.top, ids: [li.dataset.tile], right: r.right });
+  }
+  for (const row of rows) {
+    if (row.right < grid.right - 1) problems.push({ card: row.ids.join('+'), problem: 'row leaves a hole', text: '' });
+  }
+  return { problems, rows: rows.map((x) => x.ids.join(',')) };
 }
+
+/** The owner's own phone, 380 px and wider: one, three, two, one. */
+const OWNER_ROWS = ['stock', 'variation,kavach,water', 'dues,tanker', 'sales'];
 
 async function main() {
   execFileSync(path.join(ROOT, 'node_modules', '.bin', 'vite'), ['build', '--config', 'vite.layout.config.ts'], { cwd: ROOT, stdio: 'ignore' });
@@ -134,7 +153,11 @@ async function main() {
         await page.waitForSelector('html[data-ready] .mobile-today__tile');
         await page.evaluate(() => document.fonts.ready);
         await page.waitForTimeout(450); // the cards rise in over 380 ms
-        for (const p of await page.evaluate(measure)) failures.push({ width, case: name, lang, ...p });
+        const { problems, rows } = await page.evaluate(measure);
+        for (const p of problems) failures.push({ width, case: name, lang, ...p });
+        if (name === 'owner' && width >= 380 && rows.join(' | ') !== OWNER_ROWS.join(' | ')) {
+          failures.push({ width, case: name, lang, card: 'rows', problem: 'not one, three, two, one', text: rows.join(' | ') });
+        }
         if (shots) {
           const grid = page.locator('.mobile-today__tiles');
           await grid.scrollIntoViewIfNeeded();
