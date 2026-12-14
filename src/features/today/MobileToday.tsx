@@ -385,11 +385,13 @@ function TileValue({ value }: { value: string }) {
     const fit = () => {
       if (box.clientWidth === width) return;
       width = box.clientWidth;
-      for (let size = 18; size >= 13; size -= 1) {
+      // One line if it fits at 15 px or more ("Sab theek"); otherwise two lines, down to 13 px.
+      const fits = (size: number, lines: number) => {
         el.style.fontSize = `${size}px`;
-        const twoLines = size * 1.12 * 2 + 2;
-        if (el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= twoLines) break;
-      }
+        return el.scrollWidth <= el.clientWidth + 1 && el.getBoundingClientRect().height <= size * 1.12 * lines + 2;
+      };
+      for (let size = 18; size >= 15; size -= 1) if (fits(size, 1)) return;
+      for (let size = 18; size >= 13; size -= 1) if (fits(size, 2)) return;
     };
     fit();
     // Again once the script's own font has arrived: Tamil or Bengali letters are wider than the
