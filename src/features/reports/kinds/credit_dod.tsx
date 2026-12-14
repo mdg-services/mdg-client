@@ -1,6 +1,8 @@
-import { Check, Info, Lock, TriangleAlert } from 'lucide-react';
+import { CalendarDays, ChartNoAxesColumnIncreasing, Check, Info, Layers, Lock, TriangleAlert } from 'lucide-react';
 import { useId, type ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import type { IconArt } from '@/lib/art';
 import { cn } from '@/lib/cn';
 import { isTallScript } from '@/lib/tallScript';
 import { rtlReady } from '@/lib/textDir';
@@ -36,8 +38,10 @@ import { daysFromToday } from './dsr_sales/fmt';
  *    20 Nov never says "3 days left" on 25 Nov.
  *  - An advance is a positive amount in words ("IndianOil holds your advance"), never a
  *    minus sign. Settled says "No dues", never "Rs 0".
- *  - Overdue is red with an octagon and a word; inside the portal's posting lag it is
- *    amber with a triangle and says the payment may not be posted yet (never accusing).
+ *  - How serious, most first (owner, 14 Dec 2026): overdue and deadline passed are red
+ *    (the deadline is gone and no payment shows); due today and due soon are amber; a deposit
+ *    with days to go is calm blue; advance and settled are green. Deadline passed still says
+ *    the payment may not be posted yet, so it never accuses a dealer who has paid.
  *  - A back-dated report says so first and is never read as today's.
  */
 
@@ -232,9 +236,9 @@ export function statusOf(data: CreditDodData): ReportStatusKey {
   let base: ReportStatusKey;
   switch (data.verdict) {
     case 'overdue':
+    case 'overdue_lag':
       base = 'problem';
       break;
-    case 'overdue_lag':
     case 'due_today':
     case 'due_soon':
       base = 'attention';
@@ -337,32 +341,40 @@ const RING_C = 2 * Math.PI * RING;
  * At 85% or more it gets white notches and a triangle (a pattern, not only a colour);
  * locked, it is a hatched grey ring with a padlock in the middle.
  */
-export function LimitRing({ pct, locked, lang }: { pct: number | null; locked: boolean; lang: Lang }): ReactElement {
+export function LimitRing({ pct, locked, lang, size = 176, soft = false }: { pct: number | null; locked: boolean; lang: Lang; size?: number; soft?: boolean }): ReactElement {
   const uid = useId().replace(/:/g, '');
   const hatchId = `hatch-${uid}`;
+  const glowId = `glow-${uid}`;
   const rounded = pct === null ? 0 : Math.max(0, Math.min(100, Math.round(pct)));
   const arc = (RING_C * rounded) / 100;
   const heavy = !locked && rounded >= 85;
   const aria = locked ? say(T.ringLockedAria, lang) : fill(T.ringAria, lang, { p: String(rounded) });
   return (
-    <div role="img" aria-label={aria} data-testid="limit-ring" data-locked={locked ? 'true' : 'false'} data-pct={locked ? '' : String(rounded)} className="relative mx-auto h-[176px] w-[176px]">
-      <svg viewBox="0 0 176 176" width="176" height="176" aria-hidden="true" focusable="false">
+    <div role="img" aria-label={aria} data-testid="limit-ring" data-locked={locked ? 'true' : 'false'} data-pct={locked ? '' : String(rounded)} className={cn('relative mx-auto shrink-0', soft && 'credit-ring')} style={soft ? undefined : { width: size, height: size }}>
+      <svg viewBox="0 0 176 176" width={soft ? '100%' : size} height={soft ? '100%' : size} aria-hidden="true" focusable="false">
         <defs>
+          {/* The phone page's ring (owner's design, 14 Dec 2026): a violet arc that deepens as it goes round. */}
+          <linearGradient id={glowId} x1="0" y1="0" x2="1" y2="1">
+            <stop offset="0" stopColor="#8b6cff" />
+            <stop offset="1" stopColor="#4a2fd0" />
+          </linearGradient>
           <pattern id={hatchId} width="9" height="9" patternUnits="userSpaceOnUse" patternTransform="rotate(45)">
             <rect width="9" height="9" fill="var(--color-surface-2)" />
             <line x1="0" y1="0" x2="0" y2="9" stroke="var(--color-text-muted)" strokeWidth="4" />
           </pattern>
         </defs>
-        <circle cx="88" cy="88" r={RING} fill="none" stroke={locked ? `url(#${hatchId})` : 'var(--color-border-strong)'} strokeWidth="22" />
+        <circle cx="88" cy="88" r={RING} fill="none" stroke={locked ? `url(#${hatchId})` : soft ? '#e9e8f3' : 'var(--color-border-strong)'} strokeWidth={soft ? 28 : 22} />
         {!locked && rounded > 0 ? (
           <circle
             cx="88"
             cy="88"
             r={RING}
             fill="none"
-            stroke="var(--kind-credit-ink)"
-            strokeWidth="22"
-            strokeDasharray={`${arc} ${RING_C}`}
+            stroke={soft ? `url(#${glowId})` : 'var(--kind-credit-ink)'}
+            strokeWidth={soft ? 28 : 22}
+            strokeLinecap={soft && rounded < 100 ? 'round' : undefined}
+            strokeDasharray={`${soft && rounded < 100 ? Math.max(0, arc - 8) : arc} ${RING_C}`}
+            className={soft ? 'credit-ring__arc' : undefined}
             transform="rotate(-90 88 88)"
           />
         ) : null}
@@ -386,13 +398,13 @@ export function LimitRing({ pct, locked, lang }: { pct: number | null; locked: b
       <div className="absolute inset-0 flex flex-col items-center justify-center text-center">
         {locked ? (
           <>
-            <Lock aria-hidden="true" className="h-9 w-9 text-text" strokeWidth={2.4} />
+            {soft ? <ArtIcon name="credit-locked" size={40} /> : <Lock aria-hidden="true" className="h-9 w-9 text-text" strokeWidth={2.4} />}
             <span className="text-subheading text-text">{say(T.lockBadge, lang)}</span>
           </>
         ) : (
           <>
-            <span className="text-[36px] font-semibold leading-none text-text">{rounded}%</span>
-            {isTallScript(lang) ? <UsedWordTall word={say(T.pctUsed, lang)} /> : <span className="text-body text-text-muted">{say(T.pctUsed, lang)}</span>}
+            <span className={soft ? 'credit-ring__pct font-semibold leading-none text-text' : 'text-[36px] font-semibold leading-none text-text'}>{rounded}%</span>
+            {isTallScript(lang) ? <UsedWordTall word={say(T.pctUsed, lang)} /> : <span className={soft ? 'credit-ring__word' : 'text-body text-text-muted'}>{say(T.pctUsed, lang)}</span>}
           </>
         )}
       </div>
@@ -441,7 +453,7 @@ function Hero({ data, lang }: { data: CreditDodData; lang: Lang }): ReactElement
       : '';
   const days = v === 'overdue' ? overdueDays(data, lang) : v === 'due' || v === 'due_soon' ? daysLeftText(data, lang) : '';
   const status = statusOf(data);
-  const tone = v === 'overdue' ? 'problem' : v === 'overdue_lag' ? 'attention' : undefined;
+  const tone = v === 'overdue' || v === 'overdue_lag' ? 'problem' : undefined;
   return (
     <section data-testid="credit-hero" data-verdict={v} className="rounded-xl bg-kind-credit-soft p-4">
       <p className={cn('text-subheading text-kind-credit-ink', leadingFor(lang))}>{eyebrow(data, lang)}</p>
@@ -467,7 +479,7 @@ function LockBand({ data, lang }: { data: CreditDodData; lang: Lang }): ReactEle
   const ago = Math.abs(data.review.daysUntil);
   return (
     <div data-testid="lock-band" role="status" className="flex items-start gap-3 rounded-xl bg-status-attention-soft px-4 py-3 text-status-attention-ink">
-      <Lock aria-hidden="true" className="mt-1 h-6 w-6 shrink-0" strokeWidth={2.4} />
+      <ArtIcon name="credit-locked" size={44} />
       <div className={cn('min-w-0', leadingFor(lang))}>
         <p className="text-subheading">{say(T.lockHead, lang)}</p>
         <p className="text-body">{say(T.lockBody, lang)}</p>
@@ -626,6 +638,144 @@ export function Overlay({ data: sent, lang }: OverlayProps<'credit_dod'>): React
   );
 }
 
+/** The deposit card's picture and colour for each verdict (lib/art; the owner's state pictures, 14 Dec 2026). */
+const DEPOSIT_LOOK: Record<CreditDodData['verdict'], { art: IconArt; tone: 'rose' | 'amber' | 'sky' | 'mint'; mark: '!' | '✓' | null }> = {
+  overdue: { art: 'deposit-overdue', tone: 'rose', mark: '!' },
+  overdue_lag: { art: 'deposit-passed', tone: 'rose', mark: '!' },
+  due_today: { art: 'deposit-today', tone: 'amber', mark: '!' },
+  due_soon: { art: 'deposit-due', tone: 'amber', mark: '!' },
+  due: { art: 'deposit-due', tone: 'sky', mark: null },
+  advance: { art: 'deposit-advance', tone: 'mint', mark: '✓' },
+  settled: { art: 'deposit-paid', tone: 'mint', mark: '✓' },
+};
+
+/** The deposit: what to pay (or that nothing is due), by when, and how late. */
+function DepositCard({ data, lang }: { data: CreditDodData; lang: Lang }): ReactElement {
+  const m = data.money;
+  const v = data.verdict;
+  const look = DEPOSIT_LOOK[v];
+  const day = dayOf(data, m.date, lang);
+  const overdue = v === 'overdue' || v === 'overdue_lag';
+  const dateLine = overdue
+    ? day ? fill(m.dateIsApprox ? T.deadlineWasApprox : T.deadlineWas, lang, { day }) : ''
+    : v === 'due' || v === 'due_soon' || v === 'due_today'
+      ? day ? fill(m.dateIsApprox ? T.byDayApprox : T.byDay, lang, { day }) : ''
+      : '';
+  const days = v === 'overdue' ? overdueDays(data, lang) : v === 'due' || v === 'due_soon' ? daysLeftText(data, lang) : '';
+  return (
+    <section data-testid="credit-hero" data-verdict={v} data-tone={look.tone} className="credit-deposit">
+      <ArtIcon name={look.art} size={88} className="credit-deposit__art" />
+      <p className={cn('credit-deposit__eyebrow', leadingFor(lang))}>
+        {look.mark ? <span className="credit-deposit__mark" aria-hidden>{look.mark}</span> : null}
+        {eyebrow(data, lang)}
+      </p>
+      <p data-testid="credit-amount" className="credit-deposit__amount">
+        <bdi>{v === 'settled' ? say(T.noDues, lang) : figure(rupees(m.amount), lang)}</bdi>
+      </p>
+      <div className="credit-deposit__meta">
+        <StatusBadge status={statusOf(data)} lang={lang} word={say(statusWord(data), lang)} />
+        {dateLine ? (
+          <>
+            <span className="credit-deposit__rule" aria-hidden />
+            <span className="credit-deposit__date"><CalendarDays aria-hidden size={20} strokeWidth={2} />{dateLine}</span>
+          </>
+        ) : null}
+      </div>
+      {days ? <p className="credit-deposit__days">{days}</p> : null}
+      {v === 'overdue_lag' ? <p className={cn('credit-deposit__note', leadingFor(lang))}>{say(T.lagNote, lang)}</p> : null}
+      {overdue && m.deadlines !== null && m.deadlines > 1 ? (
+        <p className={cn('credit-deposit__note', leadingFor(lang))}>{fill(T.coversMissed, lang, { n: String(m.deadlines) })}</p>
+      ) : null}
+      {overdue && m.dueAmount > 0 && m.dueAmount < m.amount ? (
+        <p className={cn('credit-deposit__note', leadingFor(lang))}>{fill(T.partOfThis, lang, { n: rupees(m.dueAmount) })}</p>
+      ) : null}
+    </section>
+  );
+}
+
+/**
+ * The phone's Credit & DOD page, to the owner's design (14 Dec 2026), each figure once: the deposit
+ * card, the credit used (the ring beside the exact limit, used and left), the form of limit, the
+ * review date, then the open purchases. The full report's headline sentence, short "L" totals and
+ * "exact amounts" fold only repeated these, so they are not here.
+ */
+export function CreditPage({ data: sent, lang, useHeading }: { data: CreditDodData; lang: Lang; useHeading: string }): ReactElement {
+  const data = liveCredit(sent);
+  const locked = isLocked(data);
+  const lim = data.limit;
+  const showRing = locked || lim.usedPct !== null;
+  const asOfDay = dayOf(data, data.asOf, lang);
+  const review = reviewLine(data, lang);
+  const heavy = !locked && lim.usedPct !== null && lim.usedPct >= 85;
+  const rows = [
+    ['limit-bank', T.limit, lim.current, 'limit'],
+    ['used-coins', T.used, lim.availed, 'used'],
+    ['left-wallet', T.left, lim.available, 'left'],
+  ] as const;
+  return (
+    <div data-kind-view="credit_dod" data-verdict={data.verdict} className="credit-page">
+      <FestivalStrip festivalKey={data.festivalKey} lang={lang} />
+      {data.backdated ? (
+        <div data-testid="backdated-banner" role="status" className="flex items-start gap-3 rounded-xl bg-status-info-soft px-4 py-3 text-status-info-ink">
+          <Info aria-hidden="true" className="mt-0.5 h-5 w-5 shrink-0" />
+          <p className={cn('text-subheading', leadingFor(lang))}>{fill(T.backdated, lang, { day: asOfDay })}</p>
+        </div>
+      ) : null}
+      <DepositCard data={data} lang={lang} />
+      <LockBand data={data} lang={lang} />
+      <section className="credit-card" data-testid="credit-limit-card">
+        <h2 className="credit-card__head"><span className="credit-card__glyph" aria-hidden><ChartNoAxesColumnIncreasing size={22} strokeWidth={2.6} /></span>{useHeading}</h2>
+        <div className="credit-use">
+          {showRing ? <LimitRing pct={lim.usedPct} locked={locked} lang={lang} soft /> : null}
+          {showRing ? <span className="credit-use__rule" aria-hidden /> : null}
+          <dl data-testid="limit-figures" className="credit-use__figures">
+            {rows.map(([art, label, amount, id]) => (
+              <div key={id} className="credit-use__row" data-row={id}>
+                <ArtIcon name={art} size={40} />
+                <div>
+                  <dt>{say(label, lang)}</dt>
+                  <dd data-testid={`exact-${id}`}><bdi>{figure(rupees(amount), lang)}</bdi></dd>
+                </div>
+              </div>
+            ))}
+          </dl>
+        </div>
+        {locked ? <p className={cn('text-subheading text-text', leadingFor(lang))}>{say(T.lockedRing, lang)}</p> : null}
+        {heavy ? (
+          <p className={cn('flex items-center gap-2 text-subheading text-status-attention-ink', leadingFor(lang))}>
+            <TriangleAlert aria-hidden="true" className="h-5 w-5 shrink-0" />
+            {say(T.nearlyFull, lang)}
+          </p>
+        ) : null}
+      </section>
+      {lim.form ? (
+        <section className="credit-card" data-testid="form-chips">
+          <h2 className="credit-card__head"><Layers aria-hidden size={24} strokeWidth={2.2} className="credit-card__layers" />{say(T.form, lang)}</h2>
+          <ul className="credit-form">
+            {FORMS.map((f) => {
+              const lit = f === lim.form;
+              return (
+                <li key={f} data-lit={lit ? 'true' : 'false'}>
+                  {lit ? <Check aria-hidden="true" size={20} strokeWidth={3} /> : null}
+                  {f}
+                  {lit ? <span className="sr-only"> ✓</span> : null}
+                </li>
+              );
+            })}
+          </ul>
+        </section>
+      ) : null}
+      {review ? (
+        <p data-testid="review-line" className={cn('credit-card credit-review', leadingFor(lang))}>
+          <ArtIcon name="calendar" size={30} />
+          <span>{review}</span>
+        </p>
+      ) : null}
+      <Purchases data={data} lang={lang} />
+    </div>
+  );
+}
+
 /** 40 x 28 mini: the ring with an arc about three-quarters round. */
 export function Glyph({ size = 28 }: { size?: number }): ReactElement {
   const width = Math.round((size * 40) / 28);
@@ -709,7 +859,7 @@ function alert(sent: CreditDodData, lang: Lang): KindAlert | null {
     };
   }
   if (data.verdict === 'overdue_lag') {
-    return { headline: say(T.alertLagHead, lang), line: say(T.lagNote, lang), severity: 'attention' };
+    return { headline: say(T.alertLagHead, lang), line: say(T.lagNote, lang), severity: 'problem' };
   }
   if (locked) {
     return { headline: say(T.lockHead, lang), line: say(T.lockBody, lang), severity: 'attention' };

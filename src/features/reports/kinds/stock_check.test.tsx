@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { useLangStore } from '@/store/lang';
 
 import { fakeReport, stockData } from './dsr_sales/fixtures';
-import { fillOf, hasNoReading, readingIsOld, view } from './stock_check';
+import { fillOf, hasNoReading, readingIsOld, StockPage, view } from './stock_check';
 
 function open(data = stockData(), lang: 'hi' | 'hl' | 'en' = 'en') {
   const Overlay = view.Overlay;
@@ -337,5 +337,69 @@ describe('stock_check: Urdu keeps litres and times in their own order', () => {
     expect(container.textContent).not.toMatch(/[⁦-⁩]/);
     expect(container.querySelectorAll('[dir], bdi')).toHaveLength(0);
     expect(container.querySelector('[data-tank="4"] .text-title')!.textContent).toBe('6,200 L');
+  });
+});
+
+describe('the phone page: each tank once, with its water and own time (owner, 14 Dec 2026)', () => {
+  beforeEach(() => {
+    vi.useFakeTimers();
+    vi.setSystemTime(new Date('2026-11-24T05:00:00.000Z'));
+    useLangStore.setState({ lang: 'en' });
+  });
+  afterEach(() => vi.useRealTimers());
+
+  it('shows each tank once, as the animated tank, with no headline sentence and no second drawing', () => {
+    const { container } = render(<StockPage data={stockData()} lang="en" />);
+    expect(container.querySelectorAll('[data-tank]')).toHaveLength(4);
+    expect(container.querySelectorAll('.fuel-tank')).toHaveLength(4);
+    expect(screen.getAllByText('6,200 L')).toHaveLength(1);
+    expect(screen.queryByTestId('report-lead')).toBeNull();
+  });
+
+  it('draws each tank by its state: level, low, no reading, size not known', () => {
+    const data = stockData();
+    data.fuels[0]!.tanks[0] = { ...data.fuels[0]!.tanks[0]!, litres: 1_200 };
+    const { container } = render(<StockPage data={data} lang="en" />);
+    const tankOf = (n: number) => container.querySelector(`[data-tank="${n}"] .fuel-tank`)!;
+    expect(tankOf(4)).toHaveAttribute('data-state', 'low');
+    expect(tankOf(6)).toHaveAttribute('data-state', 'ok');
+    expect(tankOf(6)).toHaveTextContent('83%');
+    expect(tankOf(8)).toHaveAttribute('data-state', 'none');
+    expect(tankOf(8).textContent).not.toMatch(/%/);
+    // Petrol tank 1 has no size: litres are shown, no percentage is made up.
+    expect(tankOf(1)).toHaveAttribute('data-state', 'unknown');
+    expect(tankOf(1).textContent).not.toMatch(/%/);
+  });
+
+  it('says the reading date and how old it is', () => {
+    render(<StockPage data={stockData()} lang="en" />);
+    expect(screen.getByTestId('report-when')).toHaveTextContent('Reading date');
+    expect(screen.getByTestId('report-when')).toHaveTextContent('16 min old');
+  });
+
+  it('says how many tanks were read, and why a tank has no reading', () => {
+    render(<StockPage data={stockData()} lang="en" />);
+    expect(screen.getByText('2 of 3 tanks read')).toBeInTheDocument();
+    expect(screen.getByText("This tank's gauge is not sending a reading")).toBeInTheDocument();
+  });
+
+  it('shows water only where there is some, and a tank\'s own time when it differs', () => {
+    const { container } = render(<StockPage data={stockData()} lang="en" />);
+    expect(within(container.querySelector('[data-tank="4"]') as HTMLElement).getByText(/Water/)).toHaveTextContent('Water 0.4 L');
+    expect(within(container.querySelector('[data-tank="6"]') as HTMLElement).queryByText(/Water/)).toBeNull();
+    expect(within(container.querySelector('[data-tank="6"]') as HTMLElement).getByText(/Reading/)).toHaveTextContent('Reading 9:44 am');
+  });
+
+  it('marks a low tank, and says an old reading first', () => {
+    const low = stockData({ stale: true });
+    low.fuels[0]!.tanks[0] = { ...low.fuels[0]!.tanks[0]!, litres: 1_200 };
+    const { container } = render(<StockPage data={low} lang="en" />);
+    expect(screen.getByTestId('stale-band')).toBeInTheDocument();
+    expect(container.querySelector('[data-tank="4"]')).toHaveAttribute('data-state', 'low');
+  });
+
+  it('keeps the days of cover from the plan', () => {
+    render(<StockPage data={stockData()} lang="en" />);
+    expect(screen.getByTestId('cover')).toHaveTextContent('Diesel lasts about 4 days');
   });
 });

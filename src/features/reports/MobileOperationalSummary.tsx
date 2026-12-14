@@ -6,19 +6,18 @@ import { BrandMark } from '@/components/BrandMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import type { IconArt } from '@/lib/art';
 import { useLang, useT } from '@/lib/i18n';
-import type { CreditDodData, DsrVariationData, ReportData, ReportDetail, StockCheckData } from '@dk/shared/types';
+import type { DsrVariationData, ReportData, ReportDetail } from '@dk/shared/types';
 
 import { MobileSpecialistSummary } from './MobileSpecialistSummary';
 import { WaterReader } from './WaterReader';
 import { kindStyle } from './kindStyle';
 import { fuelArt } from './nozzle';
-import { isLocked, liveCredit } from './kinds/credit_dod';
+import { CreditPage } from './kinds/credit_dod';
 import { DsrTables } from './kinds/dsr_sales';
-import { fuelName, litres, signed } from './kinds/dsr_sales/fmt';
+import { fuelName, signed } from './kinds/dsr_sales/fmt';
 import { deviationWords, rangeWords, VariationDetails } from './kinds/dsr_variation';
 
-import { hasNoReading } from './kinds/stock_check';
-import { clockWords, dayWords } from './reportView';
+import { hasNoReading, StockPage } from './kinds/stock_check';
 import { StatusBadge } from './StatusBadge';
 import { type ReportStatusKey } from './types';
 import './mobileOperational.css';
@@ -27,7 +26,7 @@ const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
   dsr_sales: 'ledger',
   dsr_variation: 'storage-tanks',
   stock_check: 'pastel-stock',
-  credit_dod: 'pastel-credit',
+  credit_dod: 'credit-desk',
   load_plan: 'pastel-order',
   fuel_order: 'pastel-tanker',
   tanker_density: 'pastel-density',
@@ -93,22 +92,26 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
           <p className="operating-reader__brand"><BrandMark size={22} />{t('app.brand')}</p>
           <h1 id={titleId}>{name}</h1>
           {intro ? <p>{t(intro)}</p> : null}
+          <span className="operating-reader__accent" aria-hidden />
         </div>
       </div>
       <div className="operating-reader__content">
-        {when.length > 0 || overviewStatus !== 'info' || statusWord ? (
+        {/* Stock check carries its own reading date and age (owner's design, 14 Dec 2026). */}
+        {data.kind !== 'stock_check' && (when.length > 0 || overviewStatus !== 'info' || statusWord) ? (
           <div className="operating-reader__stamp">
             {when.length ? <p data-testid="report-when"><ArtIcon name="calendar" size={22} /> {when.join(' · ')}</p> : null}
-            {overviewStatus !== 'info' || statusWord ? <StatusBadge status={overviewStatus} lang={lang} word={statusWord} /> : null}
+            {(overviewStatus !== 'info' || statusWord) && data.kind !== 'credit_dod' ? <StatusBadge status={overviewStatus} lang={lang} word={statusWord} /> : null}
           </div>
         ) : null}
         {data.kind === 'dsr_variation' ? <VariationOverview data={data} /> : null}
-        {data.kind === 'stock_check' ? <StockOverview data={data} /> : null}
-        {data.kind === 'credit_dod' ? <CreditOverview snapshot={data} /> : null}
         <MobileSpecialistSummary data={data} report={report} status={status} />
         {data.kind === 'announcement' ? details
           // The DSR page is its table, straight away (owner, 14 Dec 2026).
           : data.kind === 'dsr_sales' ? <div className="operating-reader__dsr"><DsrTables data={data} lang={lang} /></div>
+          // Credit & DOD is one page, each figure once (owner, 14 Dec 2026).
+          // Stock check is one page too: each tank once, with its water and own time.
+          : data.kind === 'stock_check' ? <StockPage data={data} lang={lang} />
+          : data.kind === 'credit_dod' ? <CreditPage data={data} lang={lang} useHeading={t('report.overview.creditUse')} />
           : <details className="operating-reader__details">
             <summary><ArtIcon name="reports" size={26} /> <span>{detailText}</span> <ChevronRight size={19} aria-hidden /></summary>
             {data.kind === 'dsr_variation' ? <VariationDetails data={data} lang={lang} /> : details}
@@ -158,67 +161,3 @@ function VariationOverview({ data }: { data: DsrVariationData }) {
   );
 }
 
-function StockOverview({ data }: { data: StockCheckData }) {
-  const t = useT();
-  const lang = useLang();
-  const fuels = Array.isArray(data.fuels) ? data.fuels : [];
-  return (
-    <>
-      {data.stale ? <p className="operating-reader__notice">{t('report.overview.oldReading')} {data.readingAt ? clockWords(data.readingAt, lang) : ''}</p> : null}
-      {fuels.map((fuel) => (
-        <section key={fuel.fuelKey} className="operating-reader__tank-group" data-fuel={fuel.fuelKey}>
-          <h2><ArtIcon name={fuelArt(fuel.fuelKey)} size={26} /> <span>{fuelName(fuel.fuelKey, lang)}</span>{fuel.tanksRead > 0 ? <bdi>{litres(fuel.totalL)}</bdi> : null}</h2>
-          <ul className="operating-reader__tank-list">
-            {(fuel.tanks ?? []).map((tank) => {
-              const missing = hasNoReading(tank);
-              const capacity = tank.capacityL && tank.capacityL > 0 ? tank.capacityL : null;
-              const percentage = !missing && capacity !== null ? Math.round(tank.litres! / capacity * 100) : null;
-              return (
-                <li key={tank.tankNo} className="operating-reader__tank">
-                  <div>
-                    <h3>{t('report.overview.tank', { n: tank.tankNo })}</h3>
-                    {missing ? <strong className="operating-reader__tank-missing">{t('report.overview.noReading')}</strong> : <strong><bdi>{litres(tank.litres!)}</bdi></strong>}
-                    {capacity !== null ? <small>{t(tank.capacityEstimated ? 'report.overview.estimatedCapacity' : 'report.overview.capacity', { amount: litres(capacity) })}</small> : null}
-                  </div>
-                  <div className="operating-reader__tank-figure">
-                    <span className="operating-reader__vessel" data-over={percentage !== null && percentage > 100} data-unknown={percentage === null}>
-                      {percentage !== null ? <><span className="operating-reader__vessel-fill" aria-hidden style={{ inlineSize: `${Math.max(0, Math.min(percentage, 100))}%` }} /><bdi>{percentage}%</bdi></> : <span aria-hidden>—</span>}
-                    </span>
-                  </div>
-                </li>
-              );
-            })}
-          </ul>
-        </section>
-      ))}
-      {fuels.some((fuel) => fuel.tanks?.some(hasNoReading)) ? <p className="operating-reader__info"><ArtIcon name="info" size={24} />{t('report.enhance.gaugeNote')}</p> : null}
-    </>
-  );
-}
-
-const rupees = new Intl.NumberFormat('en-IN', { style: 'currency', currency: 'INR', minimumFractionDigits: 0, maximumFractionDigits: 2 });
-
-function CreditOverview({ snapshot }: { snapshot: CreditDodData }) {
-  const t = useT();
-  const lang = useLang();
-  const data = liveCredit(snapshot);
-  const { limit, money, verdict } = data;
-  const overdue = verdict === 'overdue' || verdict === 'overdue_lag';
-  const depositLabel = verdict === 'advance' ? 'report.overview.advance' : overdue ? 'report.overview.overdue' : verdict === 'settled' ? 'report.overview.settled' : 'report.overview.due';
-  return (
-    <div className="operating-reader__credit">
-      {data.backdated ? <p className="operating-reader__notice">{t('report.overview.backdated')} {dayWords(data.asOf, lang)}</p> : null}
-      {isLocked(data) ? <p className="operating-reader__notice">{t('report.overview.creditLocked')}</p> : null}
-      <div className="operating-reader__metrics">
-        <div className="operating-reader__metric operating-reader__metric--wide operating-reader__credit-limit" data-tone="sky"><ArtIcon name="credit-limit" size={30} /><p>{t('report.overview.creditLimit')}</p><strong><bdi>{rupees.format(limit.current)}</bdi></strong></div>
-        <div className="operating-reader__metric" data-tone="rose"><ArtIcon name="money-out" size={30} /><p>{t('report.overview.utilised')}</p><strong><bdi>{rupees.format(limit.availed)}</bdi></strong></div>
-        <div className="operating-reader__metric" data-tone="mint"><ArtIcon name="money-in" size={30} /><p>{t('report.overview.available')}</p><strong><bdi>{rupees.format(limit.available)}</bdi></strong></div>
-        <div className="operating-reader__metric operating-reader__metric--wide operating-reader__deposit" data-tone={overdue ? 'rose' : 'sand'}>
-          <ArtIcon name="calendar" size={30} /><p>{t(depositLabel)}</p><strong><bdi>{rupees.format(money.amount)}</bdi></strong>
-          {money.date ? <small>{t(money.dateIsApprox ? 'report.overview.approxDeadline' : 'report.overview.deadline', { day: dayWords(money.date, lang) })}</small> : null}
-          {verdict === 'overdue_lag' ? <small>{t('report.overview.portalLag')}</small> : null}
-        </div>
-      </div>
-    </div>
-  );
-}

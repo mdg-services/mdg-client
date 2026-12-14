@@ -1845,4 +1845,14 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'err.declPhotoBig':
     'ఆ ఫోటో 500 KB కంటే పెద్దగా ఉంది, IndianOil పేజీ దాన్ని తీసుకోదు. చిన్న ఫోటో పంపండి, లేదా కెమెరాతో మళ్లీ తీయండి.',
   'err.cmNoFit': 'అది ప్రశ్నకు సరిపోవడం లేదు',
+  'report.stock.readingDate': 'రీడింగ్ తేదీ',
+  'report.stock.freshness': 'రీడింగ్ ఎంత పాతది',
+  'report.stock.freshNow': 'ఇప్పుడే',
+  'report.stock.freshMin': '{n} నిమిషాల పాతది',
+  'report.stock.freshHours': 'సుమారు {n} గంటల పాతది',
+  'report.stock.freshDays': 'సుమారు {n} రోజుల పాతది',
+  'report.stock.freshHour1': 'సుమారు 1 గంటల పాతది',
+  'report.stock.freshDay1': 'సుమారు 1 రోజుల పాతది',
+  'report.stock.tanksRead': '{all} ట్యాంకుల్లో {read} రీడింగ్ వచ్చింది',
+  'report.overview.creditUse': 'క్రెడిట్ వినియోగం',
 };

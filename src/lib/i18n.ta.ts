@@ -1939,4 +1939,14 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
   'newPump.afterSubmitFree':
     'பதில்கள் உடனே தொடங்கும். சிறப்பு விற்பனையாக, குறிப்பிட்ட காலத்துக்கு இது இலவசம்.',
   'switch.guideStopsFree': 'Kavach Shuruaat நின்றுவிடும்.',
+  'report.stock.readingDate': 'அளவீட்டு தேதி',
+  'report.stock.freshness': 'அளவீடு எவ்வளவு பழையது',
+  'report.stock.freshNow': 'இப்போதுதான்',
+  'report.stock.freshMin': '{n} நிமிடம் பழையது',
+  'report.stock.freshHours': 'சுமார் {n} மணி நேரம் பழையது',
+  'report.stock.freshDays': 'சுமார் {n} நாள் பழையது',
+  'report.stock.freshHour1': 'சுமார் 1 மணி நேரம் பழையது',
+  'report.stock.freshDay1': 'சுமார் 1 நாள் பழையது',
+  'report.stock.tanksRead': '{all} தொட்டிகளில் {read} அளவீடு வந்தது',
+  'report.overview.creditUse': 'கிரெடிட் பயன்பாடு',
 };

@@ -9,7 +9,10 @@
  *   fuels, three fuels out of limit, missed water checks, a long tanker number). Nothing may spill
  *   out of a card even here.
  */
-import type { GuideVideoListItem, KavachDealerView, ReportDetail, TodayFeed } from '@dk/shared/types';
+import { serviceLabel } from '@dk/shared';
+import type { DealerService, GuideVideoListItem, KavachDealerView, ReportDetail, TodayFeed } from '@dk/shared/types';
+import type { CatalogService } from '@/features/help/ServiceCatalog';
+import type { Lang } from '@/store/lang';
 
 import { salesData, variationData, variationBlock } from '@/features/reports/kinds/dsr_sales/fixtures';
 
@@ -201,3 +204,102 @@ export function dsrDetail(): ReportDetail {
 
 export const CASES = { owner: ownerFeed, stress: stressFeed } as const;
 export type CaseName = keyof typeof CASES;
+
+/** An outlet's services as the Your services page shows them (view=services). */
+export function catalogRows(lang: Lang): CatalogService[] {
+  const rows: Array<[string, DealerService['status'], DealerService['cadence'], string | null, string | null]> = [
+    ['dsr-report', 'ACTIVE', 'ON_DEMAND', null, null],
+    ['load-planner', 'PAUSED', 'DAILY', '12 Dec, 10:30 am', null],
+    ['fuel-indent', 'ACTIVE', 'DAILY', '12 Dec, 10:30 am', null],
+    ['credit-dod-monitoring', 'ACTIVE', 'DAILY', '12 Dec, 10:30 am', '13 Dec, 9:30 am'],
+    ['water-ingress-testing', 'ACTIVE', 'DAILY', null, null],
+    ['ro-supply-status', 'ACTIVE', 'ON_DEMAND', '12 Dec, 10:30 am', '13 Dec, 9:30 am'],
+    ['stock-check', 'ACTIVE', 'ON_DEMAND', '12 Dec, 10:30 am', '13 Dec, 9:30 am'],
+    ['inspection-reports', 'ACTIVE', 'DAILY', null, '13 Dec, 9:30 am'],
+    ['iras-shift-data', 'ACTIVE', 'ON_DEMAND', '12 Dec, 10:30 am', null],
+    ['tt-density', 'ACTIVE', 'DAILY', null, '13 Dec, 9:30 am'],
+    ['darpan', 'ACTIVE', 'DAILY', '12 Dec, 5:30 pm', '13 Dec, 5:30 pm'],
+    ['custom-request', 'ACTIVE', 'ON_DEMAND', '12 Dec, 5:30 pm', null],
+  ];
+  const cadence: Record<DealerService['cadence'], string> = { DAILY: 'Runs daily', WEEKLY: 'Runs weekly', MONTHLY: 'Runs monthly', YEARLY: 'Runs yearly', ON_DEMAND: 'Runs when needed' };
+  return rows.map(([serviceId, status, cad, last, next], i) => {
+    const label = serviceLabel(serviceId);
+    return {
+      service: { id: `svc-${i}`, serviceId, status, cadence: cad } as DealerService,
+      title: lang === 'en' ? label.en : label.hi,
+      cadence: cadence[cad],
+      last,
+      next: status === 'ACTIVE' ? next : null,
+    };
+  });
+}
+
+const CREDIT_STATES = {
+  overdue: { verdict: 'overdue', money: { amount: 124000, dueAmount: 124000, date: '2026-11-27', daysLeft: -15, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 } },
+  lag: { verdict: 'overdue_lag', money: { amount: 124000, dueAmount: 124000, date: '2026-12-11', daysLeft: -1, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 } },
+  today: { verdict: 'due_today', money: { amount: 86500, dueAmount: 86500, date: '2026-12-14', daysLeft: 0, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 } },
+  soon: { verdict: 'due_soon', money: { amount: 86500, dueAmount: 86500, date: '2026-12-16', daysLeft: 2, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 } },
+  due: { verdict: 'due', money: { amount: 86500, dueAmount: 86500, date: '2026-12-22', daysLeft: 8, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 } },
+  advance: { verdict: 'advance', money: { amount: 29670, dueAmount: -29670, date: null, daysLeft: null, dateIsApprox: false, daysIsMinimum: false, deadlines: null } },
+  settled: { verdict: 'settled', money: { amount: 0, dueAmount: 0, date: null, daysLeft: null, dateIsApprox: false, daysIsMinimum: false, deadlines: null } },
+  locked: { verdict: 'due', money: { amount: 86500, dueAmount: 86500, date: '2026-12-22', daysLeft: 8, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 }, review: { on: '2026-12-01', daysUntil: -11, lapsed: true }, limit: { form: 'CASH & CARRY', current: 6000000, availed: 4725310.4, available: 1274689.6, usedPct: null } },
+  full: { verdict: 'due', money: { amount: 86500, dueAmount: 86500, date: '2026-12-22', daysLeft: 8, dateIsApprox: false, daysIsMinimum: false, deadlines: 1 }, limit: { form: 'CREDIT', current: 6000000, availed: 5520000, available: 480000, usedPct: 92 } },
+} as const;
+export type CreditState = keyof typeof CREDIT_STATES;
+
+/** A Credit & DOD report (view=report&kind=credit&state=), 17 days overdue on a DOD limit unless a state is named. */
+export function creditDetail(state: CreditState = 'overdue'): ReportDetail {
+  const pick = CREDIT_STATES[state] ?? CREDIT_STATES.overdue;
+  return {
+    id: 'credit1',
+    kind: 'credit_dod',
+    status: 'problem',
+    day: '2026-12-12',
+    sentAt: '2026-12-12T05:00:00.000Z',
+    headline: '₹1,24,000 overdue',
+    attachments: [],
+    conversationId: 'conv1',
+    messageId: 'credit1',
+    data: {
+      kind: 'credit_dod', v: 1, outletCode: 'DEMO', asOf: '2026-12-12', capturedAt: '2026-12-12T05:00:00.000Z',
+      backdated: false, festivalKey: null,
+      limit: { form: 'DOD', current: 6000000, availed: 4725310.4, available: 1274689.6, usedPct: 78.76 },
+      review: { on: '2027-03-31', daysUntil: 109, lapsed: false },
+      lots: [],
+      ...pick,
+    },
+    live: {},
+  } as unknown as ReportDetail;
+}
+
+type StockTank = { tankNo: number; litres: number | null; waterL: number | null; at: string; gaugeOk: boolean; capacityL?: number | null; lowLineL?: number | null; capacityEstimated?: boolean };
+const AT = '2026-12-14T04:44:00.000Z';
+const tank = (tankNo: number, litres: number | null, more: Partial<StockTank> = {}): StockTank => ({ tankNo, litres, waterL: 0, at: AT, gaugeOk: litres !== null, ...more });
+const fuel = (fuelKey: string, tanks: StockTank[]) => {
+  const read = tanks.filter((x) => x.litres !== null && x.gaugeOk);
+  return { fuelKey, prodCode: fuelKey, totalL: read.reduce((n, x) => n + (x.litres ?? 0), 0), tanksRead: read.length, tanksNoReading: tanks.length - read.length, tanks };
+};
+const STOCK_STATES = {
+  normal: { stale: false, fuels: [
+    fuel('HSD', [tank(4, 6200, { capacityL: 10000, lowLineL: 1500, waterL: 0.4, at: '2026-12-14T04:44:00.000Z' }), tank(6, 10000, { capacityL: 12000, lowLineL: 1500, at: '2026-12-14T04:14:00.000Z' }), tank(8, null, { waterL: null, gaugeOk: false })]),
+    fuel('MS', [tank(1, 8130, { capacityL: 15000, lowLineL: 1500 })]),
+  ] },
+  old: { stale: true, readingAt: '2026-12-11T04:14:00.000Z', fuels: [fuel('HSD', [tank(4, 6200, { capacityL: 10000 }), tank(6, 10000, { capacityL: 12000 })]), fuel('MS', [tank(1, 8130, { capacityL: 15000 })])] },
+  low: { stale: false, fuels: [fuel('HSD', [tank(4, 1200, { capacityL: 10000, lowLineL: 1500, waterL: 2.5 }), tank(6, 9800, { capacityL: 12000, lowLineL: 1500 })]), fuel('MS', [tank(1, 8130, { capacityL: 15000, lowLineL: 1500 })])] },
+  nosize: { stale: false, fuels: [fuel('HSD', [tank(4, 6200, { capacityL: 10000, capacityEstimated: true }), tank(6, 10000)]), fuel('MS', [tank(1, 8130)])] },
+  silent: { stale: false, fuels: [fuel('HSD', [tank(4, null, { waterL: null, gaugeOk: false }), tank(6, null, { waterL: null, gaugeOk: false })]), fuel('MS', [tank(1, 8130, { capacityL: 15000 })])] },
+  cover: { stale: false, fuels: [fuel('HSD', [tank(4, 6200, { capacityL: 10000 }), tank(6, 10000, { capacityL: 12000 })]), fuel('MS', [tank(1, 8130, { capacityL: 15000 })])],
+    cover: { planDay: '2026-12-14', fuels: [{ fuelKey: 'HSD', daysLeft: 3.2, runOutOn: '2026-12-17' }, { fuelKey: 'MS', daysLeft: 5, runOutOn: '2026-12-19' }] } },
+} as const;
+export type StockState = keyof typeof STOCK_STATES;
+
+/** A Stock check report (view=report&kind=stock&state=normal|old|low|nosize|silent|cover). */
+export function stockDetail(state: StockState = 'normal'): ReportDetail {
+  const pick = STOCK_STATES[state] ?? STOCK_STATES.normal;
+  return {
+    id: 'stock1', kind: 'stock_check', status: 'ok', day: '2026-12-14', sentAt: AT, headline: 'Stock', attachments: [],
+    conversationId: 'conv1', messageId: 'stock1',
+    data: { kind: 'stock_check', v: 1, capturedAt: AT, outletCode: 'DEMO', readingAt: AT, cover: null, ...pick } as Record<string, unknown>,
+    live: {},
+  } as unknown as ReportDetail;
+}

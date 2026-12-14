@@ -23,10 +23,10 @@ export function FeatureIntro({ title, description, art }: { title: string; descr
 }
 
 /** A labelled fact: a 3D picture (`art`) or, for a mark that is not a picture, a line icon. */
-export function FeatureFact({ icon: Icon, art, label, value }: { icon?: LucideIcon; art?: IconArt; label: string; value: ReactNode }) {
+export function FeatureFact({ icon: Icon, art, artSize = 28, label, value }: { icon?: LucideIcon; art?: IconArt; artSize?: number; label: string; value: ReactNode }) {
   return (
     <div className="feature-fact">
-      {art ? <ArtIcon name={art} size={28} /> : Icon ? <Icon size={19} strokeWidth={1.85} aria-hidden /> : null}
+      {art ? <ArtIcon name={art} size={artSize} /> : Icon ? <Icon size={19} strokeWidth={1.85} aria-hidden /> : null}
       <div><dt>{label}</dt><dd>{value}</dd></div>
     </div>
   );

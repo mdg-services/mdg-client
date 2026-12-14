@@ -1,11 +1,15 @@
-import { RefreshCw } from 'lucide-react';
+import { CalendarDays, Info, RefreshCw } from 'lucide-react';
 import { useId, type ReactElement } from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+import { FuelTank } from '@/components/mobile/FuelTank';
+import { useT, type TFunction } from '@/lib/i18n';
 import { templateWords } from '@/lib/templateWords';
 import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
 import { isRtl, type StockCheckData, type StockTankReading } from '@dk/shared/types';
 
+import { fuelArt } from '../nozzle';
 import { StatusBadge } from '../StatusBadge';
 import {
   plainWords,
@@ -25,6 +29,7 @@ import {
   fuelColor,
   fuelLetters,
   fuelName,
+  fuelTone,
   indian,
   istDay,
   litres,
@@ -381,6 +386,144 @@ function Overlay({ data, lang }: OverlayProps<'stock_check'>): ReactElement {
       <More label={t(W.moreLabel, lang)}>
         <p>{t(W.moreBody, lang)}</p>
       </More>
+    </div>
+  );
+}
+
+/** How old the reading is, in words: "Just now", "12 min old", "About 3 hours old", "About 3 days old". */
+function freshnessWords(at: string | null, tr: TFunction, now: number = Date.now()): string | null {
+  const t0 = at ? Date.parse(at) : NaN;
+  if (!Number.isFinite(t0)) return null;
+  const mins = Math.max(0, Math.round((now - t0) / 60_000));
+  if (mins < 2) return tr('report.stock.freshNow');
+  if (mins < 60) return tr('report.stock.freshMin', { n: String(mins) });
+  const hours = Math.round(mins / 60);
+  if (hours < 24) return hours === 1 ? tr('report.stock.freshHour1') : tr('report.stock.freshHours', { n: String(hours) });
+  const days = Math.round(hours / 24);
+  return days === 1 ? tr('report.stock.freshDay1') : tr('report.stock.freshDays', { n: String(days) });
+}
+
+/** One tank on the phone page (owner's design, 14 Dec 2026): its words on the left, the animated tank on the right. */
+function StockTankRow({ fuelKey, tank, readingAt, old, lang, tr }: { fuelKey: string; tank: StockTankReading; readingAt: string | null; old: boolean; lang: Lang; tr: TFunction }): ReactElement {
+  const dead = hasNoReading(tank);
+  const low = isLow(tank);
+  const fill = fillOf(tank);
+  const cap = tank.capacityL && tank.capacityL > 0 ? tank.capacityL : null;
+  const wet = !dead && tank.waterL !== null && tank.waterL > 0;
+  const ownTime =
+    readingAt && tank.at && Math.abs(Date.parse(tank.at) - Date.parse(readingAt)) > 60_000 ? timeWords(tank.at, lang) : '';
+  const state = dead ? 'none' : fill === null ? 'unknown' : low ? 'low' : 'ok';
+  return (
+    <li className="stock-tank" data-tank={tank.tankNo} data-state={dead ? 'no-reading' : fill === null ? 'no-size' : low ? 'low' : 'ok'}>
+      <div className="stock-tank__words">
+        <span className="stock-tank__name">{tankLabel(tank.tankNo, lang)}</span>
+        {dead ? <strong className="stock-tank__none">{t(W.noReading, lang)}</strong> : <strong><bdi>{litres(tank.litres as number)}</bdi></strong>}
+        <small>
+          {dead
+            ? t(W.noGauge, lang)
+            : cap
+              ? tr(tank.capacityEstimated ? 'report.overview.estimatedCapacity' : 'report.overview.capacity', { amount: litres(cap) })
+              : t(W.sizeUnknown, lang)}
+        </small>
+        {ownTime ? <small>{t(W.reading, lang)} {ltr(ownTime, lang)}</small> : null}
+        {wet || low ? (
+          <span className="stock-tank__chips">
+            {wet ? (
+              <span className="stock-chip" data-kind="water">
+                <ArtIcon name="badge-water" size={20} />
+                {t(W.water, lang)} <bdi>{indian(tank.waterL as number, 1)} L</bdi>
+              </span>
+            ) : null}
+            {low ? (
+              <span className="stock-chip" data-kind="low">
+                <ArtIcon name="badge-low" size={18} />
+                {t(W.lowWord, lang)}
+              </span>
+            ) : null}
+          </span>
+        ) : null}
+      </div>
+      <span className="stock-tank__rule" aria-hidden />
+      <FuelTank
+        fill={fill}
+        fuel={fuelTone(fuelKey)}
+        state={state}
+        old={old}
+        estimated={!!tank.capacityEstimated}
+        lowLine={cap && tank.lowLineL ? tank.lowLineL / cap : null}
+        water={wet}
+        label={tankAria({ fuelKey } as Fuel, tank, lang)}
+      />
+    </li>
+  );
+}
+
+/**
+ * The phone's Stock check page, to the owner's design (14 Dec 2026), each figure once: an old reading
+ * says so first; the reading's date and how old it is; one card per fuel with one row per tank, where
+ * the animated tank IS the gauge (litres, size, water, Low and the tank's own time beside it); the
+ * days of cover from the plan; and how stock is read. The full report's headline sentence and second
+ * drawing of every tank only repeated these.
+ */
+export function StockPage({ data, lang }: { data: StockCheckData; lang: Lang }): ReactElement {
+  const tr = useT();
+  const fuels = Array.isArray(data.fuels) ? data.fuels : [];
+  const cover = coverFuels(data);
+  const old = readingIsOld(data);
+  const fresh = freshnessWords(data.readingAt, tr);
+  return (
+    <div className="stock-page" data-kind-view="stock_check" data-old={old || undefined}>
+      {old ? (
+        <div className="stock-note" data-testid="stale-band" role="status">
+          <ArtIcon name="badge-old" size={30} />
+          <p>{t(W.stale, lang)}</p>
+        </div>
+      ) : null}
+      <div className="credit-card stock-when" data-testid="report-when">
+        <div>
+          <span className="stock-when__glyph" aria-hidden><CalendarDays size={22} strokeWidth={2} /></span>
+          <p><small>{tr('report.stock.readingDate')}</small><strong>{ltr(readingStamp(data, lang), lang)}</strong></p>
+        </div>
+        {fresh ? (
+          <div>
+            <span className="stock-when__glyph" aria-hidden><RefreshCw size={21} strokeWidth={2.2} /></span>
+            <p><small>{tr('report.stock.freshness')}</small><strong>{fresh}</strong></p>
+          </div>
+        ) : null}
+      </div>
+      {fuels.map((f) => (
+        <section key={f.fuelKey} className="credit-card stock-fuel" data-fuel={f.fuelKey}>
+          <header className="stock-fuel__head">
+            <ArtIcon name={fuelArt(f.fuelKey)} size={46} />
+            <div className="stock-fuel__name">
+              <h2>{fuelName(f.fuelKey, lang)}</h2>
+              {f.tanksNoReading > 0 && f.tanksRead > 0 ? (
+                <span className="stock-fuel__pill">{tr('report.stock.tanksRead', { read: String(f.tanksRead), all: String(f.tanksRead + f.tanksNoReading) })}</span>
+              ) : null}
+            </div>
+            {/* The fuel's total, once (owner, 14 Dec 2026). */}
+            <strong className="stock-fuel__total" data-testid="fuel-total" data-none={f.tanksRead === 0 || undefined}>
+              <bdi>{f.tanksRead === 0 ? t(W.noReading, lang) : litres(f.totalL)}</bdi>
+            </strong>
+          </header>
+          <ul className="stock-fuel__tanks">
+            {(f.tanks ?? []).map((tank) => (
+              <StockTankRow key={tank.tankNo} fuelKey={f.fuelKey} tank={tank} readingAt={data.readingAt} old={old} lang={lang} tr={tr} />
+            ))}
+          </ul>
+        </section>
+      ))}
+      {cover.length > 0 && data.cover ? (
+        <section className="credit-card stock-cover" data-testid="cover">
+          <ArtIcon name="stock-days-left" size={48} />
+          <div>
+            {cover.map((c) => (
+              <p key={c.fuelKey}>{ltr(coverSentence(c, data.cover!.planDay, lang), lang)}</p>
+            ))}
+          </div>
+        </section>
+      ) : null}
+      <p className="credit-card stock-page__foot"><span className="stock-page__info" aria-hidden><Info size={20} strokeWidth={2.2} /></span><span>{t(W.moreBody, lang)}</span></p>
     </div>
   );
 }

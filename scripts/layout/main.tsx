@@ -5,7 +5,8 @@
  * ?lang=hl&case=owner   lang: any dealer language; case: a name in fixtures.ts
  * &view=water           the phone water-check report of that data instead of Today
  * &view=report&sheet=   the daily DSR message (both sheets) on the report screen; sheet=variation
- *                       opens its variation page, nothing its DSR page
+ *                       opens its variation page, nothing its DSR page; kind=credit a Credit & DOD report (&state=overdue|lag|today|soon|due|advance|settled|locked|full); kind=stock a Stock check (&state=normal|old|low|nosize|silent|cover)
+ * &view=services       the Your services page with an outlet's services (tap a row for its sheet)
  */
 import '@/index.css';
 import '@/styles/statusBar.css';
@@ -18,6 +19,8 @@ import { MemoryRouter } from 'react-router-dom';
 import { ToastProvider } from '@/components/ui';
 
 import { guideVideosKey } from '@/features/help/useGuideVideos';
+import { ServiceCatalog } from '@/features/help/ServiceCatalog';
+import { MobileFeaturePage } from '@/components/mobile/MobileFeature';
 import { MobileToday } from '@/features/today/MobileToday';
 import { WaterReader } from '@/features/reports/WaterReader';
 import { ReportOverlay } from '@/features/reports/ReportOverlay';
@@ -28,16 +31,19 @@ import { doneReports, earlierReports, workTasks } from '@/features/today/todayVi
 import { kindStyle } from '@/features/reports/kindStyle';
 import { sayWords } from '@/features/reports/types';
 import { loadCatalog } from '@/lib/i18n';
+import { useAuthStore } from '@/store/auth';
 import { useLangStore, type Lang } from '@/store/lang';
 import type { ReportKind } from '@dk/shared/types';
 
-import { CASES, dsrDetail, guides, kavachView, type CaseName } from './fixtures';
+import { CASES, catalogRows, creditDetail, dsrDetail, stockDetail, type CreditState, type StockState, guides, kavachView, type CaseName } from './fixtures';
 
 async function start() {
   const params = new URLSearchParams(window.location.search);
   const lang = (params.get('lang') ?? 'hl') as Lang;
   const name = (params.get('case') ?? 'owner') as CaseName;
   useLangStore.setState({ lang, explicit: true });
+  // An owner reads the page: Credit & DOD is for owners only. No token, so nothing is fetched.
+  useAuthStore.setState({ user: { role: 'dealer-owner' } as never });
   await loadCatalog(lang);
   const feed = CASES[name]();
   const kindName = (kind: ReportKind) => sayWords(kindStyle(kind).names, lang);
@@ -55,11 +61,16 @@ async function start() {
   client.setQueryData(guideVideosKey, guides());
   const noop = () => {};
   const water = feed.reports.find((r) => r.kind === 'water_ingress');
-  const dsr = dsrDetail();
+  const kind = params.get('kind');
+  const dsr = kind === 'credit' ? creditDetail((params.get('state') ?? 'overdue') as CreditState)
+    : kind === 'stock' ? stockDetail((params.get('state') ?? 'normal') as StockState)
+    : dsrDetail();
   client.setQueryData(reportKey(dsr.messageId), dsr);
   const sheet = params.get('sheet');
   const screen =
-    params.get('view') === 'report' ? (
+    params.get('view') === 'services' ? (
+      <MobileFeaturePage><ServiceCatalog rows={catalogRows(lang)} openChat={noop} /></MobileFeaturePage>
+    ) : params.get('view') === 'report' ? (
       <ReportOverlay
         conversationId={dsr.conversationId}
         messageId={dsr.messageId}

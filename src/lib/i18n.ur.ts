@@ -1842,4 +1842,14 @@ export const ur: Readonly<Partial<Record<MessageKey, string>>> = {
   'switch.alreadySwitched':
     'یہ اکاؤنٹ پہلے ہی Dealer Kavach پر منتقل ہو چکا ہے۔ ایپ بند کریں اور دوبارہ کھولیں۔',
   'err.duNonePending': 'کوئی DU OTP ایکنالجمنٹ باقی نہیں ہے۔',
+  'report.stock.readingDate': 'ریڈنگ کی تاریخ',
+  'report.stock.freshness': 'ریڈنگ کتنی پرانی',
+  'report.stock.freshNow': 'ابھی ابھی',
+  'report.stock.freshMin': '{n} منٹ پرانی',
+  'report.stock.freshHours': 'تقریباً {n} گھنٹے پرانی',
+  'report.stock.freshDays': 'تقریباً {n} دن پرانی',
+  'report.stock.freshHour1': 'تقریباً 1 گھنٹے پرانی',
+  'report.stock.freshDay1': 'تقریباً 1 دن پرانی',
+  'report.stock.tanksRead': '{all} میں سے {read} ٹنکی کی ریڈنگ',
+  'report.overview.creditUse': 'کریڈٹ کا استعمال',
 };

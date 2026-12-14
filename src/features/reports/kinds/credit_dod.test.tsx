@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { CreditDodData } from '@dk/shared/types';
 
 import { creditData, reportOf } from './_tankerMoney.fixtures';
-import { isLocked, liveCredit, statusOf, view } from './credit_dod';
+import { CreditPage, isLocked, liveCredit, statusOf, view } from './credit_dod';
 
 function open(data: CreditDodData, lang: 'hi' | 'hl' | 'en' = 'en') {
   const Overlay = view.Overlay;
@@ -82,11 +82,11 @@ describe('credit_dod: the hero', () => {
     expect(screen.getByText('Deadline was about 18 Nov')).toBeInTheDocument();
   });
 
-  it('inside the portal lag it is amber, softer, and never accusing', () => {
+  it('deadline passed is red like overdue (owner, 14 Dec 2026), and still says the payment may not be posted', () => {
     open(lag);
     const hero = screen.getByTestId('credit-hero');
-    expect(hero.querySelector('[data-status="attention"]')).not.toBeNull();
-    expect(within(hero).getByTestId('credit-amount').className).toContain('text-status-attention-ink');
+    expect(hero.querySelector('[data-status="problem"]')).not.toBeNull();
+    expect(within(hero).getByTestId('credit-amount').className).toContain('text-status-problem-ink');
     expect(within(hero).getByText('Your payment may not be posted yet.')).toBeInTheDocument();
     expect(screen.queryByText(/missed deadlines/)).toBeNull();
   });
@@ -246,8 +246,8 @@ describe('credit_dod: tile', () => {
     expect(view.tile(overdue, 'en')).toEqual({ value: '₹2,30,000', sub: '6 days overdue', status: 'problem' });
   });
 
-  it('inside the lag it is attention and says the payment may not be posted', () => {
-    expect(view.tile(lag, 'en')).toEqual({ value: '₹1,24,000', sub: 'Payment may not be posted', status: 'attention' });
+  it('deadline passed is red on its tile and says the payment may not be posted', () => {
+    expect(view.tile(lag, 'en')).toEqual({ value: '₹1,24,000', sub: 'Payment may not be posted', status: 'problem' });
   });
 
   it('advance and settled are fine', () => {
@@ -278,11 +278,11 @@ describe('credit_dod: alert, headline and share', () => {
     expect(view.alert({ ...overdue, review: { on: '2026-11-18', daysUntil: -6, lapsed: true } }, 'en')?.line).toContain('Credit is also locked.');
   });
 
-  it('inside the lag it asks for a look, softly', () => {
+  it('deadline passed is a red alert, and says the payment may not be posted yet', () => {
     expect(view.alert(lag, 'en')).toEqual({
       headline: 'The deposit deadline passed',
       line: 'Your payment may not be posted yet.',
-      severity: 'attention',
+      severity: 'problem',
     });
   });
 
@@ -388,5 +388,45 @@ describe('credit_dod: days counted from the date, not frozen at the card', () =>
     const card = creditData();
     expect(liveCredit(card).verdict).toBe('due');
     expect(liveCredit(card).money.daysLeft).toBe(3);
+  });
+});
+
+describe('the phone page: everything on one page, each figure once (owner, 14 Dec 2026)', () => {
+  it('shows the deposit, the exact limit, used and left once each, with no fold and no headline sentence', () => {
+    render(<CreditPage data={overdue} lang="en" useHeading="Credit utilisation" />);
+    expect(screen.getByTestId('credit-hero')).toHaveTextContent('₹2,30,000');
+    expect(screen.getByTestId('exact-limit')).toHaveTextContent('₹60,00,000');
+    expect(screen.getByTestId('exact-used')).toHaveTextContent('₹47,25,310');
+    expect(screen.getByTestId('exact-left')).toHaveTextContent('₹12,74,689');
+    expect(screen.getAllByText(/₹60,00,000/)).toHaveLength(1);
+    expect(screen.queryByTestId('more-row')).toBeNull();
+    expect(screen.queryByTestId('report-lead')).toBeNull();
+    expect(screen.getByTestId('limit-ring')).toBeInTheDocument();
+    expect(screen.getByTestId('form-chips')).toBeInTheDocument();
+  });
+
+  it('draws the deposit card as the design has it: heading, amount, badge, deadline and days late', () => {
+    render(<CreditPage data={overdue} lang="en" useHeading="Credit utilisation" />);
+    const card = screen.getByTestId('credit-hero');
+    expect(card).toHaveAttribute('data-tone', 'rose');
+    expect(card.querySelector('img[data-art="deposit-overdue"]')).not.toBeNull();
+    expect(within(card).getByText(/Deadline was/)).toBeInTheDocument();
+    expect(screen.getByRole('heading', { name: 'Credit utilisation' })).toBeInTheDocument();
+  });
+
+  it('gives each verdict its own colour, and settled reads "No dues", never a zero', () => {
+    for (const [data, tone] of [[lag, 'rose'], [advance, 'mint'], [settled, 'mint']] as const) {
+      const { unmount } = render(<CreditPage data={data} lang="en" useHeading="Credit utilisation" />);
+      expect(screen.getByTestId('credit-hero')).toHaveAttribute('data-tone', tone);
+      unmount();
+    }
+    render(<CreditPage data={settled} lang="en" useHeading="Credit utilisation" />);
+    expect(screen.getByTestId('credit-amount')).toHaveTextContent('No dues');
+  });
+
+  it('keeps the locked ring and the lock band for a lapsed review', () => {
+    render(<CreditPage data={locked} lang="en" useHeading="Credit utilisation" />);
+    expect(screen.getByTestId('limit-ring')).toHaveAttribute('data-locked', 'true');
+    expect(screen.getByTestId('lock-band')).toBeInTheDocument();
   });
 });
