@@ -2,7 +2,10 @@ import { Check, ChevronRight } from 'lucide-react';
 
 import { STRIP_LABEL_KEYS, stripCaptionKey, stripVisible } from '@/features/setup/stripView';
 import { useOutletSetup } from '@/features/setup/useOutletSetup';
+import { ArtIcon } from '@/components/ArtIcon';
 import { cn } from '@/lib/cn';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import '@/features/setup/mobileSetup.css';
 import { useT } from '@/lib/i18n';
 import type { SetupStripState } from '@dk/shared/types';
 
@@ -16,6 +19,8 @@ import type { SetupStripState } from '@dk/shared/types';
  * this way, so a dealer past setup never sees it.
  */
 export function SetupSummary({ onOpen }: { onOpen: () => void }) {
+  // Owner's design (15 Dec 2026): a rocket picture, numbered markers joined by a line.
+  const mobile = useMobileExperience();
   const t = useT();
   const q = useOutletSetup();
   const view = q.data;
@@ -29,23 +34,26 @@ export function SetupSummary({ onOpen }: { onOpen: () => void }) {
     <section
       data-testid="today-setup"
       aria-label={t('setup.stripLabel')}
-      className="overflow-hidden rounded-2xl border border-wa-divider bg-wa-in shadow-sm"
+      className={cn('overflow-hidden rounded-2xl border border-wa-divider bg-wa-in shadow-sm', mobile && 'mobile-setup mobile-setup--card')}
     >
-      <div className="px-3.5 pb-1 pt-3">
-        <h2 className="text-heading text-wa-bar-text">{t('setup.stripLabel')}</h2>
-        {caption ? (
-          <p className="mt-0.5 text-body text-wa-meta">{t(caption)}</p>
-        ) : null}
+      <div className={mobile ? 'mobile-setup__head' : 'px-3.5 pb-1 pt-3'}>
+        <span>
+          <h2 className="text-heading text-wa-bar-text">{t('setup.stripLabel')}</h2>
+          {caption ? (
+            <p className="mt-0.5 text-body text-wa-meta">{t(caption)}</p>
+          ) : null}
+        </span>
+        {mobile ? <ArtIcon name="setup-rocket" size={76} /> : null}
       </div>
       <ol className="flex gap-1 px-2.5 pb-2 pt-2" aria-label={`${done}/${steps.length}`}>
-        {steps.map(({ step, state }) => (
+        {steps.map(({ step, state }, i) => (
           <li
             key={step}
             data-step={step}
             data-state={state}
             className="flex min-w-0 flex-1 flex-col items-center gap-1 px-0.5"
           >
-            <StepDot state={state} />
+            <StepDot state={state} index={i} />
             <span
               className={cn(
                 'break-words text-center text-meta',
@@ -70,8 +78,8 @@ export function SetupSummary({ onOpen }: { onOpen: () => void }) {
   );
 }
 
-function StepDot({ state }: { state: SetupStripState }) {
-  const base = 'grid h-6 w-6 place-items-center rounded-full';
+function StepDot({ state, index }: { state: SetupStripState; index: number }) {
+  const base = 'mobile-dot grid h-6 w-6 place-items-center rounded-full';
   if (state === 'done') {
     return (
       <span className={cn(base, 'bg-wa-accent text-white')} aria-hidden>
@@ -80,7 +88,7 @@ function StepDot({ state }: { state: SetupStripState }) {
     );
   }
   if (state === 'current') {
-    return <span className={cn(base, 'border-2 border-wa-accent bg-wa-in')} aria-hidden />;
+    return <span className={cn(base, 'border-2 border-wa-accent bg-wa-in')} aria-hidden><span className="mobile-dot__n">{index + 1}</span></span>;
   }
-  return <span className={cn(base, 'border border-wa-divider bg-wa-row-active')} aria-hidden />;
+  return <span className={cn(base, 'border border-wa-divider bg-wa-row-active')} aria-hidden><span className="mobile-dot__n">{index + 1}</span></span>;
 }

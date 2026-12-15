@@ -1,12 +1,14 @@
 import { ChevronUp, Lock, MicOff, Pause, Play, SendHorizonal, Trash2, X } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Spinner } from '@/components/ui';
 import { cn } from '@/lib/cn';
 import { useT, type MessageKey } from '@/lib/i18n';
 import { micAskYesWords } from '@/lib/micPolicy';
 import { formatDuration } from '@/lib/uploadAttachment';
 import { useBackToClose } from '@/lib/useBackToClose';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import type { VoiceRecording } from '@/lib/useVoiceRecorder';
 
 /**
@@ -69,6 +71,8 @@ export function MicStatusStrip({
   tone?: 'neutral' | 'warning';
   onDismiss: () => void;
 }) {
+  // Owner's design (15 Dec 2026): a friendly card with a 3D crossed-out mic.
+  const mobile = useMobileExperience();
   const t = useT();
   return (
     <div
@@ -77,9 +81,14 @@ export function MicStatusStrip({
       className={cn(
         'mx-2 mt-2 flex items-start gap-2 rounded-2xl px-3 py-2.5 shadow-sm',
         tone === 'warning' ? 'bg-warning-soft text-warning-strong' : 'bg-wa-chip text-wa-bubble-text',
+        mobile && 'mobile-mic-strip',
       )}
     >
-      <MicOff width={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-danger" aria-hidden />
+      {mobile ? (
+        <ArtIcon name="mic-off" size={56} />
+      ) : (
+        <MicOff width={18} strokeWidth={1.75} className="mt-0.5 shrink-0 text-danger" aria-hidden />
+      )}
       <div className="min-w-0 flex-1">
         <p className="text-body font-medium leading-snug">{title}</p>
         {hint ? <p className="mt-0.5 text-meta leading-snug text-wa-meta">{hint}</p> : null}
@@ -90,6 +99,7 @@ export function MicStatusStrip({
                 key={a.label}
                 type="button"
                 onClick={a.onClick}
+                data-primary={a.primary ? 'true' : undefined}
                 className={cn(
                   'rounded-full px-3.5 py-1.5 text-meta font-medium active:opacity-70',
                   a.primary
@@ -148,6 +158,9 @@ export function VoiceReviewBar({
   onSend: () => void;
   onRecordAgain: () => void;
 }) {
+  // Owner's design (15 Dec 2026): a calm card, a soft red bin, a navy play button,
+  // the clip's own waveform and a big navy send button.
+  const mobile = useMobileExperience();
   const t = useT();
   const audioRef = React.useRef<HTMLAudioElement>(null);
   const [playing, setPlaying] = React.useState(false);
@@ -161,7 +174,7 @@ export function VoiceReviewBar({
 
   const warn = reason === 'muted' || reason === 'silent';
   return (
-    <div className="px-2 pt-1.5">
+    <div className={cn('px-2 pt-1.5', mobile && 'mobile-voice-review')} data-warn={warn ? 'true' : undefined}>
       <p
         role="status"
         aria-live="polite"
@@ -190,6 +203,7 @@ export function VoiceReviewBar({
           >
             {playing ? <Pause width={20} strokeWidth={1.75} /> : <Play width={20} strokeWidth={1.75} />}
           </button>
+          {mobile && clip.peaks.length > 0 ? <ClipBars peaks={clip.peaks} /> : null}
           <span className="shrink-0 text-meta font-medium tabular-nums text-wa-bubble-text">
             {formatDuration(clip.durationMs)}
           </span>
@@ -246,6 +260,8 @@ export function VoiceReviewBar({
  * saying why and what to tap, costs a tap once and saves the mic for good.
  */
 export function MicExplainerSheet({ onOk, onClose }: { onOk: () => void; onClose: () => void }) {
+  // Owner's design (15 Dec 2026): a 3D mic above the line, a big navy OK.
+  const mobile = useMobileExperience();
   const t = useT();
   useBackToClose(onClose);
   // Android 11 and later names its "yes" "While using the app", not "Allow".
@@ -265,7 +281,8 @@ export function MicExplainerSheet({ onOk, onClose }: { onOk: () => void; onClose
         className="absolute inset-0 cursor-default bg-wa-viewer opacity-25"
       />
       <div className="safe-bottom relative mx-auto w-full max-w-md px-3">
-        <div className="rounded-2xl bg-wa-chip px-5 py-5 shadow-lg animate-in">
+        <div className={cn('rounded-2xl bg-wa-chip px-5 py-5 shadow-lg animate-in', mobile && 'mobile-mic-sheet')}>
+          {mobile ? <ArtIcon name="mic-ask" size={104} /> : null}
           <p className="text-body leading-snug text-wa-bubble-text">{t(line)}</p>
           <div className="mt-4 flex justify-end">
             <button
@@ -300,4 +317,21 @@ export function LockPill() {
 /** The red "recording" dot. A plain tap now records too, so it has to be unmistakable. */
 export function RecordingDot() {
   return <span aria-hidden className="inline-block h-2.5 w-2.5 shrink-0 animate-pulse rounded-full bg-danger" />;
+}
+
+/** The recorded clip's shape, as still bars: about 24 of them, whatever the clip's length. */
+function ClipBars({ peaks }: { peaks: number[] }) {
+  const n = 24;
+  const bars = Array.from({ length: n }, (_, i) => {
+    const from = Math.floor((i * peaks.length) / n);
+    const to = Math.max(from + 1, Math.floor(((i + 1) * peaks.length) / n));
+    return Math.max(...peaks.slice(from, to));
+  });
+  return (
+    <span aria-hidden className="mobile-voice-review__bars">
+      {bars.map((v, i) => (
+        <span key={i} style={{ height: `${Math.max(18, Math.round(v * 100))}%` }} />
+      ))}
+    </span>
+  );
 }

@@ -38,6 +38,8 @@ import { ChatSelectionBar } from '@/features/chat/ChatBars';
 import { ChooseLanguageScreen } from '@/components/ChooseLanguageScreen';
 import { PhotoConfirmSheet } from '@/features/today/PhotoConfirmSheet';
 import { ChunkErrorBoundary } from '@/components/ChunkErrorBoundary';
+import { SetupSummary } from '@/features/today/SetupSummary';
+import { MicExplainerSheet, MicStatusStrip, VoiceReviewBar } from '@/features/chat/VoiceNoteParts';
 import { StaffPage } from '@/pages/StaffPage';
 import { MockDrillBox } from '@/features/chat/MockDrill/MockDrillBox';
 import { DsrMonthTotalCard } from '@/features/dsrMonthTotal/DsrMonthTotalCard';
@@ -131,6 +133,11 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   photoconfirm: { at: '/', path: '/', element: <PhotoConfirmSheet pending={{ item: { file: new File([Uint8Array.from(atob('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=='), (c) => c.charCodeAt(0))], 'register-page.png', { type: 'image/png' }), kind: 'image', contentType: 'image/png' }, title: 'Photo of the stock register page', acceptsFile: true } as never} onSend={() => {}} onReplace={() => {}} onClose={() => {}} />, signedIn: true },
   chunkerror: { at: '/', path: '/', element: <ChunkErrorBoundary onReload={() => {}}><Boom /></ChunkErrorBoundary>, signedIn: true },
   thread3: { at: '/chat/conv3', path: '/chat/:id', element: <ChatPage />, signedIn: true },
+  setupchat: { at: '/chat/conv1', path: '/chat/:id', element: <ChatPage />, signedIn: true },
+  setupsum: { at: '/', path: '/', element: <div style={{ padding: 12 }}><SetupSummary onOpen={() => {}} /></div>, signedIn: true },
+  voicereview: { at: '/', path: '/', element: <div style={{ position: 'fixed', insetInline: 0, bottom: 0 }}><VoiceReviewBar clip={{ blob: new Blob([''], { type: 'audio/mp4' }), durationMs: 14000, mimeType: 'audio/mp4', peaks: [0.2,0.5,0.8,0.4,0.7,0.9,0.5,0.3,0.6,0.8,0.4,0.2,0.6,0.7,0.3,0.5,0.8,0.3,0.4,0.6,0.3,0.2,0.5,0.7,0.4,0.3,0.4,0.6,0.4,0.2] } as never} url="" reason="background" onDelete={() => {}} onSend={() => {}} onRecordAgain={() => {}} /></div>, signedIn: true },
+  micstrip: { at: '/', path: '/', element: <div style={{ paddingTop: 80 }}><MicStatusStrip title="Microphone is blocked" hint="Allow the microphone for Dealer Kavach to send voice notes." tone="warning" actions={[{ label: 'Open settings', onClick: () => {}, primary: true }, { label: 'Type instead', onClick: () => {} }]} onDismiss={() => {}} /></div>, signedIn: true },
+  micsheet: { at: '/', path: '/', element: <MicExplainerSheet onOk={() => {}} onClose={() => {}} />, signedIn: true },
   thread2: { at: '/chat/conv2', path: '/chat/:id', element: <ChatPage />, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };

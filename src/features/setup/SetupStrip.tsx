@@ -6,6 +6,8 @@ import { GuideVideoSheet } from '@/features/help/GuideVideoSheet';
 import { videoTitle } from '@/features/help/helpView';
 import { useGuideVideos } from '@/features/help/useGuideVideos';
 import { cn } from '@/lib/cn';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileSetup.css';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
 import type { OutletSetupView, SetupStripState, SetupStripStep } from '@dk/shared/types';
@@ -36,7 +38,7 @@ const STEP_CARD = {
 } as const;
 
 function Dot({ state, index }: { state: SetupStripState; index: number }) {
-  const base = 'grid h-7 w-7 shrink-0 place-items-center rounded-full text-meta font-medium';
+  const base = 'mobile-dot grid h-7 w-7 shrink-0 place-items-center rounded-full text-meta font-medium';
   if (state === 'done') {
     return (
       <span className={cn(base, 'bg-wa-accent text-white')}>
@@ -87,6 +89,8 @@ export function SetupStrip({
   hidden?: boolean;
   disabled?: boolean;
 }) {
+  // Owner's design (15 Dec 2026): a soft card, round markers joined by a line.
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const q = useOutletSetup({ enabled: !disabled });
@@ -114,7 +118,7 @@ export function SetupStrip({
   const steps = view.strip.filter(({ step }) => step in STRIP_LABEL_KEYS);
 
   return (
-    <div data-setup-strip className="shrink-0 border-b border-wa-divider bg-wa-bar px-2 pb-1.5 pt-1.5">
+    <div data-setup-strip className={cn('shrink-0 border-b border-wa-divider bg-wa-bar px-2 pb-1.5 pt-1.5', mobile && 'mobile-setup')}>
       <ol
         aria-label={t('setup.stripLabel')}
         // One column per step it draws: a server from before the company step still sends four.

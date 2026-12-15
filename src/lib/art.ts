@@ -140,6 +140,7 @@ export const ICON_ART = [
   'lang-globe', 'reload-phone', 'send-mail', 'send-wa',
   'recover-lock',
   'voice-mic',
+  'bill-note', 'mic-ask', 'mic-off', 'setup-rocket',
   'welcome-run', 'welcome-open', 'welcome-globe',
   'ledger-out', 'ledger-in', 'ledger-interest', 'ledger-fee', 'ledger-commission', 'ledger-recovery', 'ledger-reversal', 'ledger-unknown',
   'density-arrived', 'density-jar', 'density-qty', 'density-tank',

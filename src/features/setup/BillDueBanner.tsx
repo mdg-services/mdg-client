@@ -2,7 +2,10 @@ import { X } from 'lucide-react';
 import * as React from 'react';
 
 import { ApiError } from '@/lib/api';
+import { ArtIcon } from '@/components/ArtIcon';
 import { cn } from '@/lib/cn';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+import './mobileSetup.css';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import { isNativeShell } from '@/lib/nativeBridge';
 
@@ -77,6 +80,8 @@ function BannerBar({
   onClose: (() => void) | null;
   now: Date;
 }) {
+  // Owner's design (15 Dec 2026): a calm card with a 3D bill picture.
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const send = useResendBill();
@@ -115,8 +120,10 @@ function BannerBar({
       className={cn(
         'flex shrink-0 items-center gap-2 border-b px-3 py-1',
         urgent ? 'border-danger/20 bg-danger-soft text-danger' : 'border-warning/20 bg-warning-soft text-warning-strong',
+        mobile && 'mobile-bill-banner',
       )}
     >
+      {mobile ? <ArtIcon name="bill-note" size={44} /> : null}
       <p className="min-w-0 flex-1 text-meta font-medium leading-snug tabular-nums" aria-live="polite">
         {said ?? text}
       </p>

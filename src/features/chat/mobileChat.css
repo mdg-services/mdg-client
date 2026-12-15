@@ -161,3 +161,37 @@
 .mobile-thread__bubble:has(img, .mobile-doc, .mobile-voice__play) > .mobile-thread__name { padding: 4px 8px 6px; }
 .mobile-thread__bubble[data-first][data-mine='true'] { border-start-end-radius: 6px; }
 .mobile-thread__bubble[data-first]:not([data-mine='true']) { border-start-start-radius: 6px; }
+/* Voice note check bar, recording bar and microphone help, to the owner's design (15 Dec 2026). */
+.mobile-voice-review { padding: 8px 10px 0; }
+.mobile-voice-review > p { margin-bottom: 8px; padding: 10px 14px; border-radius: 16px; background: #fff; color: #27325a; font-size: .98rem; box-shadow: 0 1px 4px #24306a14; }
+.mobile-voice-review[data-warn='true'] > p { background: #fff6e2; color: #5a3d05; }
+.mobile-voice-review > div:first-of-type > div { min-height: 58px; gap: 10px; padding-inline: 6px 14px; border-radius: 999px; background: #fff; box-shadow: 0 1px 4px #24306a1a; }
+.mobile-voice-review > div:first-of-type > div > button:first-child { width: 44px; height: 44px; border-radius: 50%; background: #fdecee; color: #d93a4a; }
+.mobile-voice-review > div:first-of-type > div > button:nth-child(2) { width: 44px; height: 44px; border-radius: 50%; background: #22427f; color: #fff; }
+.mobile-voice-review > div:first-of-type > div > button:nth-child(2) svg { fill: currentColor; }
+.mobile-voice-review > div:first-of-type > div > span:last-of-type { font-size: 1rem; font-weight: 800; color: #142347; }
+.mobile-voice-review > div:first-of-type > button { width: 58px; height: 58px; background: #22427f; box-shadow: 0 3px 10px #22427f40; }
+.mobile-voice-review > div:last-child:not(:first-of-type) button { min-height: 44px; padding-inline: 16px; font-size: .95rem; font-weight: 800; }
+.mobile-voice-review > div:last-child:not(:first-of-type) button:first-child { background: #22427f; }
+.mobile-voice-review > div:last-child:not(:first-of-type) button:last-child { border: 2px solid #22427f; color: #22427f; }
+.mobile-voice-review__bars { display: flex; flex: 1; min-width: 0; align-items: center; gap: 3px; height: 28px; }
+.mobile-voice-review__bars > span { flex: 1; max-width: 4px; border-radius: 2px; background: #7d92c9; }
+.mobile-thread__record { background: #fff; box-shadow: 0 -2px 10px #24306a12; }
+.mobile-thread__record-header { font-size: .98rem; font-weight: 800; color: #142347; }
+.mobile-thread__record-wave { color: #5a73b8; }
+.mobile-thread__record-actions button { min-width: 54px; min-height: 54px; background: #fdecee; color: #d93a4a; }
+.mobile-thread__record-actions button:last-child { background: #22427f; box-shadow: 0 3px 10px #22427f40; }
+.mobile-mic-strip { align-items: center; gap: 10px; margin: 8px 10px 0; padding: 12px 12px 12px 8px; border: 1px solid #f1dfb4; border-radius: 20px; background: #fff6e2 !important; }
+.mobile-mic-strip > img { flex: none; align-self: flex-start; }
+.mobile-mic-strip p:first-child { font-size: 1.08rem; font-weight: 850; color: #141d3b; }
+.mobile-mic-strip p + p { font-size: .95rem; color: #3c4768; }
+.mobile-mic-strip button[data-primary], .mobile-mic-strip div > button { min-height: 42px; padding-inline: 16px; font-size: .95rem; font-weight: 800; }
+.mobile-mic-strip button[data-primary] { background: #22427f; color: #fff; }
+.mobile-mic-strip div > button:not([data-primary]) { border: 2px solid #22427f; background: #fff; color: #22427f; }
+.mobile-mic-sheet { display: flex; flex-direction: column; align-items: center; padding: 22px 22px 20px; border-radius: 26px; background: #fff; }
+.mobile-mic-sheet > p { align-self: stretch; margin-top: 8px; font-size: 1.12rem; line-height: 1.4; color: #141d3b; }
+.mobile-mic-sheet > div { align-self: stretch; }
+.mobile-mic-sheet button { min-height: 50px; padding-inline: 34px; background: #22427f; font-size: 1.05rem; font-weight: 850; }
+.mobile-mic-strip > button:last-child { align-self: flex-start; }
+.mobile-mic-strip div > button { flex: 1 1 auto; padding-inline: 12px !important; }
+.mobile-mic-strip div:has(> button) { gap: 8px; }
