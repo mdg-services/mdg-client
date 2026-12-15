@@ -30,6 +30,9 @@ import { MediaSendPreview } from '@/features/chat/MediaSendPreview';
 import { MessageInfoSheet } from '@/features/chat/MessageInfoSheet';
 import { ReactionsSheet } from '@/features/chat/ReactionsSheet';
 import { SdmsResetFlow } from '@/features/chat/SdmsResetFlow';
+import { MessageList } from '@/features/chat/MessageList';
+import { WhatsNewVideo } from '@/features/whatsNew/WhatsNewVideo';
+import { CHATBITS } from './pageData';
 import { BatteryGuideSheet } from '@/features/push/BatteryGuide';
 import { PushNotice } from '@/features/push/PushNotice';
 import { usePushStore } from '@/store/push';
@@ -78,6 +81,22 @@ function Boom(): React.ReactElement {
 function PushOffDemo() {
   React.useState(() => usePushStore.setState({ pushState: 'off', canAskAgain: true } as never));
   return <div style={{ paddingTop: 80 }}><PushNotice /></div>;
+}
+
+function ChatBits({ up }: { up?: boolean }) {
+  React.useEffect(() => {
+    if (!up) return;
+    const id = window.setTimeout(() => {
+      const el = [...document.querySelectorAll<HTMLElement>('*')].find((e) => e.scrollHeight > e.clientHeight + 40 && /auto|scroll/.test(getComputedStyle(e).overflowY));
+      el?.scrollBy(0, -900);
+    }, 1500);
+    return () => window.clearTimeout(id);
+  }, [up]);
+  return (
+    <div style={{ height: '100dvh', display: 'flex', flexDirection: 'column' }}>
+      <MessageList mobile messages={CHATBITS as never} currentUserId="u1" conversationId="conv1" typing={{ active: true, userName: "MDG" }} />
+    </div>
+  );
 }
 
 const PAGES: Record<string, { at: string; path: string; element: React.ReactElement; signedIn: boolean; planner?: boolean }> = {
@@ -138,6 +157,13 @@ const PAGES: Record<string, { at: string; path: string; element: React.ReactElem
   voicereview: { at: '/', path: '/', element: <div style={{ position: 'fixed', insetInline: 0, bottom: 0 }}><VoiceReviewBar clip={{ blob: new Blob([''], { type: 'audio/mp4' }), durationMs: 14000, mimeType: 'audio/mp4', peaks: [0.2,0.5,0.8,0.4,0.7,0.9,0.5,0.3,0.6,0.8,0.4,0.2,0.6,0.7,0.3,0.5,0.8,0.3,0.4,0.6,0.3,0.2,0.5,0.7,0.4,0.3,0.4,0.6,0.4,0.2] } as never} url="" reason="background" onDelete={() => {}} onSend={() => {}} onRecordAgain={() => {}} /></div>, signedIn: true },
   micstrip: { at: '/', path: '/', element: <div style={{ paddingTop: 80 }}><MicStatusStrip title="Microphone is blocked" hint="Allow the microphone for Dealer Kavach to send voice notes." tone="warning" actions={[{ label: 'Open settings', onClick: () => {}, primary: true }, { label: 'Type instead', onClick: () => {} }]} onDismiss={() => {}} /></div>, signedIn: true },
   micsheet: { at: '/', path: '/', element: <MicExplainerSheet onOk={() => {}} onClose={() => {}} />, signedIn: true },
+  chatbits: { at: '/', path: '/', element: <ChatBits />, signedIn: true },
+  chatjump: { at: '/', path: '/', element: <ChatBits up />, signedIn: true },
+  whatsnew: { at: '/', path: '/', element: <WhatsNewVideo videoId="svc_dsr" onStarted={() => {}} onClose={() => {}} />, signedIn: true },
+  whatsnewend: { at: '/', path: '/', element: <WhatsNewVideo videoId="svc_dsr" onStarted={() => {}} onClose={() => {}} />, signedIn: true },
+  resetstart: { at: '/', path: '/', element: <SdmsResetFlow initial={{ id: 'r1', state: 'starting', sentTo: '98XXXXXX21', expiresAt: '2026-12-15T12:10:00.000Z', retry: null } as never} onClose={() => {}} onDone={() => {}} />, signedIn: true },
+  resetdone: { at: '/', path: '/', element: <SdmsResetFlow initial={{ id: 'r1', state: 'done', sentTo: '98XXXXXX21', expiresAt: '2026-12-15T12:10:00.000Z', retry: null } as never} onClose={() => {}} onDone={() => {}} />, signedIn: true },
+  resetfail: { at: '/', path: '/', element: <SdmsResetFlow initial={{ id: 'r1', state: 'failed', sentTo: '98XXXXXX21', expiresAt: '2026-12-15T12:10:00.000Z', retry: null } as never} onClose={() => {}} onDone={() => {}} />, signedIn: true },
   thread2: { at: '/chat/conv2', path: '/chat/:id', element: <ChatPage />, signedIn: true },
   darpan: { at: '/darpan', path: '/darpan', element: <DarpanReportsPage />, signedIn: true },
 };

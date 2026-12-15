@@ -108,6 +108,17 @@ function useTimeLeft(expiresAt: string | null): string | null {
 }
 
 function BusyLine({ text }: { text: string }) {
+  // On the phone (15 Dec 2026): a soft card with the 3D lock, so the wait reads as work going on.
+  const mobile = useMobileExperience();
+  if (mobile) {
+    return (
+      <p role="status" className="mobile-reset-state" data-tone="busy">
+        <ArtIcon name="reset-lock" size={52} />
+        <span className="min-w-0 flex-1 break-words">{text}</span>
+        <Spinner size={20} />
+      </p>
+    );
+  }
   return (
     <p role="status" className="mt-2 flex items-center gap-2 text-meta leading-snug">
       <Spinner size={16} />
@@ -306,6 +317,7 @@ export function SdmsResetFlow({
   /** The reset set and saved the new password. */
   onDone?: () => void;
 }) {
+  const mobileView = useMobileExperience();
   const t = useT();
   const myName = useAuthStore((s) => s.user?.name ?? null);
   const lang = useLang();
@@ -407,10 +419,17 @@ export function SdmsResetFlow({
   }
 
   const ended = (words: string) => (
-    <div className="mt-2 flex flex-col gap-2">
-      <p role="alert" className={NOTICE_CLASS}>
-        {words}
-      </p>
+    <div className={cn('mt-2 flex flex-col gap-2', mobileView && 'mobile-reset-ended')}>
+      {mobileView ? (
+        <p role="alert" className="mobile-reset-state" data-tone="warn">
+          <ArtIcon name="paper-attention" size={48} />
+          <span className="min-w-0 flex-1 break-words">{words}</span>
+        </p>
+      ) : (
+        <p role="alert" className={NOTICE_CLASS}>
+          {words}
+        </p>
+      )}
       <button
         type="button"
         onClick={() => {
@@ -465,7 +484,12 @@ export function SdmsResetFlow({
         />
       );
     case 'done':
-      return (
+      return mobileView ? (
+        <p role="status" className="mobile-reset-state" data-tone="done">
+          <ArtIcon name="save-tick" size={52} />
+          <span className="min-w-0 flex-1 break-words">{t(WORDS[portal].done)}</span>
+        </p>
+      ) : (
         <p role="status" className="mt-2 flex items-start gap-2 text-meta font-medium leading-snug">
           <Check width={16} strokeWidth={2.5} className="mt-0.5 shrink-0 text-success" aria-hidden />
           <span className="min-w-0 break-words">{t(WORDS[portal].done)}</span>

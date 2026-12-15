@@ -2,6 +2,8 @@ import { type InfiniteData } from '@tanstack/react-query';
 import { ChevronDown, MessageCircleHeart } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
+
 import { EmptyState, Spinner, useToast } from '@/components/ui';
 import { FlowCardMessage } from '@/features/flowCard/FlowCard';
 import { isRetiredSetupCard } from '@/features/setup/SetupCard';
@@ -911,6 +913,21 @@ export function MessageList({
             ) : null}
             {rendered}
             {typing?.active ? (
+              mobile ? (
+                // On the phone (15 Dec 2026): MDG's face, the dots in navy, and the words said
+                // out loud, so a dealer knows a reply is on its way.
+                <div className="mobile-typing" role="status">
+                  <span aria-hidden className="mobile-thread__face"><ArtIcon name="chat-owner" size={36} /></span>
+                  <span className="mobile-typing__bubble">
+                    <span className="mobile-typing__dots" aria-hidden>
+                      <Dot />
+                      <Dot delay={150} />
+                      <Dot delay={300} />
+                    </span>
+                    {t('chat.isTyping', { name: typing.userName ?? t('chat.supportName') })}
+                  </span>
+                </div>
+              ) : (
               <div className="flex w-full justify-start px-3 pt-2">
                 <div className="flex items-center gap-1.5 rounded-md rounded-ss-none bg-wa-in px-3.5 py-3 shadow-[0_1px_0.5px_rgba(11,20,26,0.13)]">
                   <span className="sr-only">
@@ -923,6 +940,7 @@ export function MessageList({
                   <Dot delay={300} />
                 </div>
               </div>
+              )
             ) : null}
             <div ref={bottomRef} />
           </div>
@@ -949,7 +967,7 @@ export function MessageList({
                 : t('chat.scrollToBottom')
             }
             onClick={scrollToBottom}
-            className="absolute bottom-3 end-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-wa-chip text-wa-bar-icon shadow-md active:bg-wa-row-active animate-in"
+            className={cn('absolute bottom-3 end-3 z-20 flex h-10 w-10 items-center justify-center rounded-full bg-wa-chip text-wa-bar-icon shadow-md active:bg-wa-row-active animate-in', mobile && 'mobile-jump')}
           >
             <ChevronDown width={22} strokeWidth={2} />
             {newWhileAway > 0 ? (

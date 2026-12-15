@@ -195,3 +195,20 @@
 .mobile-mic-strip > button:last-child { align-self: flex-start; }
 .mobile-mic-strip div > button { flex: 1 1 auto; padding-inline: 12px !important; }
 .mobile-mic-strip div:has(> button) { gap: 8px; }
+/* Photo albums and video messages, in our style (15 Dec 2026): rounded tiles with soft
+   gaps, a navy "+N", a big navy play button and no player controls until it plays. */
+.mobile-thread__bubble [data-testid='album'] { gap: 4px; border-radius: 14px; background: transparent; }
+.mobile-thread__bubble [data-testid='album'] > div { overflow: hidden; border-radius: 10px; }
+.mobile-thread__bubble [data-testid='album'] [data-more] { background: #22427fb8; font-size: 1.6rem; font-weight: 850; }
+.mobile-thread__bubble [data-testid='video-message'] { border-radius: 14px; background: #14254d; }
+.mobile-video__play { position: absolute; inset: 50% auto auto 50%; z-index: 2; display: grid; place-items: center; width: 72px; height: 72px; translate: -50% -50%; border-radius: 50%; background: #22427f; color: #fff; box-shadow: 0 6px 20px #0d1a3866, 0 0 0 6px #ffffff40; }
+.mobile-video__play svg { margin-inline-start: 4px; }
+.mobile-thread__bubble [data-testid='video-duration'] { top: 10px; inset-inline-start: 10px; padding: 3px 10px; background: #ffffffeb; color: #142347; font-weight: 800; }
+/* "MDG is typing" and the jump-to-latest button (15 Dec 2026). */
+.mobile-typing { display: flex; align-items: flex-end; gap: .4rem; padding: 8px .6rem 4px; }
+.mobile-typing__bubble { display: inline-flex; align-items: center; gap: 10px; padding: 10px 14px; border-radius: 6px 18px 18px 18px; background: #fff; color: #3c4768; font-size: .95rem; box-shadow: 0 1px 4px #24306a14; }
+[dir='rtl'] .mobile-typing__bubble { border-radius: 18px 6px 18px 18px; }
+.mobile-typing__dots { display: inline-flex; gap: 5px; }
+.mobile-typing__dots > span { width: 8px !important; height: 8px !important; background: #22427f !important; opacity: .75; }
+.mobile-jump { width: 48px !important; height: 48px !important; bottom: 14px !important; background: #fff !important; color: #22427f !important; box-shadow: 0 4px 14px #24306a33 !important; }
+.mobile-jump > span { top: -10px !important; inset-inline-end: -6px !important; min-width: 24px !important; padding-inline: 6px !important; border: 2px solid #fff; background: #22427f !important; line-height: 20px !important; font-weight: 850 !important; }

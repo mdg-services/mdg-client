@@ -117,6 +117,9 @@ describe('when it opens', () => {
     h.platform = 'web';
     vi.stubGlobal('matchMedia', (q: string) => ({
       matches: q.includes('pointer: coarse') || q.includes('max-width: 767px'),
+      // The player now asks the same question to pick its phone look, and listens for changes.
+      addEventListener: () => {},
+      removeEventListener: () => {},
     }));
     open();
     expect(await screen.findByRole('dialog')).toBeInTheDocument();

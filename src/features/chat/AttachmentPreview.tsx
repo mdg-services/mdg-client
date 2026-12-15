@@ -676,7 +676,7 @@ function ImageTile({ attachment, source, onOpen, fill, more }: TileProps) {
         </span>
       ) : null}
       {more && more > 0 ? (
-        <span className="absolute inset-0 flex items-center justify-center bg-black/45 text-title text-white">
+        <span data-more className="absolute inset-0 flex items-center justify-center bg-black/45 text-title text-white">
           +{more}
         </span>
       ) : null}
@@ -777,6 +777,10 @@ export function VideoMessage({
   const [src, setSrc] = React.useState(attachment.url);
   const [started, setStarted] = React.useState(false);
   const [failed, setFailed] = React.useState(false);
+  // On the phone: our big navy play button over the first frame, and no player
+  // controls until it is playing (15 Dec 2026).
+  const mobileView = useMobileExperience();
+  const videoRef = React.useRef<HTMLVideoElement>(null);
   const [busy, setBusy] = React.useState(false);
   const refreshed = React.useRef(false);
   const asked = React.useRef(false);
@@ -858,8 +862,9 @@ export function VideoMessage({
     >
       {playable ? (
         <video
+          ref={videoRef}
           src={playable}
-          controls
+          controls={!mobileView || started}
           playsInline
           preload="metadata"
           disablePictureInPicture
@@ -894,6 +899,16 @@ export function VideoMessage({
           }}
           className="absolute inset-0 h-full w-full object-contain"
         />
+      ) : null}
+      {mobileView && playable && !started && !failed ? (
+        <button
+          type="button"
+          aria-label={t('help.play', { title: attachment.filename })}
+          className="mobile-video__play"
+          onClick={() => void videoRef.current?.play()?.catch?.(() => undefined)}
+        >
+          <Play size={30} fill="currentColor" aria-hidden />
+        </button>
       ) : null}
       {attachment.durationMs && !started && !failed ? (
         <span

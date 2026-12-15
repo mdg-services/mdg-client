@@ -1,0 +1,11 @@
+/* The "What's new" film on the phone, in the app's own calm navy (15 Dec 2026). */
+[data-testid='whats-new-video'][data-mobile] { background: #14254d !important; }
+[data-testid='whats-new-video'][data-mobile] > div:first-child { padding: 8px 10px; }
+[data-testid='whats-new-video'][data-mobile] > div:first-child > button { min-height: 44px; padding-inline: 12px 16px; border-radius: 999px; background: #ffffff1f; font-weight: 750; }
+[data-testid='whats-new-video'][data-mobile] h2 { font-size: 1.08rem; font-weight: 800; }
+[data-testid='whats-new-video'][data-mobile] > div:last-child { margin: 4px 12px 14px; overflow: hidden; border-radius: 22px; background: #0d1a38; }
+[data-testid='whats-new-video'][data-mobile] > div:last-child > div:not([data-testid]) button { min-height: 50px; padding-inline: 22px; border-radius: 999px; color: #22427f; font-weight: 800; box-shadow: 0 4px 14px #0006; }
+[data-testid='whats-new-video'][data-mobile] [data-testid='whats-new-end'] { gap: 12px; background: #14254d; }
+[data-testid='whats-new-video'][data-mobile] [data-testid='whats-new-end'] > button { min-height: 54px; border-radius: 16px; font-size: 1.05rem; font-weight: 850; }
+[data-testid='whats-new-video'][data-mobile] [data-testid='whats-new-end'] > button:nth-of-type(1) { background: #fff; color: #22427f; }
+[data-testid='whats-new-video'][data-mobile] [data-testid='whats-new-end'] > button:nth-of-type(2) { border: 2px solid #ffffffb3; }

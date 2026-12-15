@@ -1,12 +1,16 @@
 import { Volume2, X } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Spinner } from '@/components/ui';
 import { playableSrc } from '@/features/help/helpView';
 import { fetchGuideVideoPlay } from '@/features/help/useGuideVideos';
 import { useWatchReport } from '@/features/yourVideos/useYourVideos';
 import { useT } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
+
+import './mobileWhatsNew.css';
 
 type Phase =
   | { kind: 'loading' }
@@ -35,6 +39,9 @@ export function WhatsNewVideo({
   onStarted: () => void;
   onClose: () => void;
 }) {
+  // Our calm navy in place of harsh black on the phone, the film in a rounded frame,
+  // and a white card with a 3D picture when it ends (15 Dec 2026).
+  const mobile = useMobileExperience();
   const t = useT();
   const panelRef = useDialog(onClose);
   const videoRef = React.useRef<HTMLVideoElement>(null);
@@ -148,6 +155,7 @@ export function WhatsNewVideo({
       aria-label={title}
       tabIndex={-1}
       data-testid="whats-new-video"
+      data-mobile={mobile || undefined}
       className="fixed inset-0 z-50 flex flex-col bg-black text-white outline-none motion-safe:animate-in"
       style={{ paddingTop: 'env(safe-area-inset-top)', paddingBottom: 'env(safe-area-inset-bottom)' }}
     >
@@ -227,6 +235,7 @@ export function WhatsNewVideo({
             role="status"
             className="absolute inset-0 flex flex-col items-center justify-center gap-3 bg-black px-6"
           >
+            {mobile ? <ArtIcon name="welcome-open" size={112} /> : null}
             <button
               ref={goTodayRef}
               type="button"

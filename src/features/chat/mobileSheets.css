@@ -38,3 +38,10 @@
 .mobile-photo-confirm > p:first-of-type { font-size: 1.45rem; font-weight: 880; color: #141d3b; }
 .mobile-photo-confirm__send { gap: 10px; min-height: 54px; border-radius: 16px; background: #22427f !important; color: #fff; font-size: 1.08rem; font-weight: 800; }
 .mobile-photo-confirm__another { gap: 10px; min-height: 52px; border-radius: 16px; border-color: #22427f !important; color: #142347 !important; background: #fff; font-size: 1.05rem; font-weight: 800; }
+/* The reset's waiting, done and failed steps on the phone (15 Dec 2026). */
+.mobile-reset-state { display: flex; align-items: center; gap: 12px; margin-top: 8px; padding: 12px 14px 12px 10px; border-radius: 18px; background: #eef2fb; color: #142347; font-size: 1rem; font-weight: 650; line-height: 1.35; }
+.mobile-reset-state > img { flex: none; }
+.mobile-reset-state[data-tone='done'] { background: #e6f5ec; color: #14432b; }
+.mobile-reset-state[data-tone='warn'] { background: #fff6e2; color: #4a3305; border: 1px solid #f1dfb4; }
+.mobile-reset-ended > button:not(:first-of-type) { min-height: 46px; font-size: .98rem; font-weight: 750; color: #22427f; }
+.mobile-reset-ended > button:first-of-type { height: 54px; border-radius: 16px; background: #22427f; font-size: 1.05rem; font-weight: 800; }
