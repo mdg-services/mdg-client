@@ -67,8 +67,6 @@
 .mobile-strip { margin: 8px 10px 0; padding: 10px 8px 8px !important; border: 1px solid #e3e7f3 !important; border-radius: 18px; background: #fff !important; box-shadow: 0 2px 8px #24306a0d; }
 .mobile-strip ol { position: relative; }
 .mobile-strip li { position: relative; isolation: isolate; }
-.mobile-strip li + li::before { content: ''; position: absolute; z-index: -1; top: 19px; inset-inline-start: -50%; inset-inline-end: 50%; height: 2px; background: #d7deee; }
-.mobile-strip li[data-state='done'] + li::before { background: #2f9e57; }
 .mobile-strip .mobile-dot { width: 30px; height: 30px; border: 0; background: #eef1f8; color: #6b7494; font-size: .9rem; font-weight: 800; box-shadow: inset 0 0 0 1px #dfe4f0; }
 .mobile-strip li[data-state='done'] .mobile-dot { background: linear-gradient(#45c472, #24984f); color: #fff; box-shadow: 0 2px 4px #24984f55; }
 .mobile-strip li[data-state='current'] .mobile-dot { background: #fff; color: #22427f; box-shadow: inset 0 0 0 3px #22427f; }
@@ -85,3 +83,12 @@
 .mobile-dot__n { font-size: .9rem; font-weight: 800; }
 .mobile-strip li:not([data-state='current']):not([data-state='done']) .mobile-dot__n { color: #6b7494; }
 .mobile-strip li[data-state='current'] .mobile-dot__n { color: #22427f; }
+/* The joining line: each step draws its own two halves BEHIND its own marker, so no
+   line ever crosses a marker. --dot-mid is the marker's centre from the step's top. */
+.mobile-strip li { --dot-mid: 17px; }
+.mobile-strip--card li { --dot-mid: 15px; }
+.mobile-strip li::before, .mobile-strip li::after { content: ''; position: absolute; z-index: -1; top: calc(var(--dot-mid) - 1px); height: 2px; background: #d7deee; }
+.mobile-strip li::before { inset-inline-start: -3px; inset-inline-end: 50%; }
+.mobile-strip li::after { inset-inline-start: 50%; inset-inline-end: -3px; }
+.mobile-strip li:first-child::before, .mobile-strip li:last-child::after { display: none; }
+.mobile-strip li[data-state='done'] + li::before, .mobile-strip li[data-state='done']::after { background: #2f9e57; }
