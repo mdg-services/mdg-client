@@ -34,9 +34,9 @@ export function SetupSummary({ onOpen }: { onOpen: () => void }) {
     <section
       data-testid="today-setup"
       aria-label={t('setup.stripLabel')}
-      className={cn('overflow-hidden rounded-2xl border border-wa-divider bg-wa-in shadow-sm', mobile && 'mobile-setup mobile-setup--card')}
+      className={cn('overflow-hidden rounded-2xl border border-wa-divider bg-wa-in shadow-sm', mobile && 'mobile-strip mobile-strip--card')}
     >
-      <div className={mobile ? 'mobile-setup__head' : 'px-3.5 pb-1 pt-3'}>
+      <div className={mobile ? 'mobile-strip__head' : 'px-3.5 pb-1 pt-3'}>
         <span>
           <h2 className="text-heading text-wa-bar-text">{t('setup.stripLabel')}</h2>
           {caption ? (

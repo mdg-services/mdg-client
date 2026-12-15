@@ -118,7 +118,7 @@ export function SetupStrip({
   const steps = view.strip.filter(({ step }) => step in STRIP_LABEL_KEYS);
 
   return (
-    <div data-setup-strip className={cn('shrink-0 border-b border-wa-divider bg-wa-bar px-2 pb-1.5 pt-1.5', mobile && 'mobile-setup')}>
+    <div data-setup-strip className={cn('shrink-0 border-b border-wa-divider bg-wa-bar px-2 pb-1.5 pt-1.5', mobile && 'mobile-strip')}>
       <ol
         aria-label={t('setup.stripLabel')}
         // One column per step it draws: a server from before the company step still sends four.
