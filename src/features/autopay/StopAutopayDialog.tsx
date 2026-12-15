@@ -1,12 +1,14 @@
 import { Check } from 'lucide-react';
 import * as React from 'react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button, useToast } from '@/components/ui';
 import { useOpenMyChat } from '@/features/chat/useOpenMyChat';
 import { afterOverlayCloses } from '@/lib/afterOverlayCloses';
 import { cn } from '@/lib/cn';
 import { useLang, useT, type MessageKey } from '@/lib/i18n';
 import { useDialog } from '@/lib/useDialog';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import type { AutopayStopReason, DealerAutopay } from '@dk/shared/types';
 
 import { isNoAutopay, useStopAutopay } from './api';
@@ -62,6 +64,9 @@ export function StopAutopayDialog({
   /** The server has stopped it (or found it already gone): close the dialog. */
   onDone: () => void;
 }) {
+  // On the phone (15 Dec 2026): the UPI autopay picture on top (what is being stopped), soft choice chips, a calm red Stop and a
+  // navy Keep, in the app's own white card.
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -125,8 +130,9 @@ export function StopAutopayDialog({
         aria-labelledby="autopay-stop-title"
         aria-describedby="autopay-stop-desc"
         tabIndex={-1}
-        className="relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl bg-wa-bar p-5 shadow-lg outline-none animate-in"
+        className={cn('relative max-h-[90vh] w-full max-w-sm overflow-y-auto rounded-2xl bg-wa-bar p-5 shadow-lg outline-none animate-in', mobile && 'mobile-stop-autopay')}
       >
+        {mobile ? <ArtIcon name="autopay-on" size={96} className="mobile-stop-autopay__art" /> : null}
         <p id="autopay-stop-title" className="text-heading text-wa-bar-text">
           {t(dialogTitleKey(autopay.state))}
         </p>

@@ -1,4 +1,6 @@
+import { ArtIcon } from '@/components/ArtIcon';
 import { Card, CardContent } from '@/components/ui';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useLang, useT } from '@/lib/i18n';
 import { formatPaise } from '@dk/shared';
 import type { DealerPayment } from '@dk/shared/types';
@@ -38,11 +40,15 @@ export function Receipt({ payment }: { payment: DealerPayment }) {
   const t = useT();
   const lang = useLang();
   const method = methodLabel(t, payment.method);
+  // On the phone (15 Dec 2026): a 3D receipt beside the heading, the lines as label and
+  // value side by side in a soft box, so it reads like the paper receipt it stands for.
+  const mobile = useMobileExperience();
 
   return (
-    <Card role="region" aria-labelledby="payment-receipt-title">
+    <Card role="region" aria-labelledby="payment-receipt-title" className={mobile ? 'mobile-receipt' : undefined}>
       <CardContent className="p-5">
         <h2 id="payment-receipt-title" className="text-heading text-text">
+          {mobile ? <ArtIcon name="bill-paid" size={44} /> : null}
           {t('payments.receipt.title')}
         </h2>
         <dl className="mt-1 divide-y divide-border">

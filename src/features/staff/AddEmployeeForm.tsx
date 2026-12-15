@@ -3,9 +3,12 @@ import * as React from 'react';
 import { useForm } from 'react-hook-form';
 
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button, Input } from '@/components/ui';
 import { useAddEmployee } from '@/hooks/api/useEmployees';
+import { cn } from '@/lib/cn';
 import { useT } from '@/lib/i18n';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { createEmployeeSchema } from '@dk/shared/schemas';
 
 type AddEmployeeValues = {
@@ -29,6 +32,9 @@ export function AddEmployeeForm({
   onDone: () => void;
   onCancel: () => void;
 }) {
+  // On the phone (15 Dec 2026): a soft card with a heading and a 3D picture per field,
+  // and our navy Save in place of black.
+  const mobile = useMobileExperience();
   const t = useT();
   const addEmployee = useAddEmployee(dealerId);
 
@@ -67,9 +73,16 @@ export function AddEmployeeForm({
   return (
     <form
       onSubmit={onSubmit}
-      className="flex flex-col gap-2 rounded-2xl border border-border bg-surface-2 p-3"
+      className={cn('flex flex-col gap-2 rounded-2xl border border-border bg-surface-2 p-3', mobile && 'mobile-add-warrior')}
       noValidate
     >
+      {mobile ? (
+        <p className="mobile-add-warrior__head">
+          <ArtIcon name="warriors-add" size={44} />
+          {t('staff.addWorker')}
+        </p>
+      ) : null}
+      {mobile ? <ArtIcon name="field-person" size={34} className="mobile-add-warrior__icon" /> : null}
       <Input
         placeholder={t('staff.form.namePlaceholder')}
         autoFocus
@@ -85,6 +98,7 @@ export function AddEmployeeForm({
         </p>
       ) : null}
 
+      {mobile ? <ArtIcon name="field-phone" size={34} className="mobile-add-warrior__icon" /> : null}
       <Input
         type="tel"
         inputMode="tel"
@@ -92,6 +106,7 @@ export function AddEmployeeForm({
         {...register('phone')}
       />
 
+      {mobile ? <ArtIcon name="role-vest" size={34} className="mobile-add-warrior__icon" /> : null}
       <Input
         placeholder={t('staff.form.designationPlaceholder')}
         autoCapitalize="words"

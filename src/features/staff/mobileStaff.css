@@ -70,3 +70,14 @@
 .mobile-edit-worker__field input { min-height: 52px; padding-inline-start: 50px; font-size: 1.04rem; border-radius: 14px; background: #fff; }
 .mobile-edit-worker__save { background: #22427f !important; border-color: #22427f !important; min-height: 54px; border-radius: 16px; font-size: 1.08rem; }
 .mobile-edit-worker__remove { min-height: 50px; border-radius: 16px; background: #fdecec; color: #c62828; font-size: 1.02rem; font-weight: 800; }
+/* Add warrior form on the phone (15 Dec 2026): a soft card, a 3D picture beside each
+   field, roomy white fields and our navy Save. */
+.mobile-add-warrior { display: grid !important; grid-template-columns: 40px minmax(0, 1fr); align-items: center; column-gap: 10px; row-gap: 10px; padding: 14px !important; border: 1px solid #e3e7f3 !important; border-radius: 20px !important; background: #fff !important; box-shadow: 0 2px 10px #24306a12; }
+.mobile-add-warrior > :not(.mobile-add-warrior__icon) { grid-column: 2; }
+.mobile-add-warrior > .mobile-add-warrior__head, .mobile-add-warrior > div:last-child { grid-column: 1 / -1; }
+.mobile-add-warrior__head { display: flex; align-items: center; gap: 10px; font-size: 1.1rem; font-weight: 850; color: #141d3b; }
+.mobile-add-warrior__icon { grid-column: 1; justify-self: center; }
+.mobile-add-warrior input { height: 50px; border-radius: 14px; border-color: #dfe4f0; background: #f7f8fd; font-size: 1.02rem; }
+.mobile-add-warrior > div:last-child { margin-top: 4px !important; }
+.mobile-add-warrior > div:last-child > button[type='submit'] { height: 52px; border-radius: 16px; background: #22427f; color: #fff; font-size: 1.02rem; font-weight: 850; }
+.mobile-add-warrior > div:last-child > button[type='button'] { height: 52px; color: #22427f; font-weight: 750; }

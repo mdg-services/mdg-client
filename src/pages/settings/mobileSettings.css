@@ -97,3 +97,11 @@
 .mobile-account__delete { display: grid; grid-template-columns: auto minmax(0, 1fr); align-items: start; gap: .2rem; padding: .7rem .5rem .5rem .7rem; }
 .mobile-account__bin { position: static; }
 .mobile-account__delete h2, .mobile-account__delete h3 { padding-inline-start: 0; min-height: 0; }
+/* One saved login, opened from IDs & passwords (15 Dec 2026). */
+.mobile-login-card { border: 1px solid #e3e7f3 !important; border-radius: 22px !important; background: #fff !important; box-shadow: 0 2px 10px #24306a12 !important; }
+.mobile-login-card h2 { display: flex; align-items: center; gap: 10px; font-size: 1.2rem; font-weight: 880; color: #141d3b; }
+.mobile-login-card [data-login-field] { padding: 10px 14px; border-radius: 16px; background: #f5f7fc; }
+.mobile-login-card [data-login-field] + [data-login-field] { margin-top: -8px; }
+.mobile-login-card [data-login-field] > p { font-size: .9rem; font-weight: 750; color: #4a5576; }
+.mobile-login-card [data-login-field] > :not(p) { font-size: 1.08rem; font-weight: 800; color: #141d3b; }
+.mobile-login-card > div > button:not([type='submit']):not([aria-expanded]) { height: 52px; border: 0; border-radius: 16px; background: #22427f; color: #fff; font-size: 1.02rem; font-weight: 850; }

@@ -1,6 +1,8 @@
 import { Download } from 'lucide-react';
 
+import { ArtIcon } from '@/components/ArtIcon';
 import { Button, Card, CardContent } from '@/components/ui';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 import { useLang, useT } from '@/lib/i18n';
 import { formatPaise, GST_RATE_PERCENT } from '@dk/shared';
 import type { DealerPayment, GstDocumentSummary } from '@dk/shared/types';
@@ -159,6 +161,7 @@ function GstDocumentCard({
  * rendering of this card and finds no pay path.
  */
 export function GstDocuments({ payment }: { payment: DealerPayment }) {
+  const mobile = useMobileExperience();
   const t = useT();
   const { busyId, download } = useGstDownload(payment.id);
   const { invoice, creditNotes } = payment;
@@ -178,7 +181,10 @@ export function GstDocuments({ payment }: { payment: DealerPayment }) {
       {invoice ? (
         card(invoice)
       ) : (
-        <p className="px-1 text-body text-text-muted">{t('payments.invoice.preparing')}</p>
+        <p className={mobile ? 'mobile-gst-pending' : 'px-1 text-body text-text-muted'}>
+          {mobile ? <ArtIcon name="paper-made" size={40} /> : null}
+          {t('payments.invoice.preparing')}
+        </p>
       )}
       {creditNotes.map(card)}
     </>

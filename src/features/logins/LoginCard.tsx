@@ -6,13 +6,16 @@ import { Button, Card, CardContent, Spinner, useToast } from '@/components/ui';
 import { showLogin } from '@/hooks/api/useLogins';
 import { cn } from '@/lib/cn';
 import { useLang, useT } from '@/lib/i18n';
+import { useMobileExperience } from '@/lib/useMobileExperience';
 
 import { IdValue } from './IdValue';
 import { LoginForm } from './LoginForm';
 import { LoginHistory } from './LoginHistory';
 import { byLine, formatWhen } from './loginsView';
+import { portalArt } from './portalArt';
 import { PasswordValue } from './PasswordValue';
 import type { LoginRow } from './types';
+import '@/pages/settings/mobileSettings.css';
 
 /** What the chip beside a login's name says. */
 export function StatusChip({ row }: { row: LoginRow }) {
@@ -51,6 +54,9 @@ export function StatusChip({ row }: { row: LoginRow }) {
  *  - refused:  the portal stopped accepting the password: the form, open, ID already in
  */
 export function LoginCard({ row }: { row: LoginRow }) {
+  // On the phone (15 Dec 2026): the portal's 3D picture by its name, the user ID and the
+  // password in one soft box, and a navy Change.
+  const mobile = useMobileExperience();
   const t = useT();
   const lang = useLang();
   const toast = useToast();
@@ -95,10 +101,13 @@ export function LoginCard({ row }: { row: LoginRow }) {
   };
 
   return (
-    <Card data-testid={`login-${row.portal}`}>
+    <Card data-testid={`login-${row.portal}`} className={mobile ? 'mobile-login-card' : undefined}>
       <CardContent className="flex flex-col gap-4 p-4">
         <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1">
-          <h2 className="text-subheading text-text">{row.name}</h2>
+          <h2 className="text-subheading text-text">
+            {mobile ? <ArtIcon name={portalArt(row.portal)} size={48} /> : null}
+            {row.name}
+          </h2>
           <StatusChip row={row} />
         </div>
 
@@ -142,11 +151,11 @@ export function LoginCard({ row }: { row: LoginRow }) {
 
         {mode === 'saved' && row.username ? (
           <>
-            <div>
+            <div data-login-field>
               <p className="text-meta font-medium text-text-muted">{t('chat.portalUserId')}</p>
               <IdValue value={row.username} name={row.name} />
             </div>
-            <div>
+            <div data-login-field>
               <p className="text-meta font-medium text-text-muted">{t('chat.portalPassword')}</p>
               <PasswordValue portal={row.portal} name={row.name} />
             </div>
