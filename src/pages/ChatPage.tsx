@@ -35,6 +35,7 @@ import { useUnreadOnOpen } from '@/features/chat/useUnreadOnOpen';
 import { useIsPlanner } from '@/features/planner/isPlanner';
 import { PlannerChatBanner } from '@/features/planner/PlannerChatBanner';
 import { BillDueBanner } from '@/features/setup/BillDueBanner';
+import { PausedNotice } from '@/features/setup/PausedNotice';
 import { SetupStrip } from '@/features/setup/SetupStrip';
 import { useOutletSetup } from '@/features/setup/useOutletSetup';
 import { useChatAskStates } from '@/hooks/api/useChatAskStates';
@@ -652,6 +653,7 @@ export function ChatPage() {
       {/* The owner's bill and the days left (owner, 16 Nov 2026): the owners' own chat
           only, out of the way while picking or searching. ALWAYS MOUNTED, for the
           reason the setup strip below gives. */}
+      <PausedNotice disabled={isGroup || planner} />
       <BillDueBanner disabled={isGroup || planner} hidden={selecting || searching} />
 
       {/* A planner's plan, while it is not active: why a question gets no answer yet,

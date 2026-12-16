@@ -146,6 +146,7 @@ export function BillingCard({ view }: { view: OutletSetupView }) {
   return (
     <CardBox kind="billing">
       <form onSubmit={(e) => void submit(e)} noValidate autoComplete="off" className="flex flex-col gap-2">
+        <p className="text-meta leading-snug text-wa-meta">{t('setup.billIntro')}</p>
         <div>
           <label htmlFor={nameId} data-field="name" className="mb-0.5 block text-subheading leading-tight text-wa-meta">
             {t('setup.billName')}

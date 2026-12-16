@@ -103,3 +103,34 @@ describe('daysBetween', () => {
     expect(daysBetween('2026-11-28', '2026-12-02')).toBe(4);
   });
 });
+
+describe('a later month and a paused outlet (15 Dec 2026)', () => {
+  const later = (over: Partial<OutletSetupView> = {}): OutletSetupView => ({
+    ...view({ state: 'paid', amountPaise: 354000, dueOn: null, resend: undefined }),
+    openBill: {
+      paymentId: 'm2',
+      amountPaise: 354000,
+      dueOn: '2026-11-20',
+      month: 'later',
+      resend: { inApp: true, nextAt: null, sms: false },
+    },
+    ...over,
+  });
+
+  it('shows the banner for the open monthly bill once the first one is paid', () => {
+    expect(billBanner(later(), NOW)).toMatchObject({ kind: 'days', dueOn: '2026-11-20', key: 'm2' });
+  });
+
+  it('shows nothing when the server names no open bill', () => {
+    expect(billBanner(later({ openBill: null }), NOW)).toBeNull();
+  });
+
+  it('gives way to the paused notice', () => {
+    expect(billBanner(later({ paused: { since: '2026-11-15T00:00:00Z' } }), NOW)).toBeNull();
+  });
+
+  it('offers the button from the open bill', () => {
+    expect(showSendAgain(later(), false)).toBe(true);
+    expect(showSendAgain(later({ openBill: null }), false)).toBe(false);
+  });
+});

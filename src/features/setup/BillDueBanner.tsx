@@ -59,7 +59,7 @@ export function BillDueBanner({ hidden = false, disabled = false }: { hidden?: b
   return (
     <BannerBar
       banner={banner}
-      nextAt={q.data.payment.resend?.nextAt ?? null}
+      nextAt={(q.data.openBill?.resend ?? q.data.payment.resend)?.nextAt ?? null}
       sendable={sendable}
       onClose={canClose(banner) ? close : null}
       now={now}
@@ -152,7 +152,7 @@ function BannerBar({
 }
 
 /** "WhatsApp, SMS और ईमेल पर भेज दिया": only the places it really went. */
-function sentWords(
+export function sentWords(
   t: (key: MessageKey, vars?: Record<string, string | number>) => string,
   r: { whatsapp: boolean; sms: boolean; email: boolean },
 ): string {

@@ -2882,6 +2882,11 @@ export const messages = {
     hi: 'आपकी सेवाएँ शुरू हो चुकी हैं, इसलिए कंपनी अब यहाँ बदली नहीं जा सकती।',
   },
   /* billing card */
+  // The line on top of the bill-details form (owner, 15 Dec 2026): short, and not a gate.
+  'setup.billIntro': {
+    en: 'Takes a minute. Nothing waits on this — your setup carries on.',
+    hi: 'बस एक मिनट लगेगा। इसके लिए कुछ रुकता नहीं — आपका सेटअप चलता रहेगा।',
+  },
   'setup.billName': { en: 'Name on the bill', hi: 'बिल पर नाम' },
   'setup.billAddress': { en: 'Address (one line)', hi: 'पता (एक लाइन में)' },
   'setup.billState': { en: 'State', hi: 'राज्य' },
@@ -2953,7 +2958,7 @@ export const messages = {
     en: 'Bill · due date {date} passed',
     hi: 'बिल · {date} की तारीख़ निकल गई',
   },
-  'billBanner.sendAgain': { en: 'Send again', hi: 'फिर से भेजें' },
+  'billBanner.sendAgain': { en: 'Send my bill', hi: 'बिल भेजें' },
   'billBanner.sending': { en: 'Sending…', hi: 'भेज रहे हैं…' },
   'billBanner.sent': { en: 'Sent on {where}', hi: '{where} पर भेज दिया' },
   'billBanner.sentJustNow': { en: 'Sent just now', hi: 'अभी भेजा है' },
@@ -2961,6 +2966,19 @@ export const messages = {
   'billBanner.email': { en: 'email', hi: 'ईमेल' },
   'billBanner.and': { en: 'and', hi: 'और' },
   'billBanner.hide': { en: 'Hide for today', hi: 'आज के लिए छिपाएँ' },
+  /* ── Services paused for an unpaid bill (PausedNotice; owner, 15 Dec 2026) ── */
+  // Calm and plain: what happened, that it ends the moment the bill is paid, and one button
+  // that sends the bill OUTSIDE the app. No amount, never a link (ADR 0022 §1).
+  'paused.title': { en: 'Your services are paused', hi: 'आपकी सेवाएँ रुकी हुई हैं' },
+  'paused.body': {
+    en: 'Your bill is still open, so we stopped your reports for now. They start again as soon as the bill is paid.',
+    hi: 'आपका बिल अभी बाकी है, इसलिए आपकी रिपोर्ट अभी रोकी गई हैं। बिल भरते ही ये फिर शुरू हो जाएँगी।',
+  },
+  'paused.bodyManager': {
+    en: 'Your services are paused because the bill is still open. Please tell the owner. They start again as soon as it is paid.',
+    hi: 'बिल बाकी होने से सेवाएँ रुकी हुई हैं। कृपया मालिक को बताइए। बिल भरते ही ये फिर शुरू हो जाएँगी।',
+  },
+  'paused.send': { en: 'Send my bill', hi: 'बिल भेजें' },
   /* ── Pump details form (पंप की जानकारी) ─────────────────────────────── */
   // ONLY the form's own buttons and notes live here. The title, the intro, every
   // question, its help line, its options and its placeholder come from the server
