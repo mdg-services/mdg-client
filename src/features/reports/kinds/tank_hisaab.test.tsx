@@ -42,11 +42,12 @@ describe('Tank Hisaab', () => {
     render(<HisaabPage data={data()} lang="en" />);
     const cells = within(screen.getByTestId('hisaab-sum')).getAllByRole('listitem').map((li) => li.textContent);
     expect(cells).toEqual([
-      'Was in the tank1,055 L8 Dec, 1:00 am',
-      '+Came by tanker13,500 LBR09GC8009',
+      'Was in the tank1,055 L',
+      '+Came by tanker13,500 L',
       '−Sold from the nozzles12,575 L',
       '=Should be left1,980 L',
     ]);
+    expect(screen.getByText('Tankers and nozzles')).toHaveTextContent('BR09GC8009');
     const left = screen.getByTestId('hisaab-left');
     expect(left).toHaveTextContent('Should be left (calculated)1,980 L');
     expect(left).toHaveTextContent('Actually left (dip)9 Dec, 6:30 pm1,939 L');
@@ -92,7 +93,7 @@ describe('Tank Hisaab', () => {
 
   it('stands up to a tanker with no number and no litres, and counts the ones left out', () => {
     render(<HisaabPage data={data({ droppedTankers: 2, tankers: [{ at: '2026-12-08T05:30:00.000Z', vehicleNo: null, invoiceNo: null, litres: null }] })} lang="en" />);
-    expect(screen.getByTestId('hisaab-sum')).toHaveTextContent('3 tankers');
+    expect(screen.getByText('Tankers and nozzles')).toHaveTextContent('3 tankers');
     expect(screen.getByTestId('hisaab-tanker')).toHaveTextContent('Tanker number not recorded');
     expect(screen.getByText('+2')).toBeInTheDocument();
   });

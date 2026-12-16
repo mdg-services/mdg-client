@@ -66,16 +66,16 @@ function tankersLine(d: TankHisaabData, lang: Lang): string {
 /**
  * The one page, on a phone and in the chat panel alike, to the owner's design (16 Dec 2026): the
  * answer, the sum, what was left, the other tanks, and how it is worked out. The design is a wide
- * one; on a phone its rows of four are two rows of two.
+ * one; on a phone the steps of how it works are two rows of two.
  */
 export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lang: Lang; tanks?: ReactNode }): ReactElement {
   const big = BIG[d.verdict];
   const meaning = meaningOf(d, lang);
-  const sum: Array<{ key: string; sign?: string; art: IconArt; label: Words; note: string; value: number }> = [
-    { key: 'start', art: ART.start, label: T.start, note: ltr(instantWords(d.from.at, lang), lang), value: d.from.litres },
-    { key: 'came', sign: '+', art: ART.came, label: T.came, note: tankersLine(d, lang), value: d.invoicedL },
-    { key: 'sold', sign: '−', art: fuelArt(d.fuelKey), label: T.sold, note: '', value: d.soldL },
-    { key: 'expected', sign: '=', art: ART.expected, label: T.expected, note: '', value: d.expectedL },
+  const sum: Array<{ key: string; sign?: string; art: IconArt; label: Words; value: number }> = [
+    { key: 'start', art: ART.start, label: T.start, value: d.from.litres },
+    { key: 'came', sign: '+', art: ART.came, label: T.came, value: d.invoicedL },
+    { key: 'sold', sign: '−', art: fuelArt(d.fuelKey), label: T.sold, value: d.soldL },
+    { key: 'expected', sign: '=', art: ART.expected, label: T.expected, value: d.expectedL },
   ];
   const how: Array<[IconArt, Words]> = [
     [ART.how1, T.how1],
@@ -108,14 +108,13 @@ export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lan
         </div>
       )}
 
-      <ul className="hs-card hs-sum" data-testid="hisaab-sum">
+      <ul className="hs-card hs-sum" data-testid="hisaab-sum" data-wide={sum.some((c) => c.value >= 99_999.5) || undefined}>
         {sum.map((c) => (
           <li key={c.key} data-cell={c.key}>
             {c.sign ? <i aria-hidden>{c.sign}</i> : null}
-            <ArtIcon name={c.art} size={50} />
+            <ArtIcon name={c.art} size={44} />
             <span>{say(c.label, lang)}</span>
             <strong dir="ltr">{litres(c.value)}</strong>
-            {c.note ? <small>{c.note}</small> : null}
           </li>
         ))}
       </ul>
@@ -171,11 +170,15 @@ export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lan
 
 /** Each tanker and each nozzle, folded: the sum above already holds their totals. */
 function Tankers({ data: d, lang }: { data: TankHisaabData; lang: Lang }): ReactElement {
+  const came = tankersLine(d, lang);
   return (
     <details className="hs-card hs-more">
       <summary>
         <ArtIcon name={ART.tanker} size={40} lazy />
-        <span>{say(T.more, lang)}</span>
+        <span>
+          {say(T.more, lang)}
+          {came ? <small>{came}</small> : null}
+        </span>
         <ChevronDown size={20} aria-hidden />
       </summary>
       {d.tankers.length > 0 ? (
