@@ -140,7 +140,7 @@ export const te: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ఇంగ్లీష్ పాఠమే ప్రమాణం.',
   'register.showEnglish': 'ఇంగ్లీష్ అసలు పాఠం చదవండి',
   'register.showHindi': 'హిందీలో చదవండి',
-  'report.enhance.hisaabIntro': 'ఎంత నూనె వచ్చింది, ఎంత అమ్మారు, ఎంత మిగిలింది.',
+  'report.enhance.hisaabIntro': 'డబ్బు ఇచ్చిన నూనె మొత్తం ట్యాంక్‌లోకి వచ్చిందా?',
   'chat.support': 'సపోర్ట్',
   'chat.supportName': 'సపోర్ట్',
   'chat.send': 'పంపండి',

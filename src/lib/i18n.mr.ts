@@ -140,7 +140,7 @@ export const mr: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'इंग्रजी मजकूर बंधनकारक आहे.',
   'register.showEnglish': 'इंग्रजी मूळ मजकूर वाचा',
   'register.showHindi': 'हिंदीत वाचा',
-  'report.enhance.hisaabIntro': 'किती तेल आले, किती विकले आणि किती उरले.',
+  'report.enhance.hisaabIntro': 'ज्या तेलाचे पैसे दिले, ते पूर्ण टाकीत आले का?',
   'chat.support': 'सहाय्य',
   'chat.supportName': 'सहाय्य',
   'chat.send': 'पाठवा',

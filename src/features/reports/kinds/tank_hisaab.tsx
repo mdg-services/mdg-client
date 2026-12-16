@@ -1,15 +1,17 @@
-import type { ReactElement } from 'react';
+import { ChevronDown } from 'lucide-react';
+import type { ReactElement, ReactNode } from 'react';
 
 import { ArtIcon } from '@/components/ArtIcon';
 import type { IconArt } from '@/lib/art';
-import { rtlReady } from '@/lib/textDir';
 import type { Lang } from '@/store/lang';
-import { isRtl, type TankHisaabData } from '@dk/shared/types';
+import type { TankHisaabData } from '@dk/shared/types';
 
 import { fuelArt } from '../nozzle';
 import type { KindAlert, KindView, OverlayProps, Words } from '../types';
 
-import { dayWords, fill as fillWords, fuelName, instantWords, litres, num, say, shareLines } from './_fmtTankerMoney';
+import { dayWords, fuelName, instantWords, litres, num, say, shareLines } from './_fmtTankerMoney';
+import { fill, ltr, signedGap } from './_hisaabFmt';
+import { T } from './_hisaabWords';
 
 /**
  * Tank Hisaab (ADR 0063): one tank from a low point to its next low point, as the sum a dealer does
@@ -20,58 +22,6 @@ import { dayWords, fill as fillWords, fuelName, instantWords, litres, num, say, 
  * afterwards, and these figures cannot tell the two apart.
  */
 
-const T = {
-  short: { hi: 'कम {n}', hl: 'Kam {n}', en: 'Short {n}' },
-  ok: { hi: 'तेल का हिसाब पूरा है', hl: 'Tel ka hisaab poora hai', en: 'The fuel adds up' },
-  over: { hi: 'हिसाब से {n} ज़्यादा', hl: 'Hisaab se {n} zyada', en: '{n} more than it should be' },
-  normalLoss: {
-    hi: 'इतनी बिक्री पर {n} तक की कमी सामान्य है।',
-    hl: 'Itni bikri par {n} tak ki kami normal hai.',
-    en: 'On this much sale, a loss of up to {n} is normal.',
-  },
-  okLess: { hi: 'सिर्फ़ {n} कम है, जो सामान्य है।', hl: 'Sirf {n} kam hai, jo normal hai.', en: 'Only {n} less, which is normal.' },
-  okMore: { hi: 'सिर्फ़ {n} ज़्यादा है, जो सामान्य है।', hl: 'Sirf {n} zyada hai, jo normal hai.', en: 'Only {n} more, which is normal.' },
-  sum: { hi: 'हिसाब', hl: 'Hisaab', en: 'How it adds up' },
-  start: { hi: 'टैंक में था', hl: 'Tank mein tha', en: 'Was in the tank' },
-  came: { hi: 'टैंकर से आया', hl: 'Tanker se aaya', en: 'Came by tanker' },
-  sold: { hi: 'नोज़ल से बिका', hl: 'Nozzle se bika', en: 'Sold from the nozzles' },
-  expected: { hi: 'इतना बचना चाहिए था', hl: 'Itna bachna chahiye tha', en: 'Should be left' },
-  found: { hi: 'इतना बचा', hl: 'Itna bacha', en: 'Was left' },
-  tankers: { hi: 'बीच में आए टैंकर', hl: 'Beech mein aaye tanker', en: 'Tankers in between' },
-  noNumber: { hi: 'टैंकर नंबर दर्ज नहीं', hl: 'Tanker number darj nahi', en: 'Tanker number not recorded' },
-  nozzles: { hi: 'हर नोज़ल की बिक्री', hl: 'Har nozzle ki bikri', en: 'Sold from each nozzle' },
-  nozzle: { hi: 'नोज़ल {n}', hl: 'Nozzle {n}', en: 'Nozzle {n}' },
-  tank: { hi: 'टैंक {n}', hl: 'Tank {n}', en: 'Tank {n}' },
-  method: {
-    hi: 'यह हिसाब टैंक के एक बार ख़ाली होने से अगली बार ख़ाली होने तक का है, क्योंकि तेल कम होने पर डिप सबसे सही आती है। नोज़ल की टेस्टिंग का तेल बिक्री में नहीं गिना है।',
-    hl: 'Yeh hisaab tank ke ek baar khaali hone se agli baar khaali hone tak ka hai, kyunki tel kam hone par dip sabse sahi aati hai. Nozzle ki testing ka tel bikri mein nahi gina hai.',
-    en: 'This is counted from one low point of the tank to the next, because the dip is most exact when the tank is low. Fuel used to test the nozzles is not counted as sold.',
-  },
-  shortTip: {
-    hi: 'यह तेल या तो टैंकर में कम आया, या उसके बाद कम हुआ। अगला टैंकर ख़ाली कराने से पहले और बाद में डिप ज़रूर लीजिए।',
-    hl: 'Yeh tel ya to tanker mein kam aaya, ya uske baad kam hua. Agla tanker khaali karane se pehle aur baad mein dip zaroor lijiye.',
-    en: 'This fuel either came short in the tanker or was lost after that. Please take the dip before and after the next tanker is unloaded.',
-  },
-  overTip: {
-    hi: 'ऐसा तब होता है जब कोई नोज़ल मीटर से कम तेल दे रहा हो, या टैंकर में तेल ज़्यादा आया हो। नोज़ल को 5 लीटर के माप से जाँच लीजिए।',
-    hl: 'Aisa tab hota hai jab koi nozzle meter se kam tel de raha ho, ya tanker mein tel zyada aaya ho. Nozzle ko 5 litre ke maap se jaanch lijiye.',
-    en: 'This happens when a nozzle gives less than its meter shows, or a tanker brought more. Please check the nozzles with the 5 litre measure.',
-  },
-  headOk: { hi: 'टैंक {t}: हिसाब पूरा है', hl: 'Tank {t}: hisaab poora hai', en: 'Tank {t}: the fuel adds up' },
-  headShort: { hi: 'टैंक {t}: {n} कम', hl: 'Tank {t}: {n} kam', en: 'Tank {t}: {n} short' },
-  headOver: { hi: 'टैंक {t}: {n} ज़्यादा', hl: 'Tank {t}: {n} zyada', en: 'Tank {t}: {n} extra' },
-  alertLine: {
-    hi: 'यह सामान्य कमी से ज़्यादा है। रिपोर्ट देख लीजिए।',
-    hl: 'Yeh normal kami se zyada hai. Report dekh lijiye.',
-    en: 'This is more than the normal loss. Please look at the report.',
-  },
-  alertOverLine: {
-    hi: 'नोज़ल की जाँच करा लीजिए। रिपोर्ट देख लीजिए।',
-    hl: 'Nozzle ki jaanch kara lijiye. Report dekh lijiye.',
-    en: 'Please get the nozzles checked. The report has the details.',
-  },
-} satisfies Record<string, Words>;
-
 /** The pictures of this page, in one place. */
 const ART = {
   ok: 'hisaab-ok',
@@ -80,118 +30,185 @@ const ART = {
   start: 'hisaab-was',
   came: 'hisaab-came',
   expected: 'hisaab-should',
-  found: 'hisaab-left',
   tanker: 'hisaab-tanker',
-  method: 'hisaab-method',
   tip: 'hisaab-tip',
+  how1: 'calendar',
+  how2: 'hisaab',
+  how3: 'hisaab-should',
+  how4: 'stock-variation',
+  why: 'kavach-target',
 } as const satisfies Record<string, IconArt>;
-
-/** A figure or a date keeps its own order inside an Urdu sentence. */
-const ltr = (text: string, lang: Lang): string => (isRtl(lang) ? rtlReady(text) : text);
-
-function fill(w: Words, lang: Lang, vars: Record<string, string>): string {
-  return fillWords(w, lang, Object.fromEntries(Object.entries(vars).map(([k, v]) => [k, ltr(v, lang)])));
-}
 
 const gapOf = (d: TankHisaabData): string => litres(Math.abs(Math.round(d.shortL)));
 
-function bigOf(d: TankHisaabData, lang: Lang): { art: IconArt; tone: string; title: string; sub: string } {
-  const normal = fill(T.normalLoss, lang, { n: litres(d.allowedL) });
-  if (d.verdict === 'short') return { art: ART.short, tone: 'rose', title: fill(T.short, lang, { n: gapOf(d) }), sub: normal };
-  if (d.verdict === 'over') return { art: ART.over, tone: 'amber', title: fill(T.over, lang, { n: gapOf(d) }), sub: '' };
-  const gap = Math.round(d.shortL);
-  return {
-    art: ART.ok,
-    tone: 'mint',
-    title: say(T.ok, lang),
-    sub: gap === 0 ? '' : fill(gap > 0 ? T.okLess : T.okMore, lang, { n: gapOf(d) }),
-  };
+const BIG = {
+  ok: { art: ART.ok, tone: 'mint', title: T.ok, line: T.okLine },
+  short: { art: ART.short, tone: 'rose', title: T.short, line: T.shortLine },
+  over: { art: ART.over, tone: 'amber', title: T.over, line: T.overLine },
+} as const;
+
+const bigTitle = (d: TankHisaabData, lang: Lang): string => fill(BIG[d.verdict].title, lang, { n: gapOf(d) });
+
+/** What the difference means: inside the loss the rules allow, or not. Extra fuel has no such rule. */
+function meaningOf(d: TankHisaabData, lang: Lang): string {
+  if (d.verdict === 'over') return say(T.extraCheck, lang);
+  if (d.verdict === 'short') return fill(T.limit, lang, { n: litres(d.allowedL) });
+  return d.shortL < 0 ? say(T.extraFine, lang) : fill(T.within, lang, { n: litres(d.allowedL) });
 }
 
-/** The one page, on a phone and in the chat panel alike. */
-export function HisaabPage({ data: d, lang }: { data: TankHisaabData; lang: Lang }): ReactElement {
-  const big = bigOf(d, lang);
-  const sum: Array<{ key: string; art: IconArt; label: Words; when?: string; value: string; strong?: boolean }> = [
-    { key: 'start', art: ART.start, label: T.start, when: d.from.at, value: litres(d.from.litres) },
-    { key: 'came', art: ART.came, label: T.came, value: `+ ${litres(d.invoicedL)}` },
-    { key: 'sold', art: fuelArt(d.fuelKey), label: T.sold, value: `− ${litres(d.soldL)}` },
-    { key: 'expected', art: ART.expected, label: T.expected, value: litres(d.expectedL), strong: true },
-    { key: 'found', art: ART.found, label: T.found, when: d.to.at, value: litres(d.to.litres), strong: true },
+/** One tanker's number, or how many came. */
+function tankersLine(d: TankHisaabData, lang: Lang): string {
+  const n = d.tankers.length + d.droppedTankers;
+  if (n > 1) return fill(T.manyTankers, lang, { n: String(n) });
+  return d.tankers[0]?.vehicleNo ?? '';
+}
+
+/**
+ * The one page, on a phone and in the chat panel alike, to the owner's design (16 Dec 2026): the
+ * answer, the sum, what was left, the other tanks, and how it is worked out. The design is a wide
+ * one; on a phone its rows of four are two rows of two.
+ */
+export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lang: Lang; tanks?: ReactNode }): ReactElement {
+  const big = BIG[d.verdict];
+  const meaning = meaningOf(d, lang);
+  const sum: Array<{ key: string; sign?: string; art: IconArt; label: Words; note: string; value: number }> = [
+    { key: 'start', art: ART.start, label: T.start, note: ltr(instantWords(d.from.at, lang), lang), value: d.from.litres },
+    { key: 'came', sign: '+', art: ART.came, label: T.came, note: tankersLine(d, lang), value: d.invoicedL },
+    { key: 'sold', sign: '−', art: fuelArt(d.fuelKey), label: T.sold, note: '', value: d.soldL },
+    { key: 'expected', sign: '=', art: ART.expected, label: T.expected, note: '', value: d.expectedL },
+  ];
+  const how: Array<[IconArt, Words]> = [
+    [ART.how1, T.how1],
+    [ART.how2, T.how2],
+    [ART.how3, T.how3],
+    [ART.how4, T.how4],
   ];
   return (
-    <div className="rp-page" data-kind-view="tank_hisaab" data-verdict={d.verdict}>
-      <section className="rp-big" data-tone={big.tone} data-testid="hisaab-big">
-        <ArtIcon name={big.art} size={104} />
+    <div className="rp-page hs" data-kind-view="tank_hisaab" data-verdict={d.verdict} data-tone={big.tone}>
+      <section className="hs-big" data-testid="hisaab-big" data-tone={big.tone}>
+        <ArtIcon name={big.art} size={92} />
         <div>
-          <p>
+          <p className="hs-big__tank">
             {fill(T.tank, lang, { n: String(d.tankNo) })} · {fuelName(d.fuelKey, lang)}
           </p>
-          <h2>{big.title}</h2>
-          {big.sub ? <p>{big.sub}</p> : null}
+          <h2>{bigTitle(d, lang)}</h2>
+          <p>{say(big.line, lang)}</p>
+        </div>
+        <div className="hs-big__net">
+          <span>{say(T.net, lang)}</span>
+          <strong dir="ltr">{signedGap(d)}</strong>
+          <em>{meaning}</em>
         </div>
       </section>
 
       {d.verdict === 'ok' ? null : (
-        <div className="rp-note" data-tone={d.verdict === 'short' ? 'rose' : 'amber'} data-testid="hisaab-tip">
+        <div className="rp-note" data-tone={big.tone} data-testid="hisaab-tip">
           <ArtIcon name={ART.tip} size={46} />
           <p>{say(d.verdict === 'short' ? T.shortTip : T.overTip, lang)}</p>
         </div>
       )}
 
-      <section className="rp-section">
-        <h2>{say(T.sum, lang)}</h2>
-        <ul className="rp-sum" data-testid="hisaab-sum">
-          {sum.map((row) => (
-            <li key={row.key} data-strong={row.strong ? '' : undefined}>
-              <ArtIcon name={row.art} size={40} />
-              <div>
-                <span>{say(row.label, lang)}</span>
-                {row.when ? <small>{ltr(instantWords(row.when, lang), lang)}</small> : null}
-              </div>
-              <bdi dir="ltr">{row.value}</bdi>
-            </li>
-          ))}
-        </ul>
+      <ul className="hs-card hs-sum" data-testid="hisaab-sum">
+        {sum.map((c) => (
+          <li key={c.key} data-cell={c.key}>
+            {c.sign ? <i aria-hidden>{c.sign}</i> : null}
+            <ArtIcon name={c.art} size={50} />
+            <span>{say(c.label, lang)}</span>
+            <strong dir="ltr">{litres(c.value)}</strong>
+            {c.note ? <small>{c.note}</small> : null}
+          </li>
+        ))}
+      </ul>
+
+      <section className="hs-card hs-left" data-testid="hisaab-left">
+        <h2>{say(T.actual, lang)}</h2>
+        <dl>
+          <div>
+            <dt>{say(T.calculated, lang)}</dt>
+            <dd dir="ltr">{litres(d.expectedL)}</dd>
+          </div>
+          <div>
+            <dt>
+              {say(T.dip, lang)}
+              <small>{ltr(instantWords(d.to.at, lang), lang)}</small>
+            </dt>
+            <dd dir="ltr">{litres(d.to.litres)}</dd>
+          </div>
+        </dl>
+        <p className="hs-left__gap" data-tone={big.tone}>
+          <span>{say(T.difference, lang)}</span>
+          <strong dir="ltr">{signedGap(d)}</strong>
+        </p>
       </section>
 
+      {tanks}
+
+      {d.tankers.length > 0 || d.nozzles.length > 1 ? <Tankers data={d} lang={lang} /> : null}
+
+      <section className="hs-card hs-how">
+        <h2>{say(T.how, lang)}</h2>
+        <ol>
+          {how.map(([art, w], i) => (
+            <li key={i}>
+              <ArtIcon name={art} size={46} lazy />
+              <span>{say(w, lang)}</span>
+            </li>
+          ))}
+        </ol>
+        <p>{say(T.testing, lang)}</p>
+      </section>
+
+      <section className="hs-why">
+        <ArtIcon name={ART.why} size={52} lazy />
+        <div>
+          <h2>{say(T.why, lang)}</h2>
+          <p>{say(T.whyLine, lang)}</p>
+        </div>
+      </section>
+    </div>
+  );
+}
+
+/** Each tanker and each nozzle, folded: the sum above already holds their totals. */
+function Tankers({ data: d, lang }: { data: TankHisaabData; lang: Lang }): ReactElement {
+  return (
+    <details className="hs-card hs-more">
+      <summary>
+        <ArtIcon name={ART.tanker} size={40} lazy />
+        <span>{say(T.more, lang)}</span>
+        <ChevronDown size={20} aria-hidden />
+      </summary>
       {d.tankers.length > 0 ? (
-        <section className="rp-section">
-          <h2>{say(T.tankers, lang)}</h2>
-          <ul className="rp-invoices">
+        <section>
+          <h3>{say(T.tankers, lang)}</h3>
+          <ul>
             {d.tankers.map((t) => (
               <li key={t.at} data-testid="hisaab-tanker">
-                <ArtIcon name={ART.tanker} size={56} />
-                <div className="rp-invoices__main">
-                  {t.vehicleNo ? <strong dir="ltr">{t.vehicleNo}</strong> : <span>{say(T.noNumber, lang)}</span>}
-                  <span className="rp-chip">{ltr(instantWords(t.at, lang), lang)}</span>
+                <div>
+                  {t.vehicleNo ? <b dir="ltr">{t.vehicleNo}</b> : <span>{say(T.noNumber, lang)}</span>}
+                  <small>{ltr(instantWords(t.at, lang), lang)}</small>
                 </div>
-                <div className="rp-invoices__side">{t.litres === null ? null : <bdi dir="ltr">{litres(t.litres)}</bdi>}</div>
+                {t.litres === null ? null : <strong dir="ltr">{litres(t.litres)}</strong>}
               </li>
             ))}
           </ul>
           {d.droppedTankers > 0 ? <p className="rp-more">+{num(d.droppedTankers)}</p> : null}
         </section>
       ) : null}
-
       {d.nozzles.length > 1 ? (
-        <section className="rp-section">
-          <h2>{say(T.nozzles, lang)}</h2>
-          <ul className="rp-facts">
+        <section>
+          <h3>{say(T.nozzles, lang)}</h3>
+          <ul>
             {d.nozzles.map((n) => (
               <li key={n.nozzleNo}>
-                <small>{fill(T.nozzle, lang, { n: String(n.nozzleNo) })}</small>
+                <b>{fill(T.nozzle, lang, { n: String(n.nozzleNo) })}</b>
                 <strong dir="ltr">{litres(n.litres)}</strong>
               </li>
             ))}
           </ul>
         </section>
       ) : null}
-
-      <div className="rp-note" data-tone="sky">
-        <ArtIcon name={ART.method} size={46} />
-        <p>{say(T.method, lang)}</p>
-      </div>
-    </div>
+    </details>
   );
 }
 
@@ -238,8 +255,8 @@ function share(d: TankHisaabData, lang: Lang): string {
     `${say(T.sold, lang)}: ${litres(d.soldL)}`,
     `${say(T.expected, lang)}: ${litres(d.expectedL)}`,
     `${say(T.found, lang)} (${at(d.to.at)}): ${litres(d.to.litres)}`,
-    bigOf(d, lang).title,
-    d.verdict === 'short' && bigOf(d, lang).sub,
+    bigTitle(d, lang),
+    d.verdict === 'short' && fill(T.normalLoss, lang, { n: litres(d.allowedL) }),
   ]);
 }
 

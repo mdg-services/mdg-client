@@ -150,7 +150,7 @@ export const ta: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ஆங்கில உரைதான் கட்டுப்படுத்தும்.',
   'register.showEnglish': 'ஆங்கில மூலத்தைப் படியுங்கள்',
   'register.showHindi': 'இந்தியில் படியுங்கள்',
-  'report.enhance.hisaabIntro': 'எவ்வளவு எண்ணெய் வந்தது, எவ்வளவு விற்றது, எவ்வளவு மீதம் இருந்தது.',
+  'report.enhance.hisaabIntro': 'பணம் கொடுத்த எண்ணெய் முழுவதும் டேங்கிற்கு வந்ததா?',
   'chat.support': 'உதவி',
   'chat.supportName': 'உதவி',
   'chat.send': 'அனுப்புங்கள்',

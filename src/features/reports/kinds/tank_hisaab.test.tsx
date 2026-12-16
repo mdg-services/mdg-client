@@ -38,32 +38,44 @@ function data(over: Partial<TankHisaabData> = {}): TankHisaabData {
 describe('Tank Hisaab', () => {
   beforeEach(() => useLangStore.setState({ lang: 'en' }));
 
-  it('shows the sum line by line, each figure once', () => {
+  it('shows the sum, then what was left beside what should be', () => {
     render(<HisaabPage data={data()} lang="en" />);
-    const rows = within(screen.getByTestId('hisaab-sum')).getAllByRole('listitem').map((li) => li.textContent);
-    expect(rows).toEqual([
-      'Was in the tank8 Dec, 1:00 am1,055 L',
-      'Came by tanker+ 13,500 L',
-      'Sold from the nozzles− 12,575 L',
-      'Should be left1,980 L',
-      'Was left9 Dec, 6:30 pm1,939 L',
+    const cells = within(screen.getByTestId('hisaab-sum')).getAllByRole('listitem').map((li) => li.textContent);
+    expect(cells).toEqual([
+      'Was in the tank1,055 L8 Dec, 1:00 am',
+      '+Came by tanker13,500 LBR09GC8009',
+      '−Sold from the nozzles12,575 L',
+      '=Should be left1,980 L',
     ]);
-    expect(screen.getByTestId('hisaab-tanker')).toHaveTextContent('BR09GC8009');
+    const left = screen.getByTestId('hisaab-left');
+    expect(left).toHaveTextContent('Should be left (calculated)1,980 L');
+    expect(left).toHaveTextContent('Actually left (dip)9 Dec, 6:30 pm1,939 L');
+    expect(left).toHaveTextContent('Difference−41 L');
   });
 
   it('says a normal loss is normal, and asks for nothing', () => {
     render(<HisaabPage data={data()} lang="en" />);
-    expect(screen.getByTestId('hisaab-big')).toHaveAttribute('data-tone', 'mint');
-    expect(screen.getByTestId('hisaab-big')).toHaveTextContent('Only 41 L less, which is normal.');
+    const big = screen.getByTestId('hisaab-big');
+    expect(big).toHaveAttribute('data-tone', 'mint');
+    expect(big).toHaveTextContent('−41 L');
+    expect(big).toHaveTextContent('Within normal loss (up to 61 L)');
     expect(screen.queryByTestId('hisaab-tip')).toBeNull();
     expect(view.alert(data(), 'en')).toBeNull();
+  });
+
+  it('never calls a normal surplus a loss', () => {
+    render(<HisaabPage data={data({ shortL: -72.8 })} lang="en" />);
+    const big = screen.getByTestId('hisaab-big');
+    expect(big).toHaveTextContent('+73 L');
+    expect(big).toHaveTextContent('This much extra is normal');
+    expect(big).not.toHaveTextContent('loss');
   });
 
   it('a loss: how much, what is normal, and no word on who is at fault', () => {
     const d = data({ verdict: 'short', shortL: 210, to: { at: '2026-12-09T13:00:00.000Z', litres: 1769 } });
     const { container } = render(<HisaabPage data={d} lang="en" />);
     expect(screen.getByTestId('hisaab-big')).toHaveTextContent('Short 210 L');
-    expect(screen.getByTestId('hisaab-big')).toHaveTextContent('a loss of up to 61 L is normal');
+    expect(screen.getByTestId('hisaab-big')).toHaveTextContent('Normal loss is up to 61 L');
     expect(screen.getByTestId('hisaab-tip')).toHaveTextContent('either came short in the tanker or was lost after that');
     expect(container.textContent).not.toMatch(/theft|stole|steal/i);
     expect(view.alert(d, 'en')).toMatchObject({ headline: 'Tank 2: 210 L short', severity: 'problem' });
@@ -73,12 +85,14 @@ describe('Tank Hisaab', () => {
     const d = data({ verdict: 'over', shortL: -150 });
     render(<HisaabPage data={d} lang="en" />);
     expect(screen.getByTestId('hisaab-big')).toHaveAttribute('data-tone', 'amber');
+    expect(screen.getByTestId('hisaab-big')).toHaveTextContent('+150 L');
     expect(screen.getByTestId('hisaab-tip')).toHaveTextContent('5 litre measure');
     expect(view.alert(d, 'en')).toMatchObject({ headline: 'Tank 2: 150 L extra', severity: 'attention' });
   });
 
   it('stands up to a tanker with no number and no litres, and counts the ones left out', () => {
     render(<HisaabPage data={data({ droppedTankers: 2, tankers: [{ at: '2026-12-08T05:30:00.000Z', vehicleNo: null, invoiceNo: null, litres: null }] })} lang="en" />);
+    expect(screen.getByTestId('hisaab-sum')).toHaveTextContent('3 tankers');
     expect(screen.getByTestId('hisaab-tanker')).toHaveTextContent('Tanker number not recorded');
     expect(screen.getByText('+2')).toBeInTheDocument();
   });
@@ -92,11 +106,11 @@ describe('Tank Hisaab', () => {
 
   it('is written in Hindi, Hinglish and another language', () => {
     registerWords('bn', bn);
-    for (const [lang, word] of [['hi', 'हिसाब'], ['hl', 'hisaab'], ['bn', overlayWord('bn', 'How it adds up')!]] as const) {
+    for (const [lang, word] of [['hi', 'हिसाब'], ['hl', 'hisaab'], ['bn', overlayWord('bn', 'What was actually left?')!]] as const) {
       useLangStore.setState({ lang });
       const { container, unmount } = render(<HisaabPage data={data({ verdict: 'short', shortL: 210 })} lang={lang} />);
       expect(container.textContent).toContain(word);
-      expect(container.textContent).not.toMatch(/\{\w+\}|Should be left|Came by tanker/);
+      expect(container.textContent).not.toMatch(/\{\w+\}|Should be left|Came by tanker|Why it matters|Net difference/);
       unmount();
     }
   });

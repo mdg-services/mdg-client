@@ -143,7 +143,7 @@ export const pa: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ਅੰਗਰੇਜ਼ੀ ਪਾਠ ਹੀ ਮੰਨਣਯੋਗ ਹੈ।',
   'register.showEnglish': 'ਅੰਗਰੇਜ਼ੀ ਅਸਲ ਪਾਠ ਪੜ੍ਹੋ',
   'register.showHindi': 'ਹਿੰਦੀ ਵਿੱਚ ਪੜ੍ਹੋ',
-  'report.enhance.hisaabIntro': 'ਕਿੰਨਾ ਤੇਲ ਆਇਆ, ਕਿੰਨਾ ਵਿਕਿਆ ਅਤੇ ਕਿੰਨਾ ਬਚਿਆ।',
+  'report.enhance.hisaabIntro': 'ਜਿਸ ਤੇਲ ਦੇ ਪੈਸੇ ਦਿੱਤੇ, ਕੀ ਉਹ ਪੂਰਾ ਟੈਂਕ ਵਿੱਚ ਆਇਆ?',
   'chat.support': 'ਮਦਦ',
   'chat.supportName': 'ਮਦਦ',
   'chat.send': 'ਭੇਜੋ',

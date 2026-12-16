@@ -8,31 +8,31 @@ import type { IconArt } from '@/lib/art';
 import { useLang, useT } from '@/lib/i18n';
 import type { DsrVariationData, ReportData, ReportDetail } from '@dk/shared/types';
 
-import { MobileSpecialistSummary } from './MobileSpecialistSummary';
-import { WaterReader } from './WaterReader';
-import { kindStyle } from './kindStyle';
-import { fuelArt } from './nozzle';
+import { HisaabPeriod, HisaabTanks } from './kinds/_hisaabTanks';
+import { ClaimPage } from './kinds/calibration_claim';
 import { CreditPage } from './kinds/credit_dod';
+import { DeclPage } from './kinds/declaration_filed';
 import { DsrTables } from './kinds/dsr_sales';
 import { fuelName, signed } from './kinds/dsr_sales/fmt';
 import { deviationWords, rangeWords, VariationDetails } from './kinds/dsr_variation';
-
+import { DuOtpPage } from './kinds/du_otp';
+import { OrderPage } from './kinds/fuel_order';
 import { PlanPage } from './kinds/load_plan';
 import { DrillPage } from './kinds/mock_drill';
-import { ClaimPage } from './kinds/calibration_claim';
-import { OrderPage } from './kinds/fuel_order';
+import { PaperPage } from './kinds/paper_expiry';
+import { SupplyPage } from './kinds/ro_supply';
+import { HisaabPage } from './kinds/tank_hisaab';
 import { DensityPage } from './kinds/tanker_density';
 import { ReceiptPage } from './kinds/tt_ack';
-import { HisaabPage } from './kinds/tank_hisaab';
-import { PaperPage } from './kinds/paper_expiry';
 import { LedgerPage } from './kinds/ledger_watch';
-import { DuOtpPage } from './kinds/du_otp';
-import { DeclPage } from './kinds/declaration_filed';
 import { AuditPage } from './kinds/electrical_audit';
-import { SupplyPage } from './kinds/ro_supply';
 import { hasNoReading, StockPage } from './kinds/stock_check';
+import { kindStyle } from './kindStyle';
+import { MobileSpecialistSummary } from './MobileSpecialistSummary';
+import { fuelArt } from './nozzle';
 import { StatusBadge } from './StatusBadge';
 import { type ReportStatusKey } from './types';
+import { WaterReader } from './WaterReader';
 import './mobileOperational.css';
 
 const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
@@ -103,6 +103,7 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
     <div className="operating-reader" data-kind={data.kind}>
       <div className="operating-reader__hero" data-testid="report-title-band" style={{ '--report-visual': kindStyle(data.kind).soft } as CSSProperties}>
         {subject ? <SceneArt subject={subject} priority /> : null}
+        {data.kind === 'tank_hisaab' ? <HisaabPeriod report={report} data={data} lang={lang} /> : null}
         <div className="operating-reader__hero-copy">
           <p className="operating-reader__brand"><BrandMark size={22} />{t('app.brand')}</p>
           <h1 id={titleId}>{name}</h1>
@@ -111,8 +112,8 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
         </div>
       </div>
       <div className="operating-reader__content">
-        {/* Stock check carries its own reading date and age (owner's design, 14 Dec 2026). */}
-        {data.kind !== 'stock_check' && (when.length > 0 || overviewStatus !== 'info' || statusWord) ? (
+        {/* Stock check carries its own reading date and age (owner's design, 14 Dec 2026); Tank Hisaab its dates and its answer. */}
+        {data.kind !== 'stock_check' && data.kind !== 'tank_hisaab' && (when.length > 0 || overviewStatus !== 'info' || statusWord) ? (
           <div className="operating-reader__stamp">
             {when.length ? <p data-testid="report-when"><ArtIcon name="calendar" size={22} /> {when.join(' · ')}</p> : null}
             {(overviewStatus !== 'info' || statusWord) && data.kind !== 'credit_dod' ? <StatusBadge status={overviewStatus} lang={lang} word={statusWord} /> : null}
@@ -135,7 +136,7 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
           : data.kind === 'fuel_order' ? <OrderPage data={data} lang={lang} />
           : data.kind === 'tanker_density' ? <DensityPage data={data} lang={lang} />
           : data.kind === 'tt_ack' ? <ReceiptPage data={data} lang={lang} />
-          : data.kind === 'tank_hisaab' ? <HisaabPage data={data} lang={lang} />
+          : data.kind === 'tank_hisaab' ? <HisaabPage data={data} lang={lang} tanks={<HisaabTanks report={report} data={data} lang={lang} />} />
           : data.kind === 'paper_expiry' ? <PaperPage data={data} lang={lang} />
           : data.kind === 'ledger_watch' ? <LedgerPage data={data} lang={lang} />
           : data.kind === 'du_otp' ? <DuOtpPage data={data} lang={lang} />

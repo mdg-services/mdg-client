@@ -792,7 +792,7 @@ export const hl: Readonly<Record<MessageKey, string>> = {
   'report.enhance.planIntro': 'Fuel ki sujhayi matra aur order ki tareekh.',
   'report.enhance.orderIntro': 'Portal par darj order ka status.',
   'report.enhance.densityIntro': 'Tanker invoice par darj density readings.',
-  'report.enhance.hisaabIntro': 'Kitna tel aaya, kitna bika aur kitna bacha.',
+  'report.enhance.hisaabIntro': 'Jis tel ke paise diye, kya woh poora tank mein aaya?',
   'report.enhance.receiptIntro': 'Portal par darj tanker receipts.',
   'report.enhance.variationIntro': 'Tanki ka asli stock, kitaabi stock aur maanya seema.',
   'report.enhance.salesIntro': 'Har din ki dip, meter aur bikri, DSR jaisi.',

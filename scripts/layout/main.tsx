@@ -25,6 +25,7 @@ import { MobileToday } from '@/features/today/MobileToday';
 import { WaterReader } from '@/features/reports/WaterReader';
 import { ReportOverlay } from '@/features/reports/ReportOverlay';
 import { reportKey } from '@/features/reports/useReport';
+import { reportHistoryKey } from '@/features/reports/useReportHistory';
 import '@/features/reports/waterReader.css';
 import { buildAlertsAndCovered, buildTiles } from '@/features/today/todayModel';
 import { doneReports, earlierReports, workTasks } from '@/features/today/todayView';
@@ -36,7 +37,7 @@ import { useLangStore, type Lang } from '@/store/lang';
 import type { ReportKind } from '@dk/shared/types';
 
 import { pageScreen } from './pages';
-import { CASES, catalogRows, creditDetail, dsrDetail, fiveDetail, fiveKinds, planDetail, stockDetail, supplyDetail, type CreditState, type PlanState, type StockState, type SupplyState, guides, kavachView, type CaseName } from './fixtures';
+import { CASES, catalogRows, creditDetail, dsrDetail, fiveDetail, fiveKinds, hisaabSent, planDetail, stockDetail, supplyDetail, type CreditState, type PlanState, type StockState, type SupplyState, guides, kavachView, type CaseName } from './fixtures';
 
 async function start() {
   const params = new URLSearchParams(window.location.search);
@@ -70,6 +71,7 @@ async function start() {
     : kind && fiveKinds().includes(kind) ? fiveDetail(kind, params.get('state'))
     : dsrDetail();
   client.setQueryData(reportKey(dsr.messageId), dsr);
+  if (kind === 'hisaab') client.setQueryData(reportHistoryKey(['tank_hisaab']), { pages: [{ items: hisaabSent() }], pageParams: [undefined] });
   const sheet = params.get('sheet');
   const screen =
     params.get('view') === 'page' ? (

@@ -141,7 +141,7 @@ export const kn: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ಇಂಗ್ಲಿಷ್ ಪಠ್ಯವೇ ಅಂತಿಮ.',
   'register.showEnglish': 'ಇಂಗ್ಲಿಷ್ ಮೂಲ ಓದಿ',
   'register.showHindi': 'ಹಿಂದಿಯಲ್ಲಿ ಓದಿ',
-  'report.enhance.hisaabIntro': 'ಎಷ್ಟು ಎಣ್ಣೆ ಬಂತು, ಎಷ್ಟು ಮಾರಾಟವಾಯಿತು, ಎಷ್ಟು ಉಳಿಯಿತು.',
+  'report.enhance.hisaabIntro': 'ನೀವು ಹಣ ಕೊಟ್ಟ ಎಣ್ಣೆ ಪೂರ್ತಿ ಟ್ಯಾಂಕ್‌ಗೆ ಬಂತೇ?',
   'chat.support': 'ಸಹಾಯ',
   'chat.supportName': 'ಸಹಾಯ',
   'chat.send': 'ಕಳುಹಿಸಿ',

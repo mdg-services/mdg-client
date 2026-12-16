@@ -144,7 +144,7 @@ export const ml: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ഇംഗ്ലീഷ് പാഠമാണ് ബാധകം.',
   'register.showEnglish': 'ഇംഗ്ലീഷ് അസൽ വായിക്കൂ',
   'register.showHindi': 'ഹിന്ദിയിൽ വായിക്കൂ',
-  'report.enhance.hisaabIntro': 'എത്ര ഇന്ധനം വന്നു, എത്ര വിറ്റു, എത്ര ബാക്കി വന്നു.',
+  'report.enhance.hisaabIntro': 'പണം കൊടുത്ത ഇന്ധനം മുഴുവൻ ടാങ്കിൽ എത്തിയോ?',
   'chat.support': 'സപ്പോർട്ട്',
   'chat.supportName': 'സപ്പോർട്ട്',
   'chat.send': 'അയയ്ക്കൂ',

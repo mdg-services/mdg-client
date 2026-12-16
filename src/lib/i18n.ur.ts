@@ -139,7 +139,7 @@ export const ur: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'انگریزی متن ہی قابل عمل ہے۔',
   'register.showEnglish': 'انگریزی اصل متن پڑھیں',
   'register.showHindi': 'ہندی میں پڑھیں',
-  'report.enhance.hisaabIntro': 'کتنا تیل آیا، کتنا بکا اور کتنا بچا۔',
+  'report.enhance.hisaabIntro': 'جس تیل کے پیسے دیے، کیا وہ پورا ٹینک میں آیا؟',
   'chat.support': 'سپورٹ',
   'chat.supportName': 'سپورٹ',
   'chat.send': 'بھیجیں',

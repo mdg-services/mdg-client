@@ -140,7 +140,7 @@ export const gu: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'અંગ્રેજી લખાણ જ માન્ય છે.',
   'register.showEnglish': 'અંગ્રેજી મૂળ લખાણ વાંચો',
   'register.showHindi': 'હિન્દીમાં વાંચો',
-  'report.enhance.hisaabIntro': 'કેટલું તેલ આવ્યું, કેટલું વેચાયું અને કેટલું બચ્યું.',
+  'report.enhance.hisaabIntro': 'જે તેલના પૈસા આપ્યા, તે પૂરું ટાંકીમાં આવ્યું?',
   'chat.support': 'સપોર્ટ',
   'chat.supportName': 'સપોર્ટ',
   'chat.send': 'મોકલો',

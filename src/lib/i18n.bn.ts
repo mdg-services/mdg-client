@@ -143,7 +143,7 @@ export const bn: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ইংরেজি লেখাটিই চূড়ান্ত।',
   'register.showEnglish': 'ইংরেজি মূল লেখা পড়ুন',
   'register.showHindi': 'হিন্দিতে পড়ুন',
-  'report.enhance.hisaabIntro': 'কত তেল এসেছে, কত বিক্রি হয়েছে আর কত ছিল।',
+  'report.enhance.hisaabIntro': 'যে তেলের টাকা দিয়েছেন, তা কি পুরোটা ট্যাঙ্কে এসেছে?',
   'chat.support': 'সহায়তা',
   'chat.supportName': 'সহায়তা',
   'chat.send': 'পাঠান',

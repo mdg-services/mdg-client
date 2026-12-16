@@ -141,7 +141,7 @@ export const or: Readonly<Partial<Record<MessageKey, string>>> = {
   'register.bindingNotice': 'ଇଂରାଜୀ ଲେଖା ହିଁ ଆଇନତଃ ମାନ୍ୟ।',
   'register.showEnglish': 'ଇଂରାଜୀ ମୂଳ ପାଠ ପଢ଼ନ୍ତୁ',
   'register.showHindi': 'ହିନ୍ଦୀରେ ପଢ଼ନ୍ତୁ',
-  'report.enhance.hisaabIntro': 'କେତେ ତେଲ ଆସିଲା, କେତେ ବିକ୍ରି ହେଲା ଏବଂ କେତେ ବଳିଲା।',
+  'report.enhance.hisaabIntro': 'ଯେଉଁ ତେଲର ଟଙ୍କା ଦେଲେ, ତାହା ପୂରା ଟାଙ୍କରେ ପହଞ୍ଚିଲା କି?',
   'chat.support': 'ମାଲିକ ଚାଟ୍',
   'chat.supportName': 'ସହାୟତା',
   'chat.send': 'ପଠାନ୍ତୁ',
