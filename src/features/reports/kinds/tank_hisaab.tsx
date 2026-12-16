@@ -72,10 +72,7 @@ const T = {
   },
 } satisfies Record<string, Words>;
 
-/**
- * The pictures of this page, in one place. `tip` is borrowed from the tanker report until this one's
- * own is drawn.
- */
+/** The pictures of this page, in one place. */
 const ART = {
   ok: 'hisaab-ok',
   short: 'hisaab-short',
@@ -86,7 +83,7 @@ const ART = {
   found: 'hisaab-left',
   tanker: 'hisaab-tanker',
   method: 'hisaab-method',
-  tip: 'tt-note',
+  tip: 'hisaab-tip',
 } as const satisfies Record<string, IconArt>;
 
 /** A figure or a date keeps its own order inside an Urdu sentence. */

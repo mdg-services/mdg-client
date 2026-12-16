@@ -53,7 +53,7 @@ const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
   mock_drill: 'pastel-drill',
   electrical_audit: 'audit-hero',
   paper_expiry: 'paper-hero',
-  tank_hisaab: 'storage-tanks',
+  tank_hisaab: 'hisaab-hero',
   announcement: 'pastel-announcement',
 };
 

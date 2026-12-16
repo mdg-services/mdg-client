@@ -39,7 +39,7 @@ const TILE_ART: Record<KindGroup, IconArt> = {
 const rowScenes: Partial<Record<ReportKind, SceneSubject>> = {
   dsr_variation: 'storage-tanks',
   stock_check: 'storage-tanks',
-  tank_hisaab: 'storage-tanks',
+  tank_hisaab: 'hisaab-hero',
   du_otp: 'fuel-stock',
   mock_drill: 'safety-kit',
   electrical_audit: 'safety-kit',

@@ -148,6 +148,8 @@ body:has([data-testid='report-overlay'][data-float='true'])::before { opacity: 0
 .operating-reader__brand { display: flex; align-items: center; gap: .4rem; margin: 0 0 .35rem; font-size: .82rem; font-weight: 720; color: #1d2747; }
 .operating-reader[data-kind] .operating-reader__hero { align-items: flex-end; min-height: calc(var(--sat, 0px) + 12rem); padding-bottom: 1.15rem; background: linear-gradient(180deg, #e9f0fc 0%, #f1f4fc 55%, var(--color-bg) 100%); }
 .operating-reader[data-kind] .operating-reader__hero img { width: 46%; height: auto; max-height: 80%; inset-inline-end: -.3rem; bottom: .3rem; }
+/* This picture fills its frame, so it keeps clear of the screen's edge. */
+.operating-reader[data-kind='tank_hisaab'] .operating-reader__hero img { width: 43%; inset-inline-end: .5rem; }
 .operating-reader__hero-copy { max-width: 55%; }
 .operating-reader__hero-copy h1 { font-size: 1.85rem; overflow-wrap: break-word; }
 
