@@ -446,6 +446,17 @@ const auditBase = {
   kind: 'electrical_audit', v: 1, outcome: 'submitted', pointsTotal: 14, filedAt: `${DAY}T05:20:00.000Z`,
   audits: [{ auditNo: 'EA-2026-118', auditDate: '2026-12-02', points: 9, confirmed: true }, { auditNo: 'EA-2026-131', auditDate: '2026-12-09', points: 5, confirmed: true }],
 };
+/** 15E's diesel tank, 8 to 9 December 2026. */
+const hisaabBase = {
+  kind: 'tank_hisaab', v: 1, capturedAt: `${DAY}T00:00:00.000Z`, outletCode: '15E', cycleId: 'c1', tankNo: 2, fuelKey: 'HSD', verdict: 'ok',
+  from: { at: '2026-12-07T19:30:00.000Z', litres: 1055 }, to: { at: '2026-12-09T13:00:00.000Z', litres: 1939 },
+  tankers: [
+    { at: '2026-12-08T05:30:00.000Z', vehicleNo: 'BR09GC8009', invoiceNo: '7010045406', litres: 9000 },
+    { at: '2026-12-09T02:10:00.000Z', vehicleNo: 'BR01GA1234', invoiceNo: '7010045512', litres: 4500 },
+  ],
+  droppedTankers: 0, nozzles: [{ nozzleNo: 8, litres: 9000 }, { nozzleNo: 10, litres: 3575.4 }],
+  invoicedL: 13500, soldL: 12575.4, testL: 20, expectedL: 1979.6, shortL: 40.6, allowedL: 61.4,
+};
 const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
   news: {
     new: () => ({ kind: 'announcement', v: 1, announcementId: 'an-1', title: 'TT Acknowledgement: from today our team will do it at night', tone: 'new', body: 'Our team will now do the TT acknowledgement at night.\nDetail: https://mdgservices.in/guide/tt-ack', serviceId: null, videoId: null, sentAt: '2026-12-12T04:17:00.000Z', ackable: false }),
@@ -481,15 +492,20 @@ const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
     refused: () => ({ ...orderBase, event: 'refused', stage: 'refused', ttNo: null, shipmentAt: null, portalReason: 'Shortage of funds', reasonCode: 'shortage_of_funds', shortByRs: 42000 }),
     cancelled: () => ({ ...orderBase, event: 'cancelled', stage: 'cancelled', ttNo: null, shipmentAt: null }),
   },
+  hisaab: {
+    short: () => ({ ...hisaabBase, verdict: 'short', shortL: 210.6, to: { ...hisaabBase.to, litres: 1769 } }),
+    ok: () => hisaabBase,
+    over: () => ({ ...hisaabBase, verdict: 'over', shortL: -150.2, to: { ...hisaabBase.to, litres: 2129.8 } }),
+  },
   density: { two: () => densityBase, one: () => ({ ...densityBase, lines: densityBase.lines.slice(0, 1) }) },
   ttack: {
     ok: () => ttBase,
     short: () => ({ ...ttBase, anyShort: true, rows: [{ ...ttBase.rows[0], short: 'short', totalShortL: 60, claimShortL: 35, products: [{ code: 'HSD', totalShortL: 60, claimShortL: 35 }, { code: 'MS', totalShortL: 0, claimShortL: 0 }] }] }),
   },
 };
-const FIVE_KIND: Record<string, string> = { news: 'announcement', paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack' };
+const FIVE_KIND: Record<string, string> = { news: 'announcement', paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack', hisaab: 'tank_hisaab' };
 /** The report status the server sends for a state, where it is not 'ok' (drives the date bar's pill). */
-const FIVE_STATUS: Record<string, string> = { 'drill.returned': 'attention', 'ttack.short': 'attention', 'order.refused': 'problem', 'order.cancelled': 'info', 'paper.lapsed': 'problem', 'paper.tanker': 'attention', 'ledger.alert': 'attention', 'duotp.pending': 'attention', 'duotp.blocked': 'problem', 'decl.late': 'attention', 'audit.partly': 'attention', 'audit.failed': 'problem' };
+const FIVE_STATUS: Record<string, string> = { 'hisaab.short': 'attention', 'hisaab.over': 'attention', 'drill.returned': 'attention', 'ttack.short': 'attention', 'order.refused': 'problem', 'order.cancelled': 'info', 'paper.lapsed': 'problem', 'paper.tanker': 'attention', 'ledger.alert': 'attention', 'duotp.pending': 'attention', 'duotp.blocked': 'problem', 'decl.late': 'attention', 'audit.partly': 'attention', 'audit.failed': 'problem' };
 export function fiveKinds(): string[] { return Object.keys(FIVE); }
 export function fiveDetail(kind: string, state?: string | null): ReportDetail {
   const states = FIVE[kind]!;

@@ -225,6 +225,13 @@ export const KIND_STYLE: Record<ReportKind, KindStyle> = {
     { hi: 'कागज़ खत्म होने वाले', hl: 'Kagaz khatam hone wale', en: 'Papers running out' },
     { hi: 'कागज़ खत्म होने वाले देखें', hl: 'Kagaz khatam hone wale dekhein', en: 'See papers running out' },
   ),
+  tank_hisaab: style(
+    'stock',
+    Scale,
+    'sales_stock',
+    { hi: 'टैंक का हिसाब', hl: 'Tank ka hisaab', en: 'Tank Hisaab' },
+    { hi: 'टैंक का हिसाब देखें', hl: 'Tank ka hisaab dekhein', en: 'See tank hisaab' },
+  ),
   announcement: style(
     'news',
     Mail,
@@ -244,7 +251,7 @@ export const KIND_GROUPS: ReadonlyArray<{ group: KindGroup; names: Words; kinds:
   {
     group: 'sales_stock',
     names: { hi: 'बिक्री और स्टॉक', hl: 'Bikri aur stock', en: 'Sales & stock' },
-    kinds: ['dsr_sales', 'dsr_variation', 'stock_check'],
+    kinds: ['dsr_sales', 'dsr_variation', 'stock_check', 'tank_hisaab'],
   },
   {
     group: 'tanker',
@@ -303,6 +310,8 @@ export const KIND_ART: Partial<Record<ReportKind, IconArt>> = {
   mock_drill: 'mock-drill',
   electrical_audit: 'electrical-audit',
   paper_expiry: 'papers-running-out',
+  // A stand-in until its own picture is drawn.
+  tank_hisaab: 'stock-variation',
   announcement: 'news-from-mdg',
 };
 

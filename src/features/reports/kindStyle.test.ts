@@ -20,8 +20,8 @@ function contrast(a: string, b: string): number {
 }
 
 describe('kindStyle: one look per report kind', () => {
-  it('has a style for every one of the eighteen kinds', () => {
-    expect(REPORT_KINDS).toHaveLength(18);
+  it('has a style for every one of the nineteen kinds', () => {
+    expect(REPORT_KINDS).toHaveLength(19);
     expect(Object.keys(KIND_STYLE).sort()).toEqual([...REPORT_KINDS].sort());
   });
 

@@ -118,6 +118,8 @@ export const ALERT_PER_REPORT_KINDS: ReadonlySet<ReportKind> = new Set<ReportKin
   'tt_ack',
   'tanker_density',
   'fuel_order',
+  // One per tank: a second tank's missing fuel is not hidden behind the first.
+  'tank_hisaab',
 ]);
 
 /** The tiles, in the one order the dealer's thumb learns: never reshuffled by status. */

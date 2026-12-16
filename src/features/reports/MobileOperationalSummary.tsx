@@ -23,6 +23,7 @@ import { ClaimPage } from './kinds/calibration_claim';
 import { OrderPage } from './kinds/fuel_order';
 import { DensityPage } from './kinds/tanker_density';
 import { ReceiptPage } from './kinds/tt_ack';
+import { HisaabPage } from './kinds/tank_hisaab';
 import { PaperPage } from './kinds/paper_expiry';
 import { LedgerPage } from './kinds/ledger_watch';
 import { DuOtpPage } from './kinds/du_otp';
@@ -52,6 +53,7 @@ const scenes: Partial<Record<ReportData['kind'], SceneSubject>> = {
   mock_drill: 'pastel-drill',
   electrical_audit: 'audit-hero',
   paper_expiry: 'paper-hero',
+  tank_hisaab: 'storage-tanks',
   announcement: 'pastel-announcement',
 };
 
@@ -68,6 +70,7 @@ const explanations = {
   ro_supply: 'report.enhance.supplyIntro',
   mock_drill: 'report.enhance.drillIntro',
   announcement: 'report.enhance.newsIntro',
+  tank_hisaab: 'report.enhance.hisaabIntro',
 } as const;
 
 export function operationalKind(data: ReportData): boolean {
@@ -132,6 +135,7 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
           : data.kind === 'fuel_order' ? <OrderPage data={data} lang={lang} />
           : data.kind === 'tanker_density' ? <DensityPage data={data} lang={lang} />
           : data.kind === 'tt_ack' ? <ReceiptPage data={data} lang={lang} />
+          : data.kind === 'tank_hisaab' ? <HisaabPage data={data} lang={lang} />
           : data.kind === 'paper_expiry' ? <PaperPage data={data} lang={lang} />
           : data.kind === 'ledger_watch' ? <LedgerPage data={data} lang={lang} />
           : data.kind === 'du_otp' ? <DuOtpPage data={data} lang={lang} />
