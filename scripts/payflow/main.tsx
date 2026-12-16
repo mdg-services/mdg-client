@@ -5,6 +5,7 @@
  * query cache, so what is photographed is what a dealer's phone draws.
  *
  * ?step=billing|billed|days|lastday|overdue|month2|paused|paused-manager   &lang=en|hi|hl
+ * ?step=modal-paused|modal-notice (the pop-up over the app) | chat-paused|chat-notice (the chat)
  * &press=1  taps the "Send my bill" button once on load (the mocked server says it went)
  */
 import '@/index.css';
@@ -16,6 +17,7 @@ import ReactDOM from 'react-dom/client';
 import { MemoryRouter } from 'react-router-dom';
 
 import { BillDueBanner } from '@/features/setup/BillDueBanner';
+import { BillModalGate } from '@/features/setup/BillModal';
 import { BillingCard } from '@/features/setup/BillingCard';
 import { PausedNotice } from '@/features/setup/PausedNotice';
 import { PaymentCard } from '@/features/setup/PaymentCard';
@@ -69,6 +71,11 @@ function viewFor(step: string): OutletSetupView {
       return bill(day(-1));
     case 'month2':
       return { ...bill(day(4), 'later'), stage: 'live', payment: { ...base.payment, state: 'paid', dueOn: null, paidOn: day(-26), resend: null } };
+    case 'modal-notice':
+    case 'chat-notice':
+      return { ...bill(day(-17), 'later'), stage: 'live', payment: { ...base.payment, state: 'paid', dueOn: null, paidOn: day(-47), resend: null }, pauseNotice: { payBy: day(2) } };
+    case 'modal-paused':
+    case 'chat-paused':
     case 'paused':
     case 'paused-manager':
       return {
@@ -76,7 +83,7 @@ function viewFor(step: string): OutletSetupView {
         stage: 'live',
         payment: { ...base.payment, state: 'paid', dueOn: null, paidOn: day(-35), resend: null },
         paused: { since: new Date().toISOString() },
-        canEdit: step === 'paused',
+        canEdit: step !== 'paused-manager',
       };
     default:
       return base;
@@ -97,12 +104,50 @@ async function start() {
   (api as { post: unknown }).post = async () => ({ whatsapp: true, sms: view.openBill?.month !== 'later', email: false, nextAt: new Date(Date.now() + 120_000).toISOString() });
 
   const card = step === 'billing' ? <BillingCard view={view} /> : step === 'billed' ? <PaymentCard view={view} /> : null;
+  const isModal = step.startsWith('modal-');
+  const isChat = step.startsWith('chat-');
+  // The exact lines the server posts into the owners' chat (autoPause.ts).
+  const noticeLine: Record<string, string> = {
+    en: `Your Dealer's Kavach bill is pending. Please pay it by ${new Date(day(2)).toLocaleDateString('en-GB', { day: 'numeric', month: 'long', timeZone: 'UTC' })}, otherwise your services will pause. To get the bill on WhatsApp, tap "Get my bill on WhatsApp" at the top.`,
+    hi: 'आपका Dealer\'s Kavach बिल बाकी है। कृपया 19 दिसंबर तक भर दीजिए, नहीं तो आपकी सेवाएँ रुक जाएँगी। बिल WhatsApp पर चाहिए तो ऊपर "बिल WhatsApp पर पाएँ" दबाइए।',
+  };
+  const pausedLine: Record<string, string> = {
+    en: 'Your bill was not paid, so your services are paused. They start again as soon as it is paid. To get the bill on WhatsApp, tap "Get my bill on WhatsApp" at the top.',
+    hi: 'आपका बिल नहीं भरा गया, इसलिए आपकी सेवाएँ रुकी हुई हैं। बिल भरते ही ये फिर शुरू हो जाएँगी। बिल WhatsApp पर चाहिए तो ऊपर "बिल WhatsApp पर पाएँ" दबाइए।',
+  };
+  const bubble = (text: string, mine = false, system = false) => (
+    <div style={{ alignSelf: mine ? 'flex-end' : 'flex-start', maxWidth: '82%', background: mine ? '#d9fdd3' : '#fff', borderRadius: 12, padding: '8px 11px', margin: '4px 12px', boxShadow: '0 1px 1px #0001', fontSize: 15, lineHeight: 1.35 }}>
+      {system ? <div style={{ fontSize: 12, fontWeight: 600, color: '#0a7d6c', marginBottom: 2 }}>MDG</div> : null}
+      {text}
+    </div>
+  );
+  const frameH = isModal || isChat ? 760 : 330;
   ReactDOM.createRoot(document.getElementById('root')!).render(
     <QueryClientProvider client={client}>
       <MemoryRouter>
-        <div style={{ width: 390, minHeight: 330, background: 'var(--color-wa-bg, #f4efe7)', display: 'flex', flexDirection: 'column' }}>
-          <PausedNotice />
-          <BillDueBanner />
+        <div style={{ width: 390, minHeight: frameH, background: 'var(--color-wa-bg, #f4efe7)', display: 'flex', flexDirection: 'column' }}>
+          {isModal || isChat ? (
+            <div style={{ background: '#fff', padding: '14px 16px', fontSize: 18, fontWeight: 700, borderBottom: '1px solid #0001' }}>
+              {isChat ? 'MDG · Owner chat' : 'Namaste, Aryan ji'}
+            </div>
+          ) : null}
+          {isModal ? null : <PausedNotice />}
+          {isModal ? null : <BillDueBanner />}
+          {isChat ? (
+            <div style={{ display: 'flex', flexDirection: 'column', paddingTop: 6 }}>
+              {bubble(lang === 'hi' ? 'आज का DSR भेज दिया है।' : 'Today\'s DSR has been sent.', false, true)}
+              {bubble(lang === 'hi' ? 'ठीक है, धन्यवाद' : 'Okay, thank you', true)}
+              {bubble((step === 'chat-paused' ? pausedLine : noticeLine)[lang === 'hi' ? 'hi' : 'en']!, false, true)}
+            </div>
+          ) : null}
+          {isModal ? (
+            <div style={{ padding: 16, opacity: 0.9 }}>
+              {['Today', 'Stock', 'Credit & DOD'].map((x) => (
+                <div key={x} style={{ background: '#fff', borderRadius: 16, padding: 18, marginBottom: 12, fontWeight: 600, fontSize: 16 }}>{x}</div>
+              ))}
+            </div>
+          ) : null}
+          {isModal ? <BillModalGate /> : null}
           {card ? (
             <div style={{ padding: 12 }}>
               <div className="rounded-2xl bg-wa-in px-3 py-2 shadow-sm" style={{ background: '#fff', borderRadius: 16, padding: '8px 12px' }}>
@@ -116,7 +161,7 @@ async function start() {
   );
   if (params.get('press')) {
     window.setTimeout(() => {
-      const b = [...document.querySelectorAll('button')].find((x) => /Send my bill|Bill bhejiye|बिल भेजें/.test(x.textContent ?? ''));
+      const b = [...document.querySelectorAll('button')].find((x) => /Send my bill|Bill bhejiye|बिल भेजें|Get my bill on WhatsApp|Bill WhatsApp par paayein|बिल WhatsApp पर पाएँ/.test(x.textContent ?? ''));
       b?.click();
     }, 400);
   }

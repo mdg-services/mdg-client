@@ -19,6 +19,7 @@ import { ReportHost } from '@/features/reports/lazy';
 import { parseReportPath, useRealLocation } from '@/features/reports/reportNav';
 import { useOutletSetupSocket } from '@/features/setup/useOutletSetupSocket';
 import { TabBar } from '@/features/tabs/TabBar';
+import { BillModalGate } from '@/features/setup/BillModal';
 import { WhatsNewGate } from '@/features/whatsNew/WhatsNewGate';
 import { useMe } from '@/hooks/api/useMe';
 import { useMyConversations } from '@/hooks/api/useMyConversations';
@@ -157,6 +158,8 @@ export function AppShell() {
       ) : null}
       {/* The one-time "what is new" video: opens itself on Today in the phone app (ADR 0056). */}
       <WhatsNewGate />
+      {/* Services paused for an unpaid bill, or warned: a pop-up with one button (owner, 17 Dec 2026). */}
+      {mustChooseLanguage(user) ? null : <BillModalGate />}
     </div>
   );
 }

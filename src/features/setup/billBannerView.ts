@@ -49,8 +49,9 @@ export function daysBetween(from: string, to: string): number {
  */
 export function billBanner(view: OutletSetupView | undefined, now: Date = new Date()): BillBanner | null {
   if (!view || !view.canEdit) return null;
-  // Paused services have their own notice with the same button (`PausedNotice`).
-  if (view.paused) return null;
+  // Paused services, and the warning before them, have their own card with the same button
+  // (`PausedNotice`).
+  if (view.paused || view.pauseNotice) return null;
   // The bill the server names (the first, or the oldest open monthly one); an older server
   // names none, and the first bill is read as before.
   const b = billOf(view);

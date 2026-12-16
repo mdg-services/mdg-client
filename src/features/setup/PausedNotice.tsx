@@ -1,14 +1,16 @@
-import { PauseCircle } from 'lucide-react';
+import { Clock3, PauseCircle } from 'lucide-react';
 import * as React from 'react';
 
 import { ApiError } from '@/lib/api';
 import { cn } from '@/lib/cn';
-import { useT } from '@/lib/i18n';
+import { useLang, useT } from '@/lib/i18n';
 import { isNativeShell } from '@/lib/nativeBridge';
 import type { OutletSetupView } from '@dk/shared/types';
 
 import { sentWords } from './BillDueBanner';
 import { showSendAgain } from './billBannerView';
+import { billState, type BillState } from './billModalView';
+import { formatDay } from './cardView';
 import { useOutletSetup, useResendBill } from './useOutletSetup';
 
 /**
@@ -24,14 +26,16 @@ export function PausedNotice({ disabled = false }: { disabled?: boolean }) {
   // A thread that never carries it (the managers' group, a planner) does not even ask.
   const q = useOutletSetup({ enabled: !disabled });
   const view = q.data;
-  if (!view?.paused) return null;
-  return <PausedBody view={view} />;
+  const state = billState(view);
+  if (!view || !state) return null;
+  return <PausedBody view={view} state={state} />;
 }
 
 // Its own component, as the bill strip's bar is: the screens that only ever ask "is anything
 // paused?" never start the "send my bill" call.
-function PausedBody({ view }: { view: OutletSetupView }) {
+function PausedBody({ view, state }: { view: OutletSetupView; state: NonNullable<BillState> }) {
   const t = useT();
+  const lang = useLang();
   const send = useResendBill();
   const [said, setSaid] = React.useState<string | null>(null);
   React.useEffect(() => {
@@ -40,6 +44,7 @@ function PausedBody({ view }: { view: OutletSetupView }) {
     return () => window.clearTimeout(id);
   }, [said]);
 
+  const paused = state.kind === 'paused';
   const owner = view.canEdit;
   const sendable = owner && showSendAgain(view, isNativeShell());
   const nextAt = (view.openBill?.resend ?? view.payment.resend)?.nextAt ?? null;
@@ -54,14 +59,15 @@ function PausedBody({ view }: { view: OutletSetupView }) {
   return (
     <section
       role="status"
-      data-paused-notice=""
+      data-paused-notice={state.kind}
       className="mx-3 my-2 flex shrink-0 items-start gap-3 rounded-2xl border border-warning/25 bg-warning-soft px-3.5 py-3 text-warning-strong"
     >
-      <PauseCircle width={30} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden />
+      {paused ? <PauseCircle width={30} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden /> : <Clock3 width={30} strokeWidth={1.75} className="mt-0.5 shrink-0" aria-hidden />}
       <div className="min-w-0 flex-1">
-        <h2 className="text-body font-semibold leading-snug">{t('paused.title')}</h2>
+        <h2 className="text-body font-semibold leading-snug">{t(paused ? 'billModal.pausedTitle' : 'billModal.noticeTitle')}</h2>
         <p className="mt-0.5 text-meta leading-snug" aria-live="polite">
-          {said ?? t(owner ? 'paused.body' : 'paused.bodyManager')}
+          {said ?? (paused ? t('billModal.pausedBody') : t('billModal.noticeBody', { date: formatDay(state.payBy, lang) ?? state.payBy }))}
+          {!owner && !said ? ` ${t('billModal.managerHint')}` : ''}
         </p>
         {sendable ? (
           <button
@@ -73,7 +79,7 @@ function PausedBody({ view }: { view: OutletSetupView }) {
               'disabled:opacity-50',
             )}
           >
-            {send.isPending ? t('billBanner.sending') : waiting ? t('billBanner.sentJustNow') : t('paused.send')}
+            {send.isPending ? t('billBanner.sending') : waiting ? t('billBanner.sentJustNow') : t('billModal.cta')}
           </button>
         ) : null}
       </div>

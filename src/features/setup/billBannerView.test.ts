@@ -129,6 +129,10 @@ describe('a later month and a paused outlet (15 Dec 2026)', () => {
     expect(billBanner(later({ paused: { since: '2026-11-15T00:00:00Z' } }), NOW)).toBeNull();
   });
 
+  it('gives way to the warning card too', () => {
+    expect(billBanner(later({ pauseNotice: { payBy: '2026-11-20' } }), NOW)).toBeNull();
+  });
+
   it('offers the button from the open bill', () => {
     expect(showSendAgain(later(), false)).toBe(true);
     expect(showSendAgain(later({ openBill: null }), false)).toBe(false);

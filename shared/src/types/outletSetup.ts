@@ -232,6 +232,11 @@ export interface SetupOpenBillView {
   resend: SetupBillResendView;
 }
 
+/** "Please pay by <day>, or the services pause" (owner, 17 Dec 2026). `payBy` is `YYYY-MM-DD`: the last day to pay. */
+export interface SetupPauseNoticeView {
+  payBy: string;
+}
+
 /** What `POST /me/setup/bill/resend` answers: where the bill went this time. */
 export interface SetupBillResendResult {
   whatsapp: boolean;
@@ -276,6 +281,11 @@ export interface OutletSetupView {
    * to send the bill; never a link. `since` is an ISO time. Absent from an older server.
    */
   paused?: { since: string } | null;
+  /**
+   * A bill is past its day and the services will pause after `payBy`. Owner and manager.
+   * Absent from a server older than 17 Dec 2026; null when none.
+   */
+  pauseNotice?: SetupPauseNoticeView | null;
   /**
    * The portals the logins step asks for: the company's (`COMPANY_PORTALS` — SDMS and
    * IRAS for Indian Oil, the BPCL portal and BROMA/eConnect for BPCL, the HPCL portal

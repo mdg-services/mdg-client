@@ -58,7 +58,7 @@ describe('PausedNotice', () => {
     );
     renderIt();
     expect(screen.getByText('Your services are paused')).toBeInTheDocument();
-    await userEvent.click(screen.getByRole('button', { name: 'Send my bill' }));
+    await userEvent.click(screen.getByRole('button', { name: 'Get my bill on WhatsApp' }));
     expect(mutate).toHaveBeenCalledTimes(1);
     expect(await screen.findByText(/Sent on WhatsApp and SMS/)).toBeInTheDocument();
   });
@@ -74,7 +74,19 @@ describe('PausedNotice', () => {
     current = view({ canEdit: false });
     renderIt();
     expect(screen.getByText(/tell the owner/)).toBeInTheDocument();
-    expect(screen.queryByRole('button', { name: 'Send my bill' })).toBeNull();
+    expect(screen.queryByRole('button', { name: 'Get my bill on WhatsApp' })).toBeNull();
+  });
+
+  it('warns before the pause with the last day to pay, and offers the same button', async () => {
+    current = view({ paused: null, pauseNotice: { payBy: '2026-12-20' } });
+    mutate.mockImplementation((_v: unknown, o: { onSuccess: (r: unknown) => void }) =>
+      o.onSuccess({ whatsapp: true, sms: true, email: false, nextAt: '2026-12-17T10:02:00Z' }),
+    );
+    renderIt();
+    expect(screen.getByText('Please pay your pending bill')).toBeInTheDocument();
+    expect(screen.getByText(/by 20 December/)).toBeInTheDocument();
+    await userEvent.click(screen.getByRole('button', { name: 'Get my bill on WhatsApp' }));
+    expect(mutate).toHaveBeenCalledTimes(1);
   });
 
   it('shows nothing when the services are running', () => {

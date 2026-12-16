@@ -25,6 +25,11 @@ const STEPS = [
   ['08-services-paused-owner', 'paused', ''],
   ['09-services-paused-after-send-my-bill', 'paused', '&press=1'],
   ['10-services-paused-manager', 'paused-manager', ''],
+  ['11-popup-services-paused', 'modal-paused', ''],
+  ['12-popup-after-get-bill-on-whatsapp', 'modal-paused', '&press=1'],
+  ['13-popup-3-day-warning', 'modal-notice', ''],
+  ['14-chat-services-paused', 'chat-paused', ''],
+  ['15-chat-3-day-warning', 'chat-notice', ''],
 ];
 const LANGS = (process.argv[3] ?? 'en,hi').split(',');
 
@@ -58,8 +63,9 @@ for (const lang of LANGS) {
     await page.goto(`http://127.0.0.1:${port}/?step=${step}&lang=${lang}${extra}`);
     await page.waitForSelector('html[data-ready="true"]');
     await page.waitForTimeout(200);
+    const full = step.startsWith('modal-') || step.startsWith('chat-');
     const box = await page.locator('#root > div').boundingBox();
-    await page.screenshot({ path: path.join(dest, `${name}-${lang}.png`), clip: { x: 0, y: 0, width: 390, height: Math.ceil((box?.height ?? 330)) } });
+    await page.screenshot({ path: path.join(dest, `${name}-${lang}.png`), clip: { x: 0, y: 0, width: 390, height: full ? 760 : Math.ceil((box?.height ?? 330)) } });
     await page.close();
   }
 }
