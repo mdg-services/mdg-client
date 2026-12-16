@@ -73,19 +73,19 @@ const T = {
 } satisfies Record<string, Words>;
 
 /**
- * The pictures of this page, in one place. Each is a stand-in from another report until this one's
- * own are drawn: put the new name here and nothing else changes.
+ * The pictures of this page, in one place. `tip` is borrowed from the tanker report until this one's
+ * own is drawn.
  */
 const ART = {
-  ok: 'tt-fine',
-  short: 'tt-short',
-  over: 'stock-size-unknown',
-  start: 'stock-low',
-  came: 'tanker',
-  expected: 'tank-stock',
-  found: 'stock-variation',
-  tanker: 'tt-arrived',
-  method: 'info',
+  ok: 'hisaab-ok',
+  short: 'hisaab-short',
+  over: 'hisaab-over',
+  start: 'hisaab-was',
+  came: 'hisaab-came',
+  expected: 'hisaab-should',
+  found: 'hisaab-left',
+  tanker: 'hisaab-tanker',
+  method: 'hisaab-method',
   tip: 'tt-note',
 } as const satisfies Record<string, IconArt>;
 

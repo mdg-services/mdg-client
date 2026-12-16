@@ -310,8 +310,7 @@ export const KIND_ART: Partial<Record<ReportKind, IconArt>> = {
   mock_drill: 'mock-drill',
   electrical_audit: 'electrical-audit',
   paper_expiry: 'papers-running-out',
-  // A stand-in until its own picture is drawn.
-  tank_hisaab: 'stock-variation',
+  tank_hisaab: 'hisaab',
   announcement: 'news-from-mdg',
 };
 

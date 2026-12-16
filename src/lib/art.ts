@@ -102,6 +102,7 @@ export const ICON_ART = [
   'order-placing', 'order-waiting', 'order-loaded', 'order-delivered', 'order-refused', 'order-cancelled', 'order-not-placed',
   'order-closed', 'order-credit', 'order-changed', 'tt-arrived', 'tt-short', 'tt-fine', 'tt-marked', 'tt-invoice', 'tt-register',
   'tt-team', 'tt-note', 'tt-phone',
+  'hisaab', 'hisaab-ok', 'hisaab-short', 'hisaab-over', 'hisaab-was', 'hisaab-came', 'hisaab-should', 'hisaab-left', 'hisaab-tanker', 'hisaab-method',
   'paper-attention', 'paper-tanker', 'paper-fitness', 'paper-insurance', 'paper-peso', 'paper-renew', 'paper-permit', 'paper-puc',
   'paper-calibration', 'paper-made', 'paper-other', 'paper-outlet', 'paper-fine',
   'duotp-ecal', 'duotp-pulsar', 'duotp-part', 'duotp-other', 'duotp-cert', 'duotp-report', 'duotp-filed', 'duotp-open', 'duotp-stopped',
