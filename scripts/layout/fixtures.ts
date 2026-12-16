@@ -10,7 +10,7 @@
  *   out of a card even here.
  */
 import { serviceLabel } from '@dk/shared';
-import type { DealerService, GuideVideoListItem, KavachDealerView, ReportDetail, TodayFeed } from '@dk/shared/types';
+import type { DealerService, GuideVideoListItem, KavachDealerView, ReportDetail, TodayFeed, TodayReport } from '@dk/shared/types';
 import type { CatalogService } from '@/features/help/ServiceCatalog';
 import type { Lang } from '@/store/lang';
 
@@ -446,6 +446,35 @@ const auditBase = {
   kind: 'electrical_audit', v: 1, outcome: 'submitted', pointsTotal: 14, filedAt: `${DAY}T05:20:00.000Z`,
   audits: [{ auditNo: 'EA-2026-118', auditDate: '2026-12-02', points: 9, confirmed: true }, { auditNo: 'EA-2026-131', auditDate: '2026-12-09', points: 5, confirmed: true }],
 };
+/** One tank's result; the figures are real ones of December 2026. */
+const hisaab = (over: object) => ({
+  kind: 'tank_hisaab', v: 1, capturedAt: '2026-12-16T01:20:00.000Z', outletCode: '1E', cycleId: 'c5b', tankNo: 5, fuelKey: 'MS', verdict: 'ok',
+  from: { at: '2026-12-12T13:30:00.000Z', litres: 1897.4 }, to: { at: '2026-12-15T09:30:00.000Z', litres: 1196 },
+  tankers: [{ at: '2026-12-12T13:38:00.000Z', vehicleNo: 'BR10GA7611', invoiceNo: '7014177591', litres: 4000 }], droppedTankers: 0,
+  nozzles: [{ nozzleNo: 23, litres: 925.7 }, { nozzleNo: 26, litres: 199.6 }, { nozzleNo: 27, litres: 3624 }],
+  invoicedL: 4000, soldL: 4749.3, testL: 30, expectedL: 1148.1, shortL: -47.9, allowedL: 65.6,
+  ...over,
+});
+const hisaabBase = hisaab({});
+const hisaabShort = hisaab({
+  cycleId: 's1', tankNo: 1, verdict: 'short', from: { at: '2026-11-30T17:00:00.000Z', litres: 2634.8 }, to: { at: '2026-12-09T09:30:00.000Z', litres: 1483.8 },
+  tankers: [{ at: '2026-11-30T17:20:00.000Z', vehicleNo: 'BR09GB9346', invoiceNo: '7013700854', litres: 3000 }],
+  nozzles: [{ nozzleNo: 12, litres: 1428.4 }, { nozzleNo: 13, litres: 2632 }], invoicedL: 3000, soldL: 4060.4, testL: 88.2, expectedL: 1574.4, shortL: 90.6, allowedL: 60.5,
+});
+/** A big diesel tank: six figures, three tankers and a surplus, the widest the page gets. */
+const hisaabOver = hisaab({
+  cycleId: 'o1', tankNo: 2, fuelKey: 'HSD', verdict: 'over', from: { at: '2026-12-03T15:01:00.000Z', litres: 1086 }, to: { at: '2026-12-09T13:01:00.000Z', litres: 2698.8 },
+  tankers: ['BR10GC5000', 'NL02AA1331', 'BR09GC2831'].map((vehicleNo, i) => ({ at: `2026-12-0${4 + i}T10:00:00.000Z`, vehicleNo, invoiceNo: `70138634${i}0`, litres: 35166 })),
+  nozzles: [{ nozzleNo: 10, litres: 60000 }, { nozzleNo: 11, litres: 44337.2 }], invoicedL: 105500, soldL: 104337.2, testL: 75, expectedL: 2248.8, shortL: -450, allowedL: 290.8,
+});
+/** The other Tank Hisaab reports this outlet was sent. */
+export function hisaabSent(): TodayReport[] {
+  return [
+    hisaab({ cycleId: 'c5a', from: { at: '2026-12-09T11:30:00.000Z', litres: 1514.8 }, to: { at: '2026-12-12T13:30:00.000Z', litres: 1897.4 }, shortL: 53.1, allowedL: 56.7 }),
+    hisaab({ cycleId: 'c6', tankNo: 6, fuelKey: 'HSD', from: { at: '2026-12-07T00:30:00.000Z', litres: 2411 }, to: { at: '2026-12-10T07:30:00.000Z', litres: 2100 }, shortL: -72.8, allowedL: 61 }),
+    hisaab({ cycleId: 'c7', tankNo: 7, fuelKey: 'XP', from: { at: '2026-11-28T00:30:00.000Z', litres: 2200 }, to: { at: '2026-12-14T15:00:00.000Z', litres: 1281 }, shortL: -28.3, allowedL: 67.1 }),
+  ].map((data, i) => ({ id: `hs${i}`, kind: 'tank_hisaab', status: 'ok', sentAt: '2026-12-16T01:20:00.000Z', headline: '', attachments: [], conversationId: 'conv1', messageId: `hs${i}`, data }) as unknown as TodayReport);
+}
 const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
   news: {
     new: () => ({ kind: 'announcement', v: 1, announcementId: 'an-1', title: 'TT Acknowledgement: from today our team will do it at night', tone: 'new', body: 'Our team will now do the TT acknowledgement at night.\nDetail: https://mdgservices.in/guide/tt-ack', serviceId: null, videoId: null, sentAt: '2026-12-12T04:17:00.000Z', ackable: false }),
@@ -481,15 +510,16 @@ const FIVE: Record<string, Record<string, () => Record<string, unknown>>> = {
     refused: () => ({ ...orderBase, event: 'refused', stage: 'refused', ttNo: null, shipmentAt: null, portalReason: 'Shortage of funds', reasonCode: 'shortage_of_funds', shortByRs: 42000 }),
     cancelled: () => ({ ...orderBase, event: 'cancelled', stage: 'cancelled', ttNo: null, shipmentAt: null }),
   },
+  hisaab: { ok: () => hisaabBase, short: () => hisaabShort, over: () => hisaabOver },
   density: { two: () => densityBase, one: () => ({ ...densityBase, lines: densityBase.lines.slice(0, 1) }) },
   ttack: {
     ok: () => ttBase,
     short: () => ({ ...ttBase, anyShort: true, rows: [{ ...ttBase.rows[0], short: 'short', totalShortL: 60, claimShortL: 35, products: [{ code: 'HSD', totalShortL: 60, claimShortL: 35 }, { code: 'MS', totalShortL: 0, claimShortL: 0 }] }] }),
   },
 };
-const FIVE_KIND: Record<string, string> = { news: 'announcement', paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack' };
+const FIVE_KIND: Record<string, string> = { news: 'announcement', paper: 'paper_expiry', ledger: 'ledger_watch', duotp: 'du_otp', decl: 'declaration_filed', audit: 'electrical_audit', drill: 'mock_drill', claim: 'calibration_claim', order: 'fuel_order', density: 'tanker_density', ttack: 'tt_ack', hisaab: 'tank_hisaab' };
 /** The report status the server sends for a state, where it is not 'ok' (drives the date bar's pill). */
-const FIVE_STATUS: Record<string, string> = { 'drill.returned': 'attention', 'ttack.short': 'attention', 'order.refused': 'problem', 'order.cancelled': 'info', 'paper.lapsed': 'problem', 'paper.tanker': 'attention', 'ledger.alert': 'attention', 'duotp.pending': 'attention', 'duotp.blocked': 'problem', 'decl.late': 'attention', 'audit.partly': 'attention', 'audit.failed': 'problem' };
+const FIVE_STATUS: Record<string, string> = { 'hisaab.short': 'attention', 'hisaab.over': 'attention', 'drill.returned': 'attention', 'ttack.short': 'attention', 'order.refused': 'problem', 'order.cancelled': 'info', 'paper.lapsed': 'problem', 'paper.tanker': 'attention', 'ledger.alert': 'attention', 'duotp.pending': 'attention', 'duotp.blocked': 'problem', 'decl.late': 'attention', 'audit.partly': 'attention', 'audit.failed': 'problem' };
 export function fiveKinds(): string[] { return Object.keys(FIVE); }
 export function fiveDetail(kind: string, state?: string | null): ReportDetail {
   const states = FIVE[kind]!;

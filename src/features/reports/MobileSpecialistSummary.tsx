@@ -102,6 +102,8 @@ export function MobileSpecialistSummary({ data, report, status }: { data: Report
     // The electrical audit draws its own page (AuditPage).
     case 'electrical_audit': return null;
     case 'paper_expiry': return null;
+    // Tank Hisaab draws its own page (HisaabPage).
+    case 'tank_hisaab': return null;
     default: return null;
   }
 }

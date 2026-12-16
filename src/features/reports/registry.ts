@@ -15,6 +15,7 @@ import { view as mockDrill } from './kinds/mock_drill';
 import { view as paperExpiry } from './kinds/paper_expiry';
 import { view as roSupply } from './kinds/ro_supply';
 import { view as stockCheck } from './kinds/stock_check';
+import { view as tankHisaab } from './kinds/tank_hisaab';
 import { view as tankerDensity } from './kinds/tanker_density';
 import { view as ttAck } from './kinds/tt_ack';
 import { view as waterIngress } from './kinds/water_ingress';
@@ -43,6 +44,7 @@ export const KIND_VIEWS = {
   mock_drill: mockDrill,
   electrical_audit: electricalAudit,
   paper_expiry: paperExpiry,
+  tank_hisaab: tankHisaab,
   announcement: announcement,
 } satisfies { [K in ReportKind]: KindView<K> };
 

@@ -102,6 +102,7 @@ export const REPORT_SENTENCE_KEY = {
   electrical_audit: 'chat.reportSentenceElectricalAudit',
   calibration_claim: 'chat.reportSentenceCalibrationClaim',
   paper_expiry: 'chat.reportSentencePaperExpiry',
+  tank_hisaab: 'chat.reportSentenceTankHisaab',
 } as const satisfies Record<ReportKind, MessageKey>;
 
 /** The kind of a report message, for the sentence above. Null for a message that is not a report bubble. */

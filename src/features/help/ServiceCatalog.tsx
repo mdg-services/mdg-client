@@ -36,6 +36,8 @@ const DESCRIPTIONS: Partial<Record<string, MessageKey>> = {
 const SERVICE_ART: Record<string, IconArt> = {
   'dsr-report': 'daily-sales',
   'stock-check': 'tank-stock',
+  // A stand-in until its own picture is drawn.
+  'tank-hisaab': 'hisaab',
   'load-planner': 'next-tanker-plan',
   'tt-density': 'tanker-density',
   'fuel-indent': 'fuel-order',

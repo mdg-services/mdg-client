@@ -1389,6 +1389,7 @@ export const messages = {
   'report.enhance.planIntro': { en: 'Suggested fuel quantities and order dates.', hi: 'ईंधन की सुझाई मात्रा और ऑर्डर की तारीखें।' },
   'report.enhance.orderIntro': { en: 'Order status as reported by the portal.', hi: 'पोर्टल पर दर्ज ऑर्डर की स्थिति।' },
   'report.enhance.densityIntro': { en: 'Density readings from the tanker invoice.', hi: 'टैंकर के बिल में दर्ज डेंसिटी।' },
+  'report.enhance.hisaabIntro': { en: 'Did the fuel you paid for really reach your tank?', hi: 'जिस तेल के पैसे दिए, क्या वह पूरा टैंक में आया?' },
   'report.enhance.receiptIntro': { en: 'Receipt entries from the portal.', hi: 'पोर्टल पर दर्ज टैंकर रसीदें।' },
   'report.enhance.variationIntro': { en: 'Your tank stock against the book stock, and the allowed limit.', hi: 'टंकी का असली स्टॉक, किताबी स्टॉक और मान्य सीमा।' },
   'report.enhance.salesIntro': { en: 'Each day\'s dip, meter and sales, as on the DSR.', hi: 'हर दिन की डिप, मीटर और बिक्री, DSR जैसी।' },
@@ -1776,6 +1777,7 @@ export const messages = {
     en: "The tanker's density has come in.",
     hi: 'टैंकर की डेंसिटी आ गई है।',
   },
+  'chat.reportSentenceTankHisaab': { en: 'The hisaab of your tank is ready.', hi: 'आपके टैंक का हिसाब तैयार है।' },
   'chat.reportSentenceTtAck': { en: "The tanker's acknowledgement is done.", hi: 'टैंकर की पावती हो गई है।' },
   'chat.reportSentenceFuelOrder': {
     en: 'There is an update on your fuel order.',
