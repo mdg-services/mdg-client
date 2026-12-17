@@ -28,6 +28,13 @@ import {
 } from './_paperwork';
 
 /**
+ * Spread letters only in Latin words. Letter spacing splits the joined letters of Indian scripts
+ * (Punjabi ਦਾਖ਼ਲ showed as three pieces) and the browser drops their ligatures, so those words keep
+ * their natural spacing around the seal.
+ */
+const spaced = (text: string): boolean => /^[\x20-\x7e]*$/.test(text);
+
+/**
  * Declaration filed (ADR 0056): a ROUND SEAL "FILED" with the date. The daily safety
  * declaration adds a 14-day tick calendar; the weekly washroom one adds its two photos.
  * The seal is the only round stamp in the app, so seal + date = "paperwork was filed".
@@ -146,6 +153,8 @@ function Seal({ data, lang, size = 148 }: { data: Data; lang: Lang; size?: numbe
   const dash = onPortal ? '6 5' : undefined;
   const top = `${uid}top`;
   const bottom = `${uid}bottom`;
+  const sealTop = sayWords(onPortal ? t.sealTopPortal : t.sealTop, lang);
+  const sealBottom = sayWords(t.sealBottom, lang);
   return (
     <svg
       role="img"
@@ -164,14 +173,14 @@ function Seal({ data, lang, size = 148 }: { data: Data; lang: Lang; size?: numbe
       <circle cx="74" cy="74" r="70" fill="none" stroke="currentColor" strokeWidth="3.5" strokeDasharray={dash} />
       <circle cx="74" cy="74" r="63" fill="none" stroke="currentColor" strokeWidth="1.5" />
       <circle cx="74" cy="74" r="40" className={onPortal ? 'fill-status-info-soft' : 'fill-kind-paperwork-soft'} stroke="currentColor" strokeWidth="1.5" />
-      <text fontSize="14" fontWeight="700" letterSpacing="2.5" fill="currentColor" textAnchor="middle">
+      <text fontSize="14" fontWeight="700" letterSpacing={spaced(sealTop) ? 2.5 : 0} fill="currentColor" textAnchor="middle">
         <textPath xlinkHref={`#${top}`} startOffset="50%">
-          {sayWords(onPortal ? t.sealTopPortal : t.sealTop, lang)}
+          {sealTop}
         </textPath>
       </text>
-      <text fontSize="10" fontWeight="700" letterSpacing="1.5" fill="currentColor" textAnchor="middle">
+      <text fontSize="10" fontWeight="700" letterSpacing={spaced(sealBottom) ? 1.5 : 0} fill="currentColor" textAnchor="middle">
         <textPath xlinkHref={`#${bottom}`} startOffset="50%">
-          {sayWords(t.sealBottom, lang)}
+          {sealBottom}
         </textPath>
       </text>
       {onPortal ? (
