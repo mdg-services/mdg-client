@@ -204,6 +204,7 @@ function Cylinder({ fuelKey, tank, uid, lang }: { fuelKey: string; tank: StockTa
   const lowFrac =
     tank.capacityL && tank.capacityL > 0 && tank.lowLineL && tank.lowLineL > 0 ? Math.min(1, tank.lowLineL / tank.capacityL) : null;
   const lowY = lowFrac === null ? null : CYL.botCy - lowFrac * span;
+  const latinLow = /^[\x20-\x7e]*$/.test(t(W.low, lang));
   const waterH =
     !dead && tank.waterL && tank.waterL > 0
       ? Math.max(5, tank.capacityL && tank.capacityL > 0 ? (tank.waterL / tank.capacityL) * span : 5)
@@ -241,11 +242,14 @@ function Cylinder({ fuelKey, tank, uid, lang }: { fuelKey: string; tank: StockTa
         <g>
           <line x1={CYL.x0} y1={lowY} x2={CYL.x1} y2={lowY} style={{ stroke: 'var(--color-text)' }} strokeWidth="2" strokeDasharray="5 4" />
           <text
-            x={CYL.x1 - 4}
-            y={lowY - 4}
+            // A word in Latin letters sits on the line at the right wall. Other scripts are wider and hang marks
+            // below the baseline (Telugu తక్కువ), so their word is centred and its bottom edge rests on the line.
+            x={latinLow ? CYL.x1 - 4 : (CYL.x0 + CYL.x1) / 2}
+            y={latinLow ? lowY - 4 : lowY - 3}
             fontSize="10"
             fontWeight="800"
-            textAnchor="end"
+            textAnchor={latinLow ? 'end' : 'middle'}
+            dominantBaseline={latinLow ? undefined : 'text-after-edge'}
             paintOrder="stroke"
             strokeWidth="3"
             style={{ fill: 'var(--color-text)', stroke: 'var(--color-surface)' }}
