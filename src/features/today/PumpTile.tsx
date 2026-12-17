@@ -18,12 +18,27 @@ import { reportDayLabel, type TileItem, type TileSlotSpec } from './todayView';
  * How the big value is set. A figure (₹11,79,215, 24,330 L) must never break in the middle of
  * its digits, so a single word is kept on one line and steps down in size as it gets longer:
  * 28 px up to 6 characters, 22 px up to 8, 20 px beyond (10 lakh and over, in a 134 px tile).
- * A value of several words wraps between words, at the smaller size when it is long.
+ * A value of several words wraps between words, at the smaller size when it is long. A word cannot
+ * wrap, so a value whose longest word passes ten characters and is not a figure is set smaller, and
+ * past twelve (Tamil டேங்கர் ஒதுக்கப்பட்டது, "Tanker assigned") at the small size, so it keeps the
+ * tile's inner padding in the narrow five-column row.
  */
 export function tileValueStyle(value: string): { size: string; unbroken: boolean; figure: boolean } {
   const length = [...value].length;
-  const size = length <= 6 ? 'text-[1.75rem]' : length <= 8 ? 'text-title' : 'text-heading';
-  return { size, unbroken: !/\s/.test(value), figure: /\d/.test(value) };
+  const unbroken = !/\s/.test(value);
+  const figure = /\d/.test(value);
+  const longestWord = Math.max(0, ...value.split(/\s+/).map((w) => [...w].length));
+  const size =
+    length <= 6
+      ? 'text-[1.75rem]'
+      : length <= 8
+        ? 'text-title'
+        : figure || longestWord <= 10
+          ? 'text-heading'
+          : longestWord <= 12
+            ? 'text-body'
+            : 'text-meta';
+  return { size, unbroken, figure };
 }
 
 /** Most small facts a tile shows under its figures; the report has the rest. */
