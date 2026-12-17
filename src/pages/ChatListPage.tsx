@@ -336,7 +336,8 @@ function FilterChips({
     <div
       role="group"
       aria-label={t('chatlist.filters')}
-      className="flex shrink-0 gap-2 overflow-x-auto px-3 py-2"
+      // Wraps rather than scrolls: a longer word (Tamil "Groups") would otherwise sit cut off at the edge.
+      className="flex shrink-0 flex-wrap gap-2 px-3 py-2"
     >
       {chips.map((c) => {
         const on = c.id === active;
