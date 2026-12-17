@@ -15,6 +15,7 @@ import { kindStyle } from '@/features/reports/kindStyle';
 import { useOpenReport } from '@/features/reports/reportNav';
 import { sayWords } from '@/features/reports/types';
 import { BillDueBanner } from '@/features/setup/BillDueBanner';
+import { PausedNotice } from '@/features/setup/PausedNotice';
 import { stripVisible } from '@/features/setup/stripView';
 import { useOutletSetup } from '@/features/setup/useOutletSetup';
 import { AlertCard } from '@/features/today/AlertCard';
@@ -225,6 +226,7 @@ export function TodayPage() {
   ) : null;
   const notices = (
     <>
+      <PausedNotice />
       <BillDueBanner />
       <PushNotice />
       <BatteryGuideCard />

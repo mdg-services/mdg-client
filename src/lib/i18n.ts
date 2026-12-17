@@ -2882,6 +2882,11 @@ export const messages = {
     hi: 'आपकी सेवाएँ शुरू हो चुकी हैं, इसलिए कंपनी अब यहाँ बदली नहीं जा सकती।',
   },
   /* billing card */
+  // The line on top of the bill-details form (owner, 15 Dec 2026): short, and not a gate.
+  'setup.billIntro': {
+    en: 'Takes a minute. Nothing waits on this — your setup carries on.',
+    hi: 'बस एक मिनट लगेगा। इसके लिए कुछ रुकता नहीं — आपका सेटअप चलता रहेगा।',
+  },
   'setup.billName': { en: 'Name on the bill', hi: 'बिल पर नाम' },
   'setup.billAddress': { en: 'Address (one line)', hi: 'पता (एक लाइन में)' },
   'setup.billState': { en: 'State', hi: 'राज्य' },
@@ -2953,7 +2958,7 @@ export const messages = {
     en: 'Bill · due date {date} passed',
     hi: 'बिल · {date} की तारीख़ निकल गई',
   },
-  'billBanner.sendAgain': { en: 'Send again', hi: 'फिर से भेजें' },
+  'billBanner.sendAgain': { en: 'Send my bill', hi: 'बिल भेजें' },
   'billBanner.sending': { en: 'Sending…', hi: 'भेज रहे हैं…' },
   'billBanner.sent': { en: 'Sent on {where}', hi: '{where} पर भेज दिया' },
   'billBanner.sentJustNow': { en: 'Sent just now', hi: 'अभी भेजा है' },
@@ -2961,6 +2966,23 @@ export const messages = {
   'billBanner.email': { en: 'email', hi: 'ईमेल' },
   'billBanner.and': { en: 'and', hi: 'और' },
   'billBanner.hide': { en: 'Hide for today', hi: 'आज के लिए छिपाएँ' },
+  /* ── The pop-up when the app opens, and the warning before it (BillModal; owner, 17 Dec 2026) ── */
+  // A fact and one button that sends the bill OUTSIDE the app. No amount, no link, never "pay
+  // on the website" (ADR 0022 §1). The dealer can close it; the chat carries the same words.
+  'billModal.pausedTitle': { en: 'Your services are paused', hi: 'आपकी सेवाएँ रुकी हुई हैं' },
+  'billModal.pausedBody': {
+    en: 'Your bill has expired and is still unpaid, so your reports and checks have stopped. You can keep using the app. They start again as soon as the bill is paid.',
+    hi: 'आपके बिल की तारीख़ निकल गई है और बिल अभी बाकी है, इसलिए आपकी रिपोर्ट और जाँच रुकी हुई हैं। आप ऐप चलाते रह सकते हैं। बिल भरते ही ये फिर शुरू हो जाएँगी।',
+  },
+  'billModal.noticeTitle': { en: 'Please pay your pending bill', hi: 'कृपया बाकी बिल भर दीजिए' },
+  'billModal.noticeBody': {
+    en: 'Your bill is pending. Please pay it by {date}, otherwise your services will pause. You can keep using the app.',
+    hi: 'आपका बिल बाकी है। कृपया {date} तक भर दीजिए, नहीं तो आपकी सेवाएँ रुक जाएँगी। आप ऐप चलाते रह सकते हैं।',
+  },
+  'billModal.managerHint': { en: 'Please tell the owner.', hi: 'कृपया मालिक को बताइए।' },
+  'billModal.cta': { en: 'Get my bill on WhatsApp', hi: 'बिल WhatsApp पर पाएँ' },
+  'billModal.later': { en: 'Not now', hi: 'अभी नहीं' },
+  'billModal.close': { en: 'Close', hi: 'बंद करें' },
   /* ── Pump details form (पंप की जानकारी) ─────────────────────────────── */
   // ONLY the form's own buttons and notes live here. The title, the intro, every
   // question, its help line, its options and its placeholder come from the server

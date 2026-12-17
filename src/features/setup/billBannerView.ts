@@ -49,18 +49,33 @@ export function daysBetween(from: string, to: string): number {
  */
 export function billBanner(view: OutletSetupView | undefined, now: Date = new Date()): BillBanner | null {
   if (!view || !view.canEdit) return null;
+  // Paused services, and the warning before them, have their own card with the same button
+  // (`PausedNotice`).
+  if (view.paused || view.pauseNotice) return null;
+  // The bill the server names (the first, or the oldest open monthly one); an older server
+  // names none, and the first bill is read as before.
+  const b = billOf(view);
+  if (!b) return null;
+  const { amountPaise, dueOn, id } = b;
+  const key = id ?? dueOn;
+  const end = endOfIstDay(dueOn);
+  if (now.getTime() >= end) return { kind: 'overdue', amountPaise, dueOn, key };
+  const today = istToday(now);
+  if (today === dueOn) {
+    return { kind: 'countdown', amountPaise, dueOn, msLeft: end - now.getTime(), key };
+  }
+  return { kind: 'days', amountPaise, dueOn, days: daysBetween(today, dueOn), key };
+}
+
+/** The open bill as the app reads it: what the server names, or the first bill from an older server. */
+function billOf(view: OutletSetupView): { id: string | null; amountPaise: number; dueOn: string } | null {
+  if (view.openBill !== undefined) {
+    return view.openBill ? { id: view.openBill.paymentId, amountPaise: view.openBill.amountPaise, dueOn: view.openBill.dueOn } : null;
+  }
   const p = view.payment;
   if (p.state !== 'sent' || p.amountPaise === null || !/^\d{4}-\d{2}-\d{2}$/.test(p.dueOn ?? '')) return null;
   if (p.resend === null) return null;
-  const dueOn = p.dueOn as string;
-  const key = p.paymentId ?? dueOn;
-  const end = endOfIstDay(dueOn);
-  if (now.getTime() >= end) return { kind: 'overdue', amountPaise: p.amountPaise, dueOn, key };
-  const today = istToday(now);
-  if (today === dueOn) {
-    return { kind: 'countdown', amountPaise: p.amountPaise, dueOn, msLeft: end - now.getTime(), key };
-  }
-  return { kind: 'days', amountPaise: p.amountPaise, dueOn, days: daysBetween(today, dueOn), key };
+  return { id: p.paymentId, amountPaise: p.amountPaise, dueOn: p.dueOn as string };
 }
 
 /** "07:04:09" — hours, minutes, seconds left, never below nought. */
@@ -86,7 +101,7 @@ export function hiddenToday(b: BillBanner, stored: string | null, now: Date = ne
  * apps only while its switch allows (Google Play's payments rule; ADR 0022 §1).
  */
 export function showSendAgain(view: OutletSetupView, inApp: boolean): boolean {
-  const r = view.payment.resend;
+  const r = view.openBill?.resend ?? view.payment.resend;
   if (!r) return false;
   return !inApp || r.inApp;
 }

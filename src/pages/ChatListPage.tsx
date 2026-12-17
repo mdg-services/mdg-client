@@ -22,6 +22,7 @@ import { OutletSheet } from '@/features/outlets/OutletSheet';
 import { BatteryGuideCard } from '@/features/push/BatteryGuide';
 import { PushNotice } from '@/features/push/PushNotice';
 import { BillDueBanner } from '@/features/setup/BillDueBanner';
+import { PausedNotice } from '@/features/setup/PausedNotice';
 import { legacyThreadId } from '@/features/tabs/legacyLink';
 import { useHideTabBar } from '@/features/tabs/tabBarVisibility';
 import { useMyConversations } from '@/hooks/api/useMyConversations';
@@ -228,6 +229,7 @@ function ChatList() {
       {bar}
       <div className={mobile ? "mobile-inbox" : "flex flex-1 flex-col bg-wa-bar"}>
         {/* The owner's bill and the days left, while one is open (nothing for a manager). */}
+        <PausedNotice />
         <BillDueBanner />
         {/* Nothing here unless the phone has never been asked about
             notifications, or has said no — and then one quiet line, not a wall. */}
