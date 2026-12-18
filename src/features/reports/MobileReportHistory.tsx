@@ -4,7 +4,7 @@ import { Link } from 'react-router-dom';
 
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import { useLang, useT } from '@/lib/i18n';
-import type { ReportKind } from '@dk/shared/types';
+import { isRtl, type ReportKind } from '@dk/shared/types';
 
 import type { KindGroup } from './kindStyle';
 import { kindStyle, kindArt } from './kindStyle';
@@ -120,7 +120,7 @@ export function MobileHistoryCard({ row, onOpen }: { row: HistoryRow; onOpen: (r
         <span className="mobile-history__art">{kindArt(report.kind) ? <ArtIcon name={kindArt(report.kind)!} size={56} lazy /> : <SceneArt subject={rowScenes[report.kind] ?? image} />}</span>
         <span className="mobile-history__card-content">
           <strong>{sayWords(style.names, lang)}</strong>
-          {time ? <span className="mobile-history__when">{time}</span> : null}
+          {time ? <span className="mobile-history__when" dir={isRtl(lang) ? 'ltr' : undefined}>{time}</span> : null}
           {tile?.rows?.length ? (
             <span className="mobile-history__figures">
               {tile.rows.map((item, index) => <span key={index}><span>{item.label}</span><bdi>{item.value}</bdi></span>)}
