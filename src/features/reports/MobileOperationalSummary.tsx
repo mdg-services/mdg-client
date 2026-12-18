@@ -6,7 +6,8 @@ import { BrandMark } from '@/components/BrandMark';
 import { SceneArt, type SceneSubject } from '@/components/mobile/SceneArt';
 import type { IconArt } from '@/lib/art';
 import { useLang, useT } from '@/lib/i18n';
-import type { DsrVariationData, ReportData, ReportDetail } from '@dk/shared/types';
+import { rtlReady } from '@/lib/textDir';
+import { isRtl, type DsrVariationData, type ReportData, type ReportDetail } from '@dk/shared/types';
 
 import { HisaabPeriod, HisaabTanks } from './kinds/_hisaabTanks';
 import { ClaimPage } from './kinds/calibration_claim';
@@ -155,6 +156,7 @@ export function MobileOperationalSummary({ data, report, name, titleId, when, st
 function VariationOverview({ data }: { data: DsrVariationData }) {
   const t = useT();
   const lang = useLang();
+  const rtl = isRtl(lang);
   if (data.beforeInspection) return <p className="operating-reader__notice">{t('report.overview.beforeInspection')}</p>;
   const products = Array.isArray(data.products) ? data.products.filter(({ variation }) => variation && Number.isFinite(variation.variationL)) : [];
   return (
@@ -163,23 +165,25 @@ function VariationOverview({ data }: { data: DsrVariationData }) {
         const width = v.highEdgeL - v.lowEdgeL;
         const dot = width > 0 ? Math.max(0, Math.min(100, (v.variationL - v.lowEdgeL) / width * 100)) : null;
         const zero = width > 0 && v.lowEdgeL < 0 && v.highEdgeL > 0 ? (-v.lowEdgeL / width) * 100 : null;
+        const deviation = deviationWords(v, lang);
+        const range = rangeWords(v, lang);
         return (
           <section key={key} className="operating-reader__range" data-tone={v.tone === 'ok' ? 'mint' : 'rose'} data-fuel={key}>
             <div className="operating-reader__range-head">
               <span className="operating-reader__fuel-art" aria-hidden><ArtIcon name={fuelArt(key)} size={46} /></span>
               <div className="operating-reader__range-copy">
                 <h2>{fuelName(key, lang)}</h2>
-                <p>{deviationWords(v, lang)}</p>
-                <p>{rangeWords(v, lang)}</p>
+                <p>{rtl ? rtlReady(deviation) : deviation}</p>
+                <p>{rtl ? rtlReady(range) : range}</p>
               </div>
               <strong><bdi>{signed(v.variationL)} L</bdi></strong>
             </div>
             {dot !== null ? <>
-              <span className="operating-reader__range-track" aria-hidden style={zero !== null ? ({ '--zero': `${zero}%` } as CSSProperties) : undefined}>
+              <span className="operating-reader__range-track" dir={rtl ? 'ltr' : undefined} aria-hidden style={zero !== null ? ({ '--zero': `${zero}%` } as CSSProperties) : undefined}>
                 {zero !== null ? <i /> : null}
                 <span style={{ insetInlineStart: `${dot}%` }} />
               </span>
-              <span className="operating-reader__range-labels" aria-hidden>
+              <span className="operating-reader__range-labels" dir={rtl ? 'ltr' : undefined} aria-hidden>
                 <bdi>{signed(v.lowEdgeL)} L</bdi>
                 {zero !== null ? <bdi className="operating-reader__range-zero" style={{ insetInlineStart: `${zero}%` }}>0 L</bdi> : null}
                 <bdi>{signed(v.highEdgeL)} L</bdi>

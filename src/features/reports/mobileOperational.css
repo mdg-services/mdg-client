@@ -168,6 +168,8 @@ body:has([data-testid='report-overlay'][data-float='true'])::before { opacity: 0
 .operating-reader__range-labels { position: relative; align-items: flex-start; margin-inline: 0; }
 .operating-reader__range-zero { position: absolute; top: 0; transform: translateX(-50%); padding: .05rem .45rem; border-radius: 1rem; background: #eef0f6; color: #47526e; font-size: .7rem; }
 [dir='rtl'] .operating-reader__range-zero { transform: translateX(50%); }
+[dir='rtl'] .operating-reader__range-track[dir='ltr'] > span,
+[dir='rtl'] .operating-reader__range-labels[dir='ltr'] .operating-reader__range-zero { transform: translateX(-50%); }
 .operating-reader__dsr { margin-top: .2rem; }
 
 /* 3D pictures sit where line icons did: no tint, a little room under the metric ones. */
