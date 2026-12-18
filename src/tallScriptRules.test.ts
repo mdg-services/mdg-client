@@ -49,6 +49,21 @@ describe('rules that change a size for the tall scripts only', () => {
     }
   });
 
+  it('the mobile chat action, services schedule, third-row tile facts and stock badge rules are for the same nine languages only', () => {
+    for (const rule of [
+      '.mobile-document__actions',
+      '.catalog-service__identity',
+      '.catalog-service__times',
+      '.catalog-service__times > span',
+      ".mobile-today__tile[data-size='third'] .mobile-today__tile-facts > span",
+      '.stock-chip',
+    ]) {
+      const languages = languagesBefore(rule);
+      expect([...languages].sort(), rule).toEqual([...TALL_SCRIPTS].sort());
+      for (const main of ['hi', 'hl', 'en', 'mr']) expect(languages, rule).not.toContain(main);
+    }
+  });
+
   it('the existing tall-script line-height rule lists the same nine languages', () => {
     expect([...languagesBefore(':is(.leading-none, .leading-tight, .leading-snug, .leading-\\[1\\.35\\], .leading-\\[1\\.4\\])')].sort()).toEqual([...TALL_SCRIPTS].sort());
   });

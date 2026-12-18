@@ -621,6 +621,39 @@ html:lang(ur) :is(.leading-none, .leading-tight, .leading-snug, .leading-normal,
   overflow-wrap: anywhere;
 }
 
+/* Mobile phone cards, chat requests and services: stack two-up document buttons, give Tamil service
+   titles and run schedules room, lift the two-line clamp on 3-column Today tile facts, and keep
+   stock water badges unbroken instead of splitting words mid-syllable. */
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .mobile-document__actions {
+  grid-template-columns: 1fr;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .catalog-service__identity {
+  flex-wrap: wrap;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .catalog-service__times {
+  font-size: .66rem;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .catalog-service__times > span {
+  min-width: 0;
+  overflow-wrap: break-word;
+  padding-inline: 4px;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .mobile-today__tile[data-size='third'] .mobile-today__tile-facts > span {
+  display: block;
+  -webkit-line-clamp: unset;
+  overflow: visible;
+}
+:is(html:lang(or), html:lang(bn), html:lang(te), html:lang(ta), html:lang(gu), html:lang(kn), html:lang(ml), html:lang(pa), html:lang(ur))
+  .stock-chip {
+  white-space: nowrap;
+  font-size: .72rem;
+}
+
 /* RIGHT TO LEFT (Urdu). <html dir="rtl"> is set with the language (store/lang.ts); logical
    Tailwind utilities (ms-/me-/ps-/pe-/start-/end-/text-start) follow it by themselves.
    What does not mirror by itself is handled with `rtl:` variants at the component: arrows
