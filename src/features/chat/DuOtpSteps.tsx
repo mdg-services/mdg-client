@@ -46,6 +46,12 @@ export const INPUT_CLASS =
   'w-full rounded-md border border-wa-divider bg-wa-in px-2.5 text-body text-wa-bubble-text placeholder:text-wa-meta focus:outline-none focus-visible:ring-2 focus-visible:ring-focus-ring';
 export const PRIMARY_BUTTON =
   'flex min-h-11 w-full items-center justify-center gap-2 rounded-lg bg-wa-accent px-3 py-2 text-cta text-white active:opacity-90 disabled:opacity-60';
+/**
+ * The send button beside a text box: as wide as its words, never the whole row. `cn` here is
+ * clsx with no class merging, so this cannot be `cn(PRIMARY_BUTTON, 'w-auto')`: both widths would
+ * be on the element and `w-full` wins, squeezing the box beside it to nothing.
+ */
+export const INLINE_SEND_BUTTON = PRIMARY_BUTTON.replace('w-full', 'w-auto').replace('px-3', 'px-4') + ' shrink-0';
 export const SECONDARY_BUTTON =
   'flex min-h-11 w-full items-center justify-center gap-2 rounded-lg border border-wa-divider bg-wa-chip px-3 py-2 text-body font-medium text-wa-bubble-text active:bg-wa-row-active disabled:opacity-60';
 export const TEXT_BUTTON =

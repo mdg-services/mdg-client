@@ -24,7 +24,7 @@ export const words: Readonly<Record<string, string>> = {
   'Order no.': 'ऑर्डर क्र.',
   'Delivery date': 'डिलिव्हरीची तारीख',
   'Cancel this order — please check:': 'ही ऑर्डर रद्द करायची आहे — कृपया तपासा:',
-  'Once cancelled it cannot be undone.': 'रद्द केल्यानंतर हे परत करता येणार नाही.',
+  'Once cancelled it cannot be undone.': 'रद्द केल्यानंतर ही ऑर्डर पुन्हा चालू करता येणार नाही.',
   'Reply "yes" to cancel it': 'रद्द करण्यासाठी "हो" लिहा',
   '⚠ Last time the funds were short — it goes through only if the money is in':
     '⚠ मागच्या वेळी पैसे कमी होते — पैसे जमा असतील तरच ती लागते',
@@ -2652,7 +2652,8 @@ export const words: Readonly<Record<string, string>> = {
   'Last time the portal did not cancel it: "{earlier}"':
     'मागच्या वेळी पोर्टलने ती रद्द केली नाही: "{earlier}"',
   '{length} orders went on the portal{n2}': '{length} ऑर्डर पोर्टलवर लावल्या गेल्या{n2}',
-  'Orders already there are subtracted from this: {n1}': 'आधीच दिलेल्या ऑर्डरचे प्रमाण यातून कमी धरले आहे: {n1}',
+  'Orders already there are subtracted from this: {n1}':
+    'आधीच दिलेल्या ऑर्डरचे प्रमाण यातून कमी धरले आहे: {n1}',
   'The portal said: "{how}"': 'पोर्टलने सांगितले: "{how}"',
   '{n1}: {linesText} (from your usual tanker of {klText} KL)':
     '{n1}: {linesText} (तुमच्या नेहमीच्या {klText} KL च्या टँकरमधून)',
@@ -2661,7 +2662,7 @@ export const words: Readonly<Record<string, string>> = {
   'Order {sapOrderNo} has already gone to the portal and cannot be stopped. To cancel it, write "cancel".':
     'ऑर्डर {sapOrderNo} पोर्टलवर आधीच गेली आहे आणि ती थांबवता येत नाही. ती रद्द करायची असेल तर "cancel" लिहा.',
   'For the new order in its place, write the fuel, KL and day — it is placed only after order {sapOrderNo} is cancelled.':
-    'त्याच्या जागी नवीन ऑर्डरसाठी इंधन, KL आणि दिवस लिहा — ऑर्डर {sapOrderNo} रद्द झाल्यानंतरच ती लावली जाते.',
+    'तिच्या जागी नवीन ऑर्डरसाठी इंधन, KL आणि दिवस लिहा — ऑर्डर {sapOrderNo} रद्द झाल्यानंतरच नवीन ऑर्डर लावली जाईल.',
   '{klText} KL for which fuel — {n2}?': '{klText} KL कोणत्या इंधनाचे — {n2}?',
   'Which fuel and how many KL — {n1}?': 'कोणते इंधन आणि किती KL — {n1}?',
   'Which fuel — {n1}?': 'कोणते इंधन — {n1}?',
@@ -2740,13 +2741,13 @@ export const words: Readonly<Record<string, string>> = {
   '₹{v} lakh': '₹{v} लाख',
   'This order was not found.': 'ही ऑर्डर सापडली नाही.',
   'The portal did not take the order — the account is {en} short.':
-    'पोर्टलने ऑर्डर घेतली नाही — खात्यात {en} कमी आहेत.',
+    'पोर्टलने ऑर्डर घेतली नाही — खात्यात {en} कमी पडले आहेत.',
   'Deposit the money, then try again.': 'पैसे जमा करा, मग पुन्हा प्रयत्न करा.',
   'The portal did not take the order — the account is short of money.':
-    'पोर्टलने ऑर्डर घेतली नाही — खात्यात पैसे कमी आहेत.',
+    'पोर्टलने ऑर्डर घेतली नाही — खात्यात पैसे कमी पडले आहेत.',
   "The portal did not take the order — the depot's tanker is bigger than {kl} KL.":
     'पोर्टलने ऑर्डर घेतली नाही — डेपोचा टँकर {kl} KL पेक्षा मोठा आहे.',
-  'Increase the total and try again.': 'एकूण प्रमाण वाढवा आणि पुन्हा प्रयत्न करा.',
+  'Increase the total and try again.': 'एकूण मात्रा वाढवा आणि पुन्हा प्रयत्न करा.',
   'The portal did not take the order. Nothing was ordered.':
     'पोर्टलने ऑर्डर घेतली नाही. काहीही ऑर्डर केले गेले नाही.',
   'The portal said: "{said}"': 'पोर्टलने सांगितले: "{said}"',
@@ -2805,17 +2806,17 @@ export const words: Readonly<Record<string, string>> = {
   '{fuel}: {k} KL is more than the tanks hold in all ({k2} KL)':
     '{fuel}: {k} KL हे सर्व टाक्यांच्या एकूण क्षमतेपेक्षा ({k2} KL) जास्त आहे',
   '{fuel}: there will be room for about {k} KL that day (from the {asOf} load plan); the order is {k2} KL':
-    '{fuel}: त्या दिवशी सुमारे {k} KL साठी जागा असेल ({asOf} च्या लोड प्लॅननुसार); ऑर्डर {k2} KL ची आहे',
+    '{fuel}: त्या दिवशी सुमारे {k} KL साठी जागा असेल ({asOf}च्या लोड प्लॅननुसार); ऑर्डर {k2} KL ची आहे',
   '{fuel}: {k} KL is well above the largest order of the last 2 months ({k2} KL)':
     '{fuel}: {k} KL हे गेल्या 2 महिन्यांतील सर्वात मोठ्या ऑर्डरपेक्षा ({k2} KL) खूप जास्त आहे',
   '{k} KL in all is under your usual tanker ({k2} KL) — the plant may refuse it':
     'एकूण {k} KL हे तुमच्या नेहमीच्या टँकरपेक्षा ({k2} KL) कमी आहे — प्लांट ते नाकारू शकतो',
   "Your tanker's chambers ({ch} KL) will not be filled whole — please check the quantities":
-    'तुमच्या टँकरचे चेंबर ({ch} KL) पूर्ण भरले जाणार नाहीत — कृपया प्रमाण तपासा',
+    'तुमच्या टँकरचे चेंबर ({ch} KL) पूर्ण भरले जाणार नाहीत — कृपया मात्रा तपासा',
   'The depot is closed on {day} — the load may leave on the next open day':
     'डेपो {day} रोजी बंद आहे — लोड पुढच्या उघड्या दिवशी निघू शकतो',
   'The portal has been failing since {at} — placing it may take longer':
-    'पोर्टल {at} पासून अडचणीत आहे — ऑर्डर लावायला जास्त वेळ लागू शकतो',
+    'पोर्टल {at} पासून नीट चालत नाही — ऑर्डर लावायला जास्त वेळ लागू शकतो',
   'At {at} IndianOil showed supply as blocked{said} — if it still is, the order will be refused':
     '{at} वाजता IndianOil ने पुरवठा बंद दाखवला{said} — तो अजून बंद असेल तर ऑर्डर नाकारली जाईल',
   'The portal said: "{text}"': 'पोर्टलने सांगितले: "{text}"',
@@ -4361,7 +4362,8 @@ export const words: Readonly<Record<string, string>> = {
   'Tankers and nozzles': 'टँकर आणि नोझल',
   'How Tank Hisaab works': 'टाकीचा हिशोब कसा होतो',
   'From one low point of the tank to the next': 'टाकीतले तेल कमी झाल्यापासून पुन्हा कमी होईपर्यंत',
-  'Was in the tank + tanker invoices − nozzle sales': 'टाकीत होते + टँकरचे इनव्हॉइस − नोझलची विक्री',
+  'Was in the tank + tanker invoices − nozzle sales':
+    'टाकीत होते + टँकरचे इनव्हॉइस − नोझलची विक्री',
   'That is what should be left': 'एवढे तेल उरायला हवे',
   'We match it with the dip and show the difference': 'डिपशी जुळवून फरक दाखवतो',
   'Fuel used to test the nozzles is not counted as sold.': 'नोझल तपासणीचे तेल विक्रीत धरलेले नाही.',
@@ -4402,12 +4404,31 @@ export const words: Readonly<Record<string, string>> = {
   'Tank {t}: the fuel adds up': 'टाकी {t}: हिशोब जुळतो',
   'Tank {t}: {n} short': 'टाकी {t}: {n} कमी',
   'Tank {t}: {n} extra': 'टाकी {t}: {n} जास्त',
-  'This is more than the normal loss. Please look at the report.': 'ही सामान्य घटीपेक्षा जास्त आहे. रिपोर्ट पाहा.',
-  'Please get the nozzles checked. The report has the details.': 'नोझल तपासून घ्या. रिपोर्टमध्ये सगळी माहिती आहे.',
+  'This is more than the normal loss. Please look at the report.':
+    'ही सामान्य घटीपेक्षा जास्त आहे. रिपोर्ट पाहा.',
+  'Please get the nozzles checked. The report has the details.':
+    'नोझल तपासून घ्या. रिपोर्टमध्ये सगळी माहिती आहे.',
   'We checked tank {tank} ({fuel}). {litres} L is missing. Please look at the report.':
     'टाकी {tank} ({fuel}) चा हिशोब जुळवला आहे. {litres} लिटर तेल कमी आहे. रिपोर्ट पाहा.',
   'We checked tank {tank} ({fuel}). It has {litres} L more than it should. Please look at the report.':
     'टाकी {tank} ({fuel}) चा हिशोब जुळवला आहे. हिशोबापेक्षा {litres} लिटर तेल जास्त आहे. रिपोर्ट पाहा.',
   'We checked tank {tank} ({fuel}). The fuel adds up, nothing is short.':
     'टाकी {tank} ({fuel}) चा हिशोब जुळवला आहे. तेल पूर्ण आहे, काहीही कमी नाही.',
+  'Please check the date once more': 'कृपया तारीख पुन्हा एकदा तपासा',
+  'Please check the fuel once more': 'कृपया इंधन पुन्हा एकदा तपासा',
+  'Please check the quantity once more': 'कृपया मात्रा पुन्हा एकदा तपासा',
+  'Please check the tanker once more': 'कृपया टँकर पुन्हा एकदा तपासा',
+  'Please check the split load once more': 'कृपया स्प्लिट लोड पुन्हा एकदा तपासा',
+  'Please check the pump once more': 'कृपया पेट्रोल पंप पुन्हा एकदा तपासा',
+  'Please check the order once more': 'कृपया ऑर्डर पुन्हा एकदा तपासा',
+  'The last credit report ({when}) showed {left} left; this order is at least {cost} — it goes through only if the money is in':
+    'शेवटच्या क्रेडिट रिपोर्टमध्ये ({when}) {left} उरले होते; ही ऑर्डर कमीत कमी {cost} ची आहे — पैसे जमा असतील तरच ती दिली जाईल',
+  'Since the last credit report ({when}), orders worth {used} have been placed — about {left} is left; this order is at least {cost} — it goes through only if the money is in':
+    'शेवटच्या क्रेडिट रिपोर्टनंतर ({when}) {used} च्या ऑर्डर दिल्या गेल्या आहेत — आता सुमारे {left} उरले आहेत; ही ऑर्डर कमीत कमी {cost} ची आहे — पैसे जमा असतील तरच ती दिली जाईल',
+  'Credit lifted — try again': 'क्रेडिटवरील रोक हटली — पुन्हा प्रयत्न करा',
+  'Money is in — try again': 'पैसे जमा झाले — पुन्हा प्रयत्न करा',
+  'The portal did not take the order — IndianOil is holding your credit.':
+    'पोर्टलने ऑर्डर घेतली नाही — IndianOil ने तुमचे क्रेडिट रोखून ठेवले आहे.',
+  'Get the review done with your sales officer, then try again.':
+    'तुमच्या सेल्स ऑफिसरकडून रिव्ह्यू करून घ्या, मग पुन्हा प्रयत्न करा.',
 };

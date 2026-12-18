@@ -481,13 +481,14 @@ export const words: Readonly<Record<string, string>> = {
     'ਇਹ ਆਰਡਰ ਦੇਣ ਲਈ "ਹਾਂ" ਲਿਖੋ — ਅਤੇ ਦਿਨ ਦੱਸੋ। ਉਸ ਤੋਂ ਬਾਅਦ ਪੂਰਾ ਆਰਡਰ ਇੱਕ ਵਾਰ ਫਿਰ ਦਿਖਾਇਆ ਜਾਵੇਗਾ।',
   'Order no.': 'ਆਰਡਰ ਨੰ.',
   'Delivery date': 'ਡਿਲੀਵਰੀ ਦੀ ਤਾਰੀਖ਼',
-  'Cancel this order — please check:': 'ਇਹ ਆਰਡਰ ਰੱਦ ਕਰੋ — ਕਿਰਪਾ ਕਰਕੇ ਜਾਂਚੋ:',
+  'Cancel this order — please check:': 'ਇਹ ਆਰਡਰ ਰੱਦ ਹੋਣ ਵਾਲਾ ਹੈ — ਕਿਰਪਾ ਕਰਕੇ ਜਾਂਚੋ:',
   'Last time the portal did not cancel it: "{earlier}"':
     'ਪਿਛਲੀ ਵਾਰ ਪੋਰਟਲ ਨੇ ਇਸ ਨੂੰ ਰੱਦ ਨਹੀਂ ਕੀਤਾ: "{earlier}"',
-  'Once cancelled it cannot be undone.': 'ਇੱਕ ਵਾਰ ਰੱਦ ਹੋ ਗਿਆ ਤਾਂ ਇਹ ਪਹਿਲਾਂ ਵਾਂਗ ਨਹੀਂ ਹੋ ਸਕਦਾ।',
+  'Once cancelled it cannot be undone.': 'ਇੱਕ ਵਾਰ ਰੱਦ ਹੋ ਗਿਆ ਤਾਂ ਇਸ ਨੂੰ ਵਾਪਸ ਨਹੀਂ ਲਿਆ ਜਾ ਸਕਦਾ।',
   'Reply "yes" to cancel it': 'ਰੱਦ ਕਰਨ ਲਈ "ਹਾਂ" ਲਿਖੋ',
   '{length} orders went on the portal{n2}': "{length} ਆਰਡਰ ਪੋਰਟਲ 'ਤੇ ਗਏ{n2}",
-  'Orders already there are subtracted from this: {n1}': 'ਪਹਿਲਾਂ ਦਿੱਤੇ ਆਰਡਰਾਂ ਦੀ ਮਾਤਰਾ ਇਸ ਵਿੱਚੋਂ ਘਟਾ ਦਿੱਤੀ ਗਈ ਹੈ: {n1}',
+  'Orders already there are subtracted from this: {n1}':
+    'ਪਹਿਲਾਂ ਦਿੱਤੇ ਆਰਡਰਾਂ ਦੀ ਮਾਤਰਾ ਇਸ ਵਿੱਚੋਂ ਘਟਾ ਦਿੱਤੀ ਗਈ ਹੈ: {n1}',
   'The earlier order{n1}{n2}: {linesText}': 'ਪਹਿਲਾਂ ਵਾਲਾ ਆਰਡਰ{n1}{n2}: {linesText}',
   'The portal said: "{how}"': 'ਪੋਰਟਲ ਨੇ ਕਿਹਾ: "{how}"',
   '⚠ Last time the funds were short — it goes through only if the money is in':
@@ -514,7 +515,7 @@ export const words: Readonly<Record<string, string>> = {
   "Okay — we're cancelling the order on IndianOil's portal now. We'll tell you here what the portal says.":
     "ਠੀਕ ਹੈ — ਅਸੀਂ ਹੁਣ IndianOil ਦੇ ਪੋਰਟਲ 'ਤੇ ਆਰਡਰ ਰੱਦ ਕਰ ਰਹੇ ਹਾਂ। ਪੋਰਟਲ ਜੋ ਕਹੇਗਾ, ਅਸੀਂ ਤੁਹਾਨੂੰ ਇੱਥੇ ਦੱਸਾਂਗੇ।",
   'For the new order in its place, write the fuel, KL and day — it is placed only after order {sapOrderNo} is cancelled.':
-    'ਉਸ ਦੀ ਥਾਂ ਨਵੇਂ ਆਰਡਰ ਲਈ ਬਾਲਣ, KL ਅਤੇ ਦਿਨ ਲਿਖੋ — ਇਹ ਆਰਡਰ {sapOrderNo} ਰੱਦ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ।',
+    'ਉਸ ਦੀ ਥਾਂ ਨਵੇਂ ਆਰਡਰ ਲਈ ਬਾਲਣ, KL ਅਤੇ ਦਿਨ ਲਿਖੋ — ਨਵਾਂ ਆਰਡਰ ਪੁਰਾਣਾ ਆਰਡਰ {sapOrderNo} ਰੱਦ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿੱਤਾ ਜਾਵੇਗਾ।',
   'Which fuel and how many KL — {n1}?': 'ਕਿਹੜਾ ਬਾਲਣ ਅਤੇ ਕਿੰਨੇ KL — {n1}?',
   'Which fuel — {n1}?': 'ਕਿਹੜਾ ਬਾਲਣ — {n1}?',
   'How many KL?': 'ਕਿੰਨੇ KL?',
@@ -965,7 +966,7 @@ export const words: Readonly<Record<string, string>> = {
   'The last order’s answer is still coming. We will tell you here.':
     'ਪਿਛਲੇ ਆਰਡਰ ਦਾ ਜਵਾਬ ਹਾਲੇ ਆ ਰਿਹਾ ਹੈ। ਅਸੀਂ ਤੁਹਾਨੂੰ ਇੱਥੇ ਦੱਸਾਂਗੇ।',
   'The SDMS login is not working, so the order cannot be placed. Write "SDMS login".':
-    'SDMS ਲੌਗਇਨ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ, ਇਸ ਲਈ ਆਰਡਰ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ। "SDMS ਲੌਗਇਨ" ਲਿਖੋ।',
+    'SDMS ਲੌਗਇਨ ਕੰਮ ਨਹੀਂ ਕਰ ਰਿਹਾ, ਇਸ ਲਈ ਆਰਡਰ ਨਹੀਂ ਦਿੱਤਾ ਜਾ ਸਕਦਾ। "SDMS login" ਲਿਖੋ।',
   'A new order for this day has appeared. Please check the card again.':
     'ਇਸ ਦਿਨ ਲਈ ਨਵਾਂ ਆਰਡਰ ਆ ਗਿਆ ਹੈ। ਕਿਰਪਾ ਕਰਕੇ ਕਾਰਡ ਦੁਬਾਰਾ ਜਾਂਚੋ।',
   'Placing orders through us is off right now. Please talk to our team.':
@@ -994,7 +995,7 @@ export const words: Readonly<Record<string, string>> = {
   tomorrow: 'ਭਲਕੇ',
   'day after tomorrow': 'ਪਰਸੋਂ',
   'It is placed only after the old order {no} is cancelled':
-    'ਇਹ ਪੁਰਾਣਾ ਆਰਡਰ {no} ਰੱਦ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿੱਤਾ ਜਾਂਦਾ ਹੈ',
+    'ਇਹ ਆਰਡਰ ਪੁਰਾਣਾ ਆਰਡਰ {no} ਰੱਦ ਹੋਣ ਤੋਂ ਬਾਅਦ ਹੀ ਦਿੱਤਾ ਜਾਵੇਗਾ',
   'Another order for that day': 'ਉਸ ਦਿਨ ਦਾ ਇੱਕ ਹੋਰ ਆਰਡਰ',
   'An order for a day nearby': 'ਨੇੜੇ ਦੇ ਦਿਨ ਦਾ ਆਰਡਰ',
   'Being cancelled': 'ਰੱਦ ਕੀਤਾ ਜਾ ਰਿਹਾ ਹੈ',
@@ -4341,7 +4342,7 @@ export const words: Readonly<Record<string, string>> = {
   'See tank hisaab': 'ਟੈਂਕ ਦਾ ਹਿਸਾਬ ਦੇਖੋ',
   'The fuel adds up': 'ਤੇਲ ਦਾ ਹਿਸਾਬ ਪੂਰਾ ਹੈ',
   '{n} more than it should be': 'ਹਿਸਾਬ ਤੋਂ {n} ਵੱਧ',
-  'On this much sale, a loss of up to {n} is normal.': 'ਇੰਨੀ ਵਿਕਰੀ \'ਤੇ {n} ਤੱਕ ਦੀ ਘਾਟ ਆਮ ਗੱਲ ਹੈ।',
+  'On this much sale, a loss of up to {n} is normal.': "ਇੰਨੀ ਵਿਕਰੀ 'ਤੇ {n} ਤੱਕ ਦੀ ਘਾਟ ਆਮ ਗੱਲ ਹੈ।",
   'Was in the tank': 'ਟੈਂਕ ਵਿੱਚ ਸੀ',
   'Came by tanker': 'ਟੈਂਕਰ ਤੋਂ ਆਇਆ',
   'Sold from the nozzles': 'ਨੋਜ਼ਲ ਤੋਂ ਵਿਕਿਆ',
@@ -4366,10 +4367,12 @@ export const words: Readonly<Record<string, string>> = {
   'Tankers and nozzles': 'ਟੈਂਕਰ ਅਤੇ ਨੋਜ਼ਲ',
   'How Tank Hisaab works': 'ਟੈਂਕ ਦਾ ਹਿਸਾਬ ਕਿਵੇਂ ਹੁੰਦਾ ਹੈ',
   'From one low point of the tank to the next': 'ਟੈਂਕ ਵਿੱਚ ਤੇਲ ਘਟਣ ਤੋਂ ਅਗਲੀ ਵਾਰ ਘਟਣ ਤੱਕ',
-  'Was in the tank + tanker invoices − nozzle sales': 'ਟੈਂਕ ਵਿੱਚ ਸੀ + ਟੈਂਕਰ ਦਾ ਇਨਵੌਇਸ − ਨੋਜ਼ਲ ਦੀ ਵਿਕਰੀ',
+  'Was in the tank + tanker invoices − nozzle sales':
+    'ਟੈਂਕ ਵਿੱਚ ਸੀ + ਟੈਂਕਰ ਦਾ ਇਨਵੌਇਸ − ਨੋਜ਼ਲ ਦੀ ਵਿਕਰੀ',
   'That is what should be left': 'ਇੰਨਾ ਤੇਲ ਬਚਣਾ ਚਾਹੀਦਾ ਸੀ',
   'We match it with the dip and show the difference': 'ਡਿਪ ਨਾਲ ਮਿਲਾ ਕੇ ਫ਼ਰਕ ਦੱਸਦੇ ਹਾਂ',
-  'Fuel used to test the nozzles is not counted as sold.': 'ਨੋਜ਼ਲ ਟੈਸਟਿੰਗ ਦਾ ਤੇਲ ਵਿਕਰੀ ਵਿੱਚ ਨਹੀਂ ਗਿਣਿਆ।',
+  'Fuel used to test the nozzles is not counted as sold.':
+    'ਨੋਜ਼ਲ ਟੈਸਟਿੰਗ ਦਾ ਤੇਲ ਵਿਕਰੀ ਵਿੱਚ ਨਹੀਂ ਗਿਣਿਆ।',
   'Why it matters': 'ਇਹ ਕਿਉਂ ਜ਼ਰੂਰੀ ਹੈ',
   'A tanker that is 50 to 100 litres short is easy to miss on a full tank, and it adds up over time. We match everything from IRAS daily, so you don’t have to.':
     'ਟੈਂਕਰ 50 ਤੋਂ 100 ਲੀਟਰ ਘੱਟ ਆਵੇ ਤਾਂ ਭਰੇ ਟੈਂਕ ਵਿੱਚ ਪਤਾ ਨਹੀਂ ਲੱਗਦਾ, ਅਤੇ ਇਹੀ ਘਾਟ ਜੁੜਦੀ ਜਾਂਦੀ ਹੈ। ਅਸੀਂ ਰੋਜ਼ IRAS ਤੋਂ ਪੂਰਾ ਹਿਸਾਬ ਮਿਲਾਉਂਦੇ ਹਾਂ, ਤੁਹਾਨੂੰ ਕੁਝ ਨਹੀਂ ਕਰਨਾ।',
@@ -4385,17 +4388,17 @@ export const words: Readonly<Record<string, string>> = {
   'Tank {tank}: no result yet. It comes once the tank goes below {litres} L, is filled, and goes below it again.':
     'ਟੈਂਕ {tank}: ਹਾਲੇ ਹਿਸਾਬ ਨਹੀਂ ਬਣਿਆ। ਟੈਂਕ {litres} L ਤੋਂ ਹੇਠਾਂ ਜਾਵੇ, ਭਰੇ ਅਤੇ ਫਿਰ ਹੇਠਾਂ ਜਾਵੇ, ਤਾਂ ਬਣੇਗਾ।',
   'This is the newest result, read from IRAS just now. A tank gets its next result when it runs low again.':
-    'ਇਹ ਸਭ ਤੋਂ ਨਵਾਂ ਹਿਸਾਬ ਹੈ, ਹੁਣੇ IRAS ਦੇਖ ਕੇ ਬਣਾਇਆ ਹੈ। ਟੈਂਕ ਫਿਰ ਖਾਲੀ ਹੋਣ \'ਤੇ ਇਸਦਾ ਅਗਲਾ ਹਿਸਾਬ ਬਣੇਗਾ।',
+    "ਇਹ ਸਭ ਤੋਂ ਨਵਾਂ ਹਿਸਾਬ ਹੈ, ਹੁਣੇ IRAS ਦੇਖ ਕੇ ਬਣਾਇਆ ਹੈ। ਟੈਂਕ ਫਿਰ ਖਾਲੀ ਹੋਣ 'ਤੇ ਇਸਦਾ ਅਗਲਾ ਹਿਸਾਬ ਬਣੇਗਾ।",
   'We checked IRAS just now. There is no result to send yet.':
     'ਅਸੀਂ ਹੁਣੇ IRAS ਵਿੱਚ ਦੇਖਿਆ। ਭੇਜਣ ਵਾਲਾ ਕੋਈ ਹਿਸਾਬ ਹਾਲੇ ਨਹੀਂ ਬਣਿਆ।',
   'IRAS does not show a tank {tank} at your pump. Please check the tank number.':
-    'IRAS ਵਿੱਚ ਤੁਹਾਡੇ ਪੰਪ \'ਤੇ ਟੈਂਕ {tank} ਨਹੀਂ ਦਿਸ ਰਿਹਾ। ਟੈਂਕ ਦਾ ਨੰਬਰ ਇੱਕ ਵਾਰ ਦੇਖ ਲਓ।',
+    "IRAS ਵਿੱਚ ਤੁਹਾਡੇ ਪੰਪ 'ਤੇ ਟੈਂਕ {tank} ਨਹੀਂ ਦਿਸ ਰਿਹਾ। ਟੈਂਕ ਦਾ ਨੰਬਰ ਇੱਕ ਵਾਰ ਦੇਖ ਲਓ।",
   'IRAS is not opening properly right now, so we could not match your tanks. Please ask again in 10-15 minutes.':
     'IRAS ਹੁਣ ਠੀਕ ਤਰ੍ਹਾਂ ਨਹੀਂ ਖੁੱਲ੍ਹ ਰਿਹਾ, ਇਸ ਲਈ ਟੈਂਕ ਦਾ ਹਿਸਾਬ ਨਹੀਂ ਮਿਲਾ ਸਕੇ। 10-15 ਮਿੰਟ ਬਾਅਦ ਫਿਰ ਪੁੱਛ ਲਓ।',
   'IRAS did not accept your login, so we could not match your tanks. We will look into it and tell you here.':
     'IRAS ਨੇ ਤੁਹਾਡਾ ਲੌਗਇਨ ਨਹੀਂ ਮੰਨਿਆ, ਇਸ ਲਈ ਟੈਂਕ ਦਾ ਹਿਸਾਬ ਨਹੀਂ ਮਿਲਾ ਸਕੇ। ਅਸੀਂ ਦੇਖ ਕੇ ਇੱਥੇ ਹੀ ਦੱਸਦੇ ਹਾਂ।',
   'We have already checked your tanks on IRAS many times today. Please ask again tomorrow.':
-    'ਅੱਜ IRAS \'ਤੇ ਤੁਹਾਡੇ ਟੈਂਕ ਬਹੁਤ ਵਾਰ ਦੇਖ ਚੁੱਕੇ ਹਾਂ। ਕੱਲ੍ਹ ਫਿਰ ਪੁੱਛ ਲਓ।',
+    "ਅੱਜ IRAS 'ਤੇ ਤੁਹਾਡੇ ਟੈਂਕ ਬਹੁਤ ਵਾਰ ਦੇਖ ਚੁੱਕੇ ਹਾਂ। ਕੱਲ੍ਹ ਫਿਰ ਪੁੱਛ ਲਓ।",
   'We are still reading the past month of your pump from IRAS. Please ask again in an hour.':
     'ਅਸੀਂ ਹਾਲੇ IRAS ਤੋਂ ਤੁਹਾਡੇ ਪੰਪ ਦਾ ਪਿਛਲਾ ਮਹੀਨਾ ਪੜ੍ਹ ਰਹੇ ਹਾਂ। ਇੱਕ ਘੰਟੇ ਬਾਅਦ ਫਿਰ ਪੁੱਛ ਲਓ।',
   'Tankers in between': 'ਵਿਚਕਾਰ ਆਏ ਟੈਂਕਰ',
@@ -4407,7 +4410,8 @@ export const words: Readonly<Record<string, string>> = {
   'Tank {t}: the fuel adds up': 'ਟੈਂਕ {t}: ਹਿਸਾਬ ਪੂਰਾ ਹੈ',
   'Tank {t}: {n} short': 'ਟੈਂਕ {t}: {n} ਘੱਟ',
   'Tank {t}: {n} extra': 'ਟੈਂਕ {t}: {n} ਵੱਧ',
-  'This is more than the normal loss. Please look at the report.': 'ਇਹ ਆਮ ਘਾਟ ਤੋਂ ਵੱਧ ਹੈ। ਰਿਪੋਰਟ ਦੇਖ ਲਓ।',
+  'This is more than the normal loss. Please look at the report.':
+    'ਇਹ ਆਮ ਘਾਟ ਤੋਂ ਵੱਧ ਹੈ। ਰਿਪੋਰਟ ਦੇਖ ਲਓ।',
   'Please get the nozzles checked. The report has the details.':
     'ਨੋਜ਼ਲ ਦੀ ਜਾਂਚ ਕਰਵਾ ਲਓ। ਰਿਪੋਰਟ ਵਿੱਚ ਪੂਰੀ ਜਾਣਕਾਰੀ ਹੈ।',
   'We checked tank {tank} ({fuel}). {litres} L is missing. Please look at the report.':
@@ -4416,4 +4420,21 @@ export const words: Readonly<Record<string, string>> = {
     'ਟੈਂਕ {tank} ({fuel}) ਦਾ ਹਿਸਾਬ ਮਿਲਾ ਲਿਆ ਹੈ। ਹਿਸਾਬ ਤੋਂ {litres} ਲੀਟਰ ਤੇਲ ਵੱਧ ਹੈ। ਰਿਪੋਰਟ ਦੇਖ ਲਓ।',
   'We checked tank {tank} ({fuel}). The fuel adds up, nothing is short.':
     'ਟੈਂਕ {tank} ({fuel}) ਦਾ ਹਿਸਾਬ ਮਿਲਾ ਲਿਆ ਹੈ। ਤੇਲ ਪੂਰਾ ਹੈ, ਕੋਈ ਘਾਟ ਨਹੀਂ ਹੈ।',
+  'Please check the date once more': 'ਕਿਰਪਾ ਕਰਕੇ ਤਾਰੀਖ਼ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'Please check the fuel once more': 'ਕਿਰਪਾ ਕਰਕੇ ਤੇਲ ਦੀ ਕਿਸਮ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'Please check the quantity once more': 'ਕਿਰਪਾ ਕਰਕੇ ਮਾਤਰਾ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'Please check the tanker once more': 'ਕਿਰਪਾ ਕਰਕੇ ਟੈਂਕਰ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'Please check the split load once more': 'ਕਿਰਪਾ ਕਰਕੇ ਵੰਡਿਆ ਹੋਇਆ ਲੋਡ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'Please check the pump once more': 'ਕਿਰਪਾ ਕਰਕੇ ਪੈਟਰੋਲ ਪੰਪ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'Please check the order once more': 'ਕਿਰਪਾ ਕਰਕੇ ਆਰਡਰ ਇੱਕ ਵਾਰ ਹੋਰ ਜਾਂਚੋ',
+  'The last credit report ({when}) showed {left} left; this order is at least {cost} — it goes through only if the money is in':
+    'ਪਿਛਲੀ ਕ੍ਰੈਡਿਟ ਰਿਪੋਰਟ ({when}) ਵਿੱਚ {left} ਬਚੇ ਸਨ; ਇਹ ਆਰਡਰ ਘੱਟੋ-ਘੱਟ {cost} ਦਾ ਹੈ — ਇਹ ਤਾਂ ਹੀ ਪਾਸ ਹੋਵੇਗਾ ਜੇ ਪੈਸੇ ਮੌਜੂਦ ਹੋਣਗੇ',
+  'Since the last credit report ({when}), orders worth {used} have been placed — about {left} is left; this order is at least {cost} — it goes through only if the money is in':
+    'ਪਿਛਲੀ ਕ੍ਰੈਡਿਟ ਰਿਪੋਰਟ ({when}) ਤੋਂ ਬਾਅਦ {used} ਦੇ ਆਰਡਰ ਦਿੱਤੇ ਜਾ ਚੁੱਕੇ ਹਨ — ਹੁਣ ਲਗਭਗ {left} ਬਚੇ ਹਨ; ਇਹ ਆਰਡਰ ਘੱਟੋ-ਘੱਟ {cost} ਦਾ ਹੈ — ਇਹ ਤਾਂ ਹੀ ਪਾਸ ਹੋਵੇਗਾ ਜੇ ਪੈਸੇ ਮੌਜੂਦ ਹੋਣਗੇ',
+  'Credit lifted — try again': 'ਕ੍ਰੈਡਿਟ ਖੁੱਲ੍ਹ ਗਿਆ ਹੈ — ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+  'Money is in — try again': 'ਪੈਸੇ ਜਮ੍ਹਾਂ ਹੋ ਗਏ ਹਨ — ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ',
+  'The portal did not take the order — IndianOil is holding your credit.':
+    'ਪੋਰਟਲ ਨੇ ਆਰਡਰ ਨਹੀਂ ਲਿਆ — IndianOil ਨੇ ਤੁਹਾਡਾ ਕ੍ਰੈਡਿਟ ਰੋਕਿਆ ਹੋਇਆ ਹੈ।',
+  'Get the review done with your sales officer, then try again.':
+    'ਆਪਣੇ ਸੇਲਜ਼ ਅਫ਼ਸਰ ਤੋਂ ਰਿਵਿਊ ਕਰਾਓ, ਫਿਰ ਦੁਬਾਰਾ ਕੋਸ਼ਿਸ਼ ਕਰੋ।',
 };

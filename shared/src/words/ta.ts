@@ -1189,7 +1189,8 @@ export const words: Readonly<Record<string, string>> = {
     'இதை ஆர்டர் செய்ய, "ஆம்" என்று பதில் அனுப்புங்கள் — எந்த நாள் என்பதையும் சொல்லுங்கள். அதன் பிறகு முழு ஆர்டரும் இன்னொரு முறை காட்டப்படும்.',
   'Order no.': 'ஆர்டர் எண்.',
   'Delivery date': 'டெலிவரி தேதி',
-  'Cancel this order — please check:': 'இந்த ஆர்டரை ரத்து செய்யுங்கள் — தயவுசெய்து சரிபார்க்கவும்:',
+  'Cancel this order — please check:':
+    'இந்த ஆர்டர் ரத்து செய்யப்பட உள்ளது — தயவுசெய்து சரிபார்க்கவும்:',
   'Last time the portal did not cancel it: "{earlier}"':
     'கடந்த முறை போர்ட்டல் அதை ரத்து செய்யவில்லை: "{earlier}"',
   'Once cancelled it cannot be undone.': 'ரத்து செய்த பிறகு அதைத் திரும்பப் பெற முடியாது.',
@@ -1197,7 +1198,8 @@ export const words: Readonly<Record<string, string>> = {
   '{length} orders went on the portal{n2}': '{length} ஆர்டர்கள் போர்ட்டலில் போடப்பட்டன{n2}',
   'Suggestion from the load plan ({planDay}){n2}: {linesText}':
     'லோடு திட்டத்திலிருந்து பரிந்துரை ({planDay}){n2}: {linesText}',
-  'Orders already there are subtracted from this: {n1}': 'ஏற்கனவே கொடுத்த ஆர்டர்களின் அளவு இதிலிருந்து கழிக்கப்பட்டுள்ளது: {n1}',
+  'Orders already there are subtracted from this: {n1}':
+    'ஏற்கனவே கொடுத்த ஆர்டர்களின் அளவு இதிலிருந்து கழிக்கப்பட்டுள்ளது: {n1}',
   'The portal said: "{how}"': 'போர்ட்டல் சொன்னது: "{how}"',
   '⚠ Last time the funds were short — it goes through only if the money is in':
     '⚠ கடந்த முறை பணம் போதவில்லை — பணம் இருந்தால் மட்டுமே இது நடக்கும்',
@@ -1225,7 +1227,7 @@ export const words: Readonly<Record<string, string>> = {
   "Okay — we're cancelling the order on IndianOil's portal now. We'll tell you here what the portal says.":
     'சரி — இப்போது IndianOil போர்ட்டலில் ஆர்டரை ரத்து செய்கிறோம். போர்ட்டல் என்ன சொல்கிறது என்பதை இங்கே சொல்வோம்.',
   'For the new order in its place, write the fuel, KL and day — it is placed only after order {sapOrderNo} is cancelled.':
-    'அதற்குப் பதிலாகப் புதிய ஆர்டருக்கு, எரிபொருள், KL மற்றும் எந்த நாள் என்பதை எழுதுங்கள் — ஆர்டர் {sapOrderNo} ரத்து செய்யப்பட்ட பிறகுதான் அது போடப்படும்.',
+    'அதற்குப் பதிலாகப் புதிய ஆர்டருக்கு, எரிபொருள், KL மற்றும் எந்த நாள் என்பதை எழுதுங்கள் — ஆர்டர் {sapOrderNo} ரத்து செய்யப்பட்ட பிறகுதான் புதிய ஆர்டர் போடப்படும்.',
   '{klText} KL for which fuel — {n2}?': '{klText} KL எந்த எரிபொருளுக்கு — {n2}?',
   'Which fuel and how many KL — {n1}?': 'எந்த எரிபொருள், எத்தனை KL — {n1}?',
   'Which fuel — {n1}?': 'எந்த எரிபொருள் — {n1}?',
@@ -1518,7 +1520,7 @@ export const words: Readonly<Record<string, string>> = {
   '₹{v} lakh': '₹{v} லட்சம்',
   'This order was not found.': 'இந்த ஆர்டரைக் கண்டுபிடிக்க முடியவில்லை.',
   'The portal did not take the order — the account is {en} short.':
-    'போர்ட்டல் ஆர்டரை ஏற்கவில்லை — கணக்கில் {en} குறைவாக உள்ளது.',
+    'போர்ட்டல் ஆர்டரை ஏற்கவில்லை — கணக்கில் {en} பற்றாக்குறை உள்ளது.',
   'Deposit the money, then try again.':
     'பணத்தை டெபாசிட் செய்யுங்கள், பிறகு மீண்டும் முயற்சி செய்யுங்கள்.',
   'The portal did not take the order — the account is short of money.':
@@ -1559,7 +1561,7 @@ export const words: Readonly<Record<string, string>> = {
   'The last order’s answer is still coming. We will tell you here.':
     'கடைசி ஆர்டரின் பதில் இன்னும் வந்துகொண்டிருக்கிறது. அதை இங்கே சொல்கிறோம்.',
   'The SDMS login is not working, so the order cannot be placed. Write "SDMS login".':
-    'SDMS லாகின் வேலை செய்யவில்லை, அதனால் ஆர்டரை வைக்க முடியாது. "SDMS லாகின்" என்று எழுதுங்கள்.',
+    'SDMS லாகின் வேலை செய்யவில்லை, அதனால் ஆர்டரை வைக்க முடியாது. "SDMS login" என்று எழுதுங்கள்.',
   'A new order for this day has appeared. Please check the card again.':
     'இந்த நாளுக்கு புதிய ஆர்டர் ஒன்று வந்துள்ளது. தயவுசெய்து கார்டை மீண்டும் சரிபாருங்கள்.',
   'Placing orders through us is off right now. Please talk to our team.':
@@ -1619,17 +1621,17 @@ export const words: Readonly<Record<string, string>> = {
   '{fuel}: {k} KL is well above the largest order of the last 2 months ({k2} KL)':
     '{fuel}: {k} KL என்பது கடந்த 2 மாதங்களின் மிகப்பெரிய ஆர்டரை ({k2} KL) விட மிக அதிகம்',
   '{k} KL in all is under your usual tanker ({k2} KL) — the plant may refuse it':
-    'மொத்தம் {k} KL என்பது உங்கள் வழக்கமான டேங்கரை ({k2} KL) விடக் குறைவு — ஆலை இதை மறுக்கலாம்',
+    'மொத்தம் {k} KL என்பது உங்கள் வழக்கமான டேங்கரை ({k2} KL) விடக் குறைவு — பிளான்ட் இதை மறுக்கலாம்',
   "Your tanker's chambers ({ch} KL) will not be filled whole — please check the quantities":
-    'உங்கள் டேங்கரின் அறைகள் ({ch} KL) முழுமையாக நிரம்பாது — தயவுசெய்து அளவுகளைச் சரிபார்த்துக் கொள்ளுங்கள்',
+    'உங்கள் டேங்கரின் சேம்பர்கள் ({ch} KL) முழுமையாக நிரம்பாது — தயவுசெய்து அளவுகளைச் சரிபார்த்துக் கொள்ளுங்கள்',
   'The depot is closed on {day} — the load may leave on the next open day':
     '{day} அன்று டிப்போ மூடப்பட்டுள்ளது — லோடு அடுத்த திறந்த நாளில் புறப்படலாம்',
   'The portal has been failing since {at} — placing it may take longer':
-    '{at} முதல் போர்ட்டல் தோல்வியடைந்து வருகிறது — ஆர்டர் செய்ய அதிக நேரம் ஆகலாம்',
+    '{at} முதல் போர்ட்டல் சரியாக வேலை செய்யவில்லை — ஆர்டர் செய்ய அதிக நேரம் ஆகலாம்',
   'At {at} IndianOil showed supply as blocked{said} — if it still is, the order will be refused':
     '{at} மணிக்கு IndianOil சப்ளை தடுக்கப்பட்டுள்ளதாகக் காட்டியது{said} — இன்னும் அப்படியே இருந்தால் ஆர்டர் மறுக்கப்படும்',
   'The last order was refused for short funds, and no credit report came after it — it goes through only if the money is in':
-    'கடைசி ஆர்டர் பணம் போதாததால் மறுக்கப்பட்டது, அதற்குப் பிறகு கிரெடிட் ரிப்போர்ட் எதுவும் வரவில்லை — பணம் இருந்தால் மட்டுமே அது செல்லும்',
+    'கடைசி ஆர்டர் பணம் போதாததால் மறுக்கப்பட்டது, அதற்குப் பிறகு கிரெடிட் ரிப்போர்ட் எதுவும் வரவில்லை — பணம் இருந்தால் மட்டுமே இந்த ஆர்டர் செல்லும்',
   'The portal said: "{text}"': 'போர்ட்டல் சொன்னது: "{text}"',
   'A tanker had been assigned — {no} (seen on the portal just now).':
     'ஒரு டேங்கர் ஒதுக்கப்பட்டிருந்தது — {no} (இப்போது போர்ட்டலில் பார்த்தது).',
@@ -4485,7 +4487,8 @@ export const words: Readonly<Record<string, string>> = {
   'See tank hisaab': 'டேங்க் கணக்கைப் பாருங்கள்',
   'The fuel adds up': 'எண்ணெய் கணக்கு சரியாக உள்ளது',
   '{n} more than it should be': 'கணக்கை விட {n} அதிகம்',
-  'On this much sale, a loss of up to {n} is normal.': 'இவ்வளவு விற்பனைக்கு {n} வரை குறைவது வழக்கம்தான்.',
+  'On this much sale, a loss of up to {n} is normal.':
+    'இவ்வளவு விற்பனைக்கு {n} வரை குறைவது வழக்கம்தான்.',
   'Was in the tank': 'டேங்கில் இருந்தது',
   'Came by tanker': 'டேங்கரில் வந்தது',
   'Sold from the nozzles': 'நோசில்களில் விற்றது',
@@ -4509,10 +4512,13 @@ export const words: Readonly<Record<string, string>> = {
   '{n} tankers': '{n} டேங்கர்கள்',
   'Tankers and nozzles': 'டேங்கர்கள், நோசில்கள்',
   'How Tank Hisaab works': 'டேங்க் கணக்கு எப்படி நடக்கிறது',
-  'From one low point of the tank to the next': 'டேங்கில் எண்ணெய் குறைந்ததிலிருந்து அடுத்த முறை குறையும் வரை',
-  'Was in the tank + tanker invoices − nozzle sales': 'டேங்கில் இருந்தது + டேங்கர் இன்வாய்ஸ் − நோசில் விற்பனை',
+  'From one low point of the tank to the next':
+    'டேங்கில் எண்ணெய் குறைந்ததிலிருந்து அடுத்த முறை குறையும் வரை',
+  'Was in the tank + tanker invoices − nozzle sales':
+    'டேங்கில் இருந்தது + டேங்கர் இன்வாய்ஸ் − நோசில் விற்பனை',
   'That is what should be left': 'இவ்வளவு மீதம் இருக்க வேண்டும்',
-  'We match it with the dip and show the difference': 'டிப்புடன் ஒப்பிட்டு வித்தியாசத்தைக் காட்டுகிறோம்',
+  'We match it with the dip and show the difference':
+    'டிப்புடன் ஒப்பிட்டு வித்தியாசத்தைக் காட்டுகிறோம்',
   'Fuel used to test the nozzles is not counted as sold.':
     'நோசில் சோதனைக்கு எடுத்த எண்ணெய் விற்பனையில் சேர்க்கப்படவில்லை.',
   'Why it matters': 'இது ஏன் முக்கியம்',
@@ -4562,4 +4568,22 @@ export const words: Readonly<Record<string, string>> = {
     'டேங்க் {tank} ({fuel}) கணக்கைச் சரிபார்த்தோம். கணக்கை விட {litres} லிட்டர் எண்ணெய் அதிகமாக உள்ளது. அறிக்கையைப் பாருங்கள்.',
   'We checked tank {tank} ({fuel}). The fuel adds up, nothing is short.':
     'டேங்க் {tank} ({fuel}) கணக்கைச் சரிபார்த்தோம். எண்ணெய் முழுதாக உள்ளது, எதுவும் குறையவில்லை.',
+  'Please check the date once more': 'தயவுசெய்து தேதியை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'Please check the fuel once more': 'தயவுசெய்து எரிபொருளை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'Please check the quantity once more': 'தயவுசெய்து அளவை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'Please check the tanker once more': 'தயவுசெய்து டேங்கரை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'Please check the split load once more':
+    'தயவுசெய்து பிரிக்கப்பட்ட லோடை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'Please check the pump once more': 'தயவுசெய்து பெட்ரோல் பங்க்கை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'Please check the order once more': 'தயவுசெய்து ஆர்டரை மீண்டும் ஒருமுறை சரிபாருங்கள்',
+  'The last credit report ({when}) showed {left} left; this order is at least {cost} — it goes through only if the money is in':
+    'கடைசி கிரெடிட் ரிப்போர்ட்டில் ({when}) {left} மீதம் இருந்தது; இந்த ஆர்டர் குறைந்தது {cost} மதிப்புள்ளது — பணம் இருந்தால் மட்டுமே அது செல்லும்',
+  'Since the last credit report ({when}), orders worth {used} have been placed — about {left} is left; this order is at least {cost} — it goes through only if the money is in':
+    'கடைசி கிரெடிட் ரிப்போர்ட்டுக்குப் ({when}) பிறகு {used} மதிப்புள்ள ஆர்டர்கள் செய்யப்பட்டுள்ளன — இப்போது சுமார் {left} மீதம் உள்ளது; இந்த ஆர்டர் குறைந்தது {cost} மதிப்புள்ளது — பணம் இருந்தால் மட்டுமே அது செல்லும்',
+  'Credit lifted — try again': 'கிரெடிட் தடை நீங்கியது — மீண்டும் முயற்சி செய்யுங்கள்',
+  'Money is in — try again': 'பணம் கணக்கில் வந்துவிட்டது — மீண்டும் முயற்சி செய்யுங்கள்',
+  'The portal did not take the order — IndianOil is holding your credit.':
+    'போர்ட்டல் ஆர்டரை ஏற்கவில்லை — IndianOil உங்கள் கிரெடிட்டை நிறுத்தி வைத்துள்ளது.',
+  'Get the review done with your sales officer, then try again.':
+    'உங்கள் சேல்ஸ் ஆபீசரிடம் ரிவ்யூ செய்துகொண்டு, பிறகு மீண்டும் முயற்சி செய்யுங்கள்.',
 };

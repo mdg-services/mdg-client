@@ -19,14 +19,14 @@ import type { GrievanceCategory } from './websiteIntake';
 export const ASSIST_CHANNELS = ['chat', 'voice-note', 'call'] as const;
 export type AssistChannel = (typeof ASSIST_CHANNELS)[number];
 
-/**
- * Languages the assistant will speak. Mirrors the two the site itself offers.
- * A visitor may send audio in something else entirely; speech-to-text reports
- * what it heard, and anything outside this list is answered in English with the
- * detected language recorded on the turn, so we can see whether a third
- * language is worth adding.
- */
-export const ASSIST_LANGS = ['hi', 'en'] as const;
+/** The languages supported by the assistant's original replies and voice. */
+export const ASSIST_BASE_LANGS = ['hi', 'en'] as const;
+export type AssistBaseLang = (typeof ASSIST_BASE_LANGS)[number];
+
+/** The full set of chat languages. The server advertises the enabled subset. */
+export const ASSIST_LANGS = [
+  ...ASSIST_BASE_LANGS, 'bn', 'mr', 'te', 'ta', 'gu', 'kn', 'or', 'ml', 'pa', 'ur',
+] as const;
 export type AssistLang = (typeof ASSIST_LANGS)[number];
 
 /**
@@ -400,10 +400,13 @@ export interface AssistPublicConfig {
   /** Free slots right now, so the Call button can say "all lines busy" before it is pressed. */
   callSlotsFree: number;
   langs: AssistLang[];
+  voiceLangs?: AssistBaseLang[];
+  /** Languages enabled for live calls. Voice notes have their own list. */
+  callLangs?: AssistLang[];
   maxVoiceNoteMs: number;
   maxCallMs: number;
   /** The line the visitor must be shown before a call starts. */
-  recordingNotice: Record<AssistLang, string>;
+  recordingNotice: Record<AssistBaseLang, string>;
   /**
    * True when the widget may ask for a live-transcript token, so a visitor
    * sees their words appear while they are still speaking. It is a nicety on
@@ -454,6 +457,8 @@ export interface AssistTurnResult {
   deflected: boolean;
   /** Set when the assistant wants the visitor's details next. */
   asksFor?: 'name' | 'place' | 'mobile' | 'mobile-confirm';
+  /** Open a caller-reviewed form when spoken details are not supported for the call language. */
+  callHandoff?: { kind: 'callback' } | { kind: 'grievance'; category: GrievanceCategory };
   /**
    * Set when the visitor is complaining about MDG itself — our service, the
    * app, billing, our staff, or how we handle their data — and not asking a
@@ -469,6 +474,8 @@ export interface AssistTurnResult {
   appPromo?: 'new_pump' | 'dealer';
   /** Turns left before the session's cap. Lets the widget warn rather than just stop. */
   turnsRemaining: number;
+  /** Counters included when the caller asks for usage. */
+  tokens?: { in: number; out: number };
 }
 
 /** What the assistant judged the complaint to be about. The visitor can change it before sending. */
@@ -484,6 +491,7 @@ export interface AssistGrievanceResult {
   duplicate: boolean;
   /** The assistant's confirmation, in the visitor's language, number included. */
   reply: string;
+  lang?: AssistLang;
 }
 
 /** Sent on a live call the moment a grievance is registered, so the number stays on screen after hang-up. */

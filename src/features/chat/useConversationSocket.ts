@@ -58,15 +58,19 @@ export interface TypingState {
  * thread the only thing that can be writing is the machine, and in a group
  * thread the only thing that can be writing is another person at the pump.
  *
- * The long hold is a BACKSTOP and almost never runs to the end: an arriving
- * message clears the dots immediately (see `onNewMessage`). It only plays out in
- * full on the paths where the turn posts nothing after the dot was raised.
+ * THE SERVER NOW REPEATS THE EVENT every 2 s for as long as the turn is still
+ * working (`keepTypingAs` in realtime/socket.ts), so a turn that runs past the
+ * nine-second deadline — a slow model, a portal lookup, a voice note — no longer
+ * lets the dots drop before the answer. The hold only has to bridge a late frame;
+ * when the turn ends the beats stop, and an arriving message clears the dots at
+ * once (see `onNewMessage`). It plays out in full only when the turn posts
+ * nothing after the dot was raised.
  */
 const TYPING_HOLD_MS = {
   /** Three seconds after the last keystroke. Unchanged behaviour. */
   person: 3_000,
-  /** The server's whole turn deadline (9 s) plus the post. */
-  machine: 10_000,
+  /** Several missed 2 s beats from the server; see above. */
+  machine: 7_000,
 } as const;
 
 /**

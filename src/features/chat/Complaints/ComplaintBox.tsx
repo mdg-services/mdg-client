@@ -21,6 +21,7 @@ import {
 
 import {
   BusyLine,
+  INLINE_SEND_BUTTON,
   INPUT_CLASS,
   Notice,
   PRIMARY_BUTTON,
@@ -154,7 +155,7 @@ function TypedAnswer({
         type="button"
         disabled={busy || !ready}
         onClick={go}
-        className={cn(PRIMARY_BUTTON, 'w-auto shrink-0 px-4')}
+        className={INLINE_SEND_BUTTON}
       >
         {busy ? <Spinner size={16} /> : null}
         {t('chat.complaintsSend')}
@@ -185,7 +186,7 @@ function DateAnswer({ busy, onSend }: { busy: boolean; onSend: (day: string) => 
         type="button"
         disabled={busy || !ready}
         onClick={() => ready && onSend(ready)}
-        className={cn(PRIMARY_BUTTON, 'w-auto shrink-0 px-4')}
+        className={INLINE_SEND_BUTTON}
       >
         {busy ? <Spinner size={16} /> : null}
         {t('chat.complaintsSend')}
