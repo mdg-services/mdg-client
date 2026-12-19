@@ -779,3 +779,29 @@ li[data-mark='NO'] > .supply-check { border-color: #f6d3d8; background: linear-g
 .hs-why h2 { font-size: 1.02rem; color: #7c1d0d; }
 .hs-why p { margin-block-start: .15rem; font-size: .84rem; line-height: 1.42; color: #3d2f33; }
 @media (prefers-reduced-motion: reduce) { .hs-more > summary > svg { transition: none; } }
+
+/* The time a reading was taken, under its label: the day over the time (19 Dec 2026). */
+.hs-at { display: grid; margin-block-start: .1rem; font-size: clamp(.6rem, 2.7vw, .74rem); font-weight: 500; line-height: 1.25; color: #5a6380; }
+.hs-sum .hs-at { justify-items: center; }
+
+/* Meter readings: one table, the two times read once in its head. */
+.hs-read__span { display: block; text-align: start; }
+[dir="rtl"] .hs-read__span { text-align: end; }
+.hs-read__span > span { white-space: nowrap; }
+.hs-read table { width: 100%; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+.hs-read th, .hs-read td { padding: .45rem .2rem; text-align: end; white-space: nowrap; }
+.hs-read th:first-child { padding-inline-start: 0; text-align: start; }
+.hs-read th:last-child, .hs-read td:last-child { padding-inline-end: 0; }
+.hs-read thead th { vertical-align: bottom; font-size: .76rem; font-weight: 750; color: #5a6380; }
+.hs-read thead .hs-at { justify-items: end; font-size: .7rem; }
+.hs-read tbody tr { border-block-start: 1px solid #eef0f8; }
+.hs-read tbody th { font-size: .92rem; font-weight: 800; color: #14173a; }
+.hs-read tbody td { font-size: clamp(.76rem, 3.5vw, .9rem); font-weight: 650; color: #26304f; }
+.hs-read tbody td:last-child { font-weight: 850; color: #14173a; }
+.hs-read dl { margin: .2rem 0 0; border-block-start: 1px solid #e9eaf6; }
+.hs-read dl > div { display: flex; align-items: center; justify-content: space-between; gap: .6rem; padding-block: .4rem; font-size: .9rem; color: #26304f; }
+.hs-read dl > div + div { border-block-start: 1px solid #eef0f8; }
+.hs-read dd { margin: 0; font-weight: 750; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.hs-read dl > [data-total] { font-weight: 850; color: #14173a; }
+.hs-read dl > [data-total] dd { font-size: 1.05rem; font-weight: 900; }
+.hs-read section > p { margin-block-start: .35rem; font-size: .78rem; line-height: 1.4; color: #5a6380; }

@@ -71,8 +71,8 @@ function tankersLine(d: TankHisaabData, lang: Lang): string {
 export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lang: Lang; tanks?: ReactNode }): ReactElement {
   const big = BIG[d.verdict];
   const meaning = meaningOf(d, lang);
-  const sum: Array<{ key: string; sign?: string; art: IconArt; label: Words; value: number }> = [
-    { key: 'start', art: ART.start, label: T.start, value: d.from.litres },
+  const sum: Array<{ key: string; sign?: string; art: IconArt; label: Words; value: number; at?: string }> = [
+    { key: 'start', art: ART.start, label: T.start, value: d.from.litres, at: d.from.at },
     { key: 'came', sign: '+', art: ART.came, label: T.came, value: d.invoicedL },
     { key: 'sold', sign: '−', art: fuelArt(d.fuelKey), label: T.sold, value: d.soldL },
     { key: 'expected', sign: '=', art: ART.expected, label: T.expected, value: d.expectedL },
@@ -113,7 +113,10 @@ export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lan
           <li key={c.key} data-cell={c.key}>
             {c.sign ? <i aria-hidden>{c.sign}</i> : null}
             <ArtIcon name={c.art} size={44} />
-            <span>{say(c.label, lang)}</span>
+            <span>
+              {say(c.label, lang)}
+              {c.at ? <ReadAt at={c.at} lang={lang} /> : null}
+            </span>
             <strong dir="ltr">{litres(c.value)}</strong>
           </li>
         ))}
@@ -140,9 +143,11 @@ export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lan
         </p>
       </section>
 
+      <Readings data={d} lang={lang} />
+
       {tanks}
 
-      {d.tankers.length > 0 || d.nozzles.length > 1 ? <Tankers data={d} lang={lang} /> : null}
+      {d.tankers.length > 0 || (!hasReadings(d) && d.nozzles.length > 1) ? <Tankers data={d} lang={lang} /> : null}
 
       <section className="hs-card hs-how">
         <h2>{say(T.how, lang)}</h2>
@@ -171,19 +176,20 @@ export function HisaabPage({ data: d, lang, tanks }: { data: TankHisaabData; lan
 /** Each tanker and each nozzle, folded: the sum above already holds their totals. */
 function Tankers({ data: d, lang }: { data: TankHisaabData; lang: Lang }): ReactElement {
   const came = tankersLine(d, lang);
+  const onlyTankers = hasReadings(d);
   return (
     <details className="hs-card hs-more">
       <summary>
         <ArtIcon name={ART.tanker} size={40} lazy />
         <span>
-          {say(T.more, lang)}
+          {say(onlyTankers ? T.tankers : T.more, lang)}
           {came ? <small>{came}</small> : null}
         </span>
         <ChevronDown size={20} aria-hidden />
       </summary>
       {d.tankers.length > 0 ? (
         <section>
-          <h3>{say(T.tankers, lang)}</h3>
+          {onlyTankers ? null : <h3>{say(T.tankers, lang)}</h3>}
           <ul>
             {d.tankers.map((t) => (
               <li key={t.at} data-testid="hisaab-tanker">
@@ -198,7 +204,7 @@ function Tankers({ data: d, lang }: { data: TankHisaabData; lang: Lang }): React
           {d.droppedTankers > 0 ? <p className="rp-more">+{num(d.droppedTankers)}</p> : null}
         </section>
       ) : null}
-      {d.nozzles.length > 1 ? (
+      {!onlyTankers && d.nozzles.length > 1 ? (
         <section>
           <h3>{say(T.nozzles, lang)}</h3>
           <ul>
@@ -211,6 +217,105 @@ function Tankers({ data: d, lang }: { data: TankHisaabData; lang: Lang }): React
           </ul>
         </section>
       ) : null}
+    </details>
+  );
+}
+
+/** Reports sent before 19 Dec 2026 carry no meter readings. */
+const hasReadings = (d: TankHisaabData): boolean => d.nozzles.some((n) => n.meterStart !== undefined && n.meterEnd !== undefined);
+
+/** "15 Dec" over "3:00 pm": the day and the time of one reading, on two lines. */
+function ReadAt({ at, lang }: { at: string; lang: Lang }): ReactElement {
+  const words = instantWords(at, lang);
+  const cut = words.indexOf(', ');
+  const day = cut < 0 ? words : words.slice(0, cut);
+  const time = cut < 0 ? '' : words.slice(cut + 2);
+  return (
+    <small className="hs-at">
+      <span>{ltr(day, lang)}</span>
+      {time ? <span>{ltr(time, lang)}</span> : null}
+    </small>
+  );
+}
+
+/** A meter as the pump prints it: Indian grouping, two decimals. */
+const fixed = (n: number | undefined, digits: number): string =>
+  n === undefined ? '—' : new Intl.NumberFormat('en-IN', { minimumFractionDigits: digits, maximumFractionDigits: digits }).format(n);
+const meter = (n: number | undefined): string => fixed(n, 2);
+
+/**
+ * The meter readings the sale was worked out from (owner, 19 Dec 2026): every nozzle's meter at the two
+ * low points, read once in the header. Folded: the answer comes first, the proof under it. Through the
+ * meters, less testing, is the "Sold from the nozzles" of the sum above, to the litre.
+ */
+function Readings({ data: d, lang }: { data: TankHisaabData; lang: Lang }): ReactElement {
+  const known = hasReadings(d);
+  const meterL = d.soldL + d.testL;
+  return (
+    <details className="hs-card hs-more hs-read" data-testid="hisaab-readings">
+      <summary>
+        <ArtIcon name={fuelArt(d.fuelKey)} size={40} lazy />
+        <span>
+          {say(T.readings, lang)}
+          <small className="hs-read__span" dir="ltr">
+            <span>{instantWords(d.from.at, lang)}</span> → <span>{instantWords(d.to.at, lang)}</span>
+          </small>
+        </span>
+        <ChevronDown size={20} aria-hidden />
+      </summary>
+      {known ? (
+        <section>
+          <table>
+            <thead>
+              <tr>
+                <th scope="col">{say(T.nozzleCol, lang)}</th>
+                <th scope="col">
+                  {say(T.opening, lang)}
+                  <ReadAt at={d.from.at} lang={lang} />
+                </th>
+                <th scope="col">
+                  {say(T.closing, lang)}
+                  <ReadAt at={d.to.at} lang={lang} />
+                </th>
+                <th scope="col">{say(T.litresCol, lang)}</th>
+              </tr>
+            </thead>
+            <tbody>
+              {d.nozzles.map((n) => (
+                <tr key={n.nozzleNo} data-testid="hisaab-reading">
+                  <th scope="row">{num(n.nozzleNo)}</th>
+                  <td dir="ltr">{meter(n.meterStart)}</td>
+                  <td dir="ltr">{meter(n.meterEnd)}</td>
+                  <td dir="ltr">{fixed(n.meterL, 1)}</td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+          <dl>
+            {d.testL > 0 ? (
+              <>
+                <div>
+                  <dt>{say(T.throughMeters, lang)}</dt>
+                  <dd dir="ltr">{litres(meterL)}</dd>
+                </div>
+                <div>
+                  <dt>{say(T.testingOut, lang)}</dt>
+                  <dd dir="ltr">−{litres(d.testL)}</dd>
+                </div>
+              </>
+            ) : null}
+            <div data-total>
+              <dt>{say(T.sold, lang)}</dt>
+              <dd dir="ltr">{litres(d.soldL)}</dd>
+            </div>
+          </dl>
+          <p>{say(T.readNote, lang)}</p>
+        </section>
+      ) : (
+        <section>
+          <p>{say(T.noReadings, lang)}</p>
+        </section>
+      )}
     </details>
   );
 }

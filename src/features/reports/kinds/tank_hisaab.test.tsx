@@ -42,7 +42,7 @@ describe('Tank Hisaab', () => {
     render(<HisaabPage data={data()} lang="en" />);
     const cells = within(screen.getByTestId('hisaab-sum')).getAllByRole('listitem').map((li) => li.textContent);
     expect(cells).toEqual([
-      'Was in the tank1,055 L',
+      'Was in the tank8 Dec1:00 am1,055 L',
       '+Came by tanker13,500 L',
       '−Sold from the nozzles12,575 L',
       '=Should be left1,980 L',
@@ -52,6 +52,38 @@ describe('Tank Hisaab', () => {
     expect(left).toHaveTextContent('Should be left (calculated)1,980 L');
     expect(left).toHaveTextContent('Actually left (dip)9 Dec, 6:30 pm1,939 L');
     expect(left).toHaveTextContent('Difference−41 L');
+  });
+
+  it('shows the meter readings the sale came from, at the two low points, adding up to the sale', () => {
+    const nozzles = [
+      { nozzleNo: 8, litres: 9000, meterStart: 1_725_088.91, meterEnd: 1_734_098.91, meterL: 9010 },
+      { nozzleNo: 10, litres: 3575.4, meterStart: 232_832.05, meterEnd: 236_417.45, meterL: 3585.4 },
+    ];
+    render(<HisaabPage data={data({ nozzles })} lang="en" />);
+    const card = screen.getByTestId('hisaab-readings');
+    expect(card).toHaveTextContent('Meter readings8 Dec, 1:00 am → 9 Dec, 6:30 pm');
+    expect(within(card).getAllByRole('columnheader').map((h) => h.textContent)).toEqual([
+      'Nozzle',
+      'Opening8 Dec1:00 am',
+      'Closing9 Dec6:30 pm',
+      'Litres',
+    ]);
+    const rows = screen.getAllByTestId('hisaab-reading').map((r) => r.textContent);
+    expect(rows).toEqual(['817,25,088.9117,34,098.919,010.0', '102,32,832.052,36,417.453,585.4']);
+    expect(card).toHaveTextContent('Through the meters12,595 L');
+    expect(card).toHaveTextContent('Testing (not a sale)−20 L');
+    expect(card).toHaveTextContent('Sold from the nozzles12,575 L');
+    // The nozzles are in the readings now: the other fold holds the tankers only.
+    expect(screen.queryByText('Tankers and nozzles')).toBeNull();
+    expect(screen.getByText('Tankers in between')).toHaveTextContent('BR09GC8009');
+  });
+
+  it('an older report without readings says so, in place of the table', () => {
+    render(<HisaabPage data={data()} lang="hi" />);
+    const card = screen.getByTestId('hisaab-readings');
+    expect(card).toHaveTextContent('मीटर रीडिंग');
+    expect(card).toHaveTextContent('इस रिपोर्ट में मीटर रीडिंग सेव नहीं हुई थी।');
+    expect(within(card).queryByRole('table')).toBeNull();
   });
 
   it('says a normal loss is normal, and asks for nothing', () => {
