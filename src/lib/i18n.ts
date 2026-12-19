@@ -3582,6 +3582,12 @@ export const messages = {
   'chat.workPermitIssue': { en: 'Issue the permit', hi: 'परमिट बनाइए' },
   'chat.workPermitChange': { en: 'Change something', hi: 'बदलना है' },
   'chat.workPermitLeave': { en: 'Leave it', hi: 'रहने दीजिए' },
+  'chat.workPermitCancel': { en: 'Cancel this permit', hi: 'परमिट रद्द करें' },
+  'chat.workPermitCancelAsk': {
+    en: 'Cancel this permit? It is closed on SDMS as cancelled, and the engineer must not start the work.',
+    hi: 'यह परमिट रद्द करें? SDMS पर यह रद्द होकर बंद हो जाएगा, और इंजीनियर काम शुरू न करे।',
+  },
+  'chat.workPermitCancelYes': { en: 'Yes, cancel the permit', hi: 'हाँ, परमिट रद्द करें' },
   'chat.workPermitSend': { en: 'Send', hi: 'भेजें' },
   'chat.workPermitNumberHint': { en: 'Type a number', hi: 'नंबर लिखें' },
   'chat.workPermitTextHint': { en: 'Write here', hi: 'यहाँ लिखें' },

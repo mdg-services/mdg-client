@@ -340,6 +340,31 @@ function workArt(options: WorkPermitOption[], id: string): IconArt | undefined {
   return id === 'else' ? 'permit-toolbox' : 'permit-wrench';
 }
 
+/** Cancel a permit SDMS has already issued: two taps, so a slip never closes it. */
+function CancelIssued({ busy, onCancel }: { busy: boolean; onCancel: () => void }) {
+  const t = useT();
+  const [sure, setSure] = React.useState(false);
+  if (!sure) {
+    return (
+      <button type="button" disabled={busy} onClick={() => setSure(true)} className={cn(TEXT_BUTTON, 'self-center')}>
+        {t('chat.workPermitCancel')}
+      </button>
+    );
+  }
+  return (
+    <div className="flex flex-col gap-2" data-work-permit-cancel>
+      <p className="break-words text-meta leading-snug text-wa-meta">{t('chat.workPermitCancelAsk')}</p>
+      <button type="button" disabled={busy} onClick={onCancel} className={SECONDARY_BUTTON}>
+        {busy ? <Spinner size={16} /> : null}
+        {t('chat.workPermitCancelYes')}
+      </button>
+      <button type="button" disabled={busy} onClick={() => setSure(false)} className={cn(TEXT_BUTTON, 'self-center')}>
+        {t('chat.workPermitLeave')}
+      </button>
+    </div>
+  );
+}
+
 function LeaveIt({ busy, onLeave }: { busy: boolean; onLeave: () => void }) {
   const t = useT();
   return (
@@ -594,6 +619,7 @@ function Screen({
               title={t('chat.workPermitLetterTitle')}
             />
           ) : null}
+          {view.canCancel ? <CancelIssued busy={busy} onCancel={() => onAnswer({ step: 'cancel', permitId: view.id })} /> : null}
         </div>
       );
     }
